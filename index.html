@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VetaOS Engine · Spatial Core &amp; Orchestration Deck (Simulated)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2713%27%20fill%3D%27%2305080d%27%20stroke%3D%27%236fe3ff%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%236fe3ff%27%20stroke-width%3D%271.5%27%20stroke-dasharray%3D%274%203%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%272.5%27%20fill%3D%27%236fe3ff%27%2F%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/engine.css">
+</head>
+<body data-tab="engine" data-reduced-motion="false">
+  <div class="space-backdrop" aria-hidden="true">
+    <div class="space-bg-image" style="background: url('./assets/backdrop-live.jpg') center/cover no-repeat;"></div>
+    <img class="andromeda-overlay" src="./assets/andromeda-overlay-v2.png" alt="">
+    <div class="space-vignette"></div>
+  </div>
+
+  <header class="glass-nav">
+    <div class="glass-nav-inner">
+      <div class="nav-brand">
+        <span class="brand-glyph" aria-hidden="true"></span>
+        <span>VetaOS Engine</span>
+      </div>
+
+      <nav class="nav-capsule" aria-label="Engine navigation">
+        <button class="nav-tab is-active" type="button" data-nav-tab="engine" aria-current="page">
+          Core
+        </button>
+        <button class="nav-tab" type="button" data-nav-tab="harnesses">
+          Harnesses
+        </button>
+        <button class="nav-tab" type="button" data-nav-tab="pipelines">
+          Pipelines
+        </button>
+        <button class="nav-tab" type="button" data-nav-tab="decisions">
+          Decisions <span class="nav-badge" id="nav-decisions-count">4</span>
+        </button>
+        <button class="nav-tab" type="button" data-nav-tab="telemetry">
+          Telemetry
+        </button>
+        <button class="nav-tab" type="button" data-nav-tab="autonomy">
+          Autonomy
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="btn-search-trigger" class="hud-btn" type="button" aria-haspopup="dialog" aria-controls="cmd-palette" aria-label="Open command search (Command K)">
+          <span>Search</span>
+          <kbd class="kbd-chip">⌘K</kbd>
+        </button>
+        <button id="btn-pause-earth" class="hud-btn" type="button" aria-pressed="false" aria-label="Pause Earth rotation">
+          Pause Earth
+        </button>
+        <button id="btn-reduced-motion" class="hud-btn is-active" type="button" aria-pressed="false" aria-label="Toggle reduced motion">
+          Motion: On
+        </button>
+        <div class="sim-pill" title="All metrics, statuses, and actions on this surface are simulated">
+          <span class="sim-dot" aria-hidden="true"></span>
+          <span>SIMULATED · 14m</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="engine-main">
+    <!-- TAB 1 & 3: VETAOS ENGINE (SPATIAL CORE + PIPELINES DECK) -->
+    <section id="view-engine" class="view-section is-active" aria-label="VetaOS Spatial Engine">
+      <div class="spatial-stage">
+        <!-- LEFT FLOATING ISLAND: HARNESSES -->
+        <aside class="hud-island island-harnesses" id="panel-harnesses" aria-label="Harnesses fleet roster">
+          <div class="island-header">
+            <div class="ring-meter fleet-ring" id="fleet-ring" aria-hidden="true">5/8</div>
+            <div class="island-title-wrap">
+              <h2 class="island-title">Harnesses</h2>
+              <p class="island-subtitle" id="fleet-status-summary">5 working · 2 idle · 1 offline</p>
+            </div>
+            <span class="sim-chip">SIM</span>
+          </div>
+
+          <div class="search-box">
+            <input
+              id="harness-search"
+              class="search-input"
+              type="search"
+              placeholder="Search harnesses"
+              aria-label="Search harnesses"
+              autocomplete="off"
+            >
+            <span class="kbd-chip" aria-hidden="true">⌘K</span>
+          </div>
+
+          <div class="roster-scroll">
+            <div class="roster-group-label" id="roster-core-label">CORE · 3</div>
+            <div id="harness-roster-core" class="harness-list" role="listbox" aria-label="Core harnesses"></div>
+
+            <div class="roster-group-label" id="roster-exp-label">EXPERIMENTAL · 5</div>
+            <div id="harness-roster-exp" class="harness-list" role="listbox" aria-label="Experimental harnesses"></div>
+          </div>
+
+          <div class="island-footer">
+            <button id="btn-open-telemetry" class="hud-action-btn" type="button">
+              Open fleet telemetry
+            </button>
+          </div>
+        </aside>
+
+        <!-- CENTER: REVOLVING JARVIS HOLOGRAPHIC EARTH CORE -->
+        <section class="mission-core" id="mission-core" aria-label="Mission Earth spatial core">
+          <header class="core-header">
+            <div class="core-title-block">
+              <h1 class="core-title">Engine</h1>
+              <p class="core-subtitle">Spatial core · 8 harnesses on Mission Earth · Drag to rotate</p>
+            </div>
+            <div class="earth-legend-strip" aria-label="Mission Earth legend">
+              <span class="legend-item"><span class="legend-dot is-cyan" aria-hidden="true"></span>Territories = repo domains</span>
+              <span class="legend-item"><span class="legend-dot is-working" aria-hidden="true"></span>8 pinned harnesses</span>
+              <span class="legend-item"><span class="legend-dot is-alert" aria-hidden="true"></span>Arcs = handoffs · Red pulse = collision</span>
+            </div>
+          </header>
+
+          <div class="earth-viewport">
+            <svg id="jarvis-rings" class="jarvis-rings" viewBox="0 0 600 600" aria-hidden="true">
+              <defs>
+                <radialGradient id="jarvis-core-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="55%" stop-color="#6fe3ff" stop-opacity="0"/>
+                  <stop offset="86%" stop-color="#6fe3ff" stop-opacity="0.11"/>
+                  <stop offset="100%" stop-color="#6fe3ff" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="300" cy="300" r="276" fill="url(#jarvis-core-glow)"/>
+              <circle class="jarvis-ring-outer" cx="300" cy="300" r="268" fill="none" stroke="#7fe3ff" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="6 10"/>
+              <circle class="jarvis-ring-ticks" cx="300" cy="300" r="246" fill="none" stroke="#9febff" stroke-opacity="0.32" stroke-width="4" stroke-dasharray="1.5 11.35"/>
+              <circle cx="300" cy="300" r="230" fill="none" stroke="#7fe3ff" stroke-opacity="0.14" stroke-width="2.5"/>
+              <circle
+                id="jarvis-progress-arc"
+                cx="300"
+                cy="300"
+                r="230"
+                fill="none"
+                stroke="#6fe3ff"
+                stroke-opacity="0.82"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-dasharray="607 1446"
+                transform="rotate(-90 300 300)"
+              />
+              <g class="jarvis-ring-brackets" stroke="#6fe3ff" stroke-opacity="0.55" stroke-width="1.5" fill="none">
+                <path d="M 300 44 L 300 58 M 300 542 L 300 556 M 44 300 L 58 300 M 542 300 L 556 300"/>
+                <path d="M 118 118 A 258 258 0 0 1 168 84"/>
+                <path d="M 482 482 A 258 258 0 0 1 432 516"/>
+                <path d="M 482 118 A 258 258 0 0 0 432 84"/>
+                <path d="M 118 482 A 258 258 0 0 0 168 516"/>
+              </g>
+              <circle class="jarvis-ring-inner" cx="300" cy="300" r="196" fill="none" stroke="#7fe3ff" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="28 14 6 14"/>
+              <circle cx="300" cy="300" r="182" fill="none" stroke="#9febff" stroke-opacity="0.1" stroke-width="1"/>
+            </svg>
+
+            <canvas
+              id="earth-canvas"
+              class="earth-canvas"
+              tabindex="0"
+              role="img"
+              aria-label="Revolving holographic Earth with eight VetaOS harnesses. Drag to rotate or use arrow keys."
+            ></canvas>
+
+            <div id="earth-overlay" class="earth-overlay"></div>
+
+            <!-- 4 CORNER TELEMETRY READOUTS -->
+            <div class="corner-readout tl" id="readout-tests">
+              <div class="readout-kicker">TESTS · 12 RUNS</div>
+              <div class="readout-val" id="readout-tests-val">412 / 418</div>
+              <div class="readout-sub" id="readout-tests-meta">−6 failing · sync/</div>
+              <div class="mini-bars" aria-hidden="true">
+                <span class="mini-bar is-ok" style="height:10px;"></span>
+                <span class="mini-bar is-ok" style="height:12px;"></span>
+                <span class="mini-bar is-ok" style="height:11px;"></span>
+                <span class="mini-bar is-ok" style="height:14px;"></span>
+                <span class="mini-bar is-warn" style="height:16px;"></span>
+                <span class="mini-bar is-ok" style="height:15px;"></span>
+                <span class="mini-bar is-ok" style="height:18px;"></span>
+              </div>
+            </div>
+
+            <div class="corner-readout tr" id="readout-diff">
+              <div class="readout-kicker">DIFF · BY DIR</div>
+              <div class="readout-val" id="readout-diff-val">+1,284 −392</div>
+              <div class="readout-sub" id="readout-diff-meta">37 files · checkout, sync, ui</div>
+            </div>
+
+            <div class="corner-readout bl" id="readout-burn">
+              <div class="readout-kicker">TOKEN BURN · 60 MIN</div>
+              <div class="readout-val" id="readout-burn-val">1.8k/min</div>
+              <div class="readout-sub" id="readout-burn-meta">$8.40 / $12 cap</div>
+            </div>
+
+            <div class="corner-readout br" id="readout-gates">
+              <div class="readout-kicker">GATES · RELEASE 0.9</div>
+              <div class="readout-val" id="readout-gates-val">V-3 next</div>
+              <div class="readout-sub" id="readout-gates-meta">2 / 6 passed</div>
+              <div class="gate-track" id="readout-gate-track" aria-label="Release 0.9 verifier gates">
+                <span class="gate-pip is-passed" title="V-1 passed"></span>
+                <span class="gate-pip is-passed" title="V-2 passed"></span>
+                <span class="gate-pip" title="V-3 needs evidence"></span>
+                <span class="gate-pip" title="V-4 queued"></span>
+                <span class="gate-pip" title="V-5 standby"></span>
+                <span class="gate-pip" title="V-6 offline"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SELECTED HARNESS FOCUS BAR + COLLISION PULSE ALERT -->
+          <div class="hud-island core-focus-bar" id="earth-focus-bar" aria-live="polite"></div>
+
+          <!-- 60-MINUTE INTERACTIVE FLIGHT RECORDER -->
+          <div id="flight-recorder" class="flight-recorder" aria-label="60 minute flight recorder"></div>
+
+          <!-- SMOOTH SCROLL DOCK TO PIPELINES -->
+          <div class="deck-jump-dock">
+            <button id="btn-scroll-pipelines" class="deck-jump-btn" type="button">
+              ↓ View pipelines · 3 plans · Fleet control · 2-layer autonomy
+            </button>
+          </div>
+        </section>
+
+        <!-- RIGHT FLOATING ISLAND: DECISIONS -->
+        <aside class="hud-island island-decisions" id="panel-decisions" aria-label="Decisions queue">
+          <div class="island-header">
+            <div class="ring-meter queue-ring" id="decisions-ring" aria-hidden="true">4</div>
+            <div class="island-title-wrap">
+              <h2 class="island-title">Decisions</h2>
+              <p class="island-subtitle" id="decisions-summary">1 blocking · 2 waiting · 1 FYI</p>
+            </div>
+            <span class="sim-chip">SIM</span>
+          </div>
+
+          <div class="filter-pills" id="decision-filter-pills" role="group" aria-label="Filter decisions by urgency">
+            <button class="filter-pill is-active" type="button" data-decision-filter="all" aria-pressed="true">All 4</button>
+            <button class="filter-pill" type="button" data-decision-filter="blocking" aria-pressed="false">Blocking 1</button>
+            <button class="filter-pill" type="button" data-decision-filter="waiting" aria-pressed="false">Waiting 2</button>
+            <button class="filter-pill" type="button" data-decision-filter="fyi" aria-pressed="false">FYI 1</button>
+          </div>
+
+          <div id="decision-list" class="decision-list"></div>
+
+          <div class="island-footer">
+            <p class="policy-note">Root owns the plan · verifiers gate every merge</p>
+            <button id="btn-open-decisions" class="hud-action-btn" type="button">
+              Open decision log
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- DIRECTLY UNDERNEATH: PIPELINES ORCHESTRATION DECK -->
+      <section id="section-pipelines" class="pipelines-deck" aria-label="Pipelines orchestration deck">
+        <header class="deck-header">
+          <div class="deck-title-wrap">
+            <h2 class="deck-title">Pipelines</h2>
+            <p class="deck-subtitle">Root → one architect per phase → 1–3 workers each → one verifier behind every worker</p>
+          </div>
+
+          <div class="deck-controls">
+            <div class="segmented-switch" id="pipeline-mode-switch" role="tablist" aria-label="Pipeline view mode">
+              <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="hierarchy">Hierarchy</button>
+              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-pipeline-mode="timeline">Timeline</button>
+              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-pipeline-mode="history">Run history</button>
+            </div>
+            <div class="sim-pill">
+              <span class="sim-dot" aria-hidden="true"></span>
+              <span>SIMULATED · no live dispatch</span>
+            </div>
+          </div>
+        </header>
+
+        <div id="pipeline-root-tabs" class="root-tabs" role="tablist" aria-label="Root plans"></div>
+
+        <div class="pipeline-workspace">
+          <div id="pipeline-canvas" class="hierarchy-panel"></div>
+          <aside id="task-designer" class="task-designer" aria-label="Design a task"></aside>
+        </div>
+
+        <div id="pipeline-analytics" class="analytics-strip" aria-label="Pipeline verification and token analytics"></div>
+      </section>
+    </section>
+
+    <!-- TAB 2: HARNESSES DETAIL & ROSTER WORKSPACE (wbeS9) -->
+    <section id="view-harnesses" class="view-section" aria-label="Harnesses detail workspace"></section>
+
+    <!-- TAB 4: DECISIONS & WARNINGS WORKSPACE (SCMlS) -->
+    <section id="view-decisions" class="view-section" aria-label="Decisions and warnings"></section>
+
+    <!-- TAB 5: FLEET TELEMETRY TABLE (t93AX) -->
+    <section id="view-telemetry" class="view-section" aria-label="Fleet telemetry"></section>
+
+    <!-- TAB 6: 2-LAYER AUTONOMY GOVERNANCE (MFjP1) -->
+    <section id="view-autonomy" class="view-section" aria-label="2-layer autonomy governance"></section>
+  </main>
+
+  <!-- COMMAND PALETTE (⌘K) -->
+  <dialog id="cmd-palette" class="hud-dialog" aria-labelledby="cmd-palette-title">
+    <div class="cmd-shell" style="display: grid; gap: 12px;">
+      <div class="island-header">
+        <h2 id="cmd-palette-title">Quick jump · VetaOS Engine</h2>
+        <span class="sim-chip">SIMULATED</span>
+        <button id="cmd-close" class="hud-btn" type="button" aria-label="Close command search">Esc</button>
+      </div>
+      <div>
+        <input
+          id="cmd-input"
+          class="palette-input"
+          type="search"
+          placeholder="Jump to harness, pipeline plan, decision, or tab..."
+          aria-label="Search commands, harnesses, and plans"
+          autocomplete="off"
+        >
+      </div>
+      <div id="cmd-results" class="palette-results" role="listbox" aria-label="Command palette results"></div>
+    </div>
+  </dialog>
+
+  <div id="hud-toast" class="hud-toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
