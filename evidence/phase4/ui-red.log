@@ -1,9 +1,0 @@
-FAIL [p4ui.module_wired] — js/v3-pipelines.js exists and is wired into index.html or v3-shell.js
-FAIL [p4ui.same_origin_bridge_no_secrets] — fetches /api/savant/snapshot with zero client secrets or direct :8090 calls
-FAIL [p4ui.honest_data_states] — live metadata snapshot, labeled simulated demo, offline/error, and empty/no-edge states handled
-FAIL [p4ui.selector_and_svg_dag] — accessible project selector and Archify-inspired SVG DAG canvas wired
-FAIL [p4ui.pan_zoom_fit_keyboard] — pan, zoom, fit controls and keyboard arrow/zoom/fit alternatives implemented
-FAIL [p4ui.public_inspection_api] — missing: ['window.__vetaPipelines', 'setMode', 'selectWorkspace', 'fitView', 'getState']
-PASS [p4ui.css_token_purity] — pipeline styles present in engine.css with 0 raw color literals
-
-SUMMARY: 1 passed, 6 failed

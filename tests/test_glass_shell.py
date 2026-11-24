@@ -331,7 +331,7 @@ def run_checks() -> int:
 
     # 8. Dialog, scripts & zero Savant backend URLs
     dialog_ok = "command-palette" in by_id and by_id["command-palette"].tag == "dialog"
-    required_scripts = ["./js/v3-shell.js", "./js/v3-earth.js", "./js/v4-tabs.js", "./js/v4-pipelines.js"]
+    required_scripts = ["./js/shell.js", "./js/earth.js", "./js/tabs.js", "./js/pipelines.js"]
     script_srcs = [n.attrs.get("src") for n in parser.root.descendants() if n.tag == "script" and n.attrs.get("src")]
     scripts_ok = all(s in script_srcs for s in required_scripts)
 

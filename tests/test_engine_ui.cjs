@@ -15,10 +15,10 @@ const REPO = path.resolve(__dirname, '..');
 const INDEX_HTML = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
 
 const JS_FILES = [
-  'js/v3-shell.js',
-  'js/v4-tabs.js',
-  'js/v4-pipelines.js',
-  'js/v3-earth.js'
+  'js/shell.js',
+  'js/tabs.js',
+  'js/pipelines.js',
+  'js/earth.js'
 ];
 
 /* --------------------------------------------------------------------------
@@ -609,7 +609,7 @@ function createBrowserEnv() {
 }
 
 function loadScripts(context) {
-  for (const rel of ['js/v3-shell.js', 'js/v4-tabs.js', 'js/v4-pipelines.js']) {
+  for (const rel of ['js/shell.js', 'js/tabs.js', 'js/pipelines.js']) {
     const src = fs.readFileSync(path.join(REPO, rel), 'utf8');
     vm.runInContext(src, context, { filename: rel });
   }
@@ -637,7 +637,7 @@ test('01_zero_savant_backend_urls_and_safe_dom_apis', () => {
   for (const rel of JS_FILES) {
     const src = fs.readFileSync(path.join(REPO, rel), 'utf8');
     assert.equal(/\/api\/savant|127\.0\.0\.1:8090|mcp__savant/.test(src), false, `${rel} must contain ZERO Savant backend URLs or calls`);
-    if (rel !== 'js/v3-earth.js') {
+    if (rel !== 'js/earth.js') {
       assert.equal(/\.innerHTML\s*=/.test(src), false, `${rel} must not assign innerHTML (use safe textContent / createElement / replaceChildren)`);
       assert.equal(/insertAdjacentHTML/.test(src), false, `${rel} must not call insertAdjacentHTML`);
     }

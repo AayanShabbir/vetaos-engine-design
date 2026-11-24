@@ -3426,6 +3426,28 @@ button.v4-badge,
   gap: var(--space-1);
 }
 
+#system-token-board {
+  gap: var(--space-1);
+  padding-bottom: var(--space-2);
+}
+
+#system-token-board .token-swatch-grid {
+  gap: var(--space-hairline);
+}
+
+#system-token-board .token-swatch-card {
+  padding: 6px var(--space-1);
+}
+
+#system-token-board .inspector-well {
+  padding: var(--space-hairline) 0;
+  gap: var(--space-hairline);
+}
+
+#system-token-board .status-shape-matrix {
+  gap: var(--space-hairline);
+}
+
 .provenance-table-wrap {
   background-color: var(--surface-content-regular);
   border: 1px solid var(--border-hairline-subtle);

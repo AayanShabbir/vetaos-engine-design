@@ -1,9 +1,0 @@
-PASS [p4ui.module_wired] — js/v3-pipelines.js exists and is wired into index.html or v3-shell.js
-PASS [p4ui.same_origin_bridge_no_secrets] — fetches /api/savant/snapshot with zero client secrets or direct :8090 calls
-PASS [p4ui.honest_data_states] — live metadata snapshot, labeled simulated demo, offline/error, and empty/no-edge states handled
-PASS [p4ui.selector_and_svg_dag] — accessible project selector and Archify-inspired SVG DAG canvas wired
-PASS [p4ui.pan_zoom_fit_keyboard] — pan, zoom, fit controls and keyboard arrow/zoom/fit alternatives implemented
-PASS [p4ui.public_inspection_api] — window.__vetaPipelines API exposed
-PASS [p4ui.css_token_purity] — pipeline styles present in engine.css with 0 raw color literals
-
-SUMMARY: 7 passed, 0 failed

@@ -7,7 +7,7 @@ const captures = [];
 const canvas = { addEventListener(type, fn) { listeners[type] = fn; }, setPointerCapture(id) { captures.push(id); }, classList: { add() {}, remove() {} } };
 const document = { readyState: 'loading', getElementById(id) { return id === 'pipeline-flow-canvas' ? canvas : null; }, querySelectorAll() { return []; }, addEventListener() {} };
 const context = vm.createContext({ document, window: {}, console });
-vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../js/v4-pipelines.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../js/pipelines.js'), 'utf8'), context);
 vm.runInContext('setupCanvasInteractions()', context);
 const target = (kind) => ({ closest(selector) { return selector.split(',').some(s => s.trim() === kind) ? this : null; } });
 const down = (kind, button = 0) => listeners.pointerdown({ target: target(kind), button, pointerId: 4, clientX: 10, clientY: 20 });

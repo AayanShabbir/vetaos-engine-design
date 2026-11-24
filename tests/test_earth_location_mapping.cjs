@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = require('node:path').resolve(__dirname, '..');
-let source = fs.readFileSync(root + '/js/v3-earth.js', 'utf8')
+let source = fs.readFileSync(root + '/js/earth.js', 'utf8')
   .replace(/^import .*;$/gm, '').replace('export function latLonToVector3', 'function latLonToVector3')
   .replace(/if \(document\.readyState === 'loading'\) \{[\s\S]*$/, '');
 class Vector3 {
@@ -32,7 +32,7 @@ for (const h of MAPPED_HARNESSES) {
   assert.ok(Math.abs(lat-h.lat)<1e-8 && Math.abs(lon-h.lon)<1e-8, `${h.id} rendered marker differs from its anchor: ${lat}, ${lon} vs ${h.lat}, ${h.lon}`);
 }
 assert.ok(!engine.markerNodes.has('opencode') && !engine.markerNodes.has('grokbot'), 'unknown/private markers must remain unmapped');
-const shell=fs.readFileSync(root + '/js/v3-shell.js','utf8');
+const shell=fs.readFileSync(root + '/js/shell.js','utf8');
 const manifest=vm.runInNewContext(shell.match(/const HARNESS_PROVENANCE = \[[\s\S]*?\n\];/)[0]+'\nHARNESS_PROVENANCE');
 for(const h of MAPPED_HARNESSES) {
  const s=manifest.find(x=>x.id===h.id);

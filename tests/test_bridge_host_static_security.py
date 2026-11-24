@@ -105,12 +105,12 @@ class BridgeSecurityTests(unittest.TestCase):
                     self.assertEqual(self.request("/api/health", host, origins, method), 403)
 
     def test_public_assets_and_private_files(self):
-        self.assertTrue((ROOT / "tests/test_phase4_bridge_security.py").is_file())
+        self.assertTrue((ROOT / "tests/test_bridge_host_static_security.py").is_file())
         host = f"localhost:{self.port}"
-        for path in ("/", "/index.html", "/styles/engine.css", "/js/v3-shell.js", "/assets/fonts/fonts.css", "/shaders/jarvis-core.glsl", "/vendor/three.module.min.js", "/vendor/three.core.min.js", "/vendor/OrbitControls.js"):
+        for path in ("/", "/index.html", "/styles/engine.css", "/js/shell.js", "/assets/fonts/fonts.css", "/vendor/three.module.min.js", "/vendor/three.core.min.js", "/vendor/OrbitControls.js"):
             with self.subTest(path=path):
                 self.assertEqual(self.request(path, host), 200)
-        for path in ("/server.py", "/tests/test_phase4_bridge_security.py", "/CRITIQUE-LOG.md", "/evidence/", "/assets/../server.py", "/assets/%2e%2e/server.py", "/%2e%2e/server.py"):
+        for path in ("/server.py", "/tests/test_bridge_host_static_security.py", "/CHECKPOINT.md", "/evidence/", "/assets/../server.py", "/assets/%2e%2e/server.py", "/%2e%2e/server.py"):
             with self.subTest(path=path):
                 self.assertIn(self.request(path, host), (403, 404))
 

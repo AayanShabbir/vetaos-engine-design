@@ -1,9 +1,0 @@
-FAIL [v4.unified_design_system_doc] — VETAOS-UNIFIED-DESIGN-SYSTEM.md present (0 chars) with Liquid Glass & uniform tab contract
-FAIL [v4.apple_liquid_glass_tokens] — glass_tokens=False, magenta_or_purple_chrome=False
-PASS [v4.css_zero_raw_colors] — raw color literals in styles/engine.css: 0
-FAIL [v4.unified_tabs_and_command_lens] — js/v4-tabs.js (0 chars), wired in index.html=False, unified tab hooks + command lens present=False
-FAIL [v4.spatial_pipelines_truthful_bridge] — spatial pipeline canvas wired with same-origin /api/savant/snapshot and zero client secrets=False
-PASS [v4.orbital_earth_preserved] — 3D Earth module + MIT textures preserved=True
-PASS [v4.safe_area_no_topbar_clip] — viewport-locked or scroll-margin-top safe-area present=True
-
-SUMMARY: 3 passed, 4 failed
