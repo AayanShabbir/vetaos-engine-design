@@ -91,11 +91,14 @@ VetaOS V4 replaces V3's stitched two-page layout (a 3D Orbital hero stacked abov
 
 ```css
   /* --- 3. Tier 1: Floating Liquid Glass Tokens (Navigation & Floating Chrome Only) --- */
-  --glass-liquid-bg: rgba(16, 21, 32, 0.48);
-  --glass-liquid-clear: rgba(12, 17, 26, 0.30);     /* Clear variant directly over 3D Earth */
-  --glass-liquid-hover: rgba(24, 32, 48, 0.60);
-  --glass-liquid-active: rgba(0, 145, 255, 0.20);   /* Active lens pill fill */
+  /* Text-bearing glass enforces >=0.72 obsidian dimming scrim so even over bright sunlit Earth clouds
+     --text-primary composites >= 8.2:1 and --text-secondary composites >= 5.3:1 (above 4.5:1 WCAG AA). */
+  --glass-liquid-bg: rgba(11, 15, 24, 0.72);
+  --glass-liquid-clear: rgba(10, 14, 22, 0.72);     /* Dimmed clear-glass scrim safe over bright 3D Earth */
+  --glass-liquid-hover: rgba(18, 25, 38, 0.80);
+  --glass-liquid-active: rgba(0, 145, 255, 0.24);   /* Active lens pill fill */
   --glass-solid-fallback: #0b0f17;
+  --conduit-core: rgba(255, 255, 255, 0.58);        /* Tokenized SVG conduit specular inner core */
 
   --glass-specular: rgba(255, 255, 255, 0.54);      /* Top edge key highlight (~3x flanks) */
   --glass-specular-flank: rgba(255, 255, 255, 0.16);
@@ -135,8 +138,8 @@ VetaOS V4 replaces V3's stitched two-page layout (a 3D Orbital hero stacked abov
   --surface-disabled-bg: rgba(14, 19, 29, 0.76);
 
   /* --- 5. Text Luminance & Outline Contrast Floors (WCAG AA >= 4.5:1 / UI >= 3:1) --- */
-  --text-primary: #eef2f7;                           /* >= 14:1 on obsidian/dark scrim */
-  --text-secondary: rgba(255, 255, 255, 0.74);       /* >= 8.5:1 on dark scrim; >= 5.2:1 worst-case */
+  --text-primary: #eef2f7;                           /* >= 14:1 on obsidian; >= 8.2:1 over white via 0.72 scrim */
+  --text-secondary: rgba(255, 255, 255, 0.78);       /* >= 9.5:1 on dark scrim; >= 5.3:1 worst-case over white */
   --text-muted: #a6b4c6;                             /* >= 6.8:1 on --surface-content-regular */
   --text-inverse: #05070c;
   --border-outline-inactive: rgba(255, 255, 255, 0.32); /* >= 3.1:1 non-text UI contrast */
@@ -314,7 +317,7 @@ Every interactive panel, list, inspector, and canvas view MUST implement all 5 s
   - Buttons: `role="tab"`, `aria-selected="true|false"`, `aria-controls="panel-<tab>"`, `48×48px` hit area (`--radius-row: 12px`), roving `tabindex="0|-1"`.
   - Keyboard: `1–6` global tab jump (when not typing in an input), `ArrowUp` / `ArrowDown` with wrap, `Home` / `End`.
   - Hover/Focus Tooltips: Floating Tier 1 glass pill tooltip (`left: calc(100% + 12px)`, `>= 13px` label + shortcut badge `1`–`6`) appears on hover or keyboard focus (`aria-describedby`), never occluding the center stage at rest.
-  - **Multi-Cue Active State:** Active tab displays (1) sliding `--glass-liquid-active` lens capsule, (2) `1px` `--apple-blue-border` rim + `3px` `--apple-blue` left accent tick, and (3) crisp `#eef2f7` full-luminance glyph.
+  - **Multi-Cue Active State:** Active tab displays (1) sliding `--glass-liquid-active` lens capsule, (2) `1px` `--apple-blue-border` rim + `3px` `--apple-blue` left accent tick, and (3) crisp `var(--text-primary)` full-luminance glyph.
   - **State Sync:** Updates `location.hash` (`#orbital`, `#pipelines`, etc.) and exposes `window.__vetaTabs` / `window.__vetaShell` (`activeTab`, `selectTab(id)`). Preserves per-tab scroll, selection, and pan/zoom state across switches.
 
 ### 3.3 Floating Top Command & Status Ornament (`#v4-topbar`)
@@ -350,10 +353,10 @@ Every interactive panel, list, inspector, and canvas view MUST implement all 5 s
 
 ### 4.1 `Orbital` — 3D Earth & Harness Provenance Observatory (`Live / Provenance`)
 - **Visual Focal Point:** Full-bleed WebGL 3D Earth (`js/v3-earth.js`, Three.js + `assets/earth/*` + 2D SVG fallback) centered in the clear safe-area stage, with `--bg-aurora-field` behind it.
-- **Floating Overlays:**
-  - **Left Harness Roster (`left: 100px; top: 80px; width: 272px`):** Tier 1 outer glass shell (`--radius-island: 24px`) with Tier 2 inner search + `8` harness rows (`Claude`, `Codex`, `Gemini`, `xAI`, `Perplexity`, `DeepSeek`, `OpenCode`, `GrokBot`; `6 mapped · 2 local`), collapsible via `Hide`.
-  - **Right Shared Inspector (`.v4-inspector`):** Selected harness orb sprite + brand SVG/monogram, geographic provenance (`San Francisco, CA`, `London, UK`, `Memphis, TN`, `Hangzhou, China`, or `Local / Unmapped`), runtime truth (`Unavailable — no live collector wired`), and cross-tab jump `"Inspect in Fleet →"`.
-  - **Bottom Contextual Viewpoint Pill (`bottom: 16px`, centered in unobstructed stage):** Tier 1 `.glass-liquid-clear` capsule (`Americas`, `Europe`, `Asia`, `Reset`, `- / +` zoom, `2 Local / Unmapped`).
+- **Floating Overlays (Strict Single-Filtered-Ancestor & Contrast Law):**
+  - **Left Harness Roster (`left: 100px; top: 80px; width: 272px`):** Roster **body** uses **Tier 2** `--surface-content-thick` (`--radius-island: 24px`, zero `backdrop-filter`) so search inputs and all `8` harness rows (`Claude`, `Codex`, `Gemini`, `xAI`, `Perplexity`, `DeepSeek`, `OpenCode`, `GrokBot`; `6 mapped · 2 local`) guarantee `>= 10:1` contrast even over bright clouds; Tier 1 glass is reserved strictly for its compact floating collapse/show trigger pill.
+  - **Right Shared Inspector (`.v4-inspector`):** Single Tier 1 outer frame with Tier 2 inner metadata wells (`--surface-recessed-bg`, zero inner blur), displaying selected harness orb sprite + brand SVG/monogram, geographic provenance, runtime truth (`Unavailable — no live collector wired`), and cross-tab jump `"Inspect in Fleet →"` (calling `window.__vetaTabs.selectTab('fleet')`).
+  - **Bottom Contextual Viewpoint Pill (`bottom: 16px`, centered in unobstructed stage):** Tier 1 `.v4-liquid-glass` capsule using `--glass-liquid-clear` (`rgba(10, 14, 22, 0.72)` dimming scrim, guaranteeing `>= 4.5:1` over sunlit Earth frames) holding `Americas`, `Europe`, `Asia`, `Reset`, `- / +` zoom, and `2 Local / Unmapped`.
 - **Truth Boundary:** Orbital arcs remain explicitly labeled `"Illustrative orbital arc (anchor only — no live traffic)"`. Zero fake live traffic counts.
 
 ### 4.2 `Pipelines` — Sculptural Spatial Flow Canvas (`Live · /api/savant/snapshot` / `Simulated demo`)
@@ -372,12 +375,11 @@ Every interactive panel, list, inspector, and canvas view MUST implement all 5 s
 - **Visual Focal Point:** Asymmetric bento composition (`max-width: 1280px` centered inside safe bounds, `gap: 24px`, Tier 2 `--surface-content-regular` tiles with `--radius-island: 24px`).
 - **Realistic Content (Zero Fake KPIs):**
   - **Top-Left Hero Card (`~58%` width):** `"VetaOS Engine"` headline (`Sora 600`), live bridge connection status (`Connected to /api/savant/snapshot` in `--apple-green` or `Bridge Offline` in `--apple-red`), and direct launch pills (`Open Orbital Earth`, `Open Spatial Pipelines`, `Command Lens ⌘K`).
-  - **Top-Right 2×2 Live Metric Grid (`~42%` width, `IBM Plex Mono` `tabular-nums`):**
-    1. `Workspaces`: live `summary.workspaces_total` + `workspaces_open` open *(Source: `/api/savant/snapshot`)*
-    2. `Tracked Tasks`: live `summary.tasks_total` *(Source: `/api/savant/snapshot`)*
-    3. `Dependency Edges`: live `summary.dependency_edges` *(Source: `/api/savant/snapshot`)*
-    4. `Configured Harnesses`: `8` (`6 mapped · 2 local`) *(Source: Local Provenance Manifest)*
-    - When bridge is offline, metrics show `—` + `Offline` badge with `Retry` (never synthetic placeholders).
+  - **Top-Right 2×2 Metric Grid (`~42%` width, `IBM Plex Mono` `tabular-nums`, Field-Level Provenance Badged):**
+    1. `Workspaces`: live `summary.workspaces_total` + `workspaces_open` open — local badge `Live · Snapshot`; renders `—` + `Offline` on bridge failure.
+    2. `Tracked Tasks`: live `summary.tasks_total` — local badge `Live · Snapshot`; renders `—` + `Offline` on bridge failure.
+    3. `Dependency Edges`: live `summary.dependency_edges` — local badge `Live · Snapshot`; renders `—` + `Offline` on bridge failure.
+    4. `Configured Harnesses`: `8` (`6 mapped · 2 local`) — local badge `Manifest · Static`; **remains visible even when the Savant bridge is offline** because it is derived from the local provenance manifest, not `/api/savant/snapshot`.
   - **Bottom Panoramic Active Topology Strip:** Interactive horizontal node strip listing top open Savant workspaces with recorded dependency edges (dynamically populated from snapshot, e.g. `AGY Bridge Refactor Completion`, `Veta OS`, `Savant Ecosystem`). Clicking any workspace opens `Pipelines` focused on that workspace.
   - **Runtime Collector Disclosure:** Any un-wired metric slot (latency, token throughput) renders `Unavailable — collector not wired`.
 
@@ -391,7 +393,25 @@ Every interactive panel, list, inspector, and canvas view MUST implement all 5 s
 - **Visual Focal Point:** Structured Apple-Settings-style 2-column grid (`gap: 24px`) combining live runtime bridge telemetry with interactive optical/accessibility controls.
 - **Layout & Content:**
   - **Left Card — Optical & Accessibility Lab:** Live switches for `Reduced motion`, `High contrast`, and `Reduce transparency`; live readout of detected **Liquid Glass Render Tier** (`Tier 2 · Chromium SVG Refraction`, `Tier 1 · CSS Frosted + Specular`, or `Tier 0 · Solid Accessible`); active `:root` token inspector table (`IBM Plex Mono`).
-  - **Right Card — Bridge & Security Posture (`Live · /api/health`):** Displays live ping latency, loopback origin (`127.0.0.1:8474`), allowed methods (`GET, HEAD` only), secret isolation (`SAVANT_API_KEY server-side only — zero client exposure`), WebGL context status, and `Re-check Bridge` button.
+  - **Right Card — Bridge Health (`Live · /api/health`) & Deployment Posture (`Static Config`):**
+    - **Measured Live (`/api/health`):** Live ping latency (`ms`), bridge reachability (`OK` / `Offline`), `Re-check Bridge` button, and client WebGL context capability (`WebGL 2` / `2D SVG Fallback`). Any unmeasured field renders `Unavailable`.
+    - **Static Deployment Contract (explicitly labeled `Config · Static`, separate from live health):** Loopback bind policy (`127.0.0.1`), read-only methods (`GET, HEAD`), and server-side secret isolation (`SAVANT_API_KEY` never exposed to browser).
+
+### 4.7 Field-Level Provenance Matrix (Binding Across All 6 Tabs)
+
+| Displayed Value / Surface | Exact Source Field / Derivation | Local Inline Badge | Offline / Missing Behavior |
+|---|---|---|---|
+| `Workspaces` / `Open` count | `snapshot.summary.workspaces_total` & `workspaces_open` (`/api/savant/snapshot`) | `Live · Snapshot` (`--apple-green`) | `—` + `Offline` (`--apple-red`) + `Retry` |
+| `Tracked Tasks` count | `snapshot.summary.tasks_total` (`/api/savant/snapshot`) | `Live · Snapshot` (`--apple-green`) | `—` + `Offline` + `Retry` |
+| `Dependency Edges` count | `snapshot.summary.dependency_edges` (`/api/savant/snapshot`) | `Live · Snapshot` (`--apple-green`) | `—` + `Offline` + `Retry` |
+| Pipeline Nodes & Conduits (Live mode) | `snapshot.tasks[]` and `task.depends_on[]` (every rendered conduit MUST resolve to an exact returned `(dep_id -> task_id)` pair) | `Live · Snapshot` | Offline recovery card + explicit `Switch to Simulated Demo` (never silent fallback) |
+| Pipeline Nodes & Conduits (Demo mode) | Local static `DEMO_SNAPSHOT` fixture | `Simulated · Demo` (`--apple-amber`) | Always available when user explicitly selects `Simulated demo` |
+| `Configured Harnesses (8)` & Geo Coords | Local `HARNESSES` provenance manifest (`js/v3-shell.js`) | `Manifest · Static` (`--apple-blue`) | **Remains visible offline** (local manifest) |
+| Harness Runtime Telemetry / Latency | No collector endpoint exists on Savant (`404`) | `Unavailable` (`--status-neutral`) | Always reads `Unavailable — no live collector wired` |
+| 5-State Sprite Contract (`Idle..Focused`) | Local `veta_engine/sanctum.py` visual state preview | `Contract · Simulated` (`--apple-amber`) | Always labeled simulated preview |
+| `Knowledge` Architectural Reader | Local static architectural excerpts | `Preview · Read-only` (`--apple-amber`) | Remains readable offline; Savant tags show `Offline` |
+| Bridge Ping & Status (`System`) | Measured `GET /api/health` round-trip (`ms`, HTTP status) | `Live · /api/health` (`--apple-green`) | `Offline` (`--apple-red`) + `Re-check Bridge` |
+| Loopback / Read-Only / Secret Policy | Static server architecture contract (`server.py`) | `Config · Static` (`--apple-blue`) | Explicitly separated from measured `/api/health` |
 
 ---
 
@@ -417,7 +437,7 @@ V4 completely retires V3's `.pipeline-workspace-grid` (the 3-column boxed SaaS l
 - **Performance Law:** Do **NOT** attach SVG `<feGaussianBlur>` filters to dynamic paths (causes severe frame drops during pan/zoom). Achieve luminous depth with **3 stacked `<path>` strokes** along the same cubic-Bézier geometry:
   1. **Outer Halo Stroke:** `stroke-width: 8px`, `opacity: 0.16`, `stroke-linecap: round`
   2. **Mid Semantic Stroke:** `stroke-width: 2.5px`, `opacity: 0.88`
-  3. **Inner Specular Core:** `stroke-width: 1px`, `opacity: 0.92` (`#ffffff` at `0.55` for active/selected paths)
+  3. **Inner Specular Core:** `stroke-width: 1px`, `opacity: 0.92` (`var(--conduit-core)` for active/selected paths)
 - **Semantic Conduit Palette:**
   - **Active / Critical Path / Blocked Flow:** `--apple-amber` (`#ff9220`)
   - **Resting / Ready / Selected Focus Path:** `--apple-blue` (`#0091ff`)
@@ -432,8 +452,9 @@ V4 completely retires V3's `.pipeline-workspace-grid` (the 3-column boxed SaaS l
 4. **Simulated Demo State:** Explicitly badged `Simulated · Demo` (`--apple-amber`) in the top capsule and inspector.
 5. **Offline / Error State:** Honest `--apple-red` notice with `Retry /api/savant/snapshot` and explicit `Switch to Simulated Demo` button.
 
-### 5.5 Same-Origin Bridge Invariant
+### 5.5 Same-Origin Bridge & Edge-Fidelity Invariant
 - `js/v4-pipelines.js` and `js/v4-shell.js` fetch `/api/savant/snapshot` and `/api/health` **only** via same-origin relative URLs. `:8090` and `SAVANT_API_KEY` MUST NEVER appear in client code.
+- **Exact Edge Mapping Law:** Every rendered live conduit `<path>` MUST bind to an exact `(source_task_id -> target_task_id)` edge present in `snapshot.tasks[].depends_on` (carried as `data-edge-source` and `data-edge-target` attributes). Zero invented conduits; preview and demo data must NEVER inherit `Live` badges.
 
 ---
 
@@ -455,4 +476,29 @@ Before any Phase 2–5 component or view passes visual QA, the builder MUST answ
 1. **Single-Nav Proof:** Does every top-level destination live exclusively inside `#v4-nav-rail` without being duplicated in a header bar or bottom dock?
 2. **Glass Restraint Proof:** Is `backdrop-filter` restricted strictly to floating Tier 1 chrome, with zero blur on inner content cards or animated graph nodes?
 3. **Truth Provenance Proof:** Can every single number, badge, and arc on screen be traced to `/api/savant/snapshot`, `/api/health`, the local harness manifest, or an explicit `Preview` / `Simulated` badge?
-4. **Safe-Area & Focus Proof:** At both `1920×1080` and `1440×900`, does every panel avoid overlapping the top ornament, rail, and Earth/DAG stage, and pass `>= 4.5:1` text contrast plus `Reduced Motion` / `High Contrast` / `Reduce Transparency`?
+4. **Safe-Area & Focus Proof:** At both `1920×1080` and `1440×900`, does every panel avoid overlapping the top ornament, rail, and Earth/DAG stage, and pass `>= 4.5:1` text contrast (including bright sunlit Earth frames, hover/active/focus states, and accessibility overrides) plus `Reduced Motion` / `High Contrast` / `Reduce Transparency`?
+
+---
+
+## 7. Phase 2 Divergent Tournament Comparison Brief (3 Parallel Concepts)
+
+To ensure Phase 2 produces genuinely distinct creative directions that remain 100% compatible with V4's unified OS contract, all 3 parallel builders obey one frozen foundation and diverge cleanly on spatial expression and Pipelines topology:
+
+### 7.1 Frozen Across All 3 Concepts (Non-Negotiable)
+- The 6 exact `data-v4-tab` IDs (`orbital`, `pipelines`, `fleet`, `overview`, `knowledge`, `system`), `window.__vetaTabs.selectTab(id)`, `#v4-viewport-shell`, `#v4-nav-rail` (sole top-level navigation), `#v4-topbar`, `#command-palette`, and `.v4-inspector`.
+- Preserved 3D WebGL Earth (`js/v3-earth.js` + `assets/earth/*`) and hardened `server.py` `/api/savant/snapshot` bridge.
+- Zero raw color literals in `styles/engine.css`, zero magenta/purple chrome, single filtered ancestor per glass group, Tier 2 zero-blur content/nodes, field-level provenance badges (§4.7), and `>= 4.5:1` contrast over bright Earth frames.
+
+### 7.2 Permitted Creative Divergence (Distinct Structural Hypotheses)
+- **Concept A (`v4-concept-a`) — VisionOS Spatial Float & Dependency-First Topology:**
+  - *Shell Expression:* Ultra-lightweight floating capsule rail + suspended translucent top lens with generous negative space and optical concentric rings; switching to `Pipelines` softens the obsidian depth field into an ambient blue-horizon void.
+  - *Pipelines Hypothesis:* **Dependency-First Topological Flow** — arranges connected dependency chains left-to-right by topological depth (roots -> intermediates -> leaves) with prominent warm-amber critical-path conduits and a calm peripheral tray for unlinked tasks.
+- **Concept B (`v4-concept-b`) — macOS Tahoe Translucent Rail & Selected-Task Dependency Neighborhood:**
+  - *Shell Expression:* Full-height sleek translucent sidebar strip (`68px` edge-floating with soft ambient color bleed) + crisp Pro-App segmented inspector chrome and tactile micro-elevation.
+  - *Pipelines Hypothesis:* **Selected-Task Dependency Neighborhood Focus** — displays the workspace spatial map with an active optical spotlight on the selected task's exact upstream ancestors and downstream dependents (bright luminous conduits + elevated cards) while gracefully dimming unrelated tasks to `32%` opacity so dense 45-task workspaces (`AGY Bridge Refactor Completion`) become effortlessly scannable.
+- **Concept C (`v4-concept-c`) — Swiss Modernist Observatory & Workspace Constellation Drill-Down:**
+  - *Shell Expression:* High-contrast architectural typography (`Sora` oversized display headers, razor-sharp hairlines, disciplined Swiss spatial grid, floating minimal command capsule).
+  - *Pipelines Hypothesis:* **Workspace-Level Spatial Clusters with Task Drill-Down** — offers a bird's-eye spatial cluster ring of open Savant workspaces (sized/badged honestly by real task & edge counts) that zooms smoothly into the selected workspace's clean fiber-optic dependency graph on click.
+
+### 7.3 Identical Blind Evaluation Harness (Fair Comparison)
+All 3 concepts are captured on `thedon` Chromium at `1920×1080` and `1440×900` across identical states (`Orbital` sunlit frame, `Pipelines` live `Veta OS` + dense `AGY Bridge` + zero-edge workspace + offline/503, `Fleet`, `Overview`, `Knowledge`, `System`) and judged blind (screenshots only, no code, no builder rationale) by `architect` (`openai-codex`) on three shared user tasks: **(1) switch cleanly across uniform tabs, (2) trace a real dependency chain, and (3) distinguish live snapshot data from manifest/preview/simulated data at a glance.**
