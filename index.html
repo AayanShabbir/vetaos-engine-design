@@ -321,17 +321,17 @@
                         <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
                         <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
                       </svg>
-                      <span>Dispatch task</span>
+                      <span>Dispatch</span>
                     </button>
                     <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only surface: no authorized write endpoint">
                       <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
                         <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
                       </svg>
-                      <span>Approve gate</span>
+                      <span>Approve</span>
                     </button>
                   </div>
-                  <p class="inspector-truth-note">Read-only surface: no authorized write endpoint.</p>
+                  <p class="inspector-truth-note">Read-only · no write endpoint</p>
                 </footer>
               </div>
             </div>
@@ -572,7 +572,7 @@
                       <span>Reassign</span>
                     </button>
                   </div>
-                  <p class="inspector-truth-note">Read-only surface: no authorized write endpoint.</p>
+                  <p class="inspector-truth-note">Read-only · no write endpoint</p>
                 </footer>
               </div>
             </div>
@@ -592,8 +592,7 @@
                 <p class="v4-tab-masthead-subtitle">Configured harness provenance manifest and 5-state visual orb contract preview.</p>
               </div>
               <div class="v4-tab-masthead-meta">
-                <span class="v4-badge is-blue">Manifest · Static</span>
-                <span class="v4-badge is-neutral">Telemetry unavailable</span>
+                <span class="v4-badge is-neutral">8 harnesses · Telemetry unavailable</span>
               </div>
             </header>
 
@@ -709,17 +708,17 @@
                         <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
                         <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
                       </svg>
-                      <span>Dispatch task</span>
+                      <span>Dispatch</span>
                     </button>
                     <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only surface: no authorized write endpoint">
                       <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
                         <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
                       </svg>
-                      <span>Approve gate</span>
+                      <span>Approve</span>
                     </button>
                   </div>
-                  <p class="inspector-truth-note">Read-only surface: no authorized write endpoint.</p>
+                  <p class="inspector-truth-note">Read-only · no write endpoint</p>
                 </footer>
               </div>
             </div>
@@ -809,7 +808,7 @@
           </div>
 
           <!-- Operational Posture Strip (Zero Synthetic Gauges) -->
-          <div class="v4-bento-card v4-overview-posture-strip">
+          <div class="v4-overview-posture-strip">
             <div class="v4-posture-cell">
               <div class="v4-posture-head">
                 <span class="v4-posture-title">Orbital Observatory</span>
@@ -846,6 +845,8 @@
               </div>
             </header>
             <div id="overview-topology-strip" class="v4-topology-strip"></div>
+            <p class="v4-kpi-sub">Illustrative count summaries, not dependency connections. Marks are capped at 18 tasks and 8 edges.</p>
+            <button id="overview-topology-note" class="obs-btn obs-btn-ghost obs-btn-pill" type="button" hidden></button>
           </section>
         </div>
       </section>

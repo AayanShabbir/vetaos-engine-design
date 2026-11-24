@@ -562,7 +562,22 @@ function renderFleetGrid() {
     precisionText.textContent = h.precision;
     titleWrap.append(name, precisionText);
 
-    head.append(orbRing, titleWrap);
+    const brand = document.createElement('span');
+    brand.className = 'dock-brand-badge v4-fleet-brand';
+    brand.setAttribute('aria-hidden', 'true');
+    if (h.brandSvg) {
+      const icon = document.createElement('img');
+      icon.src = h.brandSvg;
+      icon.alt = '';
+      brand.appendChild(icon);
+    } else if (window.VetaV3Shell) {
+      brand.innerHTML = window.VetaV3Shell.getBrandSvgFallback(h.id);
+    }
+    orbRing.appendChild(brand);
+    const coordinate = document.createElement('span');
+    coordinate.className = 'v4-fleet-coordinate';
+    coordinate.textContent = Number.isFinite(h.lat) ? `${Math.abs(h.lat).toFixed(2)}° ${h.lat < 0 ? 'S' : 'N'}` : 'Local';
+    head.append(orbRing, titleWrap, coordinate);
 
     const role = document.createElement('p');
     role.className = 'v4-fleet-card-role';
@@ -704,6 +719,37 @@ function setupFleetTab() {
    TAB 4: OVERVIEW — TRUTHFUL BENTO & WORKSPACE TOPOLOGY STRIP
    ========================================================================== */
 
+function makeTopologySummary(ws) {
+  // Counts are aggregated: this is a symbolic summary, not actual dependency connectivity.
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 240 64');
+  svg.setAttribute('class', 'v4-mini-topology');
+  svg.setAttribute('aria-hidden', 'true');
+  const tasks = Math.max(0, Number(ws.taskCount) || 0);
+  const edges = Math.max(0, Number(ws.edgeCount) || 0);
+  const add = (tag, attrs) => {
+    const el = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, String(value)));
+    svg.appendChild(el);
+  };
+  if (edges > 0) {
+    const lines = Math.min(edges, 8);
+    for (let i = 0; i < lines; i += 1) {
+      const y = 12 + i * 40 / Math.max(1, lines - 1);
+      add('path', { d: `M 25 ${y} C 85 ${y}, 155 ${64-y}, 215 ${64-y}`, class: 'v4-mini-edge' });
+    }
+  } else {
+    add('ellipse', { cx: 120, cy: 32, rx: 88, ry: 23, class: 'v4-mini-orbit' });
+  }
+  const dots = Math.min(tasks, 18);
+  for (let i = 0; i < dots; i += 1) {
+    const angle = 2 * Math.PI * i / Math.max(dots, 1);
+    add('circle', { cx: 120 + 88 * Math.cos(angle), cy: 32 + 23 * Math.sin(angle), r: 2.5, class: 'v4-mini-node' });
+  }
+  return svg;
+}
+
 function renderOverviewFromSnapshot() {
   const snap = tabsState.pipelineSnapshot;
   const bridgePill = document.getElementById('overview-bridge-pill');
@@ -717,14 +763,14 @@ function renderOverviewFromSnapshot() {
     if (valEl) valEl.textContent = val;
     if (subEl) subEl.textContent = sub;
     if (badgeEl) {
-      badgeEl.className = `v4-badge ${badgeCls}`;
-      badgeEl.textContent = badgeText;
+      badgeEl.className = `v4-badge ${snap.mode === 'demo' && badgeCls === 'is-live' ? 'is-amber' : badgeCls}`;
+      badgeEl.textContent = snap.mode === 'demo' && badgeText === 'Live · Snapshot' ? 'Simulated · Demo' : badgeText;
     }
   };
 
   if (snap.status === 'ready' && snap.summary) {
-    if (bridgePill) bridgePill.className = 'v4-badge is-live';
-    if (bridgeText) bridgeText.textContent = 'Connected to /api/savant/snapshot';
+    if (bridgePill) bridgePill.className = snap.mode === 'demo' ? 'v4-badge is-amber' : 'v4-badge is-live';
+    if (bridgeText) bridgeText.textContent = snap.mode === 'demo' ? 'Simulated demo · not live snapshot' : 'Connected to /api/savant/snapshot';
     if (retryBtn) retryBtn.hidden = true;
 
     setKpi(
@@ -769,6 +815,8 @@ function renderOverviewFromSnapshot() {
   const topBadge = document.getElementById('overview-topology-badge');
   if (!strip) return;
   strip.innerHTML = '';
+  const existingNote = document.getElementById('overview-topology-note');
+  if (existingNote) existingNote.hidden = true;
 
   if (snap.status === 'error') {
     if (topBadge) {
@@ -783,12 +831,18 @@ function renderOverviewFromSnapshot() {
   }
 
   if (topBadge) {
-    topBadge.className = 'v4-badge is-live';
-    topBadge.textContent = 'Live · Snapshot';
+    topBadge.className = snap.mode === 'demo' ? 'v4-badge is-amber' : 'v4-badge is-live';
+    topBadge.textContent = snap.mode === 'demo' ? 'Simulated · Demo' : 'Live · Snapshot';
   }
 
   const openWs = (snap.workspaces || []).filter((w) => w.isOpen);
-  const topWs = openWs.slice(0, 6);
+  const topWs = [...openWs].sort((a, b) => (b.edgeCount || 0) - (a.edgeCount || 0)).slice(0, 6);
+  const note = document.getElementById('overview-topology-note');
+  if (note) {
+    note.hidden = openWs.length <= 6 || snap.status !== 'ready';
+    note.textContent = `Showing top 6 of ${openWs.length} open workspaces by edge count · View all in Pipelines →`;
+    note.onclick = () => selectTab('pipelines');
+  }
   if (topWs.length === 0) {
     const p = document.createElement('p');
     p.className = 'v4-kpi-sub';
@@ -808,13 +862,15 @@ function renderOverviewFromSnapshot() {
 
     const meta = document.createElement('span');
     meta.className = 'v4-topology-node-meta';
-    meta.textContent = `${ws.taskCount || 0} tasks · ${ws.edgeCount || 0} edges`;
+    const taskCount = ws.taskCount || 0;
+    const edgeCount = ws.edgeCount || 0;
+    meta.textContent = `${taskCount} ${taskCount === 1 ? 'task' : 'tasks'} · ${edgeCount} ${edgeCount === 1 ? 'edge' : 'edges'}`;
 
     const badge = document.createElement('span');
     badge.className = ws.edgeCount > 0 ? 'v4-badge is-amber' : 'v4-badge is-neutral';
     badge.textContent = ws.edgeCount > 0 ? 'Dependency DAG' : 'Status Constellation';
 
-    btn.append(title, meta, badge);
+    btn.append(title, meta, makeTopologySummary(ws), badge);
     btn.addEventListener('click', () => {
       selectTab('pipelines');
       if (window.__vetaPipelines && typeof window.__vetaPipelines.selectWorkspace === 'function') {

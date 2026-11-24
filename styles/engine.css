@@ -830,10 +830,10 @@ select:focus-visible,
 
 /* Tier 2 Calm Content Wells Inside Tier 1 Inspector (Zero Nested Blur) */
 .inspector-well {
-  background-color: var(--surface-recessed-bg);
-  border: 1px solid var(--surface-recessed-border);
-  border-radius: var(--radius-panel);
-  padding: var(--space-2);
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: var(--space-1);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -3017,6 +3017,63 @@ select:focus-visible,
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--text-muted);
+}
+
+/* Phase 3: shared sheet hierarchy and compact spatial instruments. */
+.v4-rail-tab { width: 100%; padding: 10px 8px; }
+.v4-rail-tab::before { left: -8px; }
+.v4-scroll-panel { padding-right: var(--space-3); }
+.v4-content-shell, .v4-overview-container, .v4-knowledge-shell, .v4-system-layout { max-width: none; }
+.v4-fleet-main { max-width: 1380px; }
+.harness-dock { border-top-color: var(--glass-rim-top); box-shadow: var(--glass-shadow-liquid); }
+.harness-row-btn { padding: 7px 11px; gap: 8px; }
+.v4-inspector { gap: var(--space-1); }
+.v4-inspector .panel-body, .v4-inspector-scroll, .v4-inspector-sections { gap: var(--space-1); }
+.v4-inspector .inspector-well, .v4-system-card > .inspector-well {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding: 14px 0;
+  box-shadow: none;
+}
+.v4-inspector-scroll > .inspector-well:first-of-type,
+.v4-inspector-sections > .inspector-well:first-of-type { border-top: 0; padding-top: var(--space-1); }
+.v4-inspector .inspector-footer { border: 0; padding: 0; gap: var(--space-hairline); }
+.inspector-action-row { flex-wrap: nowrap; }
+.inspector-action-row .obs-btn { min-width: 0; min-height: 32px; height: 32px; padding: 0 var(--space-1); border-radius: var(--radius-pill); }
+.v4-inspector-bottom { gap: var(--space-1); }
+.v4-overview-hero { justify-content: flex-start; }
+.v4-overview-launch-row { margin-top: auto; }
+.v4-overview-launch-row .is-primary { box-shadow: var(--border-specular-top); }
+.v4-posture-cell { background: var(--surface-content-regular); border-color: var(--border-hairline); box-shadow: var(--border-specular-top), var(--shadow-elevation); }
+.v4-topology-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v4-topology-node-btn .v4-badge { margin-top: auto; }
+.v4-mini-topology { display: block; width: 100%; height: 64px; }
+.v4-mini-edge { fill: none; stroke: var(--apple-amber-border); stroke-width: 1.5; }
+.v4-mini-edge:nth-child(even) { stroke: var(--apple-blue-border); }
+.v4-mini-orbit { fill: none; stroke: var(--apple-blue-border); }
+.v4-mini-node { fill: var(--apple-blue-label); }
+#overview-topology-note { align-self: flex-start; white-space: normal; text-align: left; }
+.v4-fleet-card { position: relative; }
+.v4-fleet-card-head { position: relative; padding-top: var(--space-3); }
+.v4-fleet-orb-ring { width: 64px; height: 64px; box-shadow: 0 0 0 8px var(--apple-blue-soft), var(--orb-badge-shadow); }
+.v4-fleet-orb-ring > img { width: 56px; height: 56px; }
+.v4-fleet-orb-ring .v4-fleet-brand { right: -4px; bottom: -4px; }
+.v4-fleet-orb-ring .v4-fleet-brand img { width: 11px; height: 11px; filter: brightness(0) invert(1); }
+.v4-fleet-coordinate { position: absolute; top: 0; right: 0; font: 12px var(--font-mono); color: var(--text-secondary); }
+.v4-fleet-card-meta { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; margin-top: auto; }
+@media (max-height: 940px) {
+  .harness-dock { max-height: calc(100dvh - var(--safe-top) - var(--space-2)); }
+  .harness-list { gap: 0; }
+  .harness-row-content { gap: 0; }
+  .v4-inspector .inspector-well { padding-top: var(--space-1); padding-bottom: var(--space-1); }
+  .v4-inspector .inspector-footer { padding: 0; }
+  .harness-inspector .inspector-dl { gap: var(--space-hairline); }
+  .harness-inspector .inspector-dl-row { gap: 0; }
+}
+@media (max-width: 900px) {
+  .v4-topology-strip { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ==========================================================================

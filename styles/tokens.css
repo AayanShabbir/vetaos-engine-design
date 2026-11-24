@@ -201,14 +201,14 @@
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* --- 10. Shell Dimensions & Safe-Area Geometry --- */
-  --rail-width: 80px;
+  --rail-width: 96px;
   --topbar-height: 48px;
   --inspector-width: 360px;
   --roster-width: 296px;
   --shell-edge-right: 20px;
   --safe-top: 80px;
   --safe-bottom: 80px;
-  --safe-left: 112px;
+  --safe-left: 128px;
   --safe-right-inspector: 396px;
   --hit-target-min: 40px;
   --rail-hit-target: 64px;
