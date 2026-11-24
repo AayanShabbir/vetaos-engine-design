@@ -1,7 +1,8 @@
 /**
- * VetaOS Engine V3 · Obsidian Observatory Shell Controller (Phase 1)
- * Manages accessibility modes, collapsible smoked-glass panels, truthful
- * harness provenance selection, and orbital/pipeline shell state hooks.
+ * VetaOS V4 · Concept A Shell & Provenance Controller
+ * Manages accessibility modes (Reduced Motion, High Contrast, Reduce Transparency),
+ * progressive Liquid Glass Chromium refraction gating, collapsible Orbital panels,
+ * and truthful local harness provenance manifest.
  */
 
 const HARNESS_PROVENANCE = [
@@ -23,6 +24,7 @@ const HARNESS_PROVENANCE = [
     tasksDetail: 'Not linked in Savant /api/tasks',
     orb: './assets/sprites/orbs/dark-shaping-64.png',
     brandSvg: './assets/sprites/brands/anthropic.svg',
+    modelAsset: './assets/models/claude.glb',
     mapped: true
   },
   {
@@ -43,6 +45,7 @@ const HARNESS_PROVENANCE = [
     tasksDetail: 'Not linked in Savant /api/tasks',
     orb: './assets/sprites/orbs/dark-solving-64.png',
     brandSvg: null,
+    modelAsset: './assets/models/codex.glb',
     mapped: true
   },
   {
@@ -63,6 +66,7 @@ const HARNESS_PROVENANCE = [
     tasksDetail: 'Not linked in Savant /api/tasks',
     orb: './assets/sprites/orbs/dark-weaving-64.png',
     brandSvg: './assets/sprites/brands/googlegemini.svg',
+    modelAsset: './assets/models/gemini.glb',
     mapped: true
   },
   {
@@ -83,6 +87,7 @@ const HARNESS_PROVENANCE = [
     tasksDetail: 'Not linked in Savant /api/tasks',
     orb: './assets/sprites/orbs/dark-working-64.png',
     brandSvg: './assets/sprites/brands/x.svg',
+    modelAsset: './assets/models/xai.glb',
     mapped: true
   },
   {
@@ -103,6 +108,7 @@ const HARNESS_PROVENANCE = [
     tasksDetail: 'Not linked in Savant /api/tasks',
     orb: './assets/sprites/orbs/dark-searching-64.png',
     brandSvg: './assets/sprites/brands/perplexity.svg',
+    modelAsset: './assets/models/perplexity.glb',
     mapped: true
   },
   {
@@ -123,6 +129,7 @@ const HARNESS_PROVENANCE = [
     tasksDetail: 'Not linked in Savant /api/tasks',
     orb: './assets/sprites/orbs/dark-composing-64.png',
     brandSvg: null,
+    modelAsset: './assets/models/deepseek.glb',
     mapped: true
   },
   {
@@ -143,6 +150,7 @@ const HARNESS_PROVENANCE = [
     tasksDetail: 'Not linked in Savant /api/tasks',
     orb: './assets/sprites/orbs/dark-connecting-64.png',
     brandSvg: null,
+    modelAsset: './assets/models/opencode.glb',
     mapped: false
   },
   {
@@ -163,6 +171,7 @@ const HARNESS_PROVENANCE = [
     tasksDetail: 'Not linked in Savant /api/tasks',
     orb: './assets/sprites/orbs/dark-breathing-64.png',
     brandSvg: null,
+    modelAsset: './assets/models/grokbot.glb',
     mapped: false
   }
 ];
@@ -212,14 +221,17 @@ const FALLBACK_BRAND_SVG = `
 
 const STORAGE_MOTION_KEY = 'vetaos.v3.reducedMotion';
 const STORAGE_CONTRAST_KEY = 'vetaos.v3.highContrast';
+const STORAGE_TRANSPARENCY_KEY = 'vetaos.v4.reduceTransparency';
 
 const state = {
   selectedHarnessId: 'claude',
   filterText: '',
   viewpoint: 'americas',
-  pipelineMode: 'live',
-  workspaceFilter: 'open',
-  unmappedCycleIndex: 0
+  unmappedCycleIndex: 0,
+  reducedMotion: false,
+  highContrast: false,
+  reduceTransparency: false,
+  glassTier: 'Tier 1 · CSS Frosted + Specular'
 };
 
 function readBoolPref(key) {
@@ -234,63 +246,137 @@ function writeBoolPref(key, value) {
   try {
     window.localStorage.setItem(key, String(value));
   } catch {
-    // Ignore storage restriction errors in sandboxed contexts
+    // Ignore storage restriction errors
   }
 }
 
+function isChromiumDesktop() {
+  const uad = navigator.userAgentData;
+  if (uad && Array.isArray(uad.brands)) {
+    const isChrom = uad.brands.some((b) => /chrom(e|ium)|edge/i.test(b.brand));
+    return isChrom && !uad.mobile;
+  }
+  const ua = navigator.userAgent || '';
+  return /Chrome\//.test(ua) && !/Mobile|Android|EdgA|CriOS/.test(ua);
+}
+
+function syncLiquidGlassTier() {
+  const disabledByA11y = state.highContrast || state.reduceTransparency || state.reducedMotion;
+  const useRefract = !disabledByA11y && isChromiumDesktop();
+
+  document.querySelectorAll('.v4-liquid-glass').forEach((el) => {
+    el.classList.toggle('is-refracting', useRefract);
+  });
+
+  if (state.highContrast || state.reduceTransparency) {
+    state.glassTier = 'Tier 0 · Solid Accessible';
+  } else if (useRefract) {
+    state.glassTier = 'Tier 2 · Chromium SVG Refraction';
+  } else {
+    state.glassTier = 'Tier 1 · CSS Frosted + Specular';
+  }
+
+  window.dispatchEvent(
+    new CustomEvent('veta:glass-tier-change', {
+      detail: { tier: state.glassTier, refracting: useRefract }
+    })
+  );
+}
+
 function applyMotionState(reduced) {
+  state.reducedMotion = Boolean(reduced);
   const root = document.documentElement;
   const btn = document.getElementById('btn-reduced-motion');
-  if (reduced) {
+  const sysBtn = document.getElementById('sys-switch-motion');
+
+  if (state.reducedMotion) {
     root.setAttribute('data-motion', 'reduced');
   } else {
     root.removeAttribute('data-motion');
   }
-  if (btn) {
-    btn.setAttribute('aria-pressed', String(reduced));
-  }
-  window.dispatchEvent(new CustomEvent('veta:motion-change', { detail: { reduced } }));
+  if (btn) btn.setAttribute('aria-pressed', String(state.reducedMotion));
+  if (sysBtn) sysBtn.setAttribute('aria-checked', String(state.reducedMotion));
+
+  syncLiquidGlassTier();
+  window.dispatchEvent(new CustomEvent('veta:motion-change', { detail: { reduced: state.reducedMotion } }));
 }
 
 function applyContrastState(highContrast) {
+  state.highContrast = Boolean(highContrast);
   const root = document.documentElement;
   const btn = document.getElementById('btn-high-contrast');
-  if (highContrast) {
+  const sysBtn = document.getElementById('sys-switch-contrast');
+
+  if (state.highContrast) {
     root.setAttribute('data-contrast', 'more');
   } else {
     root.removeAttribute('data-contrast');
   }
-  if (btn) {
-    btn.setAttribute('aria-pressed', String(highContrast));
+  if (btn) btn.setAttribute('aria-pressed', String(state.highContrast));
+  if (sysBtn) sysBtn.setAttribute('aria-checked', String(state.highContrast));
+
+  syncLiquidGlassTier();
+  window.dispatchEvent(new CustomEvent('veta:contrast-change', { detail: { highContrast: state.highContrast } }));
+}
+
+function applyTransparencyState(reduceTransparency) {
+  state.reduceTransparency = Boolean(reduceTransparency);
+  const root = document.documentElement;
+  const sysBtn = document.getElementById('sys-switch-transparency');
+
+  if (state.reduceTransparency) {
+    root.setAttribute('data-transparency', 'reduced');
+  } else {
+    root.removeAttribute('data-transparency');
   }
-  window.dispatchEvent(new CustomEvent('veta:contrast-change', { detail: { highContrast } }));
+  if (sysBtn) sysBtn.setAttribute('aria-checked', String(state.reduceTransparency));
+
+  syncLiquidGlassTier();
+  window.dispatchEvent(
+    new CustomEvent('veta:transparency-change', { detail: { reduceTransparency: state.reduceTransparency } })
+  );
 }
 
 function setupA11yControls() {
   const osReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let motionReduced = readBoolPref(STORAGE_MOTION_KEY) || osReduced;
-  let highContrast = readBoolPref(STORAGE_CONTRAST_KEY);
+  const motionReduced = readBoolPref(STORAGE_MOTION_KEY) || osReduced;
+  const highContrast = readBoolPref(STORAGE_CONTRAST_KEY);
+  const reduceTransparency = readBoolPref(STORAGE_TRANSPARENCY_KEY);
 
   applyMotionState(motionReduced);
   applyContrastState(highContrast);
+  applyTransparencyState(reduceTransparency);
+
+  const toggleMotion = () => {
+    const next = !state.reducedMotion;
+    writeBoolPref(STORAGE_MOTION_KEY, next);
+    applyMotionState(next);
+  };
+
+  const toggleContrast = () => {
+    const next = !state.highContrast;
+    writeBoolPref(STORAGE_CONTRAST_KEY, next);
+    applyContrastState(next);
+  };
+
+  const toggleTransparency = () => {
+    const next = !state.reduceTransparency;
+    writeBoolPref(STORAGE_TRANSPARENCY_KEY, next);
+    applyTransparencyState(next);
+  };
 
   const btnMotion = document.getElementById('btn-reduced-motion');
-  if (btnMotion) {
-    btnMotion.addEventListener('click', () => {
-      motionReduced = document.documentElement.getAttribute('data-motion') !== 'reduced';
-      writeBoolPref(STORAGE_MOTION_KEY, motionReduced);
-      applyMotionState(motionReduced);
-    });
-  }
+  if (btnMotion) btnMotion.addEventListener('click', toggleMotion);
+  const sysMotion = document.getElementById('sys-switch-motion');
+  if (sysMotion) sysMotion.addEventListener('click', toggleMotion);
 
   const btnContrast = document.getElementById('btn-high-contrast');
-  if (btnContrast) {
-    btnContrast.addEventListener('click', () => {
-      highContrast = document.documentElement.getAttribute('data-contrast') !== 'more';
-      writeBoolPref(STORAGE_CONTRAST_KEY, highContrast);
-      applyContrastState(highContrast);
-    });
-  }
+  if (btnContrast) btnContrast.addEventListener('click', toggleContrast);
+  const sysContrast = document.getElementById('sys-switch-contrast');
+  if (sysContrast) sysContrast.addEventListener('click', toggleContrast);
+
+  const sysTransparency = document.getElementById('sys-switch-transparency');
+  if (sysTransparency) sysTransparency.addEventListener('click', toggleTransparency);
 }
 
 function setupCollapsiblePanel(panelId, buttonId, showLabel, hideLabel) {
@@ -540,7 +626,6 @@ function selectHarness(harnessId) {
 
   renderInspector(harness);
 
-  // Ensure inspector expands when user picks a harness
   const inspector = document.getElementById('harness-inspector');
   const toggleBtn = document.getElementById('btn-toggle-inspector');
   if (inspector && inspector.getAttribute('data-collapsed') === 'true') {
@@ -585,19 +670,6 @@ function setupDockSearch() {
   if (clearBtn) {
     clearBtn.addEventListener('click', () => clearSearchFilter(true));
   }
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      const tag = document.activeElement ? document.activeElement.tagName : '';
-      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
-        e.preventDefault();
-        if (input) {
-          input.focus();
-          input.select();
-        }
-      }
-    }
-  });
 }
 
 function syncViewpointButtons(viewpoint) {
@@ -648,127 +720,15 @@ function setupOrbitalControls() {
       selectHarness(target.id);
     });
   }
-}
 
-function setupTopNavHighlight() {
-  const navLinks = Array.from(document.querySelectorAll('.topbar-nav-link'));
-  const pipelinesSection = document.getElementById('section-pipelines');
-  const scrollCta = document.getElementById('btn-scroll-pipelines');
-  let lockedHref = null;
-  let lockUntil = 0;
-
-  const applyActiveHref = (href) => {
-    navLinks.forEach((other) => {
-      const active = other.getAttribute('href') === href;
-      other.classList.toggle('is-active', active);
-      if (active) {
-        other.setAttribute('aria-current', 'page');
-      } else {
-        other.removeAttribute('aria-current');
+  const toFleetBtn = document.getElementById('btn-orbital-to-fleet');
+  if (toFleetBtn) {
+    toFleetBtn.addEventListener('click', () => {
+      if (window.__vetaTabs && typeof window.__vetaTabs.selectTab === 'function') {
+        window.__vetaTabs.selectTab('fleet');
       }
-    });
-  };
-
-  const computeActiveHref = () => {
-    if (!pipelinesSection) return '#hero-orbital';
-    const rect = pipelinesSection.getBoundingClientRect();
-    const vh = window.innerHeight || document.documentElement.clientHeight || 900;
-    const inPipelines = rect.top <= vh * 0.45 && rect.bottom > 120;
-    return inPipelines ? '#section-pipelines' : '#hero-orbital';
-  };
-
-  let rafPending = false;
-  const syncScrollSpy = () => {
-    rafPending = false;
-    const detected = computeActiveHref();
-    if (lockedHref && performance.now() < lockUntil) {
-      if (detected === lockedHref) {
-        lockedHref = null;
-      } else {
-        return;
-      }
-    }
-    lockedHref = null;
-    applyActiveHref(detected);
-  };
-
-  const scheduleSync = () => {
-    if (rafPending) return;
-    rafPending = true;
-    requestAnimationFrame(syncScrollSpy);
-  };
-
-  navLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      const href = link.getAttribute('href');
-      lockedHref = href;
-      lockUntil = performance.now() + 800;
-      applyActiveHref(href);
-    });
-  });
-
-  if (scrollCta) {
-    scrollCta.addEventListener('click', () => {
-      lockedHref = '#section-pipelines';
-      lockUntil = performance.now() + 800;
-      applyActiveHref('#section-pipelines');
     });
   }
-
-  if (pipelinesSection && typeof IntersectionObserver === 'function') {
-    const observer = new IntersectionObserver(
-      () => scheduleSync(),
-      { threshold: [0, 0.1, 0.25, 0.45, 0.7] }
-    );
-    observer.observe(pipelinesSection);
-  }
-
-  window.addEventListener('scroll', scheduleSync, { passive: true });
-  window.addEventListener('resize', scheduleSync, { passive: true });
-  window.addEventListener('hashchange', scheduleSync);
-  syncScrollSpy();
-}
-
-function setupPipelineShellControls() {
-  const modeBtns = Array.from(document.querySelectorAll('[data-pipeline-mode]'));
-  const statusPill = document.getElementById('pipeline-status-indicator');
-
-  modeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.getAttribute('data-pipeline-mode');
-      state.pipelineMode = mode;
-      modeBtns.forEach((other) => {
-        const active = other === btn;
-        other.classList.toggle('is-active', active);
-        other.setAttribute('aria-selected', String(active));
-      });
-      if (statusPill) {
-        statusPill.setAttribute('data-source', mode === 'demo' ? 'demo' : 'readonly');
-        const label = statusPill.querySelector('span:last-child');
-        if (label) {
-          label.textContent =
-            mode === 'demo'
-              ? 'SIMULATED DEMO · ILLUSTRATIVE ONLY'
-              : 'SAVANT SNAPSHOT · METADATA ONLY';
-        }
-      }
-      window.dispatchEvent(new CustomEvent('veta:pipeline-mode-change', { detail: { mode } }));
-    });
-  });
-
-  const filterBtns = Array.from(document.querySelectorAll('[data-workspace-filter]'));
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-workspace-filter');
-      state.workspaceFilter = filter;
-      filterBtns.forEach((other) => {
-        const active = other === btn;
-        other.classList.toggle('is-active', active);
-        other.setAttribute('aria-pressed', String(active));
-      });
-      window.dispatchEvent(new CustomEvent('veta:workspace-filter-change', { detail: { filter } }));
-    });
-  });
 }
 
 function init() {
@@ -777,8 +737,6 @@ function init() {
   setupCollapsiblePanel('harness-inspector', 'btn-toggle-inspector', 'Show', 'Hide');
   setupDockSearch();
   setupOrbitalControls();
-  setupTopNavHighlight();
-  setupPipelineShellControls();
 
   const scrollArea = document.getElementById('dock-scroll-area');
   if (scrollArea) {
@@ -792,11 +750,20 @@ function init() {
 
   window.VetaV3Shell = {
     getHarnesses: () => HARNESS_PROVENANCE.map((h) => ({ ...h })),
+    getBrandSvgFallback: (id) => MONOGRAM_SVGS[id] || FALLBACK_BRAND_SVG,
     selectHarness,
     syncViewpoint: syncViewpointButtons,
     setReducedMotion: (reduced) => {
       writeBoolPref(STORAGE_MOTION_KEY, Boolean(reduced));
       applyMotionState(Boolean(reduced));
+    },
+    setHighContrast: (hc) => {
+      writeBoolPref(STORAGE_CONTRAST_KEY, Boolean(hc));
+      applyContrastState(Boolean(hc));
+    },
+    setReduceTransparency: (rt) => {
+      writeBoolPref(STORAGE_TRANSPARENCY_KEY, Boolean(rt));
+      applyTransparencyState(Boolean(rt));
     },
     getState: () => ({ ...state })
   };

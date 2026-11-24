@@ -1,88 +1,156 @@
 /* ==========================================================================
-   VetaOS Engine V3 · Obsidian Observatory Design Tokens
-   Canonical source: DIRECTION-BOARD.md + PROVENANCE.md
-   Strict 8pt spatial scale (4px hairline-only) · Zero neon cyan / zero glow
+   VetaOS V4 · Concept A (VisionOS Spatial Float & Dependency-First Topology)
+   Apple HD Liquid Glass & Calm Content Surface Tokens
+   Strict 8pt spatial scale (4px hairline-only) · Zero magenta/purple chrome
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
-  /* --- 1. Obsidian Observatory Canvas & Atmospheric Depth --- */
-  --bg-void: #07090e;
-  --bg-depth: #0d121c;
-  --bg-radial-horizon: radial-gradient(circle at 50% 48%, #0d121c 0%, #090c14 48%, #07090e 100%);
-  --bg-scrim: rgba(7, 9, 14, 0.88);
+  /* --- 1. Obsidian Void & Subtle Atmospheric Blue-Slate Depth --- */
+  --bg-void: #05070c;
+  --bg-depth: #0a1422;
+  --bg-slate-deep: #0d1d30;
+  --bg-aurora-field:
+    radial-gradient(110% 68% at 50% -8%, rgba(12, 74, 96, 0.42) 0%, transparent 58%),
+    radial-gradient(58% 48% at 84% 18%, rgba(0, 145, 255, 0.10) 0%, transparent 64%),
+    radial-gradient(circle at 50% 48%, #0a1b2e 0%, #05070c 74%);
+  --bg-aurora-pipelines:
+    radial-gradient(100% 72% at 50% 0%, rgba(10, 62, 92, 0.34) 0%, transparent 62%),
+    radial-gradient(64% 52% at 24% 82%, rgba(0, 145, 255, 0.08) 0%, transparent 66%),
+    radial-gradient(circle at 50% 50%, #081526 0%, #05070c 78%);
+  --bg-pipeline-grid: radial-gradient(circle, rgba(218, 228, 242, 0.14) 1px, transparent 1px);
+  --bg-scrim: rgba(5, 7, 12, 0.88);
+  --bg-backdrop-modal: rgba(3, 5, 10, 0.72);
   --bg-transparent: transparent;
   --color-black: #000000;
 
-  /* --- 2. Smoked Atmospheric Glass & Flat Hierarchy Surfaces --- */
-  --surface-glass: rgba(12, 16, 24, 0.74);
-  --surface-glass-hover: rgba(20, 26, 38, 0.84);
-  --surface-glass-active: rgba(24, 30, 44, 0.90);
-  --surface-recessed: rgba(10, 13, 20, 0.86);
-  --surface-capsule: rgba(12, 16, 24, 0.80);
-  --surface-control: rgba(18, 24, 34, 0.84);
-  --surface-control-hover: rgba(26, 34, 48, 0.92);
-  --surface-disabled: rgba(16, 21, 31, 0.76);
-  --surface-marker: rgba(10, 14, 22, 0.86);
-  --surface-marker-active: rgba(26, 22, 14, 0.94);
-  --surface-badge: rgba(10, 14, 22, 0.96);
-  --dock-fade-gradient: linear-gradient(to bottom, rgba(12, 16, 24, 0), rgba(12, 16, 24, 0.94));
+  /* --- 2. Apple HIG Dark System Accents & Strict Semantic Roles --- */
+  --apple-blue: #0091ff;
+  --apple-blue-soft: rgba(0, 145, 255, 0.16);
+  --apple-blue-border: rgba(0, 145, 255, 0.54);
+  --apple-blue-glow: rgba(0, 145, 255, 0.28);
 
-  /* --- 3. Hairlines & Specular Edges (Warm Silver) --- */
-  --border-hairline: rgba(218, 226, 238, 0.16);
-  --border-hairline-subtle: rgba(218, 226, 238, 0.10);
-  --border-hairline-strong: rgba(218, 226, 238, 0.26);
-  --border-badge: rgba(218, 226, 238, 0.30);
-  --border-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.11);
-  --border-amber-tint: rgba(230, 184, 106, 0.56);
-  --border-ice-tint: rgba(158, 197, 232, 0.42);
+  --apple-amber: #ff9220;
+  --apple-amber-soft: rgba(255, 146, 32, 0.16);
+  --apple-amber-border: rgba(255, 146, 32, 0.58);
+  --apple-amber-glow: rgba(255, 146, 32, 0.28);
 
-  /* --- 4. Typography Luminance (WCAG AA/AAA on #07090E & Glass) --- */
-  --text-primary: #eef2f7;
-  --text-secondary: #bcc7d6;
-  --text-muted: #a8b5c7;
-  --text-inverse: #07090e;
+  --apple-green: #30d158;
+  --apple-green-soft: rgba(48, 209, 88, 0.16);
+  --apple-green-border: rgba(48, 209, 88, 0.50);
 
-  /* --- 5. Focal & Semantic Accents (Zero Neon Cyan / Zero Purple) --- */
-  --accent-amber: #e6b86a;
-  --accent-amber-soft: rgba(230, 184, 106, 0.14);
-  --accent-ice: #9ec5e8;
-  --accent-ice-soft: rgba(158, 197, 232, 0.14);
+  --apple-red: #ff4245;
+  --apple-red-soft: rgba(255, 66, 69, 0.16);
+  --apple-red-border: rgba(255, 66, 69, 0.56);
 
-  --status-live: #4fd196;
-  --status-live-soft: rgba(79, 209, 150, 0.14);
-  --status-amber: #eab354;
-  --status-amber-soft: rgba(234, 179, 84, 0.14);
-  --status-error: #ef6f6c;
-  --status-error-soft: rgba(239, 111, 108, 0.14);
-  --status-neutral: #8f9bad;
-  --status-neutral-soft: rgba(143, 155, 173, 0.14);
+  --status-neutral: #9aa7b8;
+  --status-neutral-soft: rgba(154, 167, 184, 0.14);
+  --status-neutral-border: rgba(154, 167, 184, 0.34);
 
-  /* --- 6. Neutral Elevation Shadows Only (Zero Colored Glows) --- */
+  /* --- Compatibility Aliases for Earth & Shared Controls --- */
+  --bg-radial-horizon: var(--bg-aurora-field);
+  --accent-amber: var(--apple-amber);
+  --accent-amber-soft: var(--apple-amber-soft);
+  --accent-ice: var(--apple-blue);
+  --accent-ice-soft: var(--apple-blue-soft);
+  --status-live: var(--apple-green);
+  --status-live-soft: var(--apple-green-soft);
+  --status-amber: var(--apple-amber);
+  --status-amber-soft: var(--apple-amber-soft);
+  --status-error: var(--apple-red);
+  --status-error-soft: var(--apple-red-soft);
+  --border-amber-tint: var(--apple-amber-border);
+  --border-ice-tint: var(--apple-blue-border);
+
+  /* --- 3. Tier 1: Floating Liquid Glass Tokens (Navigation & Floating Chrome Only) --- */
+  --glass-liquid-bg: rgba(11, 15, 24, 0.72);
+  --glass-liquid-clear: rgba(10, 14, 22, 0.72);
+  --glass-liquid-hover: rgba(18, 25, 38, 0.82);
+  --glass-liquid-active: rgba(0, 145, 255, 0.24);
+  --glass-solid-fallback: #0b0f17;
+  --conduit-core: rgba(255, 255, 255, 0.58);
+
+  --glass-specular: rgba(255, 255, 255, 0.54);
+  --glass-specular-flank: rgba(255, 255, 255, 0.16);
+  --glass-specular-bottom: rgba(255, 255, 255, 0.22);
+  --glass-rim-top: rgba(255, 255, 255, 0.42);
+  --glass-rim-side: rgba(255, 255, 255, 0.14);
+  --glass-rim-bottom: rgba(255, 255, 255, 0.20);
+  --glass-rim-active: rgba(0, 145, 255, 0.62);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(255, 255, 255, 0.04) 28%,
+    transparent 56%
+  );
+  --glass-filter-liquid: blur(16px) saturate(165%) brightness(1.06);
+  --glass-filter-clear: blur(12px) saturate(150%);
+  --glass-filter-refract: url(#v4-lg-refract);
+  --glass-shadow-liquid:
+    0 20px 48px rgba(0, 0, 0, 0.54),
+    inset 0 1px 1px var(--glass-specular),
+    inset 0 -1px 1px var(--glass-specular-bottom),
+    inset 1px 0 1px var(--glass-specular-flank),
+    inset -1px 0 1px var(--glass-specular-flank);
+  --shadow-capsule:
+    0 14px 36px rgba(0, 0, 0, 0.50),
+    inset 0 1px 1px var(--glass-specular),
+    inset 0 -1px 1px var(--glass-specular-bottom);
   --shadow-elevation: 0 18px 48px rgba(0, 0, 0, 0.55);
-  --shadow-capsule: 0 12px 32px rgba(0, 0, 0, 0.48);
-  --shadow-none: none;
 
-  /* --- 7. Blur & Glass Filters --- */
-  --blur-glass: blur(22px) saturate(140%);
-  --blur-capsule: blur(24px) saturate(140%);
+  /* --- 4. Tier 2: Calm Content Surfaces & Recessed Wells (Zero Nested Blur) --- */
+  --surface-content-thick: rgba(11, 15, 24, 0.90);
+  --surface-content-regular: rgba(13, 18, 28, 0.78);
+  --surface-content-hover: rgba(20, 27, 40, 0.88);
+  --surface-recessed-bg: rgba(7, 10, 16, 0.86);
+  --surface-recessed-hover: rgba(16, 22, 34, 0.92);
+  --surface-recessed-border: rgba(255, 255, 255, 0.14);
+  --surface-scrim-dark: rgba(5, 7, 12, 0.84);
+  --surface-node-bg: rgba(13, 19, 30, 0.94);
+  --surface-node-hover: rgba(20, 29, 44, 0.96);
+  --surface-node-selected: rgba(10, 25, 42, 0.98);
+  --surface-node-rim: rgba(255, 255, 255, 0.22);
+  --surface-node-rim-top: rgba(255, 255, 255, 0.34);
+  --surface-node-rim-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --surface-disabled-bg: rgba(14, 19, 29, 0.76);
+  --surface-marker: rgba(10, 14, 22, 0.86);
+  --surface-marker-active: rgba(12, 26, 44, 0.96);
+  --surface-badge: rgba(10, 14, 22, 0.96);
+  --surface-control: rgba(18, 24, 34, 0.86);
+  --surface-control-hover: rgba(26, 34, 48, 0.94);
+  --surface-recessed: var(--surface-recessed-bg);
+  --surface-glass: var(--glass-liquid-bg);
+  --surface-glass-hover: var(--glass-liquid-hover);
+  --dock-fade-gradient: linear-gradient(to bottom, rgba(11, 15, 24, 0), rgba(11, 15, 24, 0.94));
+  --halo-ambient-ring: rgba(0, 145, 255, 0.10);
+  --halo-ambient-ring-inner: rgba(255, 255, 255, 0.06);
 
-  /* --- 8. Self-Hosted SIL OFL 1.1 Typography --- */
-  --font-display: 'Sora', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+  /* --- 5. Text Luminance & Outline Contrast Floors (WCAG AA >= 4.5:1 / UI >= 3:1) --- */
+  --text-primary: #eef2f7;
+  --text-secondary: rgba(255, 255, 255, 0.78);
+  --text-muted: #a6b4c6;
+  --text-inverse: #05070c;
+  --border-outline-inactive: rgba(255, 255, 255, 0.32);
+  --border-hairline: rgba(255, 255, 255, 0.16);
+  --border-hairline-subtle: rgba(255, 255, 255, 0.10);
+  --border-hairline-strong: rgba(255, 255, 255, 0.34);
+  --border-badge: rgba(255, 255, 255, 0.28);
+  --border-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --scroll-edge-mask: linear-gradient(to bottom, transparent 0%, #05070c 16px, #05070c calc(100% - 16px), transparent 100%);
+  --scrollbar-thumb: rgba(218, 226, 238, 0.20);
+  --scrollbar-thumb-hover: rgba(218, 226, 238, 0.34);
 
-  /* Strict >= 12px functional legibility floor */
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 14px;
-  --text-md: 16px;
-  --text-lg: 20px;
-  --text-xl: 24px;
-  --text-2xl: clamp(24px, 2vw, 32px);
+  /* --- 6. Concentric Corner Geometry (R_inner = max(0, R_outer - P_inset)) --- */
+  --radius-capsule: 28px;
+  --radius-rail-item: 20px;
+  --radius-island: 24px;
+  --radius-panel: 16px;
+  --radius-row: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
 
-  /* --- 9. Strict 8pt Spacing Scale (4px Hairline-Only) --- */
+  /* --- 7. Strict 8pt Spatial Scale (4px Hairline-Only) --- */
   --space-hairline: 4px;
   --space-1: 8px;
   --space-2: 16px;
@@ -92,110 +160,115 @@
   --space-6: 48px;
   --space-8: 64px;
   --space-10: 80px;
+  --space-12: 96px;
+  --space-16: 128px;
 
-  /* --- 10. Radii & Layout Dimensions --- */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
+  /* --- 8. Self-Hosted SIL OFL 1.1 Typography (>= 12px Functional Floor) --- */
+  --font-display: 'Sora', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
 
-  --topbar-height: 56px;
-  --dock-width: 332px;
-  --inspector-width: 344px;
-  --panel-top-offset: 88px;
-  --panel-max-height: calc(100vh - 112px);
-  --stage-max-width: 1872px;
-  --pipeline-sidebar-width: 300px;
-  --pipeline-inspector-width: 336px;
-  --hero-min-height: 720px;
-  --hit-target-min: 40px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: clamp(24px, 2vw, 32px);
 
-  /* --- 11. Critical Damping Motion (<350ms settle) --- */
+  /* --- 9. Critical Damping Motion (< 350ms settle; transform & opacity only) --- */
   --motion-fast: 140ms;
   --motion-settle: 280ms;
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* --- 12. Focus & Selection --- */
-  --focus-ring-color: var(--accent-amber);
+  /* --- 10. Shell Dimensions & Safe-Area Geometry --- */
+  --rail-width: 68px;
+  --topbar-height: 48px;
+  --inspector-width: 360px;
+  --roster-width: 272px;
+  --safe-top: 80px;
+  --safe-bottom: 80px;
+  --safe-left: 100px;
+  --safe-right-inspector: 392px;
+  --hit-target-min: 40px;
+  --rail-hit-target: 48px;
+  --focus-ring-color: var(--apple-blue);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
-  --scrollbar-thumb: rgba(218, 226, 238, 0.18);
-  --scrollbar-thumb-hover: rgba(218, 226, 238, 0.32);
 
-  /* --- 13. Project Pipelines Archify Deck Tokens --- */
-  --pipeline-canvas-bg: #080b12;
-  --pipeline-grid-dot: rgba(218, 226, 238, 0.14);
-  --pipeline-stage-divider: rgba(218, 226, 238, 0.10);
-  --pipeline-stage-header-bg: rgba(12, 16, 24, 0.90);
-  --pipeline-node-fill: rgba(14, 19, 29, 0.94);
-  --pipeline-node-hover-fill: rgba(22, 29, 43, 0.96);
-  --pipeline-node-selected-fill: rgba(28, 23, 15, 0.96);
-  --pipeline-node-stroke: rgba(218, 226, 238, 0.22);
-  --pipeline-node-selected-stroke: rgba(230, 184, 106, 0.86);
-  --pipeline-node-connected-stroke: rgba(158, 197, 232, 0.58);
-  --pipeline-edge-rest: rgba(158, 197, 232, 0.56);
-  --pipeline-edge-active: #e6b86a;
+  /* --- 11. Spatial Pipeline Topological Tokens --- */
+  --pipeline-grid-dot: rgba(218, 228, 242, 0.14);
+  --pipeline-depth-divider: rgba(255, 255, 255, 0.08);
+  --pipeline-depth-header-bg: rgba(11, 15, 24, 0.86);
+  --pipeline-edge-rest: var(--apple-blue);
+  --pipeline-edge-active: var(--apple-amber);
+  --pipeline-edge-done: var(--apple-green);
+  --pipeline-edge-todo: var(--status-neutral);
   --pipeline-chip-bg: rgba(18, 24, 34, 0.92);
 }
 
+@media (max-width: 1599px) {
+  :root {
+    --inspector-width: 320px;
+    --safe-right-inspector: 352px;
+  }
+}
+
 /* ==========================================================================
-   High Contrast Mode ([data-contrast="more"]) — Opaque Obsidian & High Luminance
+   High Contrast Mode ([data-contrast="more"] & @media (prefers-contrast: more))
    ========================================================================== */
 :root[data-contrast="more"],
 [data-contrast="more"] {
-  --bg-void: #04060a;
-  --bg-depth: #090c12;
-  --bg-radial-horizon: #04060a;
-  --surface-glass: #090c12;
-  --surface-glass-hover: #10151f;
-  --surface-glass-active: #161d2b;
-  --surface-recessed: #05070b;
-  --surface-capsule: #090c12;
-  --surface-control: #121824;
-  --surface-control-hover: #1b2436;
-  --surface-disabled: #0b0e14;
-  --surface-marker: #090c12;
-  --surface-marker-active: #161d2b;
-  --surface-badge: #090c12;
-  --dock-fade-gradient: linear-gradient(to bottom, rgba(9, 12, 18, 0), rgba(9, 12, 18, 0.96));
-
-  --border-hairline: rgba(238, 242, 247, 0.42);
-  --border-hairline-subtle: rgba(238, 242, 247, 0.28);
-  --border-hairline-strong: rgba(255, 255, 255, 0.68);
-  --border-badge: rgba(238, 242, 247, 0.56);
-  --border-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  --border-amber-tint: #f2ca7e;
-  --border-ice-tint: #bdd9f2;
-
+  --bg-void: #030509;
+  --bg-aurora-field: #030509;
+  --bg-aurora-pipelines: #030509;
+  --glass-liquid-bg: #090d14;
+  --glass-liquid-clear: #090d14;
+  --glass-liquid-hover: #111824;
+  --glass-liquid-active: #0c2640;
+  --glass-filter-liquid: none;
+  --glass-filter-clear: none;
+  --surface-content-thick: #080b11;
+  --surface-content-regular: #0a0e16;
+  --surface-content-hover: #121824;
+  --surface-recessed-bg: #05070c;
+  --surface-recessed-hover: #101622;
+  --surface-node-bg: #0a1019;
+  --surface-node-hover: #121b2b;
+  --surface-node-selected: #11243b;
+  --surface-node-rim: rgba(255, 255, 255, 0.56);
+  --surface-marker: #090d14;
+  --surface-marker-active: #0f243d;
+  --surface-control: #101622;
+  --surface-control-hover: #192233;
   --text-primary: #ffffff;
-  --text-secondary: #e3e9f2;
-  --text-muted: #c6d0de;
-
-  --accent-amber: #f2ca7e;
-  --accent-amber-soft: rgba(242, 202, 126, 0.22);
-  --accent-ice: #bdd9f2;
-  --accent-ice-soft: rgba(189, 217, 242, 0.22);
-
-  --status-live: #6be3aa;
-  --status-amber: #f5c264;
-  --status-error: #ff8e8b;
-  --status-neutral: #c6d0de;
-
+  --text-secondary: #e6ecf5;
+  --text-muted: #c8d2e0;
+  --border-hairline: rgba(255, 255, 255, 0.56);
+  --border-hairline-subtle: rgba(255, 255, 255, 0.34);
+  --border-hairline-strong: rgba(255, 255, 255, 0.78);
+  --border-outline-inactive: rgba(255, 255, 255, 0.64);
+  --glass-rim-top: rgba(255, 255, 255, 0.72);
   --focus-ring-color: #ffffff;
-
-  --pipeline-canvas-bg: #05070b;
   --pipeline-grid-dot: rgba(238, 242, 247, 0.28);
-  --pipeline-stage-divider: rgba(238, 242, 247, 0.30);
-  --pipeline-stage-header-bg: #090c12;
-  --pipeline-node-fill: #0b1019;
-  --pipeline-node-hover-fill: #121a28;
-  --pipeline-node-selected-fill: #1b170e;
-  --pipeline-node-stroke: rgba(238, 242, 247, 0.52);
-  --pipeline-node-selected-stroke: #f2ca7e;
-  --pipeline-node-connected-stroke: #bdd9f2;
-  --pipeline-edge-rest: rgba(189, 217, 242, 0.78);
-  --pipeline-edge-active: #f2ca7e;
-  --pipeline-chip-bg: #121824;
+}
+
+/* ==========================================================================
+   Reduce Transparency Mode ([data-transparency="reduced"])
+   ========================================================================== */
+:root[data-transparency="reduced"],
+[data-transparency="reduced"] {
+  --glass-liquid-bg: var(--glass-solid-fallback);
+  --glass-liquid-clear: var(--glass-solid-fallback);
+  --glass-liquid-hover: #131a27;
+  --glass-filter-liquid: none;
+  --glass-filter-clear: none;
+  --surface-content-thick: #0a0e16;
+  --surface-content-regular: #0d121d;
+  --surface-content-hover: #151d2e;
+  --surface-recessed-bg: #070a10;
+  --surface-node-bg: #0d131e;
+  --border-hairline: rgba(255, 255, 255, 0.28);
 }
 
 /* ==========================================================================
