@@ -1,9 +1,9 @@
 /**
- * VetaOS V4 · Concept A Spatial Pipelines (Dependency-First Topological Flow)
- * Same-origin read-only Savant snapshot bridge (/api/savant/snapshot),
+ * VetaOS Engine · Spatial Pipelines (Pure Design Sample DAG)
  * Kahn topological depth layering, critical-path 3-layer fiber-optic cubic-Bezier
- * conduits (zero <feGaussianBlur>), calm peripheral tray for unlinked tasks,
- * zero-edge constellation fallback, Simulated Demo, and honest Offline recovery.
+ * conduits (zero <feGaussianBlur>), OR-within-status / AND-across-priority filtering,
+ * calm peripheral tray for unlinked tasks, zero-edge constellation fallback, and
+ * local Offline/Empty state preview (zero network or Savant backend calls).
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -23,14 +23,13 @@ const HEADER_Y = 0;
 const HEADER_H = 34;
 const NODES_TOP_Y = 54;
 const WORLD_PAD = 24;
-const LARGE_WORKSPACE_THRESHOLD = 32;
 
 const DEMO_SNAPSHOT = {
   status: 'ok',
-  source: 'simulated_demo',
+  source: 'design_sample',
   metadata_only: true,
   read_only: true,
-  note: 'Simulated demo dataset — illustrative topological flow only, not live Savant state.',
+  note: 'Design Sample dataset — illustrative topological flow only, zero backend wiring.',
   fetched_at: '2026-11-24T00:00:00Z',
   summary: {
     workspaces_total: 4,
@@ -41,7 +40,7 @@ const DEMO_SNAPSHOT = {
   workspaces: [
     {
       workspace_id: 'demo-ws-observatory',
-      name: 'Orion Production Pipeline (Demo)',
+      name: 'Orion Production Pipeline',
       status: 'open',
       description: 'Illustrative dependency-first topological pipeline.',
       priority: 'high',
@@ -50,7 +49,7 @@ const DEMO_SNAPSHOT = {
     },
     {
       workspace_id: 'demo-ws-shader',
-      name: 'Orbital Shader Calibration (Demo)',
+      name: 'Orbital Shader Calibration',
       status: 'open',
       description: 'Illustrative sequential calibration chain.',
       priority: 'medium',
@@ -59,7 +58,7 @@ const DEMO_SNAPSHOT = {
     },
     {
       workspace_id: 'demo-ws-inventory',
-      name: 'Unlinked Inventory Sample (Demo)',
+      name: 'Unlinked Inventory Sample',
       status: 'closed',
       description: 'Illustrative workspace with zero dependency edges.',
       priority: 'low',
@@ -68,7 +67,7 @@ const DEMO_SNAPSHOT = {
     },
     {
       workspace_id: 'demo-ws-empty',
-      name: 'Empty Sandbox Workspace (Demo)',
+      name: 'Empty Sandbox Workspace',
       status: 'open',
       description: 'Illustrative empty workspace state.',
       priority: 'low',
@@ -85,6 +84,14 @@ const DEMO_SNAPSHOT = {
       priority: 'high',
       depends_on: [],
       seq: 1,
+      harness: 'Codex (Design Sample)',
+      elapsed: '08m 12s',
+      budget: '15m',
+      stepLog: [
+        '09:10:02 [intake] Locked 6-tab spatial cockpit contract',
+        '09:14:40 [spec] Verified zero Savant backend endpoints',
+        '09:18:14 [done] Published baseline DAG manifest'
+      ],
       created_at: '2026-11-20T09:10:00Z',
       updated_at: '2026-11-21T10:00:00Z'
     },
@@ -96,6 +103,14 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: ['demo-t01'],
       seq: 2,
+      harness: 'Gemini (Design Sample)',
+      elapsed: '12m 05s',
+      budget: '20m',
+      stepLog: [
+        '10:02:11 [tokens] Synced Clear / Liquid / Tinted alpha bounds',
+        '10:08:45 [wcag] Verified Dark & Light >= 4.5:1 AA contrast',
+        '10:14:16 [done] Exported tokens.json 1:1'
+      ],
       created_at: '2026-11-20T09:30:00Z',
       updated_at: '2026-11-21T15:20:00Z'
     },
@@ -107,6 +122,14 @@ const DEMO_SNAPSHOT = {
       priority: 'critical',
       depends_on: ['demo-t01'],
       seq: 3,
+      harness: 'Claude (Design Sample)',
+      elapsed: '14m 20s',
+      budget: '30m',
+      stepLog: [
+        '11:02:14 [depth=1] Verified Kahn topological DAG sort',
+        '11:02:19 [edge] Routed 10 fiber-optic Bezier conduits',
+        '11:02:24 [state] Active — wiring OR/AND filter pills'
+      ],
       created_at: '2026-11-21T16:00:00Z',
       updated_at: '2026-11-23T20:10:00Z'
     },
@@ -118,6 +141,13 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: ['demo-t01'],
       seq: 4,
+      harness: 'Perplexity (Design Sample)',
+      elapsed: '04m 48s',
+      budget: '15m',
+      stepLog: [
+        '11:10:05 [audit] Checked illustrative city anchor disclosure',
+        '11:14:53 [ready] Pending final inspector review'
+      ],
       created_at: '2026-11-21T16:15:00Z',
       updated_at: '2026-11-23T21:00:00Z'
     },
@@ -129,6 +159,13 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: ['demo-t02'],
       seq: 5,
+      harness: 'Gemini (Design Sample)',
+      elapsed: '06m 10s',
+      budget: '20m',
+      stepLog: [
+        '11:18:00 [contrast] Sampled glass plates over sunlit clouds',
+        '11:24:10 [ready] Machado-2009 shape+color audit passed'
+      ],
       created_at: '2026-11-22T09:00:00Z',
       updated_at: '2026-11-23T22:00:00Z'
     },
@@ -140,6 +177,13 @@ const DEMO_SNAPSHOT = {
       priority: 'critical',
       depends_on: ['demo-t03'],
       seq: 6,
+      harness: 'xAI (Design Sample)',
+      elapsed: '02m 15s',
+      budget: '15m',
+      stepLog: [
+        '11:26:01 [gate] Checked Host/Origin loopback allowlist',
+        '11:28:16 [blocked] Waiting on Build Topological Canvas Core'
+      ],
       created_at: '2026-11-22T10:00:00Z',
       updated_at: '2026-11-23T22:30:00Z'
     },
@@ -151,6 +195,12 @@ const DEMO_SNAPSHOT = {
       priority: 'high',
       depends_on: ['demo-t04', 'demo-t05', 'demo-t06'],
       seq: 7,
+      harness: 'Codex (Design Sample)',
+      elapsed: '00m 00s',
+      budget: '25m',
+      stepLog: [
+        '11:30:00 [queued] Waiting on 3 upstream dependencies'
+      ],
       created_at: '2026-11-23T08:00:00Z',
       updated_at: '2026-11-24T00:00:00Z'
     },
@@ -162,6 +212,13 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: [],
       seq: 1,
+      harness: 'Gemini (Design Sample)',
+      elapsed: '09m 30s',
+      budget: '15m',
+      stepLog: [
+        '12:00:04 [shader] Tuned atmospheric ice scattering rim',
+        '12:09:34 [done] Locked limb luminance curve'
+      ],
       created_at: '2026-11-21T12:00:00Z',
       updated_at: '2026-11-22T12:00:00Z'
     },
@@ -173,6 +230,13 @@ const DEMO_SNAPSHOT = {
       priority: 'high',
       depends_on: ['demo-s01'],
       seq: 2,
+      harness: 'DeepSeek (Design Sample)',
+      elapsed: '07m 44s',
+      budget: '20m',
+      stepLog: [
+        '13:01:12 [shader] Isolated champagne-gold lights from navy floor',
+        '13:08:56 [active] Profiling terminator smoothness'
+      ],
       created_at: '2026-11-22T13:00:00Z',
       updated_at: '2026-11-23T14:00:00Z'
     },
@@ -184,6 +248,12 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: ['demo-s02'],
       seq: 3,
+      harness: 'xAI (Design Sample)',
+      elapsed: '00m 00s',
+      budget: '10m',
+      stepLog: [
+        '15:00:00 [queued] Pending night-side city lights shader'
+      ],
       created_at: '2026-11-23T15:00:00Z',
       updated_at: '2026-11-23T18:15:00Z'
     },
@@ -195,6 +265,13 @@ const DEMO_SNAPSHOT = {
       priority: 'low',
       depends_on: [],
       seq: 1,
+      harness: 'OpenCode (Design Sample)',
+      elapsed: '05m 12s',
+      budget: '10m',
+      stepLog: [
+        '14:10:00 [inventory] Indexed 124 legacy CSS variables',
+        '14:15:12 [done] Mapped compatibility aliases'
+      ],
       created_at: '2026-11-18T14:10:00Z',
       updated_at: '2026-11-19T12:00:00Z'
     },
@@ -206,6 +283,12 @@ const DEMO_SNAPSHOT = {
       priority: 'low',
       depends_on: [],
       seq: 2,
+      harness: 'GrokBot (Design Sample)',
+      elapsed: '00m 00s',
+      budget: '10m',
+      stepLog: [
+        '15:00:00 [queued] Pending cleanup phase p5'
+      ],
       created_at: '2026-11-18T15:00:00Z',
       updated_at: '2026-11-19T16:40:00Z'
     }
@@ -213,15 +296,16 @@ const DEMO_SNAPSHOT = {
 };
 
 const pipelineState = {
-  mode: 'live',
-  status: 'loading',
+  mode: 'demo', // 'demo' (Design Sample default) | 'live' (Local Offline Preview)
+  status: 'ready',
   error: null,
-  liveSnapshot: null,
   workspaceFilter: 'open',
+  statusFilters: new Set(),
+  priorityFilters: new Set(),
   searchQuery: '',
-  selectedWorkspaceId: null,
-  selectedTaskId: null,
-  scope: 'focused', // 'focused' (connected chains first) | 'all'
+  selectedWorkspaceId: 'demo-ws-observatory',
+  selectedTaskId: 'demo-t03',
+  scope: 'focused',
   unlinkedExpanded: false,
   viewport: {
     tx: 0,
@@ -239,7 +323,7 @@ const pipelineState = {
     depthMap: new Map(),
     totalTasksInWorkspace: 0,
     totalEdgesInWorkspace: 0,
-    mode: 'dag' // 'dag' | 'constellation' | 'empty'
+    mode: 'dag'
   }
 };
 
@@ -279,7 +363,7 @@ function formatTimestamp(raw) {
 }
 
 function activeDataset() {
-  return pipelineState.mode === 'demo' ? DEMO_SNAPSHOT : pipelineState.liveSnapshot;
+  return pipelineState.mode === 'demo' ? DEMO_SNAPSHOT : null;
 }
 
 function computeWorkspaceStats(dataset) {
@@ -302,11 +386,15 @@ function computeWorkspaceStats(dataset) {
     const wid = String(ws.workspace_id || '');
     const wsTasks = tasksByWs.get(wid) || [];
     const wsEdges = edgesByWs.get(wid) || 0;
+    const doneCount = wsTasks.filter((t) => mapTaskStage(t.status) === 'done').length;
+    const progressPct = wsTasks.length ? Math.round((doneCount / wsTasks.length) * 100) : 0;
     return {
       ...ws,
       workspace_id: wid,
       taskCount: wsTasks.length,
       edgeCount: wsEdges,
+      doneCount,
+      progressPct,
       isOpen: String(ws.status || '').trim().toLowerCase() === 'open'
     };
   });
@@ -324,6 +412,17 @@ function computeWorkspaceStats(dataset) {
 function emitSnapshotSync() {
   const dataset = activeDataset();
   const { workspaces } = computeWorkspaceStats(dataset);
+  const railCount = document.getElementById('rail-count-pipelines');
+  if (railCount) railCount.textContent = String(workspaces.length || 0);
+  const tmWs = document.getElementById('tm-workspaces');
+  if (tmWs && dataset && dataset.summary) {
+    tmWs.textContent = String(dataset.summary.workspaces_total ?? workspaces.length);
+  }
+  const tmTasks = document.getElementById('tm-tasks');
+  if (tmTasks && dataset && dataset.summary) {
+    tmTasks.textContent = String(dataset.summary.tasks_total ?? 0);
+  }
+
   window.dispatchEvent(
     new CustomEvent('veta:pipelines-snapshot', {
       detail: {
@@ -331,7 +430,8 @@ function emitSnapshotSync() {
         status: pipelineState.status,
         error: pipelineState.error,
         summary: dataset && dataset.summary ? { ...dataset.summary } : null,
-        workspaces
+        workspaces,
+        tasks: dataset && Array.isArray(dataset.tasks) ? dataset.tasks.map((t) => ({ ...t })) : []
       }
     })
   );
@@ -339,32 +439,39 @@ function emitSnapshotSync() {
 
 function pickDefaultWorkspaceId(workspaces) {
   if (!workspaces.length) return null;
-  if (pipelineState.mode === 'live') {
-    const preferredNames = ['Veta OS', 'AGY Bridge Refactor Completion'];
-    for (const name of preferredNames) {
-      const match = workspaces.find((w) => w.name === name && w.isOpen && w.edgeCount > 0);
-      if (match) return match.workspace_id;
-    }
-    const openWithEdges = workspaces.find((w) => w.isOpen && w.edgeCount > 0);
-    if (openWithEdges) return openWithEdges.workspace_id;
-  }
   const anyWithEdges = workspaces.find((w) => w.edgeCount > 0);
   if (anyWithEdges) return anyWithEdges.workspace_id;
   const firstOpen = workspaces.find((w) => w.isOpen);
   return firstOpen ? firstOpen.workspace_id : workspaces[0].workspace_id;
 }
 
-function getFilteredWorkspaces(workspaces) {
+function getFilteredWorkspaces(workspaces, tasksByWs) {
   const q = pipelineState.searchQuery.trim().toLowerCase();
   return workspaces.filter((ws) => {
     if (pipelineState.workspaceFilter === 'open' && !ws.isOpen) return false;
     if (pipelineState.workspaceFilter === 'edges' && ws.edgeCount === 0) return false;
     if (!q) return true;
-    return (
+    const wsMatch =
       String(ws.name || '').toLowerCase().includes(q) ||
       String(ws.workspace_id || '').toLowerCase().includes(q) ||
-      String(ws.description || '').toLowerCase().includes(q)
-    );
+      String(ws.description || '').toLowerCase().includes(q);
+    if (wsMatch) return true;
+    const wsTasks = tasksByWs ? (tasksByWs.get(ws.workspace_id) || []) : [];
+    return wsTasks.some((t) => String(t.title || '').toLowerCase().includes(q));
+  });
+}
+
+function getFilteredTasks(wsTasks) {
+  const hasStatus = pipelineState.statusFilters.size > 0;
+  const hasPriority = pipelineState.priorityFilters.size > 0;
+  return wsTasks.filter((t) => {
+    const stageKey = mapTaskStage(t.status);
+    const priorityKey = String(t.priority || 'medium').trim().toLowerCase();
+    // OR within status group
+    if (hasStatus && !pipelineState.statusFilters.has(stageKey)) return false;
+    // AND across priority group
+    if (hasPriority && !pipelineState.priorityFilters.has(priorityKey)) return false;
+    return true;
   });
 }
 
@@ -401,10 +508,10 @@ function wrapTitleLines(title, maxChars = 24) {
 }
 
 /* ==========================================================================
-   CONCEPT A TOPOLOGICAL DEPTH LAYOUT & CRITICAL PATH ENGINE
+   TOPOLOGICAL DEPTH LAYOUT & CRITICAL PATH ENGINE
    ========================================================================== */
 
-function buildTopologicalFlowLayout(allWsTasks) {
+function buildTopologicalFlowLayout(allWsTasks, includeUnlinked = false) {
   const byId = new Map(allWsTasks.map((t) => [String(t.task_id), t]));
   const inEdges = new Map();
   const outEdges = new Map();
@@ -431,22 +538,23 @@ function buildTopologicalFlowLayout(allWsTasks) {
     });
   });
 
-  // Zero-Edge Constellation Fallback
   if (rawEdges.length === 0) {
     return buildZeroEdgeConstellationLayout(allWsTasks);
   }
 
-  // Separate connected dependency chain tasks from unlinked tasks
   const connectedIds = new Set();
   rawEdges.forEach(({ sourceId, targetId }) => {
     connectedIds.add(sourceId);
     connectedIds.add(targetId);
   });
 
-  const connectedTasks = allWsTasks.filter((t) => connectedIds.has(String(t.task_id)));
-  const unlinkedTasks = allWsTasks.filter((t) => !connectedIds.has(String(t.task_id)));
+  const connectedTasks = includeUnlinked
+    ? [...allWsTasks]
+    : allWsTasks.filter((t) => connectedIds.has(String(t.task_id)));
+  const unlinkedTasks = includeUnlinked
+    ? []
+    : allWsTasks.filter((t) => !connectedIds.has(String(t.task_id)));
 
-  // Kahn topological depth calculation (with cycle safety)
   const depthMap = new Map();
   const remainingIn = new Map();
   connectedTasks.forEach((t) => {
@@ -482,7 +590,6 @@ function buildTopologicalFlowLayout(allWsTasks) {
     });
   }
 
-  // Handle any cyclic remainder gracefully
   connectedTasks.forEach((t) => {
     const tid = String(t.task_id);
     if (!visited.has(tid)) {
@@ -490,7 +597,6 @@ function buildTopologicalFlowLayout(allWsTasks) {
     }
   });
 
-  // Compute longest path from each node to downstream leaves for Critical Path detection
   const distToLeaf = new Map();
   for (let i = topoOrder.length - 1; i >= 0; i -= 1) {
     const u = topoOrder[i];
@@ -513,7 +619,6 @@ function buildTopologicalFlowLayout(allWsTasks) {
 
   const criticalEdgeKeys = new Set();
   rawEdges.forEach(({ sourceId, targetId }) => {
-    const sTask = byId.get(sourceId);
     const tTask = byId.get(targetId);
     const sDepth = depthMap.get(sourceId) || 0;
     const tDepth = depthMap.get(targetId) || 0;
@@ -528,7 +633,6 @@ function buildTopologicalFlowLayout(allWsTasks) {
     }
   });
 
-  // Group connected nodes into depth columns
   const maxDepth = Math.max(0, ...Array.from(depthMap.values()));
   const columns = Array.from({ length: maxDepth + 1 }, () => []);
   connectedTasks.forEach((t) => {
@@ -536,7 +640,6 @@ function buildTopologicalFlowLayout(allWsTasks) {
     columns[d].push(t);
   });
 
-  // Sort depth 0 by priority/seq, then order downstream layers by parent barycenter Y to minimize edge crossings
   const nodePositions = new Map();
   let maxRows = 1;
 
@@ -576,7 +679,6 @@ function buildTopologicalFlowLayout(allWsTasks) {
     });
   });
 
-  // Vertically center shorter depth columns around the tallest column's midpoint
   const tallestHeight = maxRows * NODE_H + Math.max(0, maxRows - 1) * ROW_GAP;
   columns.forEach((col) => {
     if (col.length < maxRows) {
@@ -620,7 +722,6 @@ function buildTopologicalFlowLayout(allWsTasks) {
       const dx = Math.max(32, (x2 - x1) * 0.48);
       d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
     } else {
-      // Back-edge or same-depth edge: gentle overhead arc
       const arcY = Math.min(src.y, dst.y) - 28;
       const sx = src.x + src.w / 2;
       const ex = dst.x + dst.w / 2;
@@ -703,7 +804,6 @@ function buildZeroEdgeConstellationLayout(allWsTasks) {
     colIdx += 1;
   });
 
-  const colStep = NODE_W + COL_GAP * 0.6;
   const totalWidth = WORLD_PAD * 2 + Math.max(1, colIdx) * NODE_W + Math.max(0, colIdx - 1) * (COL_GAP * 0.6);
   const totalHeight = NODES_TOP_Y + maxRows * NODE_H + Math.max(0, maxRows - 1) * ROW_GAP + WORLD_PAD;
 
@@ -722,7 +822,7 @@ function buildZeroEdgeConstellationLayout(allWsTasks) {
 }
 
 /* ==========================================================================
-   VIEWPORT PAN / ZOOM / FIT (SAFE-AREA AWARE)
+   VIEWPORT PAN / ZOOM / FIT
    ========================================================================== */
 
 function applyViewportTransform() {
@@ -739,17 +839,17 @@ function applyViewportTransform() {
 
 function getSafeCanvasRect() {
   const canvasEl = document.getElementById('pipeline-flow-canvas');
-  const cw = (canvasEl && canvasEl.clientWidth) || window.innerWidth || 1440;
-  const ch = (canvasEl && canvasEl.clientHeight) || window.innerHeight || 900;
+  const cw = (canvasEl && canvasEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 1440;
+  const ch = (canvasEl && canvasEl.clientHeight) || (typeof window !== 'undefined' && window.innerHeight) || 900;
 
   const inspector = document.getElementById('pipeline-task-inspector');
   const inspCollapsed = inspector && inspector.getAttribute('data-collapsed') === 'true';
-  const inspWidth = inspCollapsed ? 32 : ((inspector && inspector.offsetWidth) || 340) + 32;
+  const inspWidth = inspCollapsed ? 32 : ((inspector && inspector.offsetWidth) || 328) + 32;
 
-  const safeLeft = 104;
+  const safeLeft = 354;
   const safeRight = cw - inspWidth;
-  const safeTop = 148;
-  const safeBottom = ch - (pipelineState.layoutCache.unlinkedTasks.length > 0 ? 132 : 84);
+  const safeTop = 136;
+  const safeBottom = ch - (pipelineState.layoutCache.unlinkedTasks.length > 0 ? 124 : 84);
 
   return {
     cw,
@@ -801,7 +901,7 @@ function panBy(dx, dy) {
 }
 
 /* ==========================================================================
-   RENDERING: STATUS, WORKSPACE PICKER, UNLINKED TRAY, SVG GRAPH, INSPECTOR
+   RENDERING: FILTERS, WORKSPACE PICKER, UNLINKED TRAY, SVG GRAPH, INSPECTOR
    ========================================================================== */
 
 function syncModeButtonsDom() {
@@ -816,6 +916,20 @@ function syncModeButtonsDom() {
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
+
+  document.querySelectorAll('[data-pipeline-status]').forEach((btn) => {
+    const key = btn.getAttribute('data-pipeline-status');
+    const active = pipelineState.statusFilters.has(key);
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  document.querySelectorAll('[data-pipeline-priority]').forEach((btn) => {
+    const key = btn.getAttribute('data-pipeline-priority');
+    const active = pipelineState.priorityFilters.has(key);
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
 }
 
 function renderTruthAndStatus() {
@@ -826,19 +940,11 @@ function renderTruthAndStatus() {
   if (pipelineState.mode === 'demo') {
     statusPill.className = 'v4-badge is-amber';
     statusPill.setAttribute('data-source', 'demo');
-    if (label) label.textContent = 'Simulated · Demo';
-  } else if (pipelineState.status === 'error') {
+    if (label) label.textContent = 'Design Sample';
+  } else {
     statusPill.className = 'v4-badge is-error';
     statusPill.setAttribute('data-source', 'offline');
-    if (label) label.textContent = 'Offline · Bridge unreachable';
-  } else if (pipelineState.status === 'loading') {
-    statusPill.className = 'v4-badge is-neutral';
-    statusPill.setAttribute('data-source', 'readonly');
-    if (label) label.textContent = 'Loading snapshot…';
-  } else {
-    statusPill.className = 'v4-badge is-live';
-    statusPill.setAttribute('data-source', 'live');
-    if (label) label.textContent = 'Live · Snapshot';
+    if (label) label.textContent = 'Offline Preview';
   }
 }
 
@@ -852,15 +958,12 @@ function renderWorkspaceList() {
   const activeCountsEl = document.getElementById('pipeline-active-ws-counts');
 
   const dataset = activeDataset();
-  const { workspaces } = computeWorkspaceStats(dataset);
-  const filtered = getFilteredWorkspaces(workspaces);
+  const { workspaces, tasksByWs } = computeWorkspaceStats(dataset);
+  const filtered = getFilteredWorkspaces(workspaces, tasksByWs);
 
-  if (pipelineState.mode === 'live' && pipelineState.status === 'loading') {
-    if (activeNameEl) activeNameEl.textContent = 'Loading snapshot…';
-    if (activeCountsEl) activeCountsEl.textContent = '—';
-  } else if (pipelineState.mode === 'live' && pipelineState.status === 'error') {
-    if (activeNameEl) activeNameEl.textContent = 'Bridge Offline';
-    if (activeCountsEl) activeCountsEl.textContent = '0 tasks · 0 edges';
+  if (pipelineState.mode !== 'demo') {
+    if (activeNameEl) activeNameEl.textContent = 'Offline State Preview';
+    if (activeCountsEl) activeCountsEl.textContent = 'Design Sample paused';
   } else if (filtered.length > 0) {
     if (!filtered.some((w) => w.workspace_id === pipelineState.selectedWorkspaceId)) {
       pipelineState.selectedWorkspaceId = pickDefaultWorkspaceId(filtered);
@@ -874,39 +977,28 @@ function renderWorkspaceList() {
   }
 
   if (!listEl) return;
-  listEl.innerHTML = '';
+  listEl.replaceChildren();
 
-  if (pipelineState.mode === 'live' && pipelineState.status === 'loading') {
-    if (countEl) countEl.textContent = '…';
-    if (emptyEl) emptyEl.hidden = true;
-    return;
-  }
-
-  if (pipelineState.mode === 'live' && pipelineState.status === 'error') {
+  if (pipelineState.mode !== 'demo') {
     if (countEl) countEl.textContent = '0';
-    if (subtitleEl) subtitleEl.textContent = 'Snapshot offline · no synthetic data';
+    if (subtitleEl) subtitleEl.textContent = 'Offline preview · Zero network calls';
     if (emptyEl) emptyEl.hidden = true;
     const li = document.createElement('li');
     li.className = 'pipeline-list-state';
     const p = document.createElement('p');
-    p.textContent = 'Workspaces unavailable while /api/savant/snapshot is offline.';
+    p.textContent = 'Offline / Snapshot preview active. Switch back to Design Sample to inspect DAG flows.';
     li.appendChild(p);
     listEl.appendChild(li);
     return;
   }
 
   if (countEl) countEl.textContent = String(filtered.length);
-  if (subtitleEl) {
-    subtitleEl.textContent =
-      pipelineState.mode === 'demo'
-        ? 'Illustrative demo workspaces only'
-        : 'Open status indicates metadata only';
-  }
+  if (subtitleEl) subtitleEl.textContent = 'Design sample · Topology';
 
   if (!filtered.length) {
     if (emptyEl) emptyEl.hidden = false;
     if (emptyTextEl) {
-      emptyTextEl.textContent = workspaces.length === 0 ? 'No workspaces in snapshot.' : 'No workspaces match this filter.';
+      emptyTextEl.textContent = 'No workspaces match this filter.';
     }
     return;
   }
@@ -930,13 +1022,8 @@ function renderWorkspaceList() {
     nameSpan.textContent = ws.name || ws.workspace_id;
 
     const statusBadge = document.createElement('span');
-    if (pipelineState.mode === 'demo') {
-      statusBadge.className = 'pipeline-ws-status is-demo';
-      statusBadge.textContent = ws.isOpen ? 'Demo · Open' : 'Demo · Closed';
-    } else {
-      statusBadge.className = ws.isOpen ? 'pipeline-ws-status is-open' : 'pipeline-ws-status';
-      statusBadge.textContent = ws.isOpen ? 'Open' : 'Closed';
-    }
+    statusBadge.className = 'pipeline-ws-status is-demo';
+    statusBadge.textContent = ws.isOpen ? 'Sample · Open' : 'Sample · Closed';
     top.append(nameSpan, statusBadge);
 
     const meta = document.createElement('span');
@@ -947,7 +1034,14 @@ function renderWorkspaceList() {
     eSpan.textContent = `${ws.edgeCount} edges`;
     meta.append(tSpan, eSpan);
 
-    btn.append(top, meta);
+    const prog = document.createElement('span');
+    prog.className = 'pipeline-ws-progress';
+    const bar = document.createElement('span');
+    bar.className = 'pipeline-ws-progress-bar';
+    bar.style.width = `${ws.progressPct}%`;
+    prog.appendChild(bar);
+
+    btn.append(top, meta, prog);
     btn.addEventListener('click', () => {
       selectWorkspace(ws.workspace_id);
       toggleWorkspacePopover(false);
@@ -966,7 +1060,7 @@ function renderUnlinkedRibbon(unlinkedTasks) {
 
   if (!unlinkedTasks || unlinkedTasks.length === 0) {
     ribbon.hidden = true;
-    drawer.innerHTML = '';
+    drawer.replaceChildren();
     return;
   }
 
@@ -976,7 +1070,7 @@ function renderUnlinkedRibbon(unlinkedTasks) {
   toggleBtn.setAttribute('aria-expanded', String(pipelineState.unlinkedExpanded));
   drawer.hidden = !pipelineState.unlinkedExpanded;
 
-  drawer.innerHTML = '';
+  drawer.replaceChildren();
   unlinkedTasks.forEach((task) => {
     const tid = String(task.task_id);
     const chip = document.createElement('button');
@@ -1073,36 +1167,25 @@ function renderPipelineGraph() {
   const overlayBody = document.getElementById('pipeline-overlay-body');
   const overlayActions = document.getElementById('pipeline-overlay-actions');
   const scopeBtn = document.getElementById('btn-pipeline-scope');
+  const utilityBar = document.getElementById('pipeline-utility-bar');
 
   if (!svg) return;
-  svg.innerHTML = '';
+  svg.replaceChildren();
+  if (utilityBar) utilityBar.hidden = true;
+  if (scopeBtn) scopeBtn.hidden = true;
 
-  if (pipelineState.mode === 'live' && pipelineState.status === 'loading') {
-    if (scopeBtn) scopeBtn.hidden = true;
-    if (noticeEl) noticeEl.hidden = true;
-    renderUnlinkedRibbon([]);
-    if (overlayEl) {
-      overlayEl.hidden = false;
-      if (overlayTitle) overlayTitle.textContent = 'Loading Savant snapshot…';
-      if (overlayBody) overlayBody.textContent = 'Fetching read-only workspace and task metadata from /api/savant/snapshot.';
-      if (overlayActions) overlayActions.hidden = true;
-    }
-    return;
-  }
-
-  if (pipelineState.mode === 'live' && pipelineState.status === 'error') {
-    if (scopeBtn) scopeBtn.hidden = true;
+  if (pipelineState.mode !== 'demo') {
     if (noticeEl) {
       noticeEl.hidden = false;
       noticeEl.className = 'pipeline-canvas-notice v4-liquid-glass is-error';
-      if (noticeText) noticeText.textContent = `Offline: ${pipelineState.error || '/api/savant/snapshot unreachable'}`;
+      if (noticeText) noticeText.textContent = 'Offline State Preview · Pure Design Surface (zero backend calls)';
     }
     renderUnlinkedRibbon([]);
     if (overlayEl) {
       overlayEl.hidden = false;
-      if (overlayTitle) overlayTitle.textContent = 'Savant snapshot unavailable';
+      if (overlayTitle) overlayTitle.textContent = 'Offline / Snapshot state preview';
       if (overlayBody) {
-        overlayBody.textContent = `${pipelineState.error || 'Unable to reach /api/savant/snapshot.'} Retry the bridge or switch to the clearly labeled Simulated demo.`;
+        overlayBody.textContent = 'Pure-design build with zero live backend wiring. Switch back to Design Sample to inspect interactive DAG pipelines.';
       }
       if (overlayActions) overlayActions.hidden = false;
     }
@@ -1124,13 +1207,12 @@ function renderPipelineGraph() {
   const ws = workspaces.find((w) => w.workspace_id === pipelineState.selectedWorkspaceId);
 
   if (!ws) {
-    if (scopeBtn) scopeBtn.hidden = true;
     if (noticeEl) noticeEl.hidden = true;
     renderUnlinkedRibbon([]);
     if (overlayEl) {
       overlayEl.hidden = false;
       if (overlayTitle) overlayTitle.textContent = 'No matching workspace';
-      if (overlayBody) overlayBody.textContent = 'Open the workspace selector to choose a Savant workspace.';
+      if (overlayBody) overlayBody.textContent = 'Adjust workspace filters or reset to inspect Design Sample pipelines.';
       if (overlayActions) overlayActions.hidden = true;
     }
     renderTaskInspector(null, null, []);
@@ -1139,13 +1221,12 @@ function renderPipelineGraph() {
 
   const allWsTasks = tasksByWs.get(ws.workspace_id) || [];
   if (allWsTasks.length === 0) {
-    if (scopeBtn) scopeBtn.hidden = true;
     if (noticeEl) noticeEl.hidden = true;
     renderUnlinkedRibbon([]);
     if (overlayEl) {
       overlayEl.hidden = false;
-      if (overlayTitle) overlayTitle.textContent = 'No tasks recorded in this workspace';
-      if (overlayBody) overlayBody.textContent = 'This workspace exists in metadata, but contains zero task records.';
+      if (overlayTitle) overlayTitle.textContent = 'Empty sandbox workspace';
+      if (overlayBody) overlayBody.textContent = 'Design Sample empty state — zero tasks recorded in this sandbox workspace.';
       if (overlayActions) overlayActions.hidden = true;
     }
     pipelineState.layoutCache = {
@@ -1161,9 +1242,33 @@ function renderPipelineGraph() {
     return;
   }
 
+  const filteredTasks = getFilteredTasks(allWsTasks);
+  if (filteredTasks.length === 0) {
+    if (noticeEl) noticeEl.hidden = true;
+    renderUnlinkedRibbon([]);
+    if (overlayEl) {
+      overlayEl.hidden = false;
+      if (overlayTitle) overlayTitle.textContent = 'No tasks match active filters';
+      if (overlayBody) overlayBody.textContent = 'Toggle Status (OR) or Priority (AND) chips to broaden the topological view.';
+      if (overlayActions) overlayActions.hidden = true;
+    }
+    pipelineState.layoutCache = {
+      nodes: [],
+      edges: [],
+      unlinkedTasks: [],
+      depthMap: new Map(),
+      totalTasksInWorkspace: allWsTasks.length,
+      totalEdgesInWorkspace: ws.edgeCount,
+      mode: 'empty'
+    };
+    renderTaskInspector(ws, null, allWsTasks);
+    return;
+  }
+
   if (overlayEl) overlayEl.hidden = true;
 
-  const layout = buildTopologicalFlowLayout(allWsTasks);
+  const isFiltered = pipelineState.statusFilters.size > 0 || pipelineState.priorityFilters.size > 0;
+  const layout = buildTopologicalFlowLayout(filteredTasks, isFiltered);
   pipelineState.worldBounds = layout.bounds;
   pipelineState.layoutCache = {
     nodes: layout.nodes,
@@ -1177,37 +1282,25 @@ function renderPipelineGraph() {
 
   renderUnlinkedRibbon(layout.unlinkedTasks);
 
-  if (scopeBtn) {
-    if (layout.unlinkedTasks.length > 0) {
-      scopeBtn.hidden = false;
-      scopeBtn.textContent = pipelineState.unlinkedExpanded
-        ? 'Hide unlinked'
-        : `Unlinked (${layout.unlinkedTasks.length})`;
-    } else {
-      scopeBtn.hidden = true;
-    }
-  }
+  if (utilityBar) utilityBar.hidden = false;
 
   if (noticeEl && noticeText) {
+    noticeEl.hidden = false;
+    noticeEl.className = 'pipeline-canvas-notice v4-liquid-glass is-demo';
     if (ws.edgeCount === 0) {
-      noticeEl.hidden = false;
-      noticeEl.className = 'pipeline-canvas-notice v4-liquid-glass';
-      noticeText.textContent = 'No dependency edges recorded in Savant — grouped by task status';
-    } else if (pipelineState.mode === 'demo') {
-      noticeEl.hidden = false;
-      noticeEl.className = 'pipeline-canvas-notice v4-liquid-glass is-demo';
-      noticeText.textContent = 'Simulated Demo · Illustrative dependency graph (not real Savant tasks)';
+      noticeText.textContent = 'Design Sample · Zero dependency edges — grouped by stage';
+    } else if (filteredTasks.length < allWsTasks.length) {
+      noticeText.textContent = `Design Sample · Filtered ${filteredTasks.length} of ${allWsTasks.length} tasks`;
     } else {
-      noticeEl.hidden = true;
+      noticeText.textContent = 'Design Sample · Illustrative topological DAG';
     }
   }
 
-  if (!allWsTasks.some((t) => String(t.task_id) === pipelineState.selectedTaskId)) {
+  if (!filteredTasks.some((t) => String(t.task_id) === pipelineState.selectedTaskId)) {
     const firstConnected = layout.nodes[0]?.task;
-    pipelineState.selectedTaskId = String((firstConnected || allWsTasks[0]).task_id);
+    pipelineState.selectedTaskId = String((firstConnected || filteredTasks[0]).task_id);
   }
 
-  // Build SVG Arrowhead Markers (Zero <feGaussianBlur>)
   const defs = createSvgEl('defs');
   const makeMarker = (id, cls) => {
     const m = createSvgEl('marker', {
@@ -1232,7 +1325,6 @@ function renderPipelineGraph() {
 
   const viewportGroup = createSvgEl('g', { id: 'pipeline-svg-viewport' });
 
-  // Topological Depth Column Headers & Hairlines
   layout.colHeaders.forEach((col, idx) => {
     if (idx > 0) {
       viewportGroup.appendChild(
@@ -1275,7 +1367,6 @@ function renderPipelineGraph() {
     viewportGroup.appendChild(countText);
   });
 
-  // 3-Layer Fiber-Optic Conduits Layer
   const edgesLayer = createSvgEl('g', { class: 'pipeline-edges-layer' });
   layout.edges.forEach(({ sourceId, targetId, d, edgeState }) => {
     const group = createSvgEl('g', {
@@ -1301,11 +1392,18 @@ function renderPipelineGraph() {
   });
   viewportGroup.appendChild(edgesLayer);
 
-  // Sculptural Tier 2 Stage Nodes Layer (Zero Blur, Max 3 Data Points)
   const nodesLayer = createSvgEl('g', { class: 'pipeline-nodes-layer' });
+  const renderedTitles = new Map(filteredTasks.map((task) => {
+    const tid = String(task.task_id);
+    return [tid, wrapTitleLines(task.title || tid, 24)];
+  }));
+  const hasTitleCollision = new Set([...renderedTitles.values()].map((lines) => lines.join(' '))).size < renderedTitles.size;
+  const cardNumbers = new Map([...renderedTitles.keys()].sort().map((tid, index) => [tid, index + 1]));
+
   layout.nodes.forEach(({ task, stageKey, inCount, outCount, x, y, w, h }) => {
     const tid = String(task.task_id);
     const priority = String(task.priority || 'medium').toLowerCase();
+    const cardNumber = hasTitleCollision ? cardNumbers.get(tid) : null;
 
     const g = createSvgEl('g', {
       class: 'pipeline-node',
@@ -1316,7 +1414,7 @@ function renderPipelineGraph() {
       tabindex: '0',
       role: 'button',
       'aria-pressed': String(tid === pipelineState.selectedTaskId),
-      'aria-label': `${task.title || tid} · ${formatStatusLabel(task.status)}`
+      'aria-label': `${task.title || tid}${cardNumber ? ` · Card ${cardNumber}` : ''} · ${formatStatusLabel(task.status)}`
     });
 
     const titleEl = createSvgEl('title');
@@ -1326,22 +1424,21 @@ function renderPipelineGraph() {
     g.appendChild(createSvgEl('rect', { x: 0, y: 0, width: w, height: h, rx: 14, class: 'pipeline-node-box' }));
     g.appendChild(createSvgEl('line', { x1: 14, y1: 1, x2: w - 14, y2: 1, class: 'pipeline-node-specular' }));
 
-    // Data point 1: Status glyph + stage label + priority dot
     g.appendChild(renderStageGlyph(stageKey, 12, 11));
     const stageText = createSvgEl('text', { x: 30, y: 21, class: 'pipeline-node-stage-chip' });
     stageText.textContent = stageDisplayLabel(stageKey);
     g.appendChild(stageText);
     g.appendChild(createSvgEl('circle', { cx: w - 16, cy: 17, r: 3.5, class: 'pipeline-node-priority-dot' }));
 
-    // Data point 2: Title (2-line wrap)
-    const lines = wrapTitleLines(task.title || tid, 24);
+    const lines = cardNumber
+      ? wrapTitleLines(`#${cardNumber} ${renderedTitles.get(tid).join(' ')}`, 24)
+      : renderedTitles.get(tid);
     lines.forEach((line, idx) => {
       const tEl = createSvgEl('text', { x: 14, y: 42 + idx * 17, class: 'pipeline-node-title' });
       tEl.textContent = line;
       g.appendChild(tEl);
     });
 
-    // Data point 3: Dependency I/O badge
     const ioLabel = `${inCount} in · ${outCount} out`;
     const pillW = 94;
     const pillH = 20;
@@ -1385,7 +1482,7 @@ function renderPipelineGraph() {
   highlightSelectionOnSvg();
   fitView();
 
-  const selectedTask = allWsTasks.find((t) => String(t.task_id) === pipelineState.selectedTaskId) || null;
+  const selectedTask = filteredTasks.find((t) => String(t.task_id) === pipelineState.selectedTaskId) || null;
   renderTaskInspector(ws, selectedTask, allWsTasks);
 }
 
@@ -1404,12 +1501,12 @@ function renderTaskInspector(ws, task, allWsTasks) {
   const tsEl = document.getElementById('pipeline-task-timestamps');
   const depsEl = document.getElementById('pipeline-task-deps');
   const dependentsEl = document.getElementById('pipeline-task-dependents');
+  const logEl = document.getElementById('pipeline-run-log');
 
   if (subtitleEl) {
-    subtitleEl.textContent =
-      pipelineState.mode === 'demo'
-        ? 'Simulated · Demo task record'
-        : 'Live · Savant metadata record';
+    subtitleEl.textContent = pipelineState.mode === 'demo'
+      ? 'Design Sample · Stage breakdown'
+      : 'Offline preview · Zero network';
   }
 
   if (!task || !ws) {
@@ -1428,27 +1525,29 @@ function renderTaskInspector(ws, task, allWsTasks) {
   if (titleEl) titleEl.textContent = task.title || tid;
   if (statusEl) {
     statusEl.className = `pipeline-status-badge is-${stageKey}`;
-    statusEl.textContent = formatStatusLabel(task.status);
+    const glyph = stageKey === 'done' ? '✓' : stageKey === 'blocked' ? '▲' : stageKey === 'active' ? '●' : '○';
+    statusEl.textContent = `${glyph} ${formatStatusLabel(task.status)}`;
   }
   if (priorityEl) priorityEl.textContent = `Priority: ${formatPriorityLabel(task.priority)}`;
   if (depthEl) depthEl.textContent = typeof depth === 'number' ? `Depth ${depth}` : 'Unlinked';
   if (idEl) idEl.textContent = tid || '—';
-  if (wsEl) wsEl.textContent = `${ws.name} (${ws.isOpen ? 'open metadata' : 'closed'})`;
+  if (wsEl) wsEl.textContent = `${ws.name} (Design Sample)`;
   if (stageEl) stageEl.textContent = stageDisplayLabel(stageKey);
-  if (harnessNoteEl) {
-    harnessNoteEl.textContent =
-      pipelineState.mode === 'demo'
-        ? 'Simulated demo — no live harness execution'
-        : 'Unavailable in Savant /api/tasks';
-  }
+  if (harnessNoteEl) harnessNoteEl.textContent = task.harness || 'Design Sample — no live backend';
   if (tsEl) {
-    tsEl.textContent = `Created ${formatTimestamp(task.created_at)} · Updated ${formatTimestamp(task.updated_at)}`;
+    tsEl.textContent = `Elapsed ${task.elapsed || '00m 00s'} · Budget ${task.budget || '15m'} · Updated ${formatTimestamp(task.updated_at)}`;
+  }
+  if (logEl) {
+    const lines = Array.isArray(task.stepLog) && task.stepLog.length
+      ? task.stepLog
+      : ['00:00:00 [sample] No step log lines recorded'];
+    logEl.textContent = lines.join('\n');
   }
 
   const byId = new Map((allWsTasks || []).map((t) => [String(t.task_id), t]));
 
   if (depsEl) {
-    depsEl.innerHTML = '';
+    depsEl.replaceChildren();
     const deps = Array.isArray(task.depends_on) ? task.depends_on : [];
     if (deps.length === 0) {
       const noneP = document.createElement('p');
@@ -1476,7 +1575,7 @@ function renderTaskInspector(ws, task, allWsTasks) {
   }
 
   if (dependentsEl) {
-    dependentsEl.innerHTML = '';
+    dependentsEl.replaceChildren();
     const downstream = (allWsTasks || []).filter(
       (candidate) => Array.isArray(candidate.depends_on) && candidate.depends_on.map(String).includes(tid)
     );
@@ -1545,18 +1644,12 @@ function selectTask(taskId) {
 }
 
 function setMode(nextMode) {
-  const normalized = nextMode === 'demo' ? 'demo' : 'live';
+  const normalized = nextMode === 'live' ? 'live' : 'demo';
   pipelineState.mode = normalized;
-  pipelineState.selectedWorkspaceId = null;
-  pipelineState.selectedTaskId = null;
+  pipelineState.status = normalized === 'demo' ? 'ready' : 'error';
+  pipelineState.error = normalized === 'demo' ? null : 'Offline state preview (pure design surface)';
   pipelineState.unlinkedExpanded = false;
   syncModeButtonsDom();
-
-  if (normalized === 'live' && !pipelineState.liveSnapshot && pipelineState.status !== 'loading') {
-    refresh();
-    return;
-  }
-
   renderTruthAndStatus();
   renderWorkspaceList();
   renderPipelineGraph();
@@ -1575,56 +1668,13 @@ function setScope(nextScope) {
   fitView();
 }
 
-async function refresh() {
-  pipelineState.status = 'loading';
-  pipelineState.error = null;
-  if (pipelineState.mode === 'live') {
-    renderTruthAndStatus();
-    renderWorkspaceList();
-    renderPipelineGraph();
-    emitSnapshotSync();
-  }
-
-  try {
-    const response = await fetch('/api/savant/snapshot', {
-      method: 'GET',
-      cache: 'no-store',
-      headers: { Accept: 'application/json' }
-    });
-
-    let payload = null;
-    try {
-      payload = await response.json();
-    } catch {
-      payload = null;
-    }
-
-    if (!response.ok || !payload || payload.status !== 'ok') {
-      const errMsg =
-        (payload && payload.error) ||
-        (response.status === 404
-          ? 'Snapshot bridge returned HTTP 404 (static server without /api/savant/snapshot)'
-          : `Snapshot endpoint returned HTTP ${response.status}`);
-      pipelineState.status = 'error';
-      pipelineState.error = errMsg;
-      pipelineState.liveSnapshot = null;
-    } else {
-      pipelineState.status = 'ready';
-      pipelineState.error = null;
-      pipelineState.liveSnapshot = payload;
-    }
-  } catch (err) {
-    pipelineState.status = 'error';
-    pipelineState.error = (err && err.message) || 'Network error reaching /api/savant/snapshot';
-    pipelineState.liveSnapshot = null;
-  }
-
-  if (pipelineState.mode === 'live') {
-    renderTruthAndStatus();
-    renderWorkspaceList();
-    renderPipelineGraph();
-    emitSnapshotSync();
-  }
+function refresh() {
+  pipelineState.status = pipelineState.mode === 'demo' ? 'ready' : 'error';
+  syncModeButtonsDom();
+  renderTruthAndStatus();
+  renderWorkspaceList();
+  renderPipelineGraph();
+  emitSnapshotSync();
 }
 
 function setupCanvasInteractions() {
@@ -1637,7 +1687,7 @@ function setupCanvasInteractions() {
 
   canvasEl.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.button !== 1) return;
-    if (e.target && e.target.closest && e.target.closest('.pipeline-node')) return;
+    if (e.target && e.target.closest && e.target.closest('.pipeline-node, button, a[href], input, select, textarea, [contenteditable], [role="button"]')) return;
     dragging = true;
     lastX = e.clientX;
     lastY = e.clientY;
@@ -1736,6 +1786,28 @@ function setupPipelineControls() {
     });
   });
 
+  document.querySelectorAll('[data-pipeline-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-pipeline-status');
+      if (!key) return;
+      if (pipelineState.statusFilters.has(key)) pipelineState.statusFilters.delete(key);
+      else pipelineState.statusFilters.add(key);
+      syncModeButtonsDom();
+      renderPipelineGraph();
+    });
+  });
+
+  document.querySelectorAll('[data-pipeline-priority]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-pipeline-priority');
+      if (!key) return;
+      if (pipelineState.priorityFilters.has(key)) pipelineState.priorityFilters.delete(key);
+      else pipelineState.priorityFilters.add(key);
+      syncModeButtonsDom();
+      renderPipelineGraph();
+    });
+  });
+
   const pickerBtn = document.getElementById('btn-workspace-picker');
   if (pickerBtn) {
     pickerBtn.addEventListener('click', () => toggleWorkspacePopover());
@@ -1772,6 +1844,8 @@ function setupPipelineControls() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       pipelineState.workspaceFilter = 'all';
+      pipelineState.statusFilters.clear();
+      pipelineState.priorityFilters.clear();
       pipelineState.searchQuery = '';
       if (searchInput) searchInput.value = '';
       syncModeButtonsDom();
@@ -1803,28 +1877,35 @@ function setupPipelineControls() {
       inspPanel.setAttribute('data-collapsed', String(next));
       inspToggle.setAttribute('aria-expanded', String(!next));
       inspToggle.textContent = next ? 'Show' : 'Hide';
-      requestAnimationFrame(fitView);
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('veta:inspector-toggle', { detail: { panelId: 'pipeline-task-inspector', collapsed: next } }));
+      }
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitView);
     });
   }
 
-  window.addEventListener(
-    'resize',
-    () => {
-      if (pipelineState.layoutCache.nodes.length > 0) fitView();
-    },
-    { passive: true }
-  );
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener(
+      'resize',
+      () => {
+        if (pipelineState.layoutCache.nodes.length > 0) fitView();
+      },
+      { passive: true }
+    );
+  }
 }
 
 function getState() {
   const dataset = activeDataset();
-  const { workspaces } = computeWorkspaceStats(dataset);
-  const filtered = getFilteredWorkspaces(workspaces);
+  const { workspaces, tasksByWs } = computeWorkspaceStats(dataset);
+  const filtered = getFilteredWorkspaces(workspaces, tasksByWs);
   return {
     mode: pipelineState.mode,
     status: pipelineState.status,
     error: pipelineState.error,
     workspaceFilter: pipelineState.workspaceFilter,
+    statusFilters: Array.from(pipelineState.statusFilters),
+    priorityFilters: Array.from(pipelineState.priorityFilters),
     searchQuery: pipelineState.searchQuery,
     selectedWorkspaceId: pipelineState.selectedWorkspaceId,
     selectedTaskId: pipelineState.selectedTaskId,
@@ -1844,7 +1925,6 @@ function getState() {
 function initPipelines() {
   setupPipelineControls();
   setupCanvasInteractions();
-  syncModeButtonsDom();
 
   window.__vetaPipelines = {
     setMode,

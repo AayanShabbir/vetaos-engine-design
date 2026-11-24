@@ -106,10 +106,17 @@ async function main() {
     });
     page.on('pageerror', (err) => report.pageErrors.push(String(err)));
     page.on('response', (res) => {
-      if (res.status() >= 400 && !res.url().includes('/api/savant/snapshot')) {
+      const expectedOffline = args.offlineUrl && res.status() === 503 &&
+        res.url() === new URL('/api/savant/snapshot', args.offlineUrl).href;
+      if (res.status() >= 400 && !expectedOffline) {
         report.failedRequests.push({ url: res.url(), status: res.status() });
       }
     });
+    const recordResponse = page.listeners('response')[0];
+    page.on('requestfailed', (req) => {
+      report.failedRequests.push({ url: req.url(), error: 'requestfailed' });
+    });
+    const recordFailure = page.listeners('requestfailed')[0];
 
     await page.goto(args.url, { waitUntil: 'networkidle', timeout: 25000 });
     await page.evaluate(() => document.fonts.ready);
@@ -185,6 +192,8 @@ async function main() {
     // 2. 1440x900 Responsive Suite (Orbital + Pipelines + Overview)
     const ctx1440 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const p1440 = await ctx1440.newPage();
+    p1440.on('response', recordResponse);
+    p1440.on('requestfailed', recordFailure);
     p1440.on('console', (msg) => {
       if (msg.type() === 'error') report.consoleErrors.push(`[1440] ${msg.text()}`);
     });
@@ -210,6 +219,8 @@ async function main() {
     if (args.offlineUrl) {
       const ctxOff = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
       const pOff = await ctxOff.newPage();
+      pOff.on('response', recordResponse);
+      pOff.on('requestfailed', recordFailure);
       await pOff.goto(args.offlineUrl, { waitUntil: 'networkidle', timeout: 25000 });
       await pOff.evaluate(() => document.fonts.ready);
       await waitStable(pOff, 900);

@@ -260,19 +260,23 @@ def resolve_static_path(raw_url_path: str) -> tuple[int, pathlib.Path | None]:
         return HTTPStatus.FORBIDDEN, None
 
     rel_parts = resolved.relative_to(ROOT_DIR).parts
+    allowed_extensions = {
+        "assets": {".css", ".woff", ".woff2", ".svg", ".png", ".jpg", ".jpeg", ".glb"},
+        "styles": {".css"},
+        "js": {".js", ".mjs"},
+        "shaders": {".glsl"},
+    }
     if any(part.startswith(".") for part in rel_parts):
         return HTTPStatus.FORBIDDEN, None
-
-    if resolved.is_dir():
-        index_candidate = resolved / "index.html"
-        try:
-            index_resolved = index_candidate.resolve(strict=True)
-        except OSError:
-            return HTTPStatus.NOT_FOUND, None
-        if not index_resolved.is_relative_to(ROOT_DIR) or not index_resolved.is_file():
-            return HTTPStatus.FORBIDDEN, None
-        return HTTPStatus.OK, index_resolved
-
+    if rel_parts not in {
+        ("index.html",),
+        ("vendor", "three.module.min.js"),
+        ("vendor", "three.core.min.js"),
+        ("vendor", "OrbitControls.js"),
+    } and (
+        len(rel_parts) < 2 or resolved.suffix.lower() not in allowed_extensions.get(rel_parts[0], set())
+    ):
+        return HTTPStatus.FORBIDDEN, None
     if not resolved.is_file():
         return HTTPStatus.NOT_FOUND, None
 
@@ -315,6 +319,19 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
     server_version = "VetaOS-Bridge/1.0"
     sys_version = ""
 
+    def parse_request(self) -> bool:
+        if not super().parse_request():
+            return False
+        port = self.server.server_address[1]
+        hosts = self.headers.get_all("Host", [])
+        allowed = {f"{name}:{port}" for name in ("localhost", "127.0.0.1", "[::1]")}
+        if port == 80:
+            allowed.update(("localhost", "127.0.0.1", "[::1]"))
+        if len(hosts) != 1 or hosts[0].lower() not in allowed:
+            self.send_error(HTTPStatus.FORBIDDEN, "Host not allowed")
+            return False
+        return True
+
     def log_message(self, format: str, *args: object) -> None:
         # Suppress default stderr request noise while keeping startup/error output clean.
         return
@@ -348,10 +365,10 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
         return path == "/api" or path.startswith("/api/")
 
     def _check_api_origin(self) -> bool:
-        origin = self.headers.get("Origin")
-        if origin is None:
+        origins = self.headers.get_all("Origin", [])
+        if not origins:
             return True
-        if origin.strip().lower() in self.server.allowed_origins:  # type: ignore[attr-defined]
+        if len(origins) == 1 and origins[0].strip().lower() in self.server.allowed_origins:  # type: ignore[attr-defined]
             return True
         self._send_json(
             HTTPStatus.FORBIDDEN,

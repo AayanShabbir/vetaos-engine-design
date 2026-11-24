@@ -1,0 +1,769 @@
+{
+  "prefix": "concept-b",
+  "url": "http://127.0.0.1:8496/",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "audits": [
+    {
+      "label": "1920-orbital",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 6,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "orbital",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 1062,
+          "checkedAt": "2026-11-24 07:14:29 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 108,
+          "ty": 225.0700636942675,
+          "scale": 0.43312101910828027
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Orbital\n·\nManifest · Static"
+    },
+    {
+      "label": "1920-pipelines-live",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 6,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 1062,
+          "checkedAt": "2026-11-24 07:14:29 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 129.19999999999993,
+          "ty": 204.99999999999994,
+          "scale": 1.1
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Pipelines\n·\nLive · Savant snapshot"
+    },
+    {
+      "label": "1920-pipelines-dense",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 6,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 1062,
+          "checkedAt": "2026-11-24 07:14:29 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "1622386534017794301",
+        "selectedTaskId": "tid-5f018303",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 108,
+          "ty": 239.28467153284674,
+          "scale": 0.6496350364963503
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 24,
+        "visibleEdgeCount": 16,
+        "totalTasksInWorkspace": 45,
+        "totalEdgesInWorkspace": 16
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Pipelines\n·\nLive · Savant snapshot"
+    },
+    {
+      "label": "1920-pipelines-demo",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 6,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 1062,
+          "checkedAt": "2026-11-24 07:14:29 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "demo",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t01",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 108,
+          "ty": 377.2857142857143,
+          "scale": 0.9081632653061225
+        },
+        "summary": {
+          "workspaces_total": 4,
+          "workspaces_open": 3,
+          "tasks_total": 12,
+          "dependency_edges": 10
+        },
+        "visibleWorkspaceCount": 3,
+        "visibleTaskCount": 7,
+        "visibleEdgeCount": 8,
+        "totalTasksInWorkspace": 7,
+        "totalEdgesInWorkspace": 8
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Pipelines\n·\nLive · Savant snapshot"
+    },
+    {
+      "label": "1920-fleet",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 6,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "fleet",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 1062,
+          "checkedAt": "2026-11-24 07:14:29 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 129.19999999999993,
+          "ty": 204.99999999999994,
+          "scale": 1.1
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Fleet\n·\nManifest · Static"
+    },
+    {
+      "label": "1920-overview",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "overview",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 1062,
+          "checkedAt": "2026-11-24 07:14:29 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 129.19999999999993,
+          "ty": 204.99999999999994,
+          "scale": 1.1
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Overview\n·\nLive · Savant snapshot"
+    },
+    {
+      "label": "1920-knowledge",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "knowledge",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 1062,
+          "checkedAt": "2026-11-24 07:14:29 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 129.19999999999993,
+          "ty": 204.99999999999994,
+          "scale": 1.1
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Knowledge\n·\nPreview · Read-only"
+    },
+    {
+      "label": "1920-system",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "system",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 19,
+          "checkedAt": "2026-11-24 07:14:42 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 129.19999999999993,
+          "ty": 204.99999999999994,
+          "scale": 1.1
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "System\n·\nLive · /api/health (19ms)"
+    },
+    {
+      "label": "1920-orbital-roundtrip",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "orbital",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 19,
+          "checkedAt": "2026-11-24 07:14:42 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 108,
+          "ty": 225.0700636942675,
+          "scale": 0.43312101910828027
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Orbital\n·\nManifest · Static"
+    },
+    {
+      "label": "1440-orbital",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 6,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "orbital",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 644,
+          "checkedAt": "2026-11-24 07:15:23 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 108,
+          "ty": 225.0700636942675,
+          "scale": 0.43312101910828027
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Orbital\n·\nManifest · Static"
+    },
+    {
+      "label": "1440-pipelines",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 6,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 644,
+          "checkedAt": "2026-11-24 07:15:23 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 107.99999999999994,
+          "ty": 229.9745222929936,
+          "scale": 0.7515923566878981
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Pipelines\n·\nLive · Savant snapshot"
+    },
+    {
+      "label": "1920-pipelines-offline",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 6,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "knowledgeDocId": "unified-system",
+        "health": {
+          "status": "ok",
+          "latencyMs": 730,
+          "checkedAt": "2026-11-24 07:15:34 UTC",
+          "error": null
+        }
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "error",
+        "error": "Savant upstream unreachable",
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": null,
+        "selectedTaskId": null,
+        "scope": "focused",
+        "focusChainOnly": false,
+        "viewport": {
+          "tx": 204,
+          "ty": 282,
+          "scale": 1.1
+        },
+        "summary": null,
+        "visibleWorkspaceCount": 0,
+        "visibleTaskCount": 0,
+        "visibleEdgeCount": 0,
+        "totalTasksInWorkspace": 0,
+        "totalEdgesInWorkspace": 0
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Pipelines\n·\nOffline · Bridge unreachable"
+    }
+  ],
+  "screenshots": [
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-orbital.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-pipelines-live.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-pipelines-dense.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-pipelines-demo.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-fleet.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-overview.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-knowledge.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-system.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1440x900-orbital.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1440x900-pipelines.png",
+    "/tmp/v4-cap-out/concept-b/concept-b-1920x1080-pipelines-offline.png"
+  ],
+  "summary": {
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "failedRequestCount": 0,
+    "anyHorizontalOverflow": false,
+    "anyRailTopOverlap": false,
+    "screenshotCount": 11
+  }
+}

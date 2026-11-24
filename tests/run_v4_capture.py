@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
 import subprocess
 import sys
@@ -36,11 +37,8 @@ def main() -> int:
     out = pathlib.Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
-    # Ensure live Savant tunnel is awake
-    code = wait_http("http://127.0.0.1:8090/api/workspaces", timeout_s=2.0)
-    if code == 0:
-        subprocess.run(["launchctl", "kickstart", "-k", f"gui/{subprocess.check_output(['id', '-u']).decode().strip()}/com.veta.savant-tunnel"], check=False)
-        time.sleep(2.0)
+    if args.live_port == args.off_port or not all(1 <= port <= 65535 for port in (args.live_port, args.off_port)):
+        ap.error("live and offline ports must be distinct valid ports")
 
     live_proc = subprocess.Popen(
         [sys.executable, str(src / "server.py"), "--host", "127.0.0.1", "--port", str(args.live_port), "--savant-url", "http://127.0.0.1:8090"],
@@ -60,26 +58,32 @@ def main() -> int:
         st_live = wait_http(f"http://127.0.0.1:{args.live_port}/api/health")
         st_off = wait_http(f"http://127.0.0.1:{args.off_port}/api/health")
         print(f"[{args.prefix}] SERVERS_UP live={st_live} off={st_off}")
+        if st_live != 200 or st_off != 200 or live_proc.poll() is not None or off_proc.poll() is not None:
+            print("Capture aborted: owned bridge servers not ready", file=sys.stderr)
+            return 1
 
         # Push capture script once to rig
         subprocess.run(["ssh", "-o", "BatchMode=yes", "thedon", "mkdir -p /tmp/v4-harness /tmp/v4-cap-out"], check=True)
         subprocess.run(["scp", "-q", str(MAIN_REPO / "tests" / "v4_rig_capture.mjs"), "thedon:/tmp/v4-harness/v4_rig_capture.mjs"], check=True)
 
         remote_cmd = (
+            f"set -e; curl --fail --silent --show-error --max-time 5 -o /dev/null http://127.0.0.1:{args.live_port}/; "
+            f"curl --fail --silent --show-error --max-time 5 -o /dev/null http://127.0.0.1:{args.off_port}/; "
             f"rm -rf /tmp/v4-cap-out/{args.prefix} && mkdir -p /tmp/v4-cap-out/{args.prefix} && "
             f"node /tmp/v4-harness/v4_rig_capture.mjs "
-            f"--url http://127.0.0.1:8496/ "
-            f"--offline-url http://127.0.0.1:8497/ "
+            f"--url http://127.0.0.1:{args.live_port}/ "
+            f"--offline-url http://127.0.0.1:{args.off_port}/ "
             f"--out /tmp/v4-cap-out/{args.prefix} "
             f"--prefix {args.prefix}"
         )
         res = subprocess.run(
             [
-                "ssh", "-o", "BatchMode=yes",
-                "-R", f"127.0.0.1:8496:127.0.0.1:{args.live_port}",
-                "-R", f"127.0.0.1:8497:127.0.0.1:{args.off_port}",
-                "thedon", "bash", "-lc", remote_cmd,
+                "ssh", "-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes",
+                "-R", f"127.0.0.1:{args.live_port}:127.0.0.1:{args.live_port}",
+                "-R", f"127.0.0.1:{args.off_port}:127.0.0.1:{args.off_port}",
+                "thedon", "bash", "-s",
             ],
+            input=remote_cmd + "\n",
             text=True,
             capture_output=True,
             timeout=140,
@@ -91,6 +95,10 @@ def main() -> int:
             return res.returncode
 
         subprocess.run(["scp", "-q", "-r", f"thedon:/tmp/v4-cap-out/{args.prefix}/.", str(out) + "/"], check=True)
+        report = json.loads((out / f"{args.prefix}-report.json").read_text())
+        if not isinstance(report.get("failedRequests"), list) or report["failedRequests"] or not report.get("audits") or any(audit.get("navTabCount", 0) == 0 for audit in report["audits"]):
+            print("Capture rejected: failed HTTP response or app navigation missing", file=sys.stderr)
+            return 1
         return 0
     finally:
         for p in (live_proc, off_proc):

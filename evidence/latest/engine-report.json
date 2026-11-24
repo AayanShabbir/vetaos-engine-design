@@ -1,0 +1,773 @@
+{
+  "prefix": "engine",
+  "url": "http://127.0.0.1:8484/",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "audits": [
+    {
+      "label": "1920-orbital",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "orbital",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "demo",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t03",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": {
+          "workspaces_total": 4,
+          "workspaces_open": 3,
+          "tasks_total": 12,
+          "dependency_edges": 10
+        },
+        "visibleWorkspaceCount": 3,
+        "visibleTaskCount": 7,
+        "visibleEdgeCount": 8,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 7,
+        "totalEdgesInWorkspace": 8
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1920-pipelines-live",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "demo",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t03",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": {
+          "workspaces_total": 4,
+          "workspaces_open": 3,
+          "tasks_total": 12,
+          "dependency_edges": 10
+        },
+        "visibleWorkspaceCount": 3,
+        "visibleTaskCount": 7,
+        "visibleEdgeCount": 8,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 7,
+        "totalEdgesInWorkspace": 8
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1920-pipelines-dense",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "demo",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t01",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": {
+          "workspaces_total": 4,
+          "workspaces_open": 3,
+          "tasks_total": 12,
+          "dependency_edges": 10
+        },
+        "visibleWorkspaceCount": 3,
+        "visibleTaskCount": 7,
+        "visibleEdgeCount": 8,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 7,
+        "totalEdgesInWorkspace": 8
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1920-pipelines-demo",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "demo",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t01",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": {
+          "workspaces_total": 4,
+          "workspaces_open": 3,
+          "tasks_total": 12,
+          "dependency_edges": 10
+        },
+        "visibleWorkspaceCount": 3,
+        "visibleTaskCount": 7,
+        "visibleEdgeCount": 8,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 7,
+        "totalEdgesInWorkspace": 8
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1920-fleet",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "fleet",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "error",
+        "error": "Offline state preview (pure design surface)",
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t01",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": null,
+        "visibleWorkspaceCount": 0,
+        "visibleTaskCount": 0,
+        "visibleEdgeCount": 0,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 0,
+        "totalEdgesInWorkspace": 0
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1920-overview",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "overview",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "error",
+        "error": "Offline state preview (pure design surface)",
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t01",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": null,
+        "visibleWorkspaceCount": 0,
+        "visibleTaskCount": 0,
+        "visibleEdgeCount": 0,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 0,
+        "totalEdgesInWorkspace": 0
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1920-knowledge",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "knowledge",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "error",
+        "error": "Offline state preview (pure design surface)",
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t01",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": null,
+        "visibleWorkspaceCount": 0,
+        "visibleTaskCount": 0,
+        "visibleEdgeCount": 0,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 0,
+        "totalEdgesInWorkspace": 0
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample · Savant Knowledge Sector"
+    },
+    {
+      "label": "1920-system",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "system",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "error",
+        "error": "Offline state preview (pure design surface)",
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t01",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": null,
+        "visibleWorkspaceCount": 0,
+        "visibleTaskCount": 0,
+        "visibleEdgeCount": 0,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 0,
+        "totalEdgesInWorkspace": 0
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample · Optics & Posture"
+    },
+    {
+      "label": "1920-orbital-roundtrip",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "orbital",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "live",
+        "status": "error",
+        "error": "Offline state preview (pure design surface)",
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t01",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": null,
+        "visibleWorkspaceCount": 0,
+        "visibleTaskCount": 0,
+        "visibleEdgeCount": 0,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 0,
+        "totalEdgesInWorkspace": 0
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1440-orbital",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "orbital",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "demo",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t03",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 366.4558823529412,
+          "scale": 0.5735294117647058
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 366.4558823529412,
+          "scale": 0.5735294117647058
+        },
+        "summary": {
+          "workspaces_total": 4,
+          "workspaces_open": 3,
+          "tasks_total": 12,
+          "dependency_edges": 10
+        },
+        "visibleWorkspaceCount": 3,
+        "visibleTaskCount": 7,
+        "visibleEdgeCount": 8,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 7,
+        "totalEdgesInWorkspace": 8
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1440-pipelines",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "demo",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t03",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 366.4558823529412,
+          "scale": 0.5735294117647058
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 366.4558823529412,
+          "scale": 0.5735294117647058
+        },
+        "summary": {
+          "workspaces_total": 4,
+          "workspaces_open": 3,
+          "tasks_total": 12,
+          "dependency_edges": 10
+        },
+        "visibleWorkspaceCount": 3,
+        "visibleTaskCount": 7,
+        "visibleEdgeCount": 8,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 7,
+        "totalEdgesInWorkspace": 8
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    },
+    {
+      "label": "1920-pipelines-offline",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "horizontalOverflow": false,
+      "overlapRailTop": false,
+      "fontsLoaded": 7,
+      "navTabCount": 6,
+      "tabsState": {
+        "activeTab": "pipelines",
+        "tabs": [
+          "orbital",
+          "pipelines",
+          "fleet",
+          "overview",
+          "knowledge",
+          "system"
+        ],
+        "fleetFilter": "all",
+        "fleetSimState": "idle",
+        "knowledgeDocId": "vetaos-design-system"
+      },
+      "pipeState": {
+        "mode": "demo",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "statusFilters": [],
+        "priorityFilters": [],
+        "searchQuery": "",
+        "selectedWorkspaceId": "demo-ws-observatory",
+        "selectedTaskId": "demo-t03",
+        "scope": "focused",
+        "viewport": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "transform": {
+          "tx": 366,
+          "ty": 381.55392156862746,
+          "scale": 0.9656862745098039
+        },
+        "summary": {
+          "workspaces_total": 4,
+          "workspaces_open": 3,
+          "tasks_total": 12,
+          "dependency_edges": 10
+        },
+        "visibleWorkspaceCount": 3,
+        "visibleTaskCount": 7,
+        "visibleEdgeCount": 8,
+        "unlinkedTaskCount": 0,
+        "totalTasksInWorkspace": 7,
+        "totalEdgesInWorkspace": 8
+      },
+      "earthState": {
+        "renderer": "webgl",
+        "reducedMotion": false
+      },
+      "provenancePill": "Design Sample"
+    }
+  ],
+  "screenshots": [
+    "/tmp/v4-cap-out/engine/engine-1920x1080-orbital.png",
+    "/tmp/v4-cap-out/engine/engine-1920x1080-pipelines-live.png",
+    "/tmp/v4-cap-out/engine/engine-1920x1080-pipelines-dense.png",
+    "/tmp/v4-cap-out/engine/engine-1920x1080-pipelines-demo.png",
+    "/tmp/v4-cap-out/engine/engine-1920x1080-fleet.png",
+    "/tmp/v4-cap-out/engine/engine-1920x1080-overview.png",
+    "/tmp/v4-cap-out/engine/engine-1920x1080-knowledge.png",
+    "/tmp/v4-cap-out/engine/engine-1920x1080-system.png",
+    "/tmp/v4-cap-out/engine/engine-1440x900-orbital.png",
+    "/tmp/v4-cap-out/engine/engine-1440x900-pipelines.png",
+    "/tmp/v4-cap-out/engine/engine-1920x1080-pipelines-offline.png"
+  ],
+  "summary": {
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "failedRequestCount": 0,
+    "anyHorizontalOverflow": false,
+    "anyRailTopOverlap": false,
+    "screenshotCount": 11
+  }
+}

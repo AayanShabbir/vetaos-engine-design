@@ -9,8 +9,8 @@ Recorded during Phase 0 preflight on branch `v3-orbital-earth` (base commit `1c1
 - `main` branch at `1c1de40` (rejected V2 baseline preserved untouched on `main`).
 
 ## 2. Earth Textures (`assets/earth/`)
-- Source: `mrdoob/three.js` (`examples/textures/planets/`), based on NASA Visible Earth imagery.
-- License: MIT License (`assets/earth/LICENSE-threejs.txt`, SHA-256 prefix `8b378ebe60e2fe50`).
+- **Byte match, not chain of custody:** on 2026-11-24 all five files below matched the SHA-256 of the same-named files at `https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/`. This is a moving upstream branch; the recorded hashes identify the bytes checked. An identical upstream copy does not prove which copy was actually downloaded.
+- The local repository-license copy is `assets/earth/LICENSE-threejs.txt` (SHA-256 `8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc`). It does not establish asset-specific image rights. The original imagery, any NASA relationship, derivatives, credits, and permissions for these five files remain unverified; do not infer public-domain or MIT coverage from a repository-level license.
 - Verified local files:
   - `earth_atmos_2048.jpg` — 2048×1024 JPEG, 512,606 bytes, `sha256:2faa400d1eade3bc`
   - `earth_specular_2048.jpg` — 2048×1024 JPEG, 223,421 bytes, `sha256:2df48906732d7a45`
@@ -19,9 +19,10 @@ Recorded during Phase 0 preflight on branch `v3-orbital-earth` (base commit `1c1
   - `earth_lights_2048.png` — 2048×1024 PNG, 410,160 bytes, `sha256:0564fa57f5fade2f`
 
 ## 3. Self-Hosted Fonts (`assets/fonts/`)
-- Source: Google Fonts (`Sora`, `IBM Plex Sans`, `IBM Plex Mono`, latin `.woff2` subsets).
-- License: SIL Open Font License 1.1 (OFL-1.1).
-- Local stylesheet: `assets/fonts/fonts.css` (9 `@font-face` declarations).
+- `assets/fonts/fonts.css` labels nine local WOFF2 files as Sora, IBM Plex Sans and IBM Plex Mono; that declaration is not proof of their origin or terms. The stylesheet calls them Latin subsets.
+- Google Fonts publishes OFL 1.1 records for [Sora](https://raw.githubusercontent.com/google/fonts/main/ofl/sora/OFL.txt), [IBM Plex Sans](https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/OFL.txt), and [IBM Plex Mono](https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/OFL.txt). Those records establish terms for the respective upstream font software, not by themselves for the local binaries. Google Fonts CSS retrieved on 2026-11-24 and its current WOFF2 URLs did not yield SHA-256 matches to any local font. Earlier versions or another source remain possible; actual origin and an applicable license for each local binary remain **unverified**. No font-license copies have been added on the assumption of identity.
+- Local SHA-256 values: Mono 400 `52de70091213c9eab340e2a7ac59e7b6b2b94e089bf69ef38479b22cfde4274c`, 500 `f17f51948d10b67d907393ccbac551912f2c2bd2c5af19be3aabe2f456f8fe54`, 600 `5b7716398b823c97f0553b4d0d45bdba9b8a6efe73c429d3fc1cbceadd64adb0`; Sans 400/500/600 all `056e4e2459f57a0033c8c9c844ff19d6e42ac8602027803d4345823bcc939818`; Sora 500/600/700 all `3902474d3ece89c8580d5ef3325cf58753e6e45a86f9957b4dacc4fce2e7fde1`. Duplicate hashes alone do not establish whether these are variable fonts. WOFF2 metadata inspection was blocked by missing Brotli support.
+- Next: recover original download URLs or exact upstream bytes and their associated license, then add the verified license notices. Until then font redistribution rights are unresolved.
 
 ## 4. Harness Sprites & Emblems (`assets/sprites/`)
 - **Thinking Orbs State Sprites (`assets/sprites/orbs/`)**:
@@ -35,19 +36,28 @@ Recorded during Phase 0 preflight on branch `v3-orbital-earth` (base commit `1c1
 - **Withheld Assets (NOT Copied)**:
   - `research-assets/clawd/` animated GIFs were **withheld** because `Vetaos.pen` frame `SeOu2` notes: *"Anthropic trademark and character rights are separate and unverified... Not yet integrated or cleared for product use."* Per plan safeguards, uncleared third-party character sprites are not copied.
 
-## 5. Geographic Anchors (Publicly Attributable — Never Fabricated Inference Coordinates)
-Each harness explicitly discloses `locationType`, `precision`, and `source`:
+- **Rights boundary:** the cited local CC0 text does not establish that the four local SVG bytes match any specific Simple Icons release, and is not permission to use a third party's trademarks or imply endorsement. Origin, any modifications, and trademark clearance for the intended product use remain unverified. Obtain source/version evidence and owner authorization or other appropriate clearance before relying on the marks.
 
-| Harness | Display Location | Coordinates | Location Type | Precision | Source / Note |
-|---|---|---|---|---|---|
-| Claude | San Francisco, CA | 37.7749° N, 122.4194° W | Public corporate HQ (inference region unverified) | City-level HQ | Anthropic public HQ (`en.wikipedia.org/wiki/Anthropic`) |
-| Codex | San Francisco, CA | 37.7640° N, 122.4110° W | Public corporate HQ (compute region unverified) | City-level HQ | OpenAI public HQ (`en.wikipedia.org/wiki/OpenAI`); slightly offset in SF cluster for visual clarity |
-| Gemini | London, UK | 51.5349° N, 0.1257° W | Public research HQ (inference region unverified) | City-level HQ | Google DeepMind HQ in London (`en.wikipedia.org/wiki/Google_DeepMind`) |
-| xAI | Memphis, TN | 35.1495° N, 90.0490° W | Publicly announced data center (Colossus); active inference routing unverified | City-level facility | Public Colossus cluster (`en.wikipedia.org/wiki/XAI_(company)`) |
-| Perplexity | San Francisco, CA | 37.7910° N, 122.4020° W | Public corporate HQ (inference region unverified) | City-level HQ | Perplexity AI HQ (`en.wikipedia.org/wiki/Perplexity_AI`); SF cluster offset |
-| DeepSeek | Hangzhou, China | 30.2741° N, 120.1551° E | Public corporate HQ (inference region unverified) | City-level HQ | Hangzhou DeepSeek AI Research Co. (`en.wikipedia.org/wiki/DeepSeek`) |
-| OpenCode | Local runtime (unmapped) | None (`null`) | Local open-source agent; execution depends on host & user-selected provider | Unknown / Local | `github.com/anomalyco/opencode`, `opencode.ai` |
-| GrokBot | Local host (private) | None (`null`) | Private local host; coordinates intentionally withheld | Private / Unmapped | Private rig/local location withheld per plan safeguard |
+### 4a. GLB models (`assets/models/`)
+
+`claude.glb`, `codex.glb`, `deepseek.glb`, `engine-core.glb`, `gemini.glb`, `grokbot.glb`, `opencode.glb`, `perplexity.glb`, and `xai.glb` occur in Git commit `1c1de40` (whose message mentions Blender). Parsing each GLB's JSON asset header reports `Khronos glTF Blender I/O v5.2.41`, version `2.0`; no top-level `extras` or `images` were present. An exporter identifier and repository presence do not establish authorship, source materials, originality, license, or logo/character permissions. Those remain **unknown** for all nine models. Recover project source, authorship and rights evidence for each model, including rights to any represented brands, before distribution.
+
+## 5. Geographic Anchors (Illustrative, Not Facility Coordinates)
+
+The numeric values in code are visual city anchors, not independently sourced office, facility, or inference coordinates. The San Francisco anchors were chosen separately for display, not geocoded from verified addresses. Pins use these anchors in both globe and fallback; labels may be displaced for legibility. No accuracy radius is established. Company-city associations below are historical references from the previous provenance record, not newly verified sources; active execution location is unknown.
+
+| Harness | Illustrative city | Previously cited association, not verified here |
+|---|---|---|
+| Claude | San Francisco | https://en.wikipedia.org/wiki/Anthropic |
+| Codex | San Francisco | https://en.wikipedia.org/wiki/OpenAI |
+| Perplexity | San Francisco | https://en.wikipedia.org/wiki/Perplexity_AI |
+| Gemini | London | https://en.wikipedia.org/wiki/Google_DeepMind |
+| xAI | Memphis | https://en.wikipedia.org/wiki/XAI_(company) |
+| DeepSeek | Hangzhou | https://en.wikipedia.org/wiki/DeepSeek |
+| OpenCode | Unmapped | Execution location unknown |
+| GrokBot | Unmapped | Private location withheld |
+
+Texture licensing note: the three.js MIT license in section 2 does not by itself establish rights in underlying NASA imagery or all redistributed texture assets; asset-specific provenance and reuse rights remain unverified.
 
 ## 6. Savant API Truth Audit (Observed 2026-11-24)
 - `GET http://127.0.0.1:8090/api/workspaces` -> HTTP 200: 28 workspaces (9 `open`, 19 `closed`). `status: "open"` is workspace metadata only, NOT live execution proof.

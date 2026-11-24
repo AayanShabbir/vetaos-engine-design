@@ -26,9 +26,8 @@ const TEXTURE_PATHS = {
   lights: './assets/earth/earth_lights_2048.png'
 };
 
-// Grounded public HQ / facility coordinates (matching PROVENANCE.md & v3-shell.js)
-// Unmapped local harnesses (opencode, grokbot) have null coordinates and are never plotted.
-// SF cluster uses radial visual spiderfy + distinct callout anchors so zero rings or pills overlap.
+// Illustrative city anchors, not verified facility or execution coordinates.
+// Unmapped local harnesses are never plotted. Labels may be offset, not geographic pins.
 const MAPPED_HARNESSES = [
   {
     id: 'claude',
@@ -36,13 +35,9 @@ const MAPPED_HARNESSES = [
     city: 'San Francisco',
     lat: 37.7749,
     lon: -122.4194,
-    visualLat: 37.7749,
-    visualLon: -122.4194,
     labelDx: -14,
     labelDy: -10,
     anchorTransform: 'translate(-100%, -100%)',
-    fallbackOffsetX: -4,
-    fallbackOffsetY: 0,
     fallbackLabelDx: -20,
     fallbackLabelDy: 4,
     anchor: 'end'
@@ -53,13 +48,9 @@ const MAPPED_HARNESSES = [
     city: 'San Francisco',
     lat: 37.764,
     lon: -122.411,
-    visualLat: 35.25,
-    visualLon: -120.15,
     labelDx: 14,
     labelDy: 12,
     anchorTransform: 'translate(0%, 0%)',
-    fallbackOffsetX: 5,
-    fallbackOffsetY: 11,
     fallbackLabelDx: -22,
     fallbackLabelDy: 24,
     anchor: 'end'
@@ -70,13 +61,9 @@ const MAPPED_HARNESSES = [
     city: 'San Francisco',
     lat: 37.791,
     lon: -122.402,
-    visualLat: 40.35,
-    visualLon: -120.4,
     labelDx: 14,
     labelDy: -12,
     anchorTransform: 'translate(0%, -100%)',
-    fallbackOffsetX: 3,
-    fallbackOffsetY: -10,
     fallbackLabelDx: -24,
     fallbackLabelDy: -22,
     anchor: 'end'
@@ -87,13 +74,9 @@ const MAPPED_HARNESSES = [
     city: 'Memphis',
     lat: 35.1495,
     lon: -90.049,
-    visualLat: 35.1495,
-    visualLon: -90.049,
     labelDx: 0,
     labelDy: -14,
     anchorTransform: 'translate(-50%, -100%)',
-    fallbackOffsetX: 0,
-    fallbackOffsetY: 0,
     fallbackLabelDx: 14,
     fallbackLabelDy: 42,
     anchor: 'start'
@@ -104,13 +87,9 @@ const MAPPED_HARNESSES = [
     city: 'London',
     lat: 51.5349,
     lon: -0.1257,
-    visualLat: 51.5349,
-    visualLon: -0.1257,
     labelDx: 0,
     labelDy: -14,
     anchorTransform: 'translate(-50%, -100%)',
-    fallbackOffsetX: 0,
-    fallbackOffsetY: 0,
     fallbackLabelDx: 14,
     fallbackLabelDy: -22,
     anchor: 'start'
@@ -121,13 +100,9 @@ const MAPPED_HARNESSES = [
     city: 'Hangzhou',
     lat: 30.2741,
     lon: 120.1551,
-    visualLat: 30.2741,
-    visualLon: 120.1551,
     labelDx: 0,
     labelDy: -14,
     anchorTransform: 'translate(-50%, -100%)',
-    fallbackOffsetX: 0,
-    fallbackOffsetY: 0,
     fallbackLabelDx: 16,
     fallbackLabelDy: -4,
     anchor: 'start'
@@ -417,6 +392,9 @@ class VetaEarthEngine {
     this.selectedHarness = 'claude';
     this.activePreset = 'americas';
     this.reducedMotion = isReducedMotionActive();
+    this.spinEnabled = true;
+    this.arcsEnabled = true;
+    this.labelsEnabled = true;
     this.texturesLoaded = false;
     this.markersVisibleCount = 0;
 
@@ -627,8 +605,8 @@ class VetaEarthEngine {
     const up = new THREE.Vector3(0, 0, 1);
 
     MAPPED_HARNESSES.forEach((h) => {
-      const surfacePos = latLonToVector3(h.visualLat, h.visualLon, EARTH_RADIUS + 0.005);
-      const tipPos = latLonToVector3(h.visualLat, h.visualLon, EARTH_RADIUS + 0.046);
+      const surfacePos = latLonToVector3(h.lat, h.lon, EARTH_RADIUS + 0.005);
+      const tipPos = latLonToVector3(h.lat, h.lon, EARTH_RADIUS + 0.046);
       const normal = surfacePos.clone().normalize();
 
       const group = new THREE.Group();
@@ -675,7 +653,7 @@ class VetaEarthEngine {
       btn.type = 'button';
       btn.className = 'earth-marker-btn';
       btn.setAttribute('data-marker-id', h.id);
-      btn.setAttribute('aria-label', `${h.name} — ${h.city}`);
+      btn.setAttribute('aria-label', `${h.name} — ${h.city}, illustrative city anchor`);
 
       const dot = document.createElement('span');
       dot.className = 'earth-marker-dot';
@@ -687,7 +665,7 @@ class VetaEarthEngine {
 
       const city = document.createElement('span');
       city.className = 'earth-marker-city';
-      city.textContent = h.city;
+      city.textContent = `${h.city} · illustrative`;
 
       btn.append(dot, label, city);
       btn.addEventListener('click', (ev) => {
@@ -705,9 +683,9 @@ class VetaEarthEngine {
     const svgNS = 'http://www.w3.org/2000/svg';
 
     MAPPED_HARNESSES.forEach((h) => {
-      const latRad = (h.visualLat * Math.PI) / 180;
-      const cx = 220 + (h.visualLon / 180) * 124 * Math.cos(latRad * 0.45) + (h.fallbackOffsetX || 0);
-      const cy = 220 - (h.visualLat / 90) * 124 + (h.fallbackOffsetY || 0);
+      const latRad = (h.lat * Math.PI) / 180;
+      const cx = 220 + (h.lon / 180) * 124 * Math.cos(latRad * 0.45);
+      const cy = 220 - (h.lat / 90) * 124;
       const labelX = cx + h.fallbackLabelDx;
       const labelY = cy + h.fallbackLabelDy;
 
@@ -716,7 +694,7 @@ class VetaEarthEngine {
       g.setAttribute('data-fallback-pin', h.id);
       g.setAttribute('tabindex', '0');
       g.setAttribute('role', 'button');
-      g.setAttribute('aria-label', `Select ${h.name} in ${h.city}`);
+      g.setAttribute('aria-label', `Select ${h.name}: illustrative ${h.city} city anchor`);
 
       const leader = document.createElementNS(svgNS, 'line');
       leader.setAttribute('class', 'earth-fallback-pin-leader');
@@ -742,7 +720,7 @@ class VetaEarthEngine {
       label.setAttribute('x', labelX.toFixed(1));
       label.setAttribute('y', labelY.toFixed(1));
       label.setAttribute('text-anchor', h.anchor || 'start');
-      label.textContent = h.name;
+      label.textContent = `${h.name} (illustrative)`;
 
       const handlePick = () => this.selectHarness(h.id, { syncShell: true });
       g.addEventListener('click', handlePick);
@@ -769,7 +747,7 @@ class VetaEarthEngine {
     }
 
     const node = this.markerNodes.get(this.selectedHarness);
-    if (!node) return; // Unmapped local harnesses get zero arc
+    if (!node || !this.arcsEnabled) return; // Unmapped local harnesses or hidden arcs get zero arc
 
     const start = node.tipLocal.clone();
     // Connect selected surface pin smoothly to nearest point on the orbital reference ring
@@ -1091,8 +1069,8 @@ class VetaEarthEngine {
       if (t >= 1) {
         this.flyAnim = null;
       }
-    } else if (!this.reducedMotion && !this.isUserDragging && now > this.userPauseUntil) {
-      // Calm, meditative Earth + cloud rotation — strictly halted when reducedMotion is active
+    } else if (this.spinEnabled && !this.reducedMotion && !this.isUserDragging && now > this.userPauseUntil) {
+      // Calm, meditative Earth + cloud rotation — strictly halted when reducedMotion or Spin off
       if (this.earthGroup) {
         this.earthGroup.rotation.y += dt * 0.024;
       }
@@ -1150,6 +1128,34 @@ class VetaEarthEngine {
 
     window.addEventListener('veta:motion-change', (e) => {
       this.setReducedMotion(Boolean(e.detail?.reduced), { syncShell: false });
+    });
+
+    window.addEventListener('veta:globe-spin-change', (e) => {
+      this.spinEnabled = Boolean(e.detail?.enabled);
+      this.renderOnce();
+    });
+
+    window.addEventListener('veta:globe-arcs-change', (e) => {
+      this.arcsEnabled = Boolean(e.detail?.enabled);
+      if (this.orbitRing) this.orbitRing.visible = this.arcsEnabled;
+      this.updateIllustrativeArc();
+      this.renderOnce();
+    });
+
+    window.addEventListener('veta:globe-labels-change', (e) => {
+      this.labelsEnabled = Boolean(e.detail?.enabled);
+      if (this.markersLayerEl && this.mode === 'webgl') {
+        this.markersLayerEl.hidden = !this.labelsEnabled;
+      }
+      if (this.fallbackPinsEl) {
+        this.fallbackPinsEl.querySelectorAll('.earth-fallback-pin-label').forEach((el) => {
+          el.style.display = this.labelsEnabled ? '' : 'none';
+        });
+      }
+    });
+
+    window.addEventListener('veta:tab-change', () => {
+      this.handleResize();
     });
   }
 }

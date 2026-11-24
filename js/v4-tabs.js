@@ -1,95 +1,248 @@
 /**
- * VetaOS V4 · Concept A Unified 6-Tab Shell & Command Palette Controller
- * Coordinates Orbital, Pipelines, Fleet, Overview, Knowledge, and System tabs,
- * W3C APG vertical capsule navigation rail, ⌘K Command Palette <dialog>,
- * Fleet 5-state preview, Overview bento truth metrics, Knowledge reader,
- * and System optical/health diagnostics.
+ * VetaOS Engine · Unified 6-Tab Shell & Pure-Design Interactivity Controller
+ * Coordinates Orbital, Pipelines, Fleet, Overview, Knowledge (Savant Knowledge Sector
+ * Design Sample), and System tabs, slim 62px rail, topbar inspector toggle,
+ * ⌘K Command Palette, and safe textContent / createElementNS rendering.
  */
 
 const TAB_ORDER = ['orbital', 'pipelines', 'fleet', 'overview', 'knowledge', 'system'];
+const SVG_NS_TABS = 'http://www.w3.org/2000/svg';
 
 const TAB_META = {
-  orbital: { label: 'Orbital', shortcut: '1', provenance: 'Manifest · Static', source: 'manifest' },
-  pipelines: { label: 'Pipelines', shortcut: '2', provenance: 'Live · Savant snapshot', source: 'live' },
-  fleet: { label: 'Fleet', shortcut: '3', provenance: 'Manifest · Static', source: 'manifest' },
-  overview: { label: 'Overview', shortcut: '4', provenance: 'Live · Savant snapshot', source: 'live' },
-  knowledge: { label: 'Knowledge', shortcut: '5', provenance: 'Preview · Read-only', source: 'preview' },
-  system: { label: 'System', shortcut: '6', provenance: 'Live · /api/health', source: 'live' }
+  orbital: { label: 'Orbital', shortcut: '1', provenance: 'Design Sample', source: 'sample' },
+  pipelines: { label: 'Pipelines', shortcut: '2', provenance: 'Design Sample', source: 'demo' },
+  fleet: { label: 'Fleet', shortcut: '3', provenance: 'Design Sample', source: 'sample' },
+  overview: { label: 'Overview', shortcut: '4', provenance: 'Design Sample', source: 'sample' },
+  knowledge: { label: 'Knowledge', shortcut: '5', provenance: 'Design Sample · Savant Knowledge Sector', source: 'preview' },
+  system: { label: 'System', shortcut: '6', provenance: 'Design Sample · Optics & Posture', source: 'sample' }
 };
 
 const KNOWLEDGE_DOCS = [
   {
-    id: 'unified-design',
-    title: 'VetaOS Unified Design System',
-    authority: 'VETAOS-UNIFIED-DESIGN-SYSTEM.md',
-    scope: 'Viewport-locked 6-tab spatial shell & provenance matrix',
+    id: 'vetaos-design-system',
+    title: 'VetaOS Design System Manual',
+    type: 'design-systems',
+    typeLabel: 'Design systems',
+    tags: ['#liquid-glass', '#wcag-aa', '#optics'],
+    links: ['liquid-glass-formula', 'machado-shape-color', 'geist-type-ramp', 'zero-row-blur', 'slim-rail-nav'],
+    authority: 'DESIGN-SYSTEM.md',
+    scope: 'Canonical 7-section design system & DTCG tokens.json',
     sections: [
       {
-        heading: 'One OS, Six Real Destinations',
+        heading: 'Canonical Visual Architecture',
         paragraphs: [
-          'VetaOS V4 replaces stitched multi-page layouts with one viewport-locked spatial operating system. Orbital, Pipelines, Fleet, Overview, Knowledge, and System share one atmospheric field, one floating capsule navigation rail, and one suspended top-right command ornament.'
+          'VetaOS Engine pairs a persistent 3D Orbital Earth backdrop with Apple Liquid Glass floating chrome and crisp hairline-divided reading plates across all 6 destinations.'
         ],
         bullets: [
-          'Single source of truth navigation inside #v4-nav-rail (zero duplicate header links or bottom OS docks).',
-          'Shared collapsible right inspector drawer across Orbital, Pipelines, and Fleet.',
-          'Radical data truthfulness: live counts strictly trace to /api/savant/snapshot and /api/health.'
+          '1:1 DTCG token sync between tokens.json and styles/tokens.css.',
+          '62px slim glass navigation rail + 44px floating cockpit topbar.',
+          'Honest Design Sample / Simulated disclosure on every synthetic dataset.'
         ]
       }
     ]
   },
   {
-    id: 'liquid-glass',
-    title: 'Apple HIG Liquid Glass Optics',
-    authority: 'styles/tokens.css & Apple HIG Materials',
-    scope: 'Two-tier material separation & 0.72 contrast scrim law',
+    id: 'liquid-glass-formula',
+    title: 'Golden Gate Liquid Glass Formula',
+    type: 'research',
+    typeLabel: 'Research',
+    tags: ['#liquid-glass', '#optics'],
+    links: ['vetaos-design-system', 'zero-row-blur', 'apple-hig-contrast', 'orbital-earth-disclosure'],
+    authority: 'Golden Gate v27 Optics Notes',
+    scope: 'Clear (26%), Liquid (40%), Tinted (70%) + reduced-transparency solid fallback',
     sections: [
       {
-        heading: 'Tier 1 Floating Chrome vs Tier 2 Calm Content',
+        heading: 'Three-Preset Optical Translucency',
         paragraphs: [
-          'Liquid Glass is reserved exclusively for floating navigation, command ornaments, canvas utility pills, and the outer shell of the right inspector drawer. Inner content cards, roster rows, reading panes, and topological DAG nodes use calm Tier 2 surfaces with zero backdrop-filter so text contrast remains crisp and canvas panning stays at 60fps.'
+          'Functional floating shells (rail, topbar, pane containers, inspector frames) use directional specular top rims and darkened outer diffusion shadows over the persistent 3D Earth.'
         ],
         bullets: [
-          '0.72 obsidian dimming scrim guarantees >= 4.5:1 WCAG AA contrast even over sunlit Earth clouds.',
-          'Three-tier browser strategy: Tier 2 Chromium SVG refraction (.is-refracting), Tier 1 CSS frosted + specular, and Tier 0 solid accessible fallback.',
-          'Zero raw hex/rgb literals in styles/engine.css; zero magenta or purple chrome.'
+          'Clear (0.26 alpha, 14px blur), Liquid default (0.40 alpha, 20px blur), Tinted (0.70 alpha, 22px blur).',
+          'Automatic solid fallback under prefers-reduced-transparency: reduce.',
+          'Tier 2 Chromium SVG displacement refraction gated behind accessibility flags.'
         ]
       }
     ]
   },
   {
-    id: 'bridge-security',
-    title: 'Savant Bridge Security Contract',
-    authority: 'server.py (Loopback Read-Only Bridge)',
-    scope: 'Same-origin /api/savant/snapshot & /api/health',
+    id: 'machado-shape-color',
+    title: 'Machado-2009 Shape + Color Rule',
+    type: 'decisions',
+    typeLabel: 'Decisions',
+    tags: ['#wcag-aa', '#optics'],
+    links: ['vetaos-design-system', 'apple-hig-contrast', 'kahn-dag-ordering'],
+    authority: 'VetaOS Design Decisions Log',
+    scope: 'Colorblind-safe single-role status vocabulary',
     sections: [
       {
-        heading: 'Strict Credential & Origin Isolation',
+        heading: 'Shape + Glyph + Label Invariant',
         paragraphs: [
-          'Client JavaScript communicates strictly with same-origin /api/savant/snapshot and /api/health endpoints. Upstream Savant ports and API credentials remain strictly server-side inside the Python loopback server.'
+          'Machado-2009 deuteranopia/protanopia simulation confirms that hue alone cannot safely distinguish active, attention, error, and healthy states.'
         ],
         bullets: [
-          'Server binds exclusively to 127.0.0.1, localhost, or ::1.',
-          'Only GET and HEAD methods are permitted; POST/PUT/DELETE/PATCH return 405 Method Not Allowed.',
-          'All workspace and task strings are rendered via textContent DOM APIs without unescaped innerHTML.'
+          'Blue (●) = interactive / focus / active / running.',
+          'Amber (▲) = attention / blocked / stale.',
+          'Red (✕) = failed / error (always paired with outlined cross + text label).',
+          'Green (✓) = healthy / done / connected.'
         ]
       }
     ]
   },
   {
-    id: 'harness-manifest',
-    title: 'Harness Provenance Manifest',
-    authority: 'js/v3-shell.js HARNESS_PROVENANCE',
-    scope: '8 configured harnesses (6 mapped · 2 local)',
+    id: 'kahn-dag-ordering',
+    title: 'Kahn Topological DAG Ordering',
+    type: 'specs',
+    typeLabel: 'Specs',
+    tags: ['#dag-topology', '#provenance'],
+    links: ['machado-shape-color', 'zero-row-blur', 'slim-rail-nav'],
+    authority: 'Spatial Pipelines Architecture Spec',
+    scope: 'Depth-layered topological layout, barycenter edge crossing minimization & critical paths',
     sections: [
       {
-        heading: 'Grounded Locations & Honest Telemetry Boundaries',
+        heading: 'Deterministic Dependency Layering',
         paragraphs: [
-          'Six cloud/cluster harnesses (Claude, Codex, Gemini, xAI, Perplexity, DeepSeek) anchor to public corporate headquarters or announced data centers. Two local operators (OpenCode, GrokBot) remain intentionally unmapped.'
+          'Connected tasks are layered by Kahn topological depth so upstream roots sit left and downstream leaves sit right, connected by 3-layer fiber-optic cubic-Bezier conduits.'
         ],
         bullets: [
-          'Orbital arcs carry the explicit disclosure: Illustrative orbital arc (anchor only — no live traffic).',
-          'Live telemetry collectors are not wired on Savant; runtime fields truthfully report Unavailable.',
-          'Fleet 5-state orb previews (Idle, Listening, Thinking, Tool-Use, Focused) carry Contract · Simulated labeling.'
+          'OR-within-status and AND-across-priority faceted filtering.',
+          'Zero-edge workspaces automatically fall back to a stage constellation.',
+          'Pointer-capture guard keeps node buttons and controls clickable during canvas pan.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'loopback-bridge-contract',
+    title: 'Loopback Bridge Security Contract',
+    type: 'specs',
+    typeLabel: 'Specs',
+    tags: ['#security', '#provenance'],
+    links: ['orbital-earth-disclosure', 'vetaos-design-system'],
+    authority: 'server.py Security Invariants',
+    scope: '127.0.0.1 / localhost / ::1 binding & GET/HEAD static allowlist',
+    sections: [
+      {
+        heading: 'Strict Loopback & Pure-Design Isolation',
+        paragraphs: [
+          'The local development server enforces strict loopback Host and Origin validation and rejects mutating HTTP verbs. During pure-design phases, client scripts make zero backend API calls.'
+        ],
+        bullets: [
+          'Rejects malformed or external Host headers with 400/403.',
+          'All dynamic DOM rendering uses textContent and createElementNS (zero unsafe innerHTML).',
+          'Zero external CDN font or asset requests.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'slim-rail-nav',
+    title: 'Single-Source 62px Slim Rail',
+    type: 'decisions',
+    typeLabel: 'Decisions',
+    tags: ['#liquid-glass', '#optics'],
+    links: ['vetaos-design-system', 'kahn-dag-ordering', 'geist-type-ramp'],
+    authority: 'Shell Layout Decision #15',
+    scope: '62px vertical glass rail replacing 96px dock + bottom utility triggers',
+    sections: [
+      {
+        heading: 'One Navigation Authority',
+        paragraphs: [
+          'Compressing the primary navigation rail to 62px frees horizontal viewport width for dense 3-pane split views while housing ⌘K, glass translucency cycling, and Dark/Light theme controls.'
+        ],
+        bullets: [
+          'Keyboard shortcuts 1–6 switch tabs immediately.',
+          'W3C APG vertical tablist arrow-key navigation.',
+          'Zero duplicate bottom OS docks or fake macOS menu bars.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'apple-hig-contrast',
+    title: 'Apple HIG Material Contrast Study',
+    type: 'research',
+    typeLabel: 'Research',
+    tags: ['#wcag-aa', '#liquid-glass'],
+    links: ['liquid-glass-formula', 'machado-shape-color', 'geist-type-ramp'],
+    authority: 'WCAG 2.x Contrast Verification',
+    scope: 'Composited glass luminance over sunlit Earth clouds & light daylight surfaces',
+    sections: [
+      {
+        heading: 'Worst-Case Atmospheric Scrim Floors',
+        paragraphs: [
+          'All text tokens are verified against worst-case composited backdrops (sunlit Earth #4a6584 in Dark mode; cool ocean midtone #9cb0c9 in Light mode) to maintain >= 4.5:1 AA contrast.'
+        ],
+        bullets: [
+          'Dark Liquid primary text: 9.72:1 contrast ratio.',
+          'Light Liquid primary text: 11.63:1 contrast ratio.',
+          'Non-text borders and focus rings exceed 3.0:1 across both themes.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'orbital-earth-disclosure',
+    title: 'Orbital Earth Anchor Disclosure',
+    type: 'notes',
+    typeLabel: 'Notes',
+    tags: ['#orbital-earth', '#provenance'],
+    links: ['liquid-glass-formula', 'loopback-bridge-contract'],
+    authority: 'PROVENANCE.md & HARNESS_PROVENANCE',
+    scope: 'Illustrative city anchors vs intentionally unmapped local operators',
+    sections: [
+      {
+        heading: 'Honest Geographic Grounding',
+        paragraphs: [
+          'Cloud harnesses pin to illustrative corporate headquarters or public facility cities, while OpenCode and GrokBot remain intentionally unmapped local/private runtimes.'
+        ],
+        bullets: [
+          'Arcs carry explicit disclosure: Illustrative orbital arc (anchor only — no live traffic).',
+          'Earth stays live as an atmospheric backdrop behind all 6 tabs unless toggled off.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'geist-type-ramp',
+    title: 'Geist Dense Cockpit Type Ramp',
+    type: 'design-systems',
+    typeLabel: 'Design systems',
+    tags: ['#wcag-aa', '#optics'],
+    links: ['vetaos-design-system', 'slim-rail-nav', 'apple-hig-contrast'],
+    authority: 'Typography & Density Grammar',
+    scope: '24 / 16 / 13 / 11 cockpit scale, sentence case & tabular-nums',
+    sections: [
+      {
+        heading: 'Compact Readability Without Whitespace Waste',
+        paragraphs: [
+          'Dense tables and telemetry strips lock to sentence-case labels, 28px compact rows, and tabular-nums alignment so numerical columns never jitter on updates.'
+        ],
+        bullets: [
+          'Cockpit scale: 24px metrics, 16px panel headers, 13px body, 11px micro.',
+          'Reader scale: 32px hero, 20px heading, 15px prose, 12px caption.',
+          'Self-hosted WOFF2 fonts with zero external requests.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'zero-row-blur',
+    title: '60fps Zero-Row-Blur Budget',
+    type: 'notes',
+    typeLabel: 'Notes',
+    tags: ['#liquid-glass', '#dag-topology'],
+    links: ['vetaos-design-system', 'liquid-glass-formula', 'kahn-dag-ordering'],
+    authority: 'Compositor Performance Note',
+    scope: 'Two-tier material separation for WebGL & scroll performance',
+    sections: [
+      {
+        heading: 'Functional Layer vs Content Layer',
+        paragraphs: [
+          'Applying backdrop-filter exclusively to Tier 1 floating shells and keeping Tier 2 dense rows, DAG nodes, and reading plates on translucent solid/frosted plates avoids compositor stall during 3D Earth rotation.'
+        ],
+        bullets: [
+          'Zero backdrop-filter on .dense-row, .harness-row, .fleet-row, .overview-row, or .knowledge-row.',
+          'Animations restricted to transform and opacity with 140ms/200ms/280ms damped timing.'
         ]
       }
     ]
@@ -97,30 +250,71 @@ const KNOWLEDGE_DOCS = [
 ];
 
 const SIM_STATE_LABELS = {
-  idle: 'Idle (Contract · Simulated)',
-  listening: 'Listening (Contract · Simulated)',
-  thinking: 'Thinking (Contract · Simulated)',
-  'tool-use': 'Tool-Use (Contract · Simulated)',
-  focused: 'Focused (Contract · Simulated)'
+  idle: 'Idle (Simulated)',
+  listening: 'Listening (Simulated)',
+  thinking: 'Thinking (Simulated)',
+  'tool-use': 'Tool-Use (Simulated)',
+  focused: 'Focused (Simulated)'
 };
+
+const OVERVIEW_SAMPLE_RUNS = [
+  { time: '11:04', harness: 'Claude', action: 'Pure-design 6-tab JS interactivity', duration: '140ms', statusKey: 'blue', glyph: '●' },
+  { time: '10:58', harness: 'Codex', action: 'WCAG contrast matrix check', duration: '0.4s', statusKey: 'green', glyph: '✓' },
+  { time: '10:42', harness: 'Gemini', action: '1:1 DTCG token sync audit', duration: '0.8s', statusKey: 'green', glyph: '✓' },
+  { time: '10:28', harness: 'Perplexity', action: 'HIG liquid glass citation sync', duration: '1.1s', statusKey: 'green', glyph: '✓' },
+  { time: '10:15', harness: 'DeepSeek', action: 'Dead shader reference scan', duration: '4m ago', statusKey: 'amber', glyph: '▲' },
+  { time: '09:50', harness: 'xAI', action: 'Rig baseline screenshot check', duration: '1.9s', statusKey: 'green', glyph: '✓' },
+  { time: '09:34', harness: 'Claude', action: 'Kahn DAG topological layout', duration: '0.6s', statusKey: 'green', glyph: '✓' },
+  { time: '09:18', harness: 'Codex', action: 'Loopback host header gate', duration: '0.3s', statusKey: 'green', glyph: '✓' },
+  { time: '09:02', harness: 'Gemini', action: 'Slim 62px rail & 44px topbar', duration: '0.5s', statusKey: 'green', glyph: '✓' }
+];
+
+const OVERVIEW_SAMPLE_SCHEDULE = [
+  { pillClass: 'is-green', pillText: '✓ Done', title: 'p1-design-system · Token & WCAG contract', phase: '15/15' },
+  { pillClass: 'is-green', pillText: '✓ Done', title: 'p2-glass-shell · Slim rail & glass CSS', phase: '8/8' },
+  { pillClass: 'is-green', pillText: '✓ Done', title: 'p3-dense-tabs · Dense JS interactivity', phase: '9/9' },
+  { pillClass: 'is-blue', pillText: '● Active', title: 'p4-verify · Rig visual & DOM audit', phase: 'Phase 4' },
+  { pillClass: 'is-neutral', pillText: '○ Queued', title: 'p5-cleanup · Dead shader & ref sweep', phase: 'Phase 5' },
+  { pillClass: 'is-neutral', pillText: '○ Next', title: 'Rig capture · 1440 & 1920 matrix', phase: '18 shots' },
+  { pillClass: 'is-neutral', pillText: '○ Queued', title: 'WCAG AA · Light & Dark plate check', phase: '>= 4.5:1' },
+  { pillClass: 'is-neutral', pillText: '○ Queued', title: 'Baseline SHA · Vetaos.pen hash gate', phase: '10/10' }
+];
+
+const FLEET_ROSTER_ROLES = {
+  claude: 'Synthesis',
+  codex: 'Architecture',
+  gemini: 'Multimodal',
+  xai: 'Cluster',
+  perplexity: 'Grounding',
+  deepseek: 'Reasoning',
+  opencode: 'Local code',
+  grokbot: 'Local ops'
+};
+
+const FALLBACK_WORKSPACES = [
+  { workspace_id: 'demo-ws-observatory', name: 'Orion Production Pipeline', isOpen: true, taskCount: 7, edgeCount: 10 },
+  { workspace_id: 'demo-ws-shader', name: 'Orbital Shader Calibration', isOpen: true, taskCount: 3, edgeCount: 2 },
+  { workspace_id: 'demo-ws-inventory', name: 'Unlinked Inventory Sample', isOpen: false, taskCount: 2, edgeCount: 0 },
+  { workspace_id: 'demo-ws-empty', name: 'Empty Sandbox Workspace', isOpen: true, taskCount: 0, edgeCount: 0 }
+];
 
 const tabsState = {
   activeTab: 'orbital',
   fleetFilter: 'all',
   fleetSimState: 'idle',
   selectedFleetHarnessId: 'claude',
-  knowledgeDocId: 'unified-design',
+  knowledgeDocId: 'vetaos-design-system',
+  knowledgeType: 'all',
+  knowledgeTag: null,
   knowledgeQuery: '',
-  health: {
-    status: 'checking', // 'ok' | 'offline' | 'checking'
-    latencyMs: null,
-    checkedAt: null
-  },
+  overviewSortKey: 'edges',
+  overviewSortDir: 'desc',
   pipelineSnapshot: {
-    mode: 'live',
-    status: 'loading',
-    summary: null,
-    workspaces: [],
+    mode: 'demo',
+    status: 'ready',
+    summary: { workspaces_total: 4, workspaces_open: 3, tasks_total: 12, dependency_edges: 10 },
+    workspaces: FALLBACK_WORKSPACES,
+    tasks: [],
     error: null
   },
   cmdHighlightedIdx: 0,
@@ -132,6 +326,76 @@ function getHarnessesSafe() {
     return window.VetaV3Shell.getHarnesses();
   }
   return [];
+}
+
+function getInspectorRefForTab(tabId) {
+  if (tabId === 'orbital') {
+    return {
+      panel: document.getElementById('harness-inspector'),
+      btn: document.getElementById('btn-toggle-inspector'),
+      panelId: 'harness-inspector'
+    };
+  }
+  if (tabId === 'pipelines') {
+    return {
+      panel: document.getElementById('pipeline-task-inspector'),
+      btn: document.getElementById('btn-toggle-pipeline-inspector'),
+      panelId: 'pipeline-task-inspector'
+    };
+  }
+  if (tabId === 'fleet') {
+    return {
+      panel: document.getElementById('fleet-inspector'),
+      btn: document.getElementById('btn-toggle-fleet-inspector'),
+      panelId: 'fleet-inspector'
+    };
+  }
+  if (tabId === 'knowledge') {
+    return {
+      panel: document.getElementById('knowledge-reader'),
+      btn: null,
+      panelId: 'knowledge-reader'
+    };
+  }
+  return { panel: null, btn: null, panelId: null };
+}
+
+function syncTopbarInspectorButton() {
+  const topBtn = document.getElementById('btn-topbar-inspector');
+  if (!topBtn) return;
+  const { panel } = getInspectorRefForTab(tabsState.activeTab);
+  if (!panel) {
+    topBtn.setAttribute('aria-pressed', 'false');
+    topBtn.classList.remove('is-active');
+    return;
+  }
+  const expanded = panel.getAttribute('data-collapsed') !== 'true' && !panel.hidden;
+  topBtn.setAttribute('aria-pressed', String(expanded));
+  topBtn.classList.toggle('is-active', expanded);
+}
+
+function toggleActiveInspector() {
+  const { panel, btn, panelId } = getInspectorRefForTab(tabsState.activeTab);
+  if (!panel) return;
+  if (panelId === 'knowledge-reader') {
+    const nextHidden = !panel.hidden;
+    panel.hidden = nextHidden;
+    panel.setAttribute('data-collapsed', String(nextHidden));
+    syncTopbarInspectorButton();
+    return;
+  }
+  const collapsed = panel.getAttribute('data-collapsed') === 'true';
+  const nextCollapsed = !collapsed;
+  panel.setAttribute('data-collapsed', String(nextCollapsed));
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(!nextCollapsed));
+    btn.textContent = nextCollapsed ? 'Show' : 'Hide';
+    btn.setAttribute('title', nextCollapsed ? 'Expand inspector' : 'Collapse inspector');
+  }
+  syncTopbarInspectorButton();
+  if (panelId === 'pipeline-task-inspector' && window.__vetaPipelines && typeof window.__vetaPipelines.fitView === 'function') {
+    requestAnimationFrame(() => window.__vetaPipelines.fitView());
+  }
 }
 
 function updateTopbarTruthPill() {
@@ -146,39 +410,12 @@ function updateTopbarTruthPill() {
   let text = meta.provenance;
   let source = meta.source;
 
-  if (tab === 'pipelines') {
-    if (tabsState.pipelineSnapshot.mode === 'demo') {
-      text = 'Simulated · Demo';
-      source = 'demo';
-    } else if (tabsState.pipelineSnapshot.status === 'error') {
-      text = 'Offline · Bridge unreachable';
-      source = 'offline';
-    } else if (tabsState.pipelineSnapshot.status === 'loading') {
-      text = 'Loading · /api/savant/snapshot';
-      source = 'readonly';
-    } else {
-      text = 'Live · Savant snapshot';
-      source = 'live';
-    }
-  } else if (tab === 'overview') {
-    if (tabsState.pipelineSnapshot.status === 'error') {
-      text = 'Offline · Snapshot + Static manifest';
-      source = 'offline';
-    } else {
-      text = 'Live · Snapshot + Static manifest';
-      source = 'live';
-    }
-  } else if (tab === 'system') {
-    if (tabsState.health.status === 'offline') {
-      text = 'Offline · /api/health';
-      source = 'offline';
-    } else if (tabsState.health.status === 'ok') {
-      text = 'Live · /api/health';
-      source = 'live';
-    } else {
-      text = 'Checking · /api/health';
-      source = 'readonly';
-    }
+  if (tab === 'pipelines' && tabsState.pipelineSnapshot.mode !== 'demo') {
+    text = 'Design Sample · Offline Preview';
+    source = 'offline';
+  } else if (tab === 'fleet' && tabsState.fleetSimState !== 'idle') {
+    text = `Design Sample · ${SIM_STATE_LABELS[tabsState.fleetSimState] || 'Simulated'}`;
+    source = 'sample';
   }
 
   if (pill) pill.setAttribute('data-source', source);
@@ -222,6 +459,7 @@ function selectTab(tabId, options = {}) {
   }
 
   updateTopbarTruthPill();
+  syncTopbarInspectorButton();
 
   if (next === 'orbital' || next === 'pipelines') {
     requestAnimationFrame(() => {
@@ -268,7 +506,13 @@ function setupNavRail() {
     });
   });
 
-  // Global keyboard shortcuts (1-6 tab jump, Cmd/Ctrl+K command palette)
+  const topInspectorBtn = document.getElementById('btn-topbar-inspector');
+  if (topInspectorBtn) {
+    topInspectorBtn.addEventListener('click', toggleActiveInspector);
+  }
+
+  window.addEventListener('veta:inspector-toggle', syncTopbarInspectorButton);
+
   window.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -292,8 +536,7 @@ function setupNavRail() {
       const num = Number(e.key);
       if (num >= 1 && num <= 6) {
         e.preventDefault();
-        const targetTab = TAB_ORDER[num - 1];
-        selectTab(targetTab);
+        selectTab(TAB_ORDER[num - 1]);
       }
     }
   });
@@ -329,8 +572,7 @@ function buildCommandItems(query) {
           window.VetaV3Shell.selectHarness(h.id);
         }
         tabsState.selectedFleetHarnessId = h.id;
-        renderFleetGrid();
-        renderFleetInspector();
+        renderFleetAll();
         selectTab('orbital');
       }
     });
@@ -341,18 +583,61 @@ function buildCommandItems(query) {
     items.push({
       id: `ws:${ws.workspace_id}`,
       title: ws.name || ws.workspace_id,
-      subtitle: `Savant workspace · ${ws.taskCount || 0} tasks · ${ws.edgeCount || 0} edges`,
+      subtitle: `Design Sample workspace · ${ws.taskCount || 0} tasks · ${ws.edgeCount || 0} edges`,
       badge: 'Pipelines',
       action: () => {
         selectTab('pipelines');
-        if (window.__vetaPipelines && typeof window.__vetaPipelines.selectWorkspace === 'function') {
-          window.__vetaPipelines.selectWorkspace(ws.workspace_id);
+        if (window.__vetaPipelines) {
+          if (typeof window.__vetaPipelines.setMode === 'function') window.__vetaPipelines.setMode('demo');
+          if (typeof window.__vetaPipelines.selectWorkspace === 'function') window.__vetaPipelines.selectWorkspace(ws.workspace_id);
         }
       }
     });
   });
 
+  KNOWLEDGE_DOCS.forEach((doc) => {
+    items.push({
+      id: `doc:${doc.id}`,
+      title: doc.title,
+      subtitle: `Knowledge (${doc.typeLabel}) · ${doc.scope}`,
+      badge: 'Knowledge',
+      action: () => {
+        tabsState.knowledgeType = 'all';
+        tabsState.knowledgeTag = null;
+        tabsState.knowledgeQuery = '';
+        const kSearch = document.getElementById('knowledge-search-input');
+        if (kSearch) kSearch.value = '';
+        tabsState.knowledgeDocId = doc.id;
+        renderKnowledgeAll();
+        selectTab('knowledge');
+      }
+    });
+  });
+
   items.push(
+    {
+      id: 'optics:glass',
+      title: 'Cycle Glass Translucency (Liquid / Tinted / Clear)',
+      subtitle: 'Adjust Liquid Glass material opacity & blur',
+      badge: 'Optics',
+      action: () => {
+        if (window.VetaV3Shell && typeof window.VetaV3Shell.cycleGlassMode === 'function') {
+          window.VetaV3Shell.cycleGlassMode();
+        }
+      }
+    },
+    {
+      id: 'optics:theme',
+      title: 'Toggle Dark / Light Theme',
+      subtitle: 'Switch between Dark Obsidian and Daylight Frosted tokens',
+      badge: 'Theme',
+      action: () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        if (window.VetaV3Shell && typeof window.VetaV3Shell.setTheme === 'function') {
+          window.VetaV3Shell.setTheme(cur === 'light' ? 'dark' : 'light');
+        }
+      }
+    },
     {
       id: 'a11y:motion',
       title: 'Toggle Reduced Motion',
@@ -366,7 +651,7 @@ function buildCommandItems(query) {
     {
       id: 'a11y:contrast',
       title: 'Toggle High Contrast',
-      subtitle: 'Opaque obsidian surfaces & pure white focus rings',
+      subtitle: 'Opaque high-contrast surfaces & focus rings',
       badge: 'System',
       action: () => {
         const cur = document.documentElement.getAttribute('data-contrast') === 'more';
@@ -388,7 +673,7 @@ function buildCommandItems(query) {
   if (!q) return items.slice(0, 14);
   return items
     .filter((item) => item.title.toLowerCase().includes(q) || item.subtitle.toLowerCase().includes(q) || item.badge.toLowerCase().includes(q))
-    .slice(0, 16);
+    .slice(0, 18);
 }
 
 function renderCommandResults() {
@@ -403,7 +688,7 @@ function renderCommandResults() {
     tabsState.cmdHighlightedIdx = 0;
   }
 
-  listEl.innerHTML = '';
+  listEl.replaceChildren();
   if (items.length === 0) {
     if (emptyEl) emptyEl.hidden = false;
     return;
@@ -474,11 +759,13 @@ function closeCommandPalette() {
 
 function setupCommandPalette() {
   const trigger = document.getElementById('command-palette-trigger');
+  const railTrigger = document.getElementById('rail-btn-command');
   const closeBtn = document.getElementById('command-palette-close');
   const dialog = document.getElementById('command-palette');
   const input = document.getElementById('command-palette-input');
 
   if (trigger) trigger.addEventListener('click', openCommandPalette);
+  if (railTrigger) railTrigger.addEventListener('click', openCommandPalette);
   if (closeBtn) closeBtn.addEventListener('click', closeCommandPalette);
 
   if (dialog) {
@@ -516,21 +803,121 @@ function setupCommandPalette() {
 }
 
 /* ==========================================================================
-   TAB 3: FLEET — APPLE HD HARNESS GALLERY & 5-STATE PREVIEW
+   TAB 3: FLEET — 3-PANE ROSTER, DENSE TABLE, 5-STATE ORB PREVIEW & INSPECTOR
    ========================================================================== */
 
-function renderFleetGrid() {
-  const grid = document.getElementById('fleet-grid');
-  if (!grid) return;
-
-  const harnesses = getHarnessesSafe().filter((h) => {
+function getFilteredFleetHarnesses() {
+  return getHarnessesSafe().filter((h) => {
     if (tabsState.fleetFilter === 'mapped') return h.mapped;
     if (tabsState.fleetFilter === 'local') return !h.mapped;
     if (tabsState.fleetFilter === 'brand') return Boolean(h.brandSvg);
     return true;
   });
+}
 
-  grid.innerHTML = '';
+function selectFleetHarness(harnessId) {
+  tabsState.selectedFleetHarnessId = harnessId;
+  if (window.VetaV3Shell && typeof window.VetaV3Shell.selectHarness === 'function') {
+    window.VetaV3Shell.selectHarness(harnessId);
+  }
+  renderFleetAll();
+}
+
+function renderFleetRoster(harnesses) {
+  const roster = document.getElementById('fleet-roster');
+  if (!roster) return;
+  const titleEl = roster.querySelector('.panel-title');
+  if (titleEl) titleEl.textContent = `Roster · ${harnesses.length}`;
+
+  const list = roster.querySelector('.fleet-roster-list');
+  if (!list) return;
+  list.replaceChildren();
+
+  harnesses.forEach((h) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dense-row fleet-row';
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('data-fleet-harness', h.id);
+    btn.setAttribute('aria-selected', String(h.id === tabsState.selectedFleetHarnessId));
+
+    const glyph = document.createElement('span');
+    glyph.className = `status-glyph is-${h.statusKey || 'neutral'}`;
+    glyph.textContent = h.statusGlyph || '○';
+
+    const name = document.createElement('span');
+    name.textContent = h.name;
+
+    const meta = document.createElement('span');
+    meta.className = 'dense-meta';
+    meta.textContent = FLEET_ROSTER_ROLES[h.id] || h.shortRole.split('&')[0].trim();
+
+    btn.append(glyph, name, meta);
+    btn.addEventListener('click', () => selectFleetHarness(h.id));
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+}
+
+function renderFleetTable(harnesses) {
+  const wrap = document.getElementById('fleet-table-wrap');
+  if (!wrap) return;
+  const tbody = wrap.querySelector('tbody');
+  if (!tbody) return;
+  tbody.replaceChildren();
+
+  harnesses.forEach((h) => {
+    const tr = document.createElement('tr');
+    tr.className = 'dense-row fleet-row';
+    if (h.id === tabsState.selectedFleetHarnessId) tr.classList.add('is-selected');
+    tr.setAttribute('data-fleet-harness', h.id);
+    tr.setAttribute('tabindex', '0');
+
+    const tdName = document.createElement('td');
+    tdName.textContent = h.name;
+
+    const tdRole = document.createElement('td');
+    tdRole.textContent = h.shortRole;
+
+    const tdStatus = document.createElement('td');
+    const pill = document.createElement('span');
+    pill.className = `status-pill is-${h.statusKey || 'neutral'}`;
+    pill.textContent = `${h.statusGlyph || '○'} ${h.statusLabel || 'Unavailable'}`;
+    tdStatus.appendChild(pill);
+
+    const tdTask = document.createElement('td');
+    tdTask.textContent = h.sampleTask || '—';
+
+    const tdQueue = document.createElement('td');
+    tdQueue.className = 'num-col';
+    tdQueue.textContent = String(h.sampleQueue ?? 0);
+
+    const tdCtx = document.createElement('td');
+    tdCtx.className = 'num-col';
+    tdCtx.textContent = h.sampleContextPct || '0%';
+
+    const tdBeat = document.createElement('td');
+    tdBeat.className = 'num-col';
+    tdBeat.textContent = h.sampleHeartbeat || '—';
+
+    tr.append(tdName, tdRole, tdStatus, tdTask, tdQueue, tdCtx, tdBeat);
+    tr.addEventListener('click', () => selectFleetHarness(h.id));
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectFleetHarness(h.id);
+      }
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function renderFleetGrid(harnesses) {
+  const grid = document.getElementById('fleet-grid');
+  if (!grid) return;
+
+  grid.replaceChildren();
   harnesses.forEach((h) => {
     const card = document.createElement('button');
     card.type = 'button';
@@ -570,10 +957,11 @@ function renderFleetGrid() {
       icon.src = h.brandSvg;
       icon.alt = '';
       brand.appendChild(icon);
-    } else if (window.VetaV3Shell) {
-      brand.innerHTML = window.VetaV3Shell.getBrandSvgFallback(h.id);
+    } else if (window.VetaV3Shell && typeof window.VetaV3Shell.getBrandSvgFallback === 'function') {
+      brand.appendChild(window.VetaV3Shell.getBrandSvgFallback(h.id));
     }
     orbRing.appendChild(brand);
+
     const coordinate = document.createElement('span');
     coordinate.className = 'v4-fleet-coordinate';
     coordinate.textContent = Number.isFinite(h.lat) ? `${Math.abs(h.lat).toFixed(2)}° ${h.lat < 0 ? 'S' : 'N'}` : 'Local';
@@ -586,26 +974,17 @@ function renderFleetGrid() {
     const meta = document.createElement('div');
     meta.className = 'v4-fleet-card-meta';
 
-    const telBadge = document.createElement('span');
-    telBadge.className = 'v4-badge is-neutral';
-    telBadge.textContent = 'Telemetry: Unavailable';
+    const simBadge = document.createElement('span');
+    simBadge.className = 'v4-badge is-amber';
+    simBadge.textContent = SIM_STATE_LABELS[tabsState.fleetSimState] || 'Idle (Simulated)';
 
     const geoChip = document.createElement('span');
     geoChip.className = 'v4-fleet-geo-chip';
     geoChip.textContent = h.locationChip;
 
-    meta.append(telBadge, geoChip);
+    meta.append(simBadge, geoChip);
     card.append(head, role, meta);
-
-    card.addEventListener('click', () => {
-      tabsState.selectedFleetHarnessId = h.id;
-      if (window.VetaV3Shell && typeof window.VetaV3Shell.selectHarness === 'function') {
-        window.VetaV3Shell.selectHarness(h.id);
-      }
-      renderFleetGrid();
-      renderFleetInspector();
-    });
-
+    card.addEventListener('click', () => selectFleetHarness(h.id));
     grid.appendChild(card);
   });
 }
@@ -625,7 +1004,8 @@ function renderFleetInspector() {
   setTxt('fleet-insp-location', h.location);
   setTxt('fleet-insp-coords', h.coords);
   setTxt('fleet-insp-source', `${h.precision} · ${h.source}`);
-  setTxt('fleet-insp-sim-state', SIM_STATE_LABELS[tabsState.fleetSimState] || 'Idle');
+  setTxt('fleet-insp-sim-state', SIM_STATE_LABELS[tabsState.fleetSimState] || 'Idle (Simulated)');
+  setTxt('fleet-insp-tools', `${h.sampleTools || 'read_file · write_file'} (Design Sample)`);
   setTxt('fleet-insp-model-path', h.modelAsset || `./assets/models/${h.id}.glb`);
   setTxt('fleet-insp-orb-path', h.orb);
   setTxt('fleet-insp-telemetry', h.telemetryDetail);
@@ -638,16 +1018,51 @@ function renderFleetInspector() {
 
   const brandWrap = document.getElementById('fleet-insp-brand-wrap');
   if (brandWrap) {
-    brandWrap.innerHTML = '';
+    brandWrap.replaceChildren();
     if (h.brandSvg) {
       const img = document.createElement('img');
       img.src = h.brandSvg;
       img.alt = '';
       brandWrap.appendChild(img);
     } else if (window.VetaV3Shell && typeof window.VetaV3Shell.getBrandSvgFallback === 'function') {
-      brandWrap.innerHTML = window.VetaV3Shell.getBrandSvgFallback(h.id);
+      brandWrap.appendChild(window.VetaV3Shell.getBrandSvgFallback(h.id));
     }
   }
+
+  const sections = document.querySelector('#fleet-inspector .v4-inspector-sections');
+  if (sections) {
+    let traceSection = document.getElementById('fleet-insp-trace-well');
+    if (!traceSection) {
+      traceSection = document.createElement('section');
+      traceSection.id = 'fleet-insp-trace-well';
+      traceSection.className = 'inspector-well';
+      sections.appendChild(traceSection);
+    }
+    const label = document.createElement('h4');
+    label.className = 'inspector-section-label';
+    label.textContent = 'Rules & step trace (Design Sample)';
+
+    const rulesP = document.createElement('p');
+    rulesP.className = 'inspector-dd is-prose';
+    rulesP.textContent = `Rules: ${h.sampleRules || 'Standard cockpit invariants'}`;
+
+    const tracePre = document.createElement('pre');
+    tracePre.className = 'pipeline-log-preview';
+    tracePre.textContent = (h.sampleTrace || ['No trace lines']).join('\n');
+
+    traceSection.replaceChildren(label, rulesP, tracePre);
+  }
+}
+
+function renderFleetAll() {
+  const harnesses = getFilteredFleetHarnesses();
+  if (harnesses.length > 0 && !harnesses.some((h) => h.id === tabsState.selectedFleetHarnessId)) {
+    tabsState.selectedFleetHarnessId = harnesses[0].id;
+  }
+  renderFleetRoster(harnesses);
+  renderFleetTable(harnesses);
+  renderFleetGrid(harnesses);
+  renderFleetInspector();
 }
 
 function setupFleetTab() {
@@ -659,7 +1074,7 @@ function setupFleetTab() {
         other.classList.toggle('is-active', active);
         other.setAttribute('aria-pressed', String(active));
       });
-      renderFleetGrid();
+      renderFleetAll();
     });
   });
 
@@ -671,8 +1086,8 @@ function setupFleetTab() {
         other.classList.toggle('is-active', active);
         other.setAttribute('aria-pressed', String(active));
       });
-      renderFleetGrid();
-      renderFleetInspector();
+      updateTopbarTruthPill();
+      renderFleetAll();
     });
   });
 
@@ -686,6 +1101,7 @@ function setupFleetTab() {
       inspToggle.setAttribute('aria-expanded', String(!next));
       inspToggle.textContent = next ? 'Show' : 'Hide';
       inspToggle.setAttribute('title', next ? 'Expand inspector' : 'Collapse inspector');
+      syncTopbarInspectorButton();
     });
   }
 
@@ -704,32 +1120,28 @@ function setupFleetTab() {
 
   window.addEventListener('veta:harness-select', (e) => {
     const id = e.detail?.harness?.id;
-    if (id) {
+    if (id && id !== tabsState.selectedFleetHarnessId) {
       tabsState.selectedFleetHarnessId = id;
-      renderFleetGrid();
-      renderFleetInspector();
+      renderFleetAll();
     }
   });
 
-  renderFleetGrid();
-  renderFleetInspector();
+  renderFleetAll();
 }
 
 /* ==========================================================================
-   TAB 4: OVERVIEW — TRUTHFUL BENTO & WORKSPACE TOPOLOGY STRIP
+   TAB 4: OVERVIEW — 5-PANEL SORTABLE COMMAND BENTO
    ========================================================================== */
 
 function makeTopologySummary(ws) {
-  // Counts are aggregated: this is a symbolic summary, not actual dependency connectivity.
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
+  const svg = document.createElementNS(SVG_NS_TABS, 'svg');
   svg.setAttribute('viewBox', '0 0 240 64');
   svg.setAttribute('class', 'v4-mini-topology');
   svg.setAttribute('aria-hidden', 'true');
   const tasks = Math.max(0, Number(ws.taskCount) || 0);
   const edges = Math.max(0, Number(ws.edgeCount) || 0);
   const add = (tag, attrs) => {
-    const el = document.createElementNS(ns, tag);
+    const el = document.createElementNS(SVG_NS_TABS, tag);
     Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, String(value)));
     svg.appendChild(el);
   };
@@ -737,7 +1149,7 @@ function makeTopologySummary(ws) {
     const lines = Math.min(edges, 8);
     for (let i = 0; i < lines; i += 1) {
       const y = 12 + i * 40 / Math.max(1, lines - 1);
-      add('path', { d: `M 25 ${y} C 85 ${y}, 155 ${64-y}, 215 ${64-y}`, class: 'v4-mini-edge' });
+      add('path', { d: `M 25 ${y} C 85 ${y}, 155 ${64 - y}, 215 ${64 - y}`, class: 'v4-mini-edge' });
     }
   } else {
     add('ellipse', { cx: 120, cy: 32, rx: 88, ry: 23, class: 'v4-mini-orbit' });
@@ -750,136 +1162,239 @@ function makeTopologySummary(ws) {
   return svg;
 }
 
+function jumpToPipelineWorkspace(workspaceId, taskId = null) {
+  selectTab('pipelines');
+  if (window.__vetaPipelines) {
+    if (typeof window.__vetaPipelines.setMode === 'function') window.__vetaPipelines.setMode('demo');
+    if (typeof window.__vetaPipelines.selectWorkspace === 'function') window.__vetaPipelines.selectWorkspace(workspaceId);
+    if (taskId && typeof window.__vetaPipelines.selectTask === 'function') window.__vetaPipelines.selectTask(taskId);
+  }
+}
+
+function getSortedWorkspaces(workspaces) {
+  const list = [...workspaces];
+  const key = tabsState.overviewSortKey;
+  const dir = tabsState.overviewSortDir === 'asc' ? 1 : -1;
+  list.sort((a, b) => {
+    if (key === 'name') return dir * String(a.name || '').localeCompare(String(b.name || ''));
+    if (key === 'status') return dir * (Number(b.isOpen) - Number(a.isOpen));
+    if (key === 'tasks') return dir * ((a.taskCount || 0) - (b.taskCount || 0));
+    return dir * ((a.edgeCount || 0) - (b.edgeCount || 0));
+  });
+  return list;
+}
+
 function renderOverviewFromSnapshot() {
   const snap = tabsState.pipelineSnapshot;
-  const bridgePill = document.getElementById('overview-bridge-pill');
-  const bridgeText = document.getElementById('overview-bridge-text');
-  const retryBtn = document.getElementById('btn-overview-retry');
-
-  const setKpi = (valId, subId, badgeId, val, sub, badgeText, badgeCls) => {
-    const valEl = document.getElementById(valId);
-    const subEl = document.getElementById(subId);
-    const badgeEl = document.getElementById(badgeId);
-    if (valEl) valEl.textContent = val;
-    if (subEl) subEl.textContent = sub;
-    if (badgeEl) {
-      badgeEl.className = `v4-badge ${snap.mode === 'demo' && badgeCls === 'is-live' ? 'is-amber' : badgeCls}`;
-      badgeEl.textContent = snap.mode === 'demo' && badgeText === 'Live · Snapshot' ? 'Simulated · Demo' : badgeText;
-    }
+  const workspaces = (snap.workspaces && snap.workspaces.length) ? snap.workspaces : FALLBACK_WORKSPACES;
+  const summary = snap.summary || {
+    workspaces_total: workspaces.length,
+    workspaces_open: workspaces.filter((w) => w.isOpen).length,
+    tasks_total: workspaces.reduce((acc, w) => acc + (w.taskCount || 0), 0),
+    dependency_edges: workspaces.reduce((acc, w) => acc + (w.edgeCount || 0), 0)
   };
 
-  if (snap.status === 'ready' && snap.summary) {
-    if (bridgePill) bridgePill.className = snap.mode === 'demo' ? 'v4-badge is-amber' : 'v4-badge is-live';
-    if (bridgeText) bridgeText.textContent = snap.mode === 'demo' ? 'Simulated demo · not live snapshot' : 'Connected to /api/savant/snapshot';
-    if (retryBtn) retryBtn.hidden = true;
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setText('kpi-val-workspaces', String(summary.workspaces_total));
+  setText('kpi-sub-workspaces', `${summary.workspaces_open} open`);
+  setText('kpi-val-tasks', String(summary.tasks_total));
+  setText('kpi-sub-tasks', 'Design Sample');
+  setText('kpi-val-edges', String(summary.dependency_edges));
+  setText('kpi-sub-edges', 'DAG links');
+  setText('kpi-val-harnesses', String(getHarnessesSafe().length || 8));
 
-    setKpi(
-      'kpi-val-workspaces',
-      'kpi-sub-workspaces',
-      'kpi-badge-workspaces',
-      String(snap.summary.workspaces_total ?? '—'),
-      `${snap.summary.workspaces_open ?? 0} open metadata`,
-      'Live · Snapshot',
-      'is-live'
-    );
-    setKpi(
-      'kpi-val-tasks',
-      'kpi-sub-tasks',
-      'kpi-badge-tasks',
-      String(snap.summary.tasks_total ?? '—'),
-      'Read-only Savant task metadata',
-      'Live · Snapshot',
-      'is-live'
-    );
-    setKpi(
-      'kpi-val-edges',
-      'kpi-sub-edges',
-      'kpi-badge-edges',
-      String(snap.summary.dependency_edges ?? '—'),
-      'Recorded depends_on links',
-      'Live · Snapshot',
-      'is-live'
-    );
-  } else if (snap.status === 'error') {
-    if (bridgePill) bridgePill.className = 'v4-badge is-error';
-    if (bridgeText) bridgeText.textContent = 'Bridge Offline — /api/savant/snapshot unreachable';
-    if (retryBtn) retryBtn.hidden = false;
+  // Panel A: Sortable Workstreams Table + Topology Strip
+  const workstreamsSection = document.getElementById('overview-workstreams');
+  if (workstreamsSection) {
+    const tbody = workstreamsSection.querySelector('tbody');
+    if (tbody) {
+      tbody.replaceChildren();
+      getSortedWorkspaces(workspaces).forEach((ws) => {
+        const tr = document.createElement('tr');
+        tr.className = 'dense-row overview-row';
+        tr.setAttribute('data-overview-ws', ws.workspace_id);
+        tr.setAttribute('tabindex', '0');
 
-    setKpi('kpi-val-workspaces', 'kpi-sub-workspaces', 'kpi-badge-workspaces', '—', 'Snapshot offline', 'Offline', 'is-error');
-    setKpi('kpi-val-tasks', 'kpi-sub-tasks', 'kpi-badge-tasks', '—', 'Snapshot offline', 'Offline', 'is-error');
-    setKpi('kpi-val-edges', 'kpi-sub-edges', 'kpi-badge-edges', '—', 'Snapshot offline', 'Offline', 'is-error');
-  }
+        const tdName = document.createElement('td');
+        tdName.textContent = ws.name || ws.workspace_id;
 
-  // Panoramic Active Topology Strip
-  const strip = document.getElementById('overview-topology-strip');
-  const topBadge = document.getElementById('overview-topology-badge');
-  if (!strip) return;
-  strip.innerHTML = '';
-  const existingNote = document.getElementById('overview-topology-note');
-  if (existingNote) existingNote.hidden = true;
+        const tdStatus = document.createElement('td');
+        const pill = document.createElement('span');
+        if (ws.edgeCount > 0 && ws.isOpen) {
+          pill.className = 'status-pill is-blue';
+          pill.textContent = '● Active';
+        } else if (ws.isOpen && ws.taskCount === 0) {
+          pill.className = 'status-pill is-amber';
+          pill.textContent = '▲ Empty';
+        } else if (ws.isOpen) {
+          pill.className = 'status-pill is-green';
+          pill.textContent = '✓ Healthy';
+        } else {
+          pill.className = 'status-pill is-neutral';
+          pill.textContent = '○ Closed';
+        }
+        tdStatus.appendChild(pill);
 
-  if (snap.status === 'error') {
-    if (topBadge) {
-      topBadge.className = 'v4-badge is-error';
-      topBadge.textContent = 'Offline';
+        const tdTasks = document.createElement('td');
+        tdTasks.className = 'num-col';
+        tdTasks.textContent = String(ws.taskCount || 0);
+
+        const tdEdges = document.createElement('td');
+        tdEdges.className = 'num-col';
+        tdEdges.textContent = String(ws.edgeCount || 0);
+
+        tr.append(tdName, tdStatus, tdTasks, tdEdges);
+        tr.addEventListener('click', () => jumpToPipelineWorkspace(ws.workspace_id));
+        tr.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            jumpToPipelineWorkspace(ws.workspace_id);
+          }
+        });
+        tbody.appendChild(tr);
+      });
     }
-    const p = document.createElement('p');
-    p.className = 'v4-kpi-sub';
-    p.textContent = 'Savant snapshot bridge is offline. Retry snapshot or preview Simulated demo inside Pipelines.';
-    strip.appendChild(p);
-    return;
+
+    const strip = document.getElementById('overview-topology-strip');
+    if (strip) {
+      strip.replaceChildren();
+      workspaces.slice(0, 3).forEach((ws) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'v4-topology-node-btn';
+
+        const title = document.createElement('span');
+        title.className = 'v4-topology-node-title';
+        title.textContent = ws.name || ws.workspace_id;
+
+        const meta = document.createElement('span');
+        meta.className = 'v4-topology-node-meta';
+        meta.textContent = `${ws.taskCount || 0} tasks · ${ws.edgeCount || 0} edges`;
+
+        btn.append(title, meta, makeTopologySummary(ws));
+        btn.addEventListener('click', () => jumpToPipelineWorkspace(ws.workspace_id));
+        strip.appendChild(btn);
+      });
+    }
   }
 
-  if (topBadge) {
-    topBadge.className = snap.mode === 'demo' ? 'v4-badge is-amber' : 'v4-badge is-live';
-    topBadge.textContent = snap.mode === 'demo' ? 'Simulated · Demo' : 'Live · Snapshot';
-  }
-
-  const openWs = (snap.workspaces || []).filter((w) => w.isOpen);
-  const topWs = [...openWs].sort((a, b) => (b.edgeCount || 0) - (a.edgeCount || 0)).slice(0, 6);
-  const note = document.getElementById('overview-topology-note');
-  if (note) {
-    note.hidden = openWs.length <= 6 || snap.status !== 'ready';
-    note.textContent = `Showing top 6 of ${openWs.length} open workspaces by edge count · View all in Pipelines →`;
-    note.onclick = () => selectTab('pipelines');
-  }
-  if (topWs.length === 0) {
-    const p = document.createElement('p');
-    p.className = 'v4-kpi-sub';
-    p.textContent = snap.status === 'loading' ? 'Loading Savant workspaces…' : 'No open workspaces returned in snapshot.';
-    strip.appendChild(p);
-    return;
-  }
-
-  topWs.forEach((ws) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'v4-topology-node-btn';
-
-    const title = document.createElement('span');
-    title.className = 'v4-topology-node-title';
-    title.textContent = ws.name || ws.workspace_id;
-
-    const meta = document.createElement('span');
-    meta.className = 'v4-topology-node-meta';
-    const taskCount = ws.taskCount || 0;
-    const edgeCount = ws.edgeCount || 0;
-    meta.textContent = `${taskCount} ${taskCount === 1 ? 'task' : 'tasks'} · ${edgeCount} ${edgeCount === 1 ? 'edge' : 'edges'}`;
-
-    const badge = document.createElement('span');
-    badge.className = ws.edgeCount > 0 ? 'v4-badge is-amber' : 'v4-badge is-neutral';
-    badge.textContent = ws.edgeCount > 0 ? 'Dependency DAG' : 'Status Constellation';
-
-    btn.append(title, meta, makeTopologySummary(ws), badge);
-    btn.addEventListener('click', () => {
-      selectTab('pipelines');
-      if (window.__vetaPipelines && typeof window.__vetaPipelines.selectWorkspace === 'function') {
-        window.__vetaPipelines.setMode('live');
-        window.__vetaPipelines.selectWorkspace(ws.workspace_id);
-      }
+  // Panel B: Attention / Blocked Queue
+  const queueList = document.querySelector('#overview-status-queue .bento-queue-list');
+  if (queueList) {
+    const queueItems = [
+      { pillClass: 'is-amber', pillText: '▲ Blocked', title: 'Validation & Bridge Security Gate', reason: 'Awaiting DAG Core', wsId: 'demo-ws-observatory', taskId: 'demo-t06' },
+      { pillClass: 'is-red', pillText: '✕ Failed', title: 'Legacy V3 Contrast Check', reason: 'Superseded by p1 tokens', wsId: 'demo-ws-observatory', taskId: 'demo-t02' },
+      { pillClass: 'is-amber', pillText: '▲ Stale · 4m', title: 'Shader Pass Audit', reason: 'DeepSeek heartbeat stale', wsId: 'demo-ws-shader', taskId: 'demo-s02' },
+      { pillClass: 'is-blue', pillText: '● Watch', title: 'Hit-Target 28px Sweep', reason: 'p4-verify gate', wsId: 'demo-ws-observatory', taskId: 'demo-t03' },
+      { pillClass: 'is-neutral', pillText: '○ Queued', title: 'Vetaos.pen SHA-256 Gate', reason: '10/10 baseline locked', wsId: 'demo-ws-shader', taskId: 'demo-s01' }
+    ];
+    queueList.replaceChildren();
+    queueItems.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = 'dense-row overview-row';
+      const pill = document.createElement('span');
+      pill.className = `status-pill ${item.pillClass}`;
+      pill.textContent = item.pillText;
+      const title = document.createElement('span');
+      title.className = 'queue-title';
+      title.textContent = item.title;
+      const reason = document.createElement('span');
+      reason.className = 'dense-meta';
+      reason.textContent = item.reason;
+      li.append(pill, title, reason);
+      li.addEventListener('click', () => jumpToPipelineWorkspace(item.wsId, item.taskId));
+      queueList.appendChild(li);
     });
-    strip.appendChild(btn);
-  });
+  }
+
+  // Panel C: Compact Run Stream
+  const streamList = document.querySelector('#overview-run-stream .bento-stream-list');
+  if (streamList) {
+    streamList.replaceChildren();
+    OVERVIEW_SAMPLE_RUNS.forEach((r) => {
+      const li = document.createElement('li');
+      li.className = 'dense-row overview-row';
+      const time = document.createElement('span');
+      time.className = 'dense-mono';
+      time.textContent = r.time;
+      const hName = document.createElement('span');
+      hName.textContent = r.harness;
+      const action = document.createElement('span');
+      action.className = 'queue-title';
+      action.textContent = r.action;
+      const dur = document.createElement('span');
+      dur.className = 'dense-meta';
+      dur.textContent = r.duration;
+      const glyph = document.createElement('span');
+      glyph.className = `status-glyph is-${r.statusKey}`;
+      glyph.textContent = r.glyph;
+      li.append(time, hName, action, dur, glyph);
+      streamList.appendChild(li);
+    });
+  }
+
+  // Panel D: 8-Harness Matrix
+  const matrixList = document.querySelector('#overview-harness-matrix .bento-matrix-list');
+  if (matrixList) {
+    matrixList.replaceChildren();
+    getHarnessesSafe().forEach((h) => {
+      const li = document.createElement('li');
+      li.className = 'dense-row overview-row';
+
+      const glyph = document.createElement('span');
+      glyph.className = `status-glyph is-${h.statusKey || 'neutral'}`;
+      glyph.textContent = h.statusGlyph || '○';
+
+      const name = document.createElement('span');
+      name.textContent = h.name;
+
+      const loc = document.createElement('span');
+      loc.className = 'dense-meta';
+      loc.textContent = h.locationChip.split('·')[0].trim();
+
+      const track = document.createElement('span');
+      track.className = 'meter-track';
+      const fill = document.createElement('span');
+      fill.className = `meter-fill is-w-${h.sampleLoadPct || 0}`;
+      fill.style.width = `${h.sampleLoadPct || 0}%`;
+      track.appendChild(fill);
+
+      const pct = document.createElement('span');
+      pct.className = 'dense-mono';
+      pct.textContent = `${h.sampleLoadPct || 0}%`;
+
+      li.append(glyph, name, loc, track, pct);
+      li.addEventListener('click', () => {
+        selectFleetHarness(h.id);
+        selectTab('fleet');
+      });
+      matrixList.appendChild(li);
+    });
+  }
+
+  // Panel E: Upcoming Schedule
+  const scheduleList = document.querySelector('#overview-schedule .bento-schedule-list');
+  if (scheduleList) {
+    scheduleList.replaceChildren();
+    OVERVIEW_SAMPLE_SCHEDULE.forEach((s) => {
+      const li = document.createElement('li');
+      li.className = 'dense-row overview-row';
+      const pill = document.createElement('span');
+      pill.className = `status-pill ${s.pillClass}`;
+      pill.textContent = s.pillText;
+      const title = document.createElement('span');
+      title.className = 'queue-title';
+      title.textContent = s.title;
+      const phase = document.createElement('span');
+      phase.className = 'dense-mono';
+      phase.textContent = s.phase;
+      li.append(pill, title, phase);
+      scheduleList.appendChild(li);
+    });
+  }
 }
 
 function setupOverviewTab() {
@@ -892,74 +1407,264 @@ function setupOverviewTab() {
   const cmdBtn = document.getElementById('btn-overview-cmd');
   if (cmdBtn) cmdBtn.addEventListener('click', openCommandPalette);
 
-  const retryBtn = document.getElementById('btn-overview-retry');
-  if (retryBtn) {
-    retryBtn.addEventListener('click', () => {
-      if (window.__vetaPipelines && typeof window.__vetaPipelines.refresh === 'function') {
-        window.__vetaPipelines.refresh();
+  const sortMap = ['name', 'status', 'tasks', 'edges'];
+  document.querySelectorAll('#overview-workstreams thead th').forEach((th, idx) => {
+    th.style.cursor = 'pointer';
+    th.addEventListener('click', () => {
+      const key = sortMap[idx] || 'edges';
+      if (tabsState.overviewSortKey === key) {
+        tabsState.overviewSortDir = tabsState.overviewSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        tabsState.overviewSortKey = key;
+        tabsState.overviewSortDir = key === 'name' ? 'asc' : 'desc';
       }
+      document.querySelectorAll('#overview-workstreams thead th').forEach((other, oIdx) => {
+        if (oIdx === idx) other.setAttribute('aria-sort', tabsState.overviewSortDir === 'asc' ? 'ascending' : 'descending');
+        else other.removeAttribute('aria-sort');
+      });
+      renderOverviewFromSnapshot();
     });
-  }
+  });
 
   renderOverviewFromSnapshot();
 }
 
 /* ==========================================================================
-   TAB 5: KNOWLEDGE — ARCHITECTURAL READER (PREVIEW · READ-ONLY)
+   TAB 5: KNOWLEDGE — DESIGN SAMPLE · SAVANT KNOWLEDGE SECTOR
    ========================================================================== */
 
-function renderKnowledgeDocs() {
-  const tabsEl = document.getElementById('knowledge-doc-tabs');
-  const bodyEl = document.getElementById('knowledge-article-body');
-  const authEl = document.getElementById('knowledge-meta-authority');
-  const scopeEl = document.getElementById('knowledge-meta-scope');
-  if (!tabsEl || !bodyEl) return;
-
+function getFilteredKnowledgeDocs() {
   const q = tabsState.knowledgeQuery.trim().toLowerCase();
-  const filteredDocs = KNOWLEDGE_DOCS.filter((d) => {
+  const list = KNOWLEDGE_DOCS.filter((d) => {
+    if (tabsState.knowledgeType !== 'all' && d.type !== tabsState.knowledgeType) return false;
+    if (tabsState.knowledgeTag && !d.tags.includes(tabsState.knowledgeTag)) return false;
     if (!q) return true;
-    const text = d.title + ' ' + d.scope + ' ' + d.sections.map((s) => s.heading + ' ' + s.paragraphs.join(' ') + ' ' + s.bullets.join(' ')).join(' ');
-    return text.toLowerCase().includes(q);
+    const blob = `${d.title} ${d.typeLabel} ${d.scope} ${d.tags.join(' ')} ${d.sections.map((s) => `${s.heading} ${s.paragraphs.join(' ')} ${s.bullets.join(' ')}`).join(' ')}`.toLowerCase();
+    return blob.includes(q);
   });
+  list.sort((a, b) => b.links.length - a.links.length);
+  return list;
+}
 
-  tabsEl.innerHTML = '';
-  if (filteredDocs.length === 0) {
-    bodyEl.innerHTML = '';
-    const p = document.createElement('p');
-    p.textContent = 'No architectural document matches that query.';
-    bodyEl.appendChild(p);
+function selectKnowledgeDoc(docId) {
+  tabsState.knowledgeDocId = docId;
+  renderKnowledgeAll();
+}
+
+function renderKnowledgeTags() {
+  const cloud = document.getElementById('knowledge-ws-tags');
+  if (!cloud) return;
+  const tagSet = new Set();
+  KNOWLEDGE_DOCS.forEach((d) => d.tags.forEach((t) => tagSet.add(t)));
+  cloud.replaceChildren();
+
+  Array.from(tagSet).forEach((tag) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const active = tabsState.knowledgeTag === tag;
+    btn.className = active ? 'v4-badge is-blue' : 'v4-badge is-neutral';
+    btn.setAttribute('aria-pressed', String(active));
+    btn.setAttribute('data-knowledge-tag', tag);
+    btn.textContent = tag;
+    btn.addEventListener('click', () => {
+      tabsState.knowledgeTag = tabsState.knowledgeTag === tag ? null : tag;
+      renderKnowledgeAll();
+    });
+    cloud.appendChild(btn);
+  });
+}
+
+function renderKnowledgeGraph(filteredDocs) {
+  const container = document.getElementById('knowledge-graph-canvas');
+  if (!container) return;
+  container.replaceChildren();
+
+  const svg = document.createElementNS(SVG_NS_TABS, 'svg');
+  svg.setAttribute('class', 'knowledge-graph-svg');
+  svg.setAttribute('viewBox', '0 0 640 240');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Sample Savant concept node-link graph');
+
+  const docs = filteredDocs.length ? filteredDocs : [];
+  if (docs.length === 0) {
+    container.appendChild(svg);
     return;
   }
 
-  if (!filteredDocs.some((d) => d.id === tabsState.knowledgeDocId)) {
-    tabsState.knowledgeDocId = filteredDocs[0].id;
-  }
-
-  filteredDocs.forEach((doc) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'obs-btn obs-btn-pill';
-    const active = doc.id === tabsState.knowledgeDocId;
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(active));
-    btn.textContent = doc.title;
-    btn.addEventListener('click', () => {
-      tabsState.knowledgeDocId = doc.id;
-      renderKnowledgeDocs();
-    });
-    tabsEl.appendChild(btn);
+  const posMap = new Map();
+  const cx = 320;
+  const cy = 120;
+  docs.forEach((doc, idx) => {
+    let x = cx;
+    let y = cy;
+    if (idx > 0) {
+      const ringCount = Math.max(1, docs.length - 1);
+      const angle = ((idx - 1) / ringCount) * Math.PI * 2 - Math.PI / 2;
+      const rx = idx % 2 === 0 ? 225 : 165;
+      const ry = idx % 2 === 0 ? 86 : 68;
+      x = Math.round(cx + rx * Math.cos(angle));
+      y = Math.round(cy + ry * Math.sin(angle));
+    }
+    posMap.set(doc.id, { x, y, doc });
   });
 
+  const seenEdges = new Set();
+  docs.forEach((doc) => {
+    const src = posMap.get(doc.id);
+    if (!src) return;
+    doc.links.forEach((targetId) => {
+      const dst = posMap.get(targetId);
+      if (!dst) return;
+      const key = [doc.id, targetId].sort().join('--');
+      if (seenEdges.has(key)) return;
+      seenEdges.add(key);
+
+      const line = document.createElementNS(SVG_NS_TABS, 'line');
+      line.setAttribute('class', 'kg-edge');
+      line.setAttribute('x1', String(src.x));
+      line.setAttribute('y1', String(src.y));
+      line.setAttribute('x2', String(dst.x));
+      line.setAttribute('y2', String(dst.y));
+      svg.appendChild(line);
+    });
+  });
+
+  docs.forEach((doc) => {
+    const pos = posMap.get(doc.id);
+    if (!pos) return;
+    const linkCount = doc.links.length;
+    const radius = Math.min(24, 10 + linkCount * 2);
+    const isSelected = doc.id === tabsState.knowledgeDocId;
+
+    const g = document.createElementNS(SVG_NS_TABS, 'g');
+    g.setAttribute('class', isSelected ? 'kg-node is-selected' : 'kg-node');
+    g.setAttribute('transform', `translate(${pos.x},${pos.y})`);
+    g.setAttribute('data-knowledge-node', doc.id);
+    g.setAttribute('data-knowledge-title', doc.title);
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-pressed', String(isSelected));
+    g.setAttribute('aria-label', `${doc.title} (${linkCount} links)`);
+
+    const circle = document.createElementNS(SVG_NS_TABS, 'circle');
+    circle.setAttribute('r', String(radius));
+    circle.setAttribute('class', 'kg-node-circle');
+
+    const label = document.createElementNS(SVG_NS_TABS, 'text');
+    label.setAttribute('y', String(radius + 14));
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('class', 'kg-node-label');
+    const shortTitle = doc.title.length > 17 ? `${doc.title.slice(0, 15)}…` : doc.title;
+    label.textContent = `${shortTitle} (${linkCount})`;
+
+    g.append(circle, label);
+    g.addEventListener('click', () => selectKnowledgeDoc(doc.id));
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectKnowledgeDoc(doc.id);
+      }
+    });
+    svg.appendChild(g);
+  });
+
+  container.appendChild(svg);
+}
+
+function renderKnowledgeDocs() {
+  const tabsEl = document.getElementById('knowledge-doc-tabs');
+  const listEl = document.getElementById('knowledge-list');
+  const bodyEl = document.getElementById('knowledge-article-body');
+  const backlinksEl = document.getElementById('knowledge-backlinks');
+  const authEl = document.getElementById('knowledge-meta-authority');
+  const scopeEl = document.getElementById('knowledge-meta-scope');
+  const syncEl = document.getElementById('knowledge-meta-sync');
+  const readerBadge = document.querySelector('#knowledge-reader .panel-header .v4-badge');
+
+  const filteredDocs = getFilteredKnowledgeDocs();
+
+  if (tabsEl) {
+    tabsEl.replaceChildren();
+    filteredDocs.slice(0, 5).forEach((doc) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'obs-btn obs-btn-pill';
+      const active = doc.id === tabsState.knowledgeDocId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(active));
+      btn.textContent = doc.title;
+      btn.addEventListener('click', () => selectKnowledgeDoc(doc.id));
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  if (listEl) {
+    listEl.replaceChildren();
+    if (filteredDocs.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'pipeline-list-state';
+      empty.textContent = 'No Savant Design Sample entity matches the active query or filter.';
+      listEl.appendChild(empty);
+    } else {
+      if (!filteredDocs.some((d) => d.id === tabsState.knowledgeDocId)) {
+        tabsState.knowledgeDocId = filteredDocs[0].id;
+      }
+      filteredDocs.forEach((doc) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dense-row knowledge-row';
+        const active = doc.id === tabsState.knowledgeDocId;
+        if (active) btn.classList.add('is-selected');
+        btn.setAttribute('data-knowledge-doc', doc.id);
+        btn.setAttribute('aria-pressed', String(active));
+
+        const glyph = document.createElement('span');
+        glyph.className = doc.type === 'decisions' ? 'status-glyph is-amber' : doc.type === 'research' ? 'status-glyph is-green' : 'status-glyph is-blue';
+        glyph.textContent = doc.type === 'decisions' ? '▲' : doc.type === 'research' ? '✓' : '●';
+
+        const title = document.createElement('span');
+        title.className = 'queue-title';
+        title.textContent = doc.title;
+
+        const meta = document.createElement('span');
+        meta.className = 'dense-meta';
+        meta.textContent = `${doc.typeLabel} · ${doc.links.length} links`;
+
+        btn.append(glyph, title, meta);
+        btn.addEventListener('click', () => selectKnowledgeDoc(doc.id));
+        listEl.appendChild(btn);
+      });
+    }
+  }
+
+  renderKnowledgeGraph(filteredDocs);
+
+  if (!bodyEl) return;
+  bodyEl.replaceChildren();
+  if (filteredDocs.length === 0) {
+    const p = document.createElement('p');
+    p.textContent = 'No architectural document matches that query.';
+    bodyEl.appendChild(p);
+    if (backlinksEl) backlinksEl.replaceChildren();
+    return;
+  }
+
   const activeDoc = filteredDocs.find((d) => d.id === tabsState.knowledgeDocId) || filteredDocs[0];
+  if (readerBadge) readerBadge.textContent = activeDoc.typeLabel;
   if (authEl) authEl.textContent = activeDoc.authority;
   if (scopeEl) scopeEl.textContent = activeDoc.scope;
+  if (syncEl) syncEl.textContent = `Design Sample · ${activeDoc.tags.join(' ')}`;
 
-  bodyEl.innerHTML = '';
+  const mainTitle = document.createElement('h2');
+  mainTitle.textContent = activeDoc.title;
+  bodyEl.appendChild(mainTitle);
+
   activeDoc.sections.forEach((sec) => {
-    const h2 = document.createElement('h2');
-    h2.textContent = sec.heading;
-    bodyEl.appendChild(h2);
+    const h3 = document.createElement('h3');
+    h3.className = 'inspector-section-label';
+    h3.textContent = sec.heading;
+    bodyEl.appendChild(h3);
 
     sec.paragraphs.forEach((para) => {
       const p = document.createElement('p');
@@ -977,47 +1682,97 @@ function renderKnowledgeDocs() {
       bodyEl.appendChild(ul);
     }
   });
+
+  if (backlinksEl) {
+    backlinksEl.replaceChildren();
+    activeDoc.links.forEach((linkId) => {
+      const target = KNOWLEDGE_DOCS.find((d) => d.id === linkId);
+      if (!target) return;
+      const li = document.createElement('li');
+      li.className = 'dense-row knowledge-row';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'obs-btn obs-btn-ghost pipeline-dep-link';
+      const left = document.createElement('span');
+      left.textContent = `${target.type === 'decisions' ? '▲' : '●'} ${target.title}`;
+      const right = document.createElement('span');
+      right.className = 'dense-meta';
+      right.textContent = target.typeLabel;
+      btn.append(left, right);
+      btn.addEventListener('click', () => {
+        tabsState.knowledgeType = 'all';
+        tabsState.knowledgeTag = null;
+        document.querySelectorAll('[data-knowledge-type]').forEach((b) => {
+          const isAll = b.getAttribute('data-knowledge-type') === 'all';
+          b.classList.toggle('is-active', isAll);
+          b.setAttribute('aria-pressed', String(isAll));
+        });
+        selectKnowledgeDoc(target.id);
+      });
+      li.appendChild(btn);
+      backlinksEl.appendChild(li);
+    });
+  }
 }
 
-function renderKnowledgeTags() {
-  const cloud = document.getElementById('knowledge-ws-tags');
-  const badge = document.getElementById('knowledge-snapshot-badge');
-  if (!cloud) return;
-  cloud.innerHTML = '';
-
-  const snap = tabsState.pipelineSnapshot;
-  if (snap.status === 'error') {
-    if (badge) {
-      badge.className = 'v4-badge is-error';
-      badge.textContent = 'Offline';
-    }
-    const errChip = document.createElement('span');
-    errChip.className = 'v4-badge is-error';
-    errChip.textContent = 'Snapshot offline';
-    cloud.appendChild(errChip);
-    return;
+function renderKnowledgeSectorSummary() {
+  const countsEl = document.getElementById('knowledge-sector-counts');
+  const hubsEl = document.getElementById('knowledge-hub-list');
+  if (countsEl) {
+    const types = [
+      { key: 'specs', label: 'Specs' },
+      { key: 'decisions', label: 'Decisions' },
+      { key: 'design-systems', label: 'Design Systems' },
+      { key: 'research', label: 'Research' },
+      { key: 'notes', label: 'Notes' }
+    ];
+    countsEl.replaceChildren();
+    types.forEach((t) => {
+      const li = document.createElement('li');
+      li.className = 'knowledge-sector-count-row';
+      const lbl = document.createElement('span');
+      lbl.textContent = t.label;
+      const num = document.createElement('span');
+      num.className = 'knowledge-sector-count-num';
+      num.textContent = String(KNOWLEDGE_DOCS.filter((d) => d.type === t.key).length);
+      li.append(lbl, num);
+      countsEl.appendChild(li);
+    });
   }
 
-  if (badge) {
-    badge.className = 'v4-badge is-live';
-    badge.textContent = 'Live · Snapshot';
+  if (hubsEl) {
+    hubsEl.replaceChildren();
+    const hubs = [...KNOWLEDGE_DOCS].sort((a, b) => b.links.length - a.links.length).slice(0, 3);
+    hubs.forEach((doc) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'obs-btn obs-btn-ghost knowledge-hub-btn';
+      btn.setAttribute('data-knowledge-hub', doc.id);
+      const title = document.createElement('span');
+      title.textContent = `${doc.type === 'decisions' ? '▲' : doc.type === 'research' ? '✓' : '●'} ${doc.title}`;
+      const count = document.createElement('span');
+      count.className = 'dense-meta';
+      count.textContent = String(doc.links.length);
+      btn.append(title, count);
+      btn.addEventListener('click', () => {
+        tabsState.knowledgeType = 'all';
+        tabsState.knowledgeTag = null;
+        document.querySelectorAll('[data-knowledge-type]').forEach((b) => {
+          const isAll = b.getAttribute('data-knowledge-type') === 'all';
+          b.classList.toggle('is-active', isAll);
+          b.setAttribute('aria-pressed', String(isAll));
+        });
+        selectKnowledgeDoc(doc.id);
+      });
+      hubsEl.appendChild(btn);
+    });
   }
+}
 
-  const list = (snap.workspaces || []).slice(0, 10);
-  if (list.length === 0) {
-    const chip = document.createElement('span');
-    chip.className = 'v4-badge is-neutral';
-    chip.textContent = snap.status === 'loading' ? 'Loading tags…' : 'No workspaces';
-    cloud.appendChild(chip);
-    return;
-  }
-
-  list.forEach((ws) => {
-    const chip = document.createElement('span');
-    chip.className = ws.isOpen ? 'v4-badge is-blue' : 'v4-badge is-neutral';
-    chip.textContent = ws.name || ws.workspace_id;
-    cloud.appendChild(chip);
-  });
+function renderKnowledgeAll() {
+  renderKnowledgeTags();
+  renderKnowledgeSectorSummary();
+  renderKnowledgeDocs();
 }
 
 function setupKnowledgeTab() {
@@ -1025,40 +1780,117 @@ function setupKnowledgeTab() {
   if (input) {
     input.addEventListener('input', () => {
       tabsState.knowledgeQuery = input.value;
-      renderKnowledgeDocs();
+      renderKnowledgeAll();
     });
   }
-  renderKnowledgeDocs();
-  renderKnowledgeTags();
+
+  document.querySelectorAll('[data-knowledge-type]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tabsState.knowledgeType = btn.getAttribute('data-knowledge-type') || 'all';
+      document.querySelectorAll('[data-knowledge-type]').forEach((other) => {
+        const active = other === btn;
+        other.classList.toggle('is-active', active);
+        other.setAttribute('aria-pressed', String(active));
+      });
+      renderKnowledgeAll();
+    });
+  });
+
+  renderKnowledgeAll();
 }
 
 /* ==========================================================================
-   TAB 6: SYSTEM — OPTICAL LAB & LIVE /api/health DIAGNOSTICS
+   TAB 6: SYSTEM — OPTICS STUDIO, LIVE TOKEN BOARD & LOCAL POSTURE CHECKS
    ========================================================================== */
+
+const TOKEN_FALLBACKS = {
+  dark: {
+    void: '#05070c',
+    blue: '#0091ff',
+    amber: '#ff9220',
+    glass: { clear: 'rgba(6, 9, 15, 0.26)', liquid: 'rgba(8, 12, 20, 0.40)', tinted: 'rgba(8, 12, 20, 0.70)' },
+    wcag: {
+      clear: '8.30:1 Dark Clear / 5.40:1 secondary (Pass >= 4.5:1)',
+      liquid: '9.72:1 Dark Liquid / 6.45:1 secondary (Pass >= 4.5:1)',
+      tinted: '13.40:1 Dark Tinted / 9.10:1 secondary (Pass >= 4.5:1)'
+    }
+  },
+  light: {
+    void: '#e8eff8',
+    blue: '#0066cc',
+    amber: '#b85600',
+    glass: { clear: 'rgba(248, 250, 253, 0.26)', liquid: 'rgba(246, 249, 253, 0.40)', tinted: 'rgba(246, 249, 253, 0.70)' },
+    wcag: {
+      clear: '10.10:1 Light Clear / 6.80:1 secondary (Pass >= 4.5:1)',
+      liquid: '11.63:1 Light Liquid / 7.90:1 secondary (Pass >= 4.5:1)',
+      tinted: '14.20:1 Light Tinted / 10.10:1 secondary (Pass >= 4.5:1)'
+    }
+  }
+};
 
 function refreshSystemLabReadout() {
   const shellState = window.VetaV3Shell && window.VetaV3Shell.getState ? window.VetaV3Shell.getState() : null;
   const tier = shellState ? shellState.glassTier : 'Tier 1 · CSS Frosted + Specular';
+  const glassMode = (shellState && shellState.glassMode) || document.documentElement.getAttribute('data-glass') || 'liquid';
+  const theme = (shellState && shellState.theme) || document.documentElement.getAttribute('data-theme') || 'dark';
+  const highContrast = Boolean(shellState && shellState.highContrast);
+  const reduceTransparency = Boolean(shellState && shellState.reduceTransparency);
+
+  const glassLabel = glassMode.charAt(0).toUpperCase() + glassMode.slice(1);
+  const glassPct = glassMode === 'clear' ? '26%' : glassMode === 'tinted' ? '70%' : '40%';
 
   const tierBadge = document.getElementById('system-tier-badge');
   const tierReadout = document.getElementById('system-render-tier-readout');
-  if (tierBadge) tierBadge.textContent = tier;
+  const wcagReadout = document.getElementById('system-wcag-primary');
+  const surfaceReadout = document.getElementById('system-glass-surface-readout');
+  if (tierBadge) tierBadge.textContent = `${glassLabel} · ${glassPct} Glass`;
   if (tierReadout) tierReadout.textContent = tier;
+  if (surfaceReadout) surfaceReadout.textContent = `${glassLabel} · ${glassPct} · ${theme === 'light' ? 'Light' : 'Dark'}`;
 
-  const cs = getComputedStyle(document.documentElement);
-  const setTok = (id, varName) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = cs.getPropertyValue(varName).trim() || '—';
+  const themeTable = TOKEN_FALLBACKS[theme === 'light' ? 'light' : 'dark'];
+  if (wcagReadout) {
+    if (highContrast) {
+      wcagReadout.textContent = `18.50:1 ${theme === 'light' ? 'Light' : 'Dark'} High Contrast (Pass >= 4.5:1)`;
+    } else if (reduceTransparency) {
+      wcagReadout.textContent = `16.80:1 ${theme === 'light' ? 'Light' : 'Dark'} Solid Fallback (Pass >= 4.5:1)`;
+    } else {
+      wcagReadout.textContent = themeTable.wcag[glassMode] || themeTable.wcag.liquid;
+    }
+  }
+
+  const cs = typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : null;
+  const readCssVar = (name, fb) => {
+    const val = cs && cs.getPropertyValue ? cs.getPropertyValue(name).trim() : '';
+    return val || fb;
   };
-  setTok('token-val-bg-void', '--bg-void');
-  setTok('token-val-glass-bg', '--glass-liquid-bg');
 
-  const blue = cs.getPropertyValue('--apple-blue').trim();
-  const amber = cs.getPropertyValue('--apple-amber').trim();
+  const bgVoidEl = document.getElementById('token-val-bg-void');
+  if (bgVoidEl) bgVoidEl.textContent = readCssVar('--bg-void', themeTable.void);
+
+  const glassBgEl = document.getElementById('token-val-glass-bg');
+  if (glassBgEl) glassBgEl.textContent = readCssVar('--glass-liquid-bg', themeTable.glass[glassMode] || themeTable.glass.liquid);
+
+  const blue = readCssVar('--apple-blue', themeTable.blue);
+  const amber = readCssVar('--apple-amber', themeTable.amber);
   const accentsEl = document.getElementById('token-val-accents');
   if (accentsEl) accentsEl.textContent = `${blue} / ${amber}`;
 
+  runLocalRuntimeChecks();
+}
+
+function runLocalRuntimeChecks() {
+  const reachEl = document.getElementById('health-reachability');
+  const latEl = document.getElementById('health-latency');
+  const atEl = document.getElementById('health-checked-at');
   const webglEl = document.getElementById('health-webgl-status');
+
+  const host = (window.location && window.location.hostname) || '127.0.0.1';
+  const isLoopback = host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '[::1]';
+  if (reachEl) reachEl.textContent = isLoopback ? `${host} (Loopback verified)` : '127.0.0.1 / localhost / ::1 only';
+  if (latEl) latEl.textContent = 'GET, HEAD (static read-only · zero backend calls)';
+  if (atEl) {
+    atEl.textContent = `Design Sample · Checked ${new Date().toISOString().replace('T', ' ').slice(0, 19)} UTC`;
+  }
   if (webglEl) {
     const engState = window.__vetaEngine && window.__vetaEngine.getState ? window.__vetaEngine.getState() : null;
     if (engState && engState.mode === 'webgl') {
@@ -1066,82 +1898,22 @@ function refreshSystemLabReadout() {
     } else if (engState && engState.mode === 'fallback') {
       webglEl.textContent = '2D SVG Fallback active';
     } else {
-      webglEl.textContent = 'Initializing…';
+      webglEl.textContent = 'Static / Headless shell (Design Sample)';
     }
   }
-}
-
-async function checkBridgeHealth() {
-  const badge = document.getElementById('system-health-badge');
-  const measuredBadge = document.getElementById('health-measured-badge');
-  const reachEl = document.getElementById('health-reachability');
-  const latEl = document.getElementById('health-latency');
-  const atEl = document.getElementById('health-checked-at');
-
-  tabsState.health.status = 'checking';
-  updateTopbarTruthPill();
-
-  const t0 = performance.now();
-  try {
-    const resp = await fetch('/api/health', {
-      method: 'GET',
-      cache: 'no-store',
-      headers: { Accept: 'application/json' }
-    });
-    const elapsed = Math.round(performance.now() - t0);
-    let data = null;
-    try {
-      data = await resp.json();
-    } catch {
-      data = null;
-    }
-
-    if (resp.ok && data && data.status === 'ok') {
-      tabsState.health = { status: 'ok', latencyMs: elapsed, checkedAt: new Date().toISOString() };
-      if (badge) {
-        badge.className = 'v4-badge is-live';
-        badge.textContent = `Live · /api/health (${elapsed} ms)`;
-      }
-      if (measuredBadge) {
-        measuredBadge.className = 'v4-badge is-live';
-        measuredBadge.textContent = 'Live · /api/health';
-      }
-      if (reachEl) reachEl.textContent = `HTTP ${resp.status} OK (read_only: ${Boolean(data.read_only)})`;
-      if (latEl) latEl.textContent = `${elapsed} ms`;
-    } else {
-      throw new Error(`HTTP ${resp.status}`);
-    }
-  } catch (err) {
-    tabsState.health = { status: 'offline', latencyMs: null, checkedAt: new Date().toISOString() };
-    if (badge) {
-      badge.className = 'v4-badge is-error';
-      badge.textContent = 'Offline · /api/health unreachable';
-    }
-    if (measuredBadge) {
-      measuredBadge.className = 'v4-badge is-error';
-      measuredBadge.textContent = 'Offline';
-    }
-    if (reachEl) reachEl.textContent = `Offline (${(err && err.message) || 'unreachable'})`;
-    if (latEl) latEl.textContent = 'Unavailable';
-  }
-
-  if (atEl) {
-    atEl.textContent = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
-  }
-  updateTopbarTruthPill();
 }
 
 function setupSystemTab() {
   const recheckBtn = document.getElementById('btn-recheck-health');
-  if (recheckBtn) recheckBtn.addEventListener('click', checkBridgeHealth);
+  if (recheckBtn) recheckBtn.addEventListener('click', runLocalRuntimeChecks);
 
   window.addEventListener('veta:glass-tier-change', refreshSystemLabReadout);
+  window.addEventListener('veta:optics-change', refreshSystemLabReadout);
   window.addEventListener('veta:motion-change', refreshSystemLabReadout);
   window.addEventListener('veta:contrast-change', refreshSystemLabReadout);
   window.addEventListener('veta:transparency-change', refreshSystemLabReadout);
 
   refreshSystemLabReadout();
-  checkBridgeHealth();
 }
 
 /* ==========================================================================
@@ -1159,15 +1931,15 @@ function initV4Tabs() {
   window.addEventListener('veta:pipelines-snapshot', (e) => {
     if (e && e.detail) {
       tabsState.pipelineSnapshot = {
-        mode: e.detail.mode || 'live',
-        status: e.detail.status || 'loading',
+        mode: e.detail.mode || 'demo',
+        status: e.detail.status || 'ready',
         summary: e.detail.summary || null,
-        workspaces: Array.isArray(e.detail.workspaces) ? e.detail.workspaces : [],
+        workspaces: Array.isArray(e.detail.workspaces) ? e.detail.workspaces : FALLBACK_WORKSPACES,
+        tasks: Array.isArray(e.detail.tasks) ? e.detail.tasks : [],
         error: e.detail.error || null
       };
       updateTopbarTruthPill();
       renderOverviewFromSnapshot();
-      renderKnowledgeTags();
     }
   });
 
@@ -1182,12 +1954,13 @@ function initV4Tabs() {
     selectTab,
     openCommandPalette,
     closeCommandPalette,
+    toggleActiveInspector,
     getState: () => ({
       activeTab: tabsState.activeTab,
       tabs: [...TAB_ORDER],
       fleetFilter: tabsState.fleetFilter,
       fleetSimState: tabsState.fleetSimState,
-      health: { ...tabsState.health }
+      knowledgeDocId: tabsState.knowledgeDocId
     })
   };
   window.__vetaShell = window.__vetaTabs;
