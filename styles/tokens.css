@@ -1,35 +1,245 @@
+/* ==========================================================================
+   VetaOS Engine · Hybrid Holographic Orbit Design Tokens
+   Canonical sources: Vetaos.pen ($fu-* / $hv-*) + Locked Master Plan Tokens
+   Strict 8pt spatial scale (4px hairline-only) · Zero hardcoded component colors
+   ========================================================================== */
+
 :root {
   color-scheme: dark;
-  --void: #05080d;
-  --surface: #0a141c;
-  --island: #121a24eb;
-  --raised: #1a2532ed;
-  --deck: #071923ed;
-  --cyan: #6fe3ff;
-  --cyan-bg: #6fe3ff1f;
-  --ice: #9febff;
-  --line: #7fe3ff40;
-  --line-dim: #7fe3ff26;
-  --lit: #9febff59;
-  --working: #5cf2a8;
-  --working-bg: #5cf2a81f;
-  --idle: #ffc857;
-  --idle-bg: #ffc8571f;
-  --offline: #ff8a8a;
-  --alert: #ff4d5e;
-  --alert-bg: #ff4d5e24;
-  --alert-glow: #ff4d5e47;
-  --architect: #a98bff;
-  --text: #f4f8fb;
-  --muted: #b3c2ce;
-  --tertiary: #a4b5c2;
-  --black: #000000;
-  --transparent: transparent;
-  --veil: #05080db3;
-  --glow: #6fe3ff33;
-  --font: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
-  --radius: 12px;
-  --space: 16px;
-  --focus: #ffffff;
+
+  /* --- 1. Deep Space Backdrops & Floating Glass Surfaces ($fu-*) --- */
+  --fu-void: #05080d;
+  --fu-space-deep: #080e17;
+  --fu-surface: #0a141c;
+  --fu-deck: #071923ed;
+  --fu-island: #121a24b8;
+  --fu-island-dense: #0d1520d6;
+  --fu-island-raised: #1a2532d9;
+  --fu-island-solid: #070e17f2;
+  --fu-capsule: #0d1520d6;
+  --fu-capsule-lens: #162838eb;
+  --fu-veil: #05080db3;
+  --fu-scrim: #03060ae6;
+  --fu-glass-tint: #0e4a66;
+  --fu-black: #000000;
+  --fu-transparent: transparent;
+
+  /* --- 2. Hairline Borders & Luminous Rims --- */
+  --fu-edge: #ffffff1f;
+  --fu-edge-subtle: #7fe3ff26;
+  --fu-edge-mid: #7fe3ff40;
+  --fu-border: var(--fu-edge-mid);
+  --fu-edge-lit: #9febff59;
+  --fu-edge-bright: #9febff99;
+  --fu-hairline-dim: #7fe3ff1f;
+  --fu-titanium-edge: #d8e6f338;
+  --fu-titanium-bevel: #ffffff4d;
+  --fu-glass-sheen: #ffffff14;
+  --fu-track-bg: #26384bd4;
+  --fu-checkbox-border: #9febff80;
+
+  /* --- 3. Typography Colors (WCAG >= 4.5:1 on #121A24B8 / #05080D) --- */
+  --fu-text-1: #f4f8fb;
+  --fu-text-2: #c5d4e0;
+  --fu-text-3: #a7bacb;
+  --fu-icon: #d2dce3;
+
+  /* --- 4. Semantic Signal & Role Chromatics --- */
+  --fu-signal: #6fe3ff;         /* Signal Cyan: active core, root owner, focus paths */
+  --fu-signal-ice: #9febff;     /* Specular highlight ice */
+  --fu-signal-bg: #6fe3ff1f;
+  --fu-signal-glow: #6fe3ff3d;
+
+  --fu-pulse: #a98bff;          /* Architect Violet: phase architects, DAG delegation */
+  --fu-pulse-bg: #a98bff24;
+  --fu-pulse-glow: #a98bff42;
+
+  --fu-go: #5cf2a8;             /* Working Green: healthy execution, passed gates */
+  --fu-go-bg: #5cf2a81f;
+  --fu-go-glow: #5cf2a838;
+
+  --fu-hold: #ffc857;           /* Hold / Verifier Amber: pending evidence, waiting */
+  --fu-hold-bg: #ffc8571f;
+  --fu-hold-glow: #ffc8573d;
+
+  --fu-alert: #ff5c6c;          /* Ultron / Blocking Crimson: V-3 block, collision halo */
+  --fu-alert-bright: #ff7c8a;   /* High-visibility chart & telemetry crimson */
+  --fu-down: #ff8a8a;           /* Offline / Soft Alert Coral */
+  --fu-alert-bg: #ff5c6c24;
+  --fu-alert-glow: #ff5c6c52;
+
+  /* --- 5. Holographic Scanline, Rim & Tether Variables --- */
+  --holo-scan-line: rgba(127, 227, 255, 0.028);
+  --holo-scan-sweep: rgba(111, 227, 255, 0.14);
+  --holo-rim-titanium: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(140, 175, 205, 0.12), 0 0 0 1px rgba(210, 232, 250, 0.08);
+  --holo-rim-cyan: inset 0 1px 0 rgba(185, 240, 255, 0.34), inset 0 -1px 0 rgba(111, 227, 255, 0.10), 0 8px 24px rgba(111, 227, 255, 0.08);
+  --holo-rim-amber: inset 0 1px 0 rgba(255, 214, 130, 0.34), inset 0 -1px 0 rgba(255, 200, 87, 0.10), 0 8px 24px rgba(255, 200, 87, 0.08);
+  --holo-rim-alert: inset 0 1px 0 rgba(255, 200, 120, 0.30), inset 0 -1px 0 rgba(255, 92, 108, 0.14), 0 10px 28px rgba(255, 92, 108, 0.10);
+  --holo-rim-violet: inset 0 1px 0 rgba(169, 139, 255, 0.34), inset 0 -1px 0 rgba(169, 139, 255, 0.12), 0 8px 24px rgba(169, 139, 255, 0.09);
+
+  --tether-cyan: #6fe3ff;
+  --tether-violet: #a98bff;
+  --tether-green: #5cf2a8;
+  --tether-amber: #ffc857;
+  --tether-alert: #ff5c6c;
+  --tether-muted: #8fa3b4;
+
+  --shadow-island: 0 24px 56px rgba(2, 6, 12, 0.62), 0 4px 16px rgba(2, 6, 12, 0.42);
+  --shadow-popover: 0 18px 42px rgba(2, 6, 12, 0.72);
+  --shadow-capsule: 0 12px 32px rgba(2, 6, 12, 0.56);
+
+  /* --- 6. Typography Stacks --- */
+  --fu-font-ui: 'Geist', 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --fu-font-data: 'Geist Mono', 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+
+  /* --- 7. Strict 8pt Spacing & Geometry Tokens --- */
+  --space-hairline: 4px;        /* Reserved for hairlines, micro-ticks, tight badge padding */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  --fu-r-island: 28px;
+  --fu-r-panel: 20px;
+  --fu-r-chip: 14px;
+  --fu-r-pill: 999px;
+  --hv-chamfer-sm: 6px;
+  --hv-chamfer-md: 8px;
+  --hv-chamfer-lg: 12px;
+
+  /* --- 8. Blur & 3D Spatial Perspective Tokens --- */
+  --blur-glass: 24px;
+  --blur-capsule: 28px;
+  --blur-island: 22px;
+  --perspective-stage: 2200px;
+  --wing-tilt-deg: 3.8deg;
+  --wing-shift-z: -8px;
+
+  /* --- 9. Motion & Critical Damping Physics (<350ms settle) --- */
+  --motion-instant: 80ms;
+  --motion-fast: 140ms;
+  --motion-spring: 320ms;
+  --motion-slow: 600ms;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* --- 10. Focus & Accessibility --- */
+  --focus-color: #ffffff;
+  --focus-ring: 0 0 0 2px #05080d, 0 0 0 4px #6fe3ff;
+
+  /* --- 11. Compatibility Aliases (V2 -> HD Hybrid Orbit) --- */
+  --void: var(--fu-void);
+  --surface: var(--fu-surface);
+  --island: var(--fu-island);
+  --raised: var(--fu-island-raised);
+  --deck: var(--fu-deck);
+  --cyan: var(--fu-signal);
+  --cyan-bg: var(--fu-signal-bg);
+  --ice: var(--fu-signal-ice);
+  --line: var(--fu-edge-mid);
+  --line-dim: var(--fu-edge-subtle);
+  --lit: var(--fu-edge-lit);
+  --working: var(--fu-go);
+  --working-bg: var(--fu-go-bg);
+  --idle: var(--fu-hold);
+  --idle-bg: var(--fu-hold-bg);
+  --offline: var(--fu-down);
+  --alert: var(--fu-alert);
+  --alert-bg: var(--fu-alert-bg);
+  --alert-glow: var(--fu-alert-glow);
+  --architect: var(--fu-pulse);
+  --text: var(--fu-text-1);
+  --muted: var(--fu-text-2);
+  --tertiary: var(--fu-text-3);
+  --black: var(--fu-black);
+  --transparent: var(--fu-transparent);
+  --veil: var(--fu-veil);
+  --glow: var(--fu-signal-glow);
+  --font: var(--fu-font-ui);
+  --mono: var(--fu-font-data);
+  --radius: var(--hv-chamfer-lg);
+  --space: var(--space-2);
+  --focus: var(--focus-color);
+}
+
+/* ==========================================================================
+   High Contrast Theme ([data-contrast="more"]) — Guaranteed >= 7:1 Legibility
+   ========================================================================== */
+:root[data-contrast="more"],
+[data-contrast="more"] {
+  --fu-void: #020408;
+  --fu-space-deep: #04080f;
+  --fu-surface: #070d16;
+  --fu-deck: #050b12fa;
+  --fu-island: #09111bf2;
+  --fu-island-dense: #070d16fa;
+  --fu-island-raised: #101c2bfa;
+  --fu-island-solid: #03060cfa;
+  --fu-capsule: #070e17fa;
+  --fu-capsule-lens: #13283dfa;
+  --fu-veil: #020408f0;
+
+  --fu-edge: #ffffff66;
+  --fu-edge-subtle: #9febff66;
+  --fu-edge-mid: #9febff99;
+  --fu-edge-lit: #d4f6ffbf;
+  --fu-edge-bright: #ffffff;
+  --fu-hairline-dim: #9febff59;
+
+  --fu-text-1: #ffffff;
+  --fu-text-2: #e6f1f8;
+  --fu-text-3: #d2e2ec;
+  --fu-icon: #ffffff;
+
+  --fu-signal: #8cebff;
+  --fu-signal-ice: #d6f7ff;
+  --fu-pulse: #c4b0ff;
+  --fu-go: #7cf7ba;
+  --fu-hold: #ffd778;
+  --fu-alert: #ff7a87;
+  --fu-alert-bright: #ff99a4;
+  --fu-down: #ffaaaa;
+
+  --holo-scan-line: rgba(159, 235, 255, 0.08);
+  --holo-rim-cyan: inset 0 1px 0 rgba(214, 247, 255, 0.72), 0 0 0 1px rgba(140, 235, 255, 0.55);
+  --holo-rim-amber: inset 0 1px 0 rgba(255, 215, 120, 0.78), 0 0 0 1px rgba(255, 215, 120, 0.65);
+  --holo-rim-alert: inset 0 1px 0 rgba(255, 122, 135, 0.85), 0 0 0 1px rgba(255, 122, 135, 0.75);
+
+  --focus-color: #ffffff;
+  --focus-ring: 0 0 0 2px #020408, 0 0 0 5px #ffffff;
+}
+
+/* ==========================================================================
+   Reduced Motion Theme ([data-motion="reduced"]) — Zero Transitions/Animations
+   ========================================================================== */
+:root[data-motion="reduced"],
+[data-motion="reduced"] {
+  --motion-instant: 0ms;
+  --motion-fast: 0ms;
+  --motion-spring: 0ms;
+  --motion-slow: 0ms;
+  --holo-scan-sweep: transparent;
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after,
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }
