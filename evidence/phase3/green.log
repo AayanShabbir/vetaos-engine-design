@@ -1,0 +1,10 @@
+PASS [p3.eight_canonical_harnesses_distinct_orbs] — missing=[], unique_orb_sprites=8, has_cursor=False
+PASS [p3.dock_distinct_brand_monograms] — dock rows render distinct per-harness brand/monogram badge alongside orb sprite
+PASS [p3.sprite_error_fallback] — sprite <img> elements degrade cleanly to fallback emblem on load error
+PASS [p3.keyboard_home_end_and_empty_filter] — Home/End keyboard navigation and empty-search clear-filter UI present
+PASS [p3.truthful_provenance_and_unavailable] — all provenance fields (locationType, precision, source) and honest unavailable/read-only labels present
+PASS [p3.earth_camera_and_night_lights_polished] — camera_distance=6.1 (>=5.7), nightLights_shader=True
+PASS [p3.fallback_svg_non_overlapping_labels] — 2D SVG fallback markers use explicit per-marker label offsets/anchors
+PASS [p3.responsive_orbital_controls_1440] — engine.css compacts #orbital-controls under <=1500px media query
+
+SUMMARY: 8 passed, 0 failed

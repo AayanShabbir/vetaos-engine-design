@@ -1,0 +1,339 @@
+{
+  "phase": "final",
+  "url": "http://127.0.0.1:8476/",
+  "timestamp": "2026-11-24T06:02:24.619Z",
+  "viewports": {
+    "1920x1080": {
+      "heroPath": "/tmp/vetaos-v3-captures/final-1920x1080-hero.png",
+      "metrics": {
+        "innerWidth": 1920,
+        "innerHeight": 1080,
+        "scrollWidth": 1920,
+        "horizontalOverflow": false,
+        "boxes": {
+          "topbar": {
+            "x": 24,
+            "y": 16,
+            "w": 1872,
+            "h": 58,
+            "right": 1896,
+            "bottom": 74
+          },
+          "dock": {
+            "x": 48,
+            "y": 88,
+            "w": 332,
+            "h": 876,
+            "right": 380,
+            "bottom": 964
+          },
+          "inspector": {
+            "x": 1528,
+            "y": 88,
+            "w": 344,
+            "h": 735,
+            "right": 1872,
+            "bottom": 823
+          },
+          "controls": {
+            "x": 549,
+            "y": 998,
+            "w": 822,
+            "h": 58,
+            "right": 1371,
+            "bottom": 1056
+          },
+          "earthStage": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "right": 1920,
+            "bottom": 1080
+          },
+          "pipelines": {
+            "x": 0,
+            "y": 1080,
+            "w": 1920,
+            "h": 1110,
+            "right": 1920,
+            "bottom": 2190
+          },
+          "canvasRect": null
+        },
+        "overlaps": {
+          "dock_inspector": false,
+          "topbar_dock": false,
+          "topbar_inspector": false,
+          "dock_controls": false,
+          "inspector_controls": false
+        },
+        "focusOk": true,
+        "fontsCount": 7,
+        "fontsSample": [
+          "IBM Plex Mono:400:loaded",
+          "IBM Plex Mono:500:loaded",
+          "IBM Plex Mono:600:loaded",
+          "IBM Plex Sans:400:loaded",
+          "IBM Plex Sans:500:loaded",
+          "IBM Plex Sans:600:loaded",
+          "Sora:500:unloaded",
+          "Sora:600:loaded",
+          "Sora:700:unloaded"
+        ],
+        "engineApiPresent": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    "1440x900": {
+      "heroPath": "/tmp/vetaos-v3-captures/final-1440x900-hero.png",
+      "metrics": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "horizontalOverflow": false,
+        "boxes": {
+          "topbar": {
+            "x": 16,
+            "y": 16,
+            "w": 1408,
+            "h": 58,
+            "right": 1424,
+            "bottom": 74
+          },
+          "dock": {
+            "x": 16,
+            "y": 88,
+            "w": 296,
+            "h": 732,
+            "right": 312,
+            "bottom": 820
+          },
+          "inspector": {
+            "x": 1108,
+            "y": 88,
+            "w": 316,
+            "h": 729,
+            "right": 1424,
+            "bottom": 817
+          },
+          "controls": {
+            "x": 402,
+            "y": 818,
+            "w": 637,
+            "h": 58,
+            "right": 1038,
+            "bottom": 876
+          },
+          "earthStage": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900,
+            "right": 1440,
+            "bottom": 900
+          },
+          "pipelines": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 1073,
+            "right": 1440,
+            "bottom": 1973
+          },
+          "canvasRect": null
+        },
+        "overlaps": {
+          "dock_inspector": false,
+          "topbar_dock": false,
+          "topbar_inspector": false,
+          "dock_controls": false,
+          "inspector_controls": false
+        },
+        "focusOk": true,
+        "fontsCount": 7,
+        "fontsSample": [
+          "IBM Plex Mono:400:loaded",
+          "IBM Plex Mono:500:loaded",
+          "IBM Plex Mono:600:loaded",
+          "IBM Plex Sans:400:loaded",
+          "IBM Plex Sans:500:loaded",
+          "IBM Plex Sans:600:loaded",
+          "Sora:500:unloaded",
+          "Sora:600:loaded",
+          "Sora:700:unloaded"
+        ],
+        "engineApiPresent": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  },
+  "interactions": {
+    "reducedMotionAfterClick": {
+      "attr": "reduced",
+      "pressed": "true"
+    },
+    "highContrastAfterClick": {
+      "attr": "more",
+      "pressed": "true"
+    },
+    "earthInitialState": {
+      "mode": "webgl",
+      "selectedHarness": "claude",
+      "activePreset": "americas",
+      "reducedMotion": false,
+      "cameraAzimuth": -12,
+      "cameraElevation": 33,
+      "markersVisible": 4,
+      "texturesLoaded": true
+    },
+    "earthAfter700ms": {
+      "mode": "webgl",
+      "selectedHarness": "claude",
+      "activePreset": "americas",
+      "reducedMotion": false,
+      "cameraAzimuth": -12,
+      "cameraElevation": 33,
+      "markersVisible": 4,
+      "texturesLoaded": true
+    },
+    "earthReducedMotionCheck": {
+      "before": {
+        "mode": "webgl",
+        "selectedHarness": "claude",
+        "activePreset": "americas",
+        "reducedMotion": true,
+        "cameraAzimuth": -12,
+        "cameraElevation": 33,
+        "markersVisible": 4,
+        "texturesLoaded": true
+      },
+      "after": {
+        "mode": "webgl",
+        "selectedHarness": "claude",
+        "activePreset": "americas",
+        "reducedMotion": true,
+        "cameraAzimuth": -12,
+        "cameraElevation": 33,
+        "markersVisible": 4,
+        "texturesLoaded": true
+      },
+      "azimuthFrozen": true
+    },
+    "webglFallbackState": {
+      "engine": {
+        "mode": "fallback",
+        "selectedHarness": "claude",
+        "activePreset": "americas",
+        "reducedMotion": false,
+        "cameraAzimuth": -12,
+        "cameraElevation": 33,
+        "markersVisible": 6,
+        "texturesLoaded": true
+      },
+      "fallbackVisible": true
+    },
+    "globe_europe": {
+      "mode": "webgl",
+      "selectedHarness": "claude",
+      "activePreset": "europe",
+      "reducedMotion": false,
+      "cameraAzimuth": 108.13,
+      "cameraElevation": 48,
+      "markersVisible": 1,
+      "texturesLoaded": true
+    },
+    "globe_asia": {
+      "mode": "webgl",
+      "selectedHarness": "claude",
+      "activePreset": "asia",
+      "reducedMotion": false,
+      "cameraAzimuth": -141.12,
+      "cameraElevation": 30,
+      "markersVisible": 1,
+      "texturesLoaded": true
+    },
+    "globe_americas": {
+      "mode": "webgl",
+      "selectedHarness": "claude",
+      "activePreset": "americas",
+      "reducedMotion": false,
+      "cameraAzimuth": 6.02,
+      "cameraElevation": 33,
+      "markersVisible": 4,
+      "texturesLoaded": true
+    },
+    "harnessCount": 8,
+    "selectedDeepseek": {
+      "inspectorText": "Harness inspector\n\nProvenance & runtime truth\n\nHide\nDeepSeek\n\nReasoning & code analysis harness\n\nGeographic provenance\nDisplay location\nHangzhou, China\nCoordinates\n30.2741° N, 120.1551° E\nLocation type\nPublic corporate HQ (inference region unverified)\nPrecision & source\nCity-level HQ · Hangzhou DeepSeek AI Research Co.\nOrbital overlay\nIllustrative orbital arc (anchor only — no live traffic)\nRuntime truth\nTelemetry collector\nUnavailable — no live collector wired\nActive Savant tasks\nNot linked in "
+    },
+    "selectedGrokbot": {
+      "inspectorText": "Harness inspector\n\nProvenance & runtime truth\n\nHide\nGrokBot\n\nPrivate local operator harness\n\nGeographic provenance\nDisplay location\nLocal host (private)\nCoordinates\nWithheld / Unmapped\nLocation type\nPrivate local host; coordinates intentionally withheld\nPrecision & source\nPrivate / Unmapped · Coordinates withheld per safeguard\nOrbital overlay\nLocal / Unmapped — no geographic pin\nRuntime truth\nTelemetry collector\nUnavailable — no live collector wired\nActive Savant tasks\nNot linked in Savant /api/"
+    },
+    "dockEmptyHidden": true,
+    "pipelinesLive": {
+      "api": {
+        "mode": "live",
+        "status": "ready",
+        "error": null,
+        "workspaceFilter": "open",
+        "searchQuery": "",
+        "selectedWorkspaceId": "2224021751154531455",
+        "selectedTaskId": "tid-afadfa59",
+        "scope": "focused",
+        "viewport": {
+          "tx": 20,
+          "ty": 28.706552706552714,
+          "scale": 0.8276353276353277
+        },
+        "summary": {
+          "workspaces_total": 28,
+          "workspaces_open": 9,
+          "tasks_total": 366,
+          "dependency_edges": 29
+        },
+        "visibleWorkspaceCount": 9,
+        "visibleTaskCount": 17,
+        "visibleEdgeCount": 4,
+        "totalTasksInWorkspace": 17,
+        "totalEdgesInWorkspace": 4
+      },
+      "textSample": "Project pipelines\n\nRead-only Savant workspace metadata and task dependency graphs, separated cleanly from illustrative demo data.\n\nSavant live\nSimulated demo\nRefresh\nSAVANT SNAPSHOT · METADATA ONLY\nSAVANT SNAPSHOT · METADATA ONLY · 28 workspaces (9 open) · 366 tasks · 29 dependency edges · Fetched 2026-11-24 06:02:26 UTC\n\nOpen status is metadata only; live harness assignments are unavailable from this read-only snapshot bridge.\n\nWorkspaces · 9\n\nOpen status indicates metadata only\n\nOpen\nWith edges\nAll\nSearch workspaces\nAGY Bridge Refactor Completion\nOpen metadata\n45 tasks\n16 edges\nVeta OS\nOpen metadata\n17 tasks\n4 edges\nSavant Ecosystem\nOpen metadata\n92 tasks\n1 edge\nChainForge Photoredox Repro",
+      "svgNodeCount": 17
+    },
+    "pipelinesPanZoomFit": {},
+    "pipelinesDemo": {
+      "mode": "demo",
+      "status": "ready",
+      "error": null,
+      "workspaceFilter": "open",
+      "searchQuery": "",
+      "selectedWorkspaceId": "demo-ws-observatory",
+      "selectedTaskId": "demo-t01",
+      "scope": "focused",
+      "viewport": {
+        "tx": 20,
+        "ty": 103.10207612456747,
+        "scale": 1.005190311418685
+      },
+      "summary": {
+        "workspaces_total": 4,
+        "workspaces_open": 3,
+        "tasks_total": 12,
+        "dependency_edges": 10
+      },
+      "visibleWorkspaceCount": 3,
+      "visibleTaskCount": 7,
+      "visibleEdgeCount": 8,
+      "totalTasksInWorkspace": 7,
+      "totalEdgesInWorkspace": 8
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

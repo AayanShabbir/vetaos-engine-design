@@ -1,0 +1,11 @@
+PASS [p4.server_exists] — /Users/aayan/code/vetaos-engine-design/server.py exists
+PASS [p4.reject_non_loopback_bind] — --host 0.0.0.0 exited 2: error: Refusing non-loopback --host '0.0.0.0'; allowed: 127.0.0.1, localhost, ::1
+PASS [p4.static_root_serves] — GET http://127.0.0.1:61343/ returned 200
+PASS [p4.snapshot_real_data] — status=200, workspaces=28, tasks=366, has_deps=True, metadata_only=True
+PASS [p4.no_secrets_or_comments_leaked] — SAVANT_API_KEY absent from response and task comments stripped
+PASS [p4.reject_unauthorized_origin] — Origin https://evil.example -> HTTP 403
+PASS [p4.reject_write_methods] — POST=405, DELETE=405
+PASS [p4.reject_arbitrary_proxy_and_traversal] — arbitrary_proxy=404, traversal=403
+PASS [p4.honest_offline_503] — offline upstream -> HTTP 503, payload={'status': 'unavailable', 'source': 'savant_live_snapshot', 'metadata_only': True, 'read_only': True, 'fetched_at': '2026-11-24T05:50:38.760573Z', 'error': 'Savant upstream unreachable'}
+
+SUMMARY: 9 passed, 0 failed

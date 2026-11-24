@@ -1,0 +1,10 @@
+PASS [p2.fonts_css_valid_urls] — assets/fonts/fonts.css uses relative ./ urls
+PASS [p2.earth_module_wired] — js/v3-earth.js exists and is imported/loaded
+PASS [p2.earth_textures_loaded] — Three.js, OrbitControls, and all 5 local MIT Earth textures referenced
+PASS [p2.atmosphere_and_night_lights] — atmospheric limb scattering and night city-lights blending implemented
+PASS [p2.grounded_geo_no_fabricated_coords] — spherical lat/lon projection present and zero fabricated/private locations
+PASS [p2.engine_api_and_fallback] — window.__vetaEngine API (presets, selection, state, WebGL fallback) wired
+PASS [p2.reduced_motion_halts_spin] — v3-earth.js checks reduced-motion state to halt automatic rotation
+PASS [p2.clean_v3_no_v2_glb] — zero legacy V2 GLB/mission-core/jarvis-core imports in V3 runtime
+
+SUMMARY: 8 passed, 0 failed

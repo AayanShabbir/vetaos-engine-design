@@ -3,373 +3,435 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VetaOS Engine · Holographic Spatial Core &amp; Archify Pipelines (Simulated)</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2713%27%20fill%3D%27%2305080d%27%20stroke%3D%27%236fe3ff%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%236fe3ff%27%20stroke-width%3D%271.5%27%20stroke-dasharray%3D%274%203%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%272.5%27%20fill%3D%27%236fe3ff%27%2F%3E%3C%2Fsvg%3E">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./vendor/three.module.min.js",
-      "three/addons/": "./vendor/"
-    }
-  }
-  </script>
-  <link rel="modulepreload" href="./vendor/three.module.min.js">
-  <link rel="modulepreload" href="./vendor/OrbitControls.js">
-  <link rel="modulepreload" href="./js/data.js">
-  <link rel="modulepreload" href="./js/glb-loader.js">
-  <link rel="modulepreload" href="./js/mission-core.js">
-  <link rel="modulepreload" href="./js/tethers.js">
-  <link rel="modulepreload" href="./js/archify-pipelines.js">
-  <link rel="modulepreload" href="./js/views.js">
-  <link rel="modulepreload" href="./js/app.js">
+  <title>VetaOS Engine V3 · Obsidian Observatory</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2713%27%20fill%3D%27%2307090e%27%20stroke%3D%27%23e6b86a%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%239ec5e8%27%20stroke-width%3D%271.5%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%272.5%27%20fill%3D%27%23e6b86a%27%2F%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <link rel="stylesheet" href="./styles/tokens.css">
   <link rel="stylesheet" href="./styles/engine.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
 </head>
-<body data-tab="engine" data-reduced-motion="false">
-  <!-- DEEP SPACE PHOTOGRAPHIC & HOLOGRAPHIC BACKDROP -->
-  <div class="space-backdrop" aria-hidden="true">
-    <div class="space-bg-image"></div>
-    <img class="andromeda-overlay" src="./assets/andromeda-overlay-v2.png" alt="">
-    <div class="space-horizon-grid"></div>
-    <div class="space-vignette"></div>
-  </div>
-
-  <!-- APPLE LIQUID GLASS TOP CAPSULE NAVIGATION (NO LEFT RAIL) -->
-  <header class="glass-nav">
-    <div class="glass-nav-inner">
-      <div class="nav-brand">
-        <span class="brand-glyph" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.7"/>
-            <circle cx="9" cy="9" r="3.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <circle cx="9" cy="9" r="1.5" fill="currentColor"/>
+<body>
+  <header id="v3-topbar" class="v3-topbar">
+    <div class="v3-topbar-capsule">
+      <div class="topbar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.75"/>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
           </svg>
         </span>
-        <span class="brand-name">VetaOS Engine</span>
+        <span class="brand-title">VetaOS Engine</span>
       </div>
 
-      <nav class="nav-capsule" aria-label="Engine navigation">
-        <button class="nav-tab is-active" type="button" data-nav-tab="engine" aria-current="page">
-          Engine
-        </button>
-        <button class="nav-tab" type="button" data-nav-tab="harnesses">
-          Harnesses
-        </button>
-        <button class="nav-tab" type="button" data-nav-tab="decisions">
-          Decisions <span class="nav-badge" id="nav-decisions-count">4</span>
-        </button>
-        <button class="nav-tab" type="button" data-nav-tab="pipelines">
-          Pipelines
-        </button>
-        <button class="nav-tab" type="button" data-nav-tab="telemetry">
-          Telemetry
-        </button>
-        <button class="nav-tab" type="button" data-nav-tab="autonomy">
-          Autonomy
-        </button>
+      <nav class="topbar-nav" aria-label="Primary observatory views">
+        <a class="topbar-nav-link is-active" href="#hero-orbital" aria-current="page">Orbital view</a>
+        <a class="topbar-nav-link" href="#section-pipelines">Project pipelines</a>
       </nav>
 
-      <div class="nav-actions">
-        <button id="btn-search-trigger" class="hud-btn hud-btn-compact" type="button" aria-haspopup="dialog" aria-controls="cmd-palette" aria-label="Open command search (Command K)">
-          <span>Jump</span>
-          <kbd class="kbd-chip">⌘K</kbd>
-        </button>
-        <button id="btn-reduced-motion" class="hud-btn hud-btn-compact" type="button" aria-pressed="false" aria-label="Toggle reduced motion">
+      <div class="topbar-utilities">
+        <button id="btn-reduced-motion" class="obs-btn obs-btn-pill" type="button" aria-pressed="false">
           Reduced motion
         </button>
-        <button id="btn-high-contrast" class="hud-btn hud-btn-compact" type="button" aria-pressed="false" aria-label="Toggle high contrast">
+        <button id="btn-high-contrast" class="obs-btn obs-btn-pill" type="button" aria-pressed="false">
           High contrast
         </button>
-        <div class="sim-pill" title="All telemetry, fleet states, and approvals on this interface are simulated">
-          <span class="sim-dot" aria-hidden="true"></span>
-          <span>SIMULATED · updated 14m ago</span>
+        <div id="data-provenance-pill" class="provenance-pill" data-source="readonly" role="status" aria-live="polite">
+          <span class="provenance-dot" aria-hidden="true"></span>
+          <span>Savant snapshot · Read-only</span>
         </div>
       </div>
     </div>
   </header>
 
-  <main id="engine-main">
-    <!-- PRIMARY VIEW: SPATIAL CORE + ARCHIFY PIPELINES -->
-    <section id="view-engine" class="view-section is-active" aria-label="VetaOS Spatial Engine">
-      <!-- FULL-STAGE BI-DIRECTIONAL LUMINOUS SVG TETHER CONDUITS -->
-      <svg id="tether-layer" class="tether-layer" aria-hidden="true"></svg>
+  <main id="v3-main">
+    <section id="hero-orbital" class="hero-orbital" aria-label="Orbital Earth observatory">
+      <div id="earth-stage" class="earth-stage" role="region" aria-label="3D Earth stage">
+        <canvas id="earth-webgl-canvas" class="earth-webgl-canvas" aria-hidden="true"></canvas>
+        <div id="earth-markers-layer" class="earth-markers-layer" aria-label="Mapped harness orbital markers"></div>
 
-      <!-- ABOVE-THE-FOLD SPATIAL STAGE (3D PERSPECTIVE WINGS + CENTER CORE) -->
-      <div class="spatial-stage">
-        <!-- LEFT WING: HARNESSES FLEET ROSTER (TILTED +4.5DEG FACING CENTER) -->
-        <aside class="hud-island island-harnesses" id="panel-harnesses" aria-label="Harnesses fleet roster">
-          <div class="island-scanline" aria-hidden="true"></div>
-
-          <header class="island-header">
-            <div class="ring-meter fleet-ring" id="fleet-ring" aria-label="5 of 8 harnesses working">
-              <svg class="ring-meter-svg" viewBox="0 0 48 48" aria-hidden="true">
-                <circle class="ring-track" cx="24" cy="24" r="20"/>
-                <circle class="ring-arc ring-arc-cyan" cx="24" cy="24" r="20" stroke-dasharray="78.5 125.66" transform="rotate(-90 24 24)"/>
-              </svg>
-              <span class="ring-meter-text">5/8</span>
-            </div>
-            <div class="island-title-wrap">
-              <h2 class="island-title">Harnesses</h2>
-              <p class="island-subtitle" id="fleet-status-summary">5 working · 2 idle · 1 offline</p>
-            </div>
-            <span class="sim-chip">SIM</span>
-          </header>
-
-          <div class="search-box">
-            <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M10.7 10.7L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <div id="earth-fallback" class="earth-fallback" hidden>
+          <div class="earth-fallback-banner" role="status" aria-live="polite">
+            <span class="provenance-dot" aria-hidden="true"></span>
+            <span>WebGL unavailable — showing 2D orbital fallback</span>
+          </div>
+          <div class="earth-fallback-visual">
+            <svg id="earth-fallback-svg" class="earth-fallback-svg" viewBox="0 0 440 440" role="img" aria-label="2D orthographic orbital fallback globe">
+              <circle class="earth-orbit-ring" cx="220" cy="220" r="202"/>
+              <ellipse class="earth-orbit-ring-accent" cx="220" cy="220" rx="194" ry="80" transform="rotate(-18 220 220)"/>
+              <circle class="earth-limb-circle" cx="220" cy="220" r="144"/>
+              <ellipse class="earth-graticule" cx="220" cy="220" rx="144" ry="50"/>
+              <ellipse class="earth-graticule" cx="220" cy="220" rx="144" ry="104"/>
+              <ellipse class="earth-graticule" cx="220" cy="220" rx="58" ry="144"/>
+              <ellipse class="earth-graticule" cx="220" cy="220" rx="108" ry="144"/>
+              <line class="earth-graticule" x1="76" y1="220" x2="364" y2="220"/>
+              <line class="earth-graticule" x1="220" y1="76" x2="220" y2="364"/>
+              <g id="earth-fallback-pins"></g>
             </svg>
-            <input
-              id="harness-search"
-              class="search-input"
-              type="search"
-              placeholder="Filter harnesses or files..."
-              aria-label="Filter harnesses"
-              autocomplete="off"
-            >
-            <kbd class="kbd-chip" aria-hidden="true">/</kbd>
           </div>
+        </div>
+      </div>
 
-          <div class="roster-scroll">
-            <div class="roster-group-label" id="roster-core-label">CORE · 3</div>
-            <div id="harness-roster-core" class="harness-list" role="listbox" aria-label="Core harnesses"></div>
-
-            <div class="roster-group-label" id="roster-exp-label">EXPERIMENTAL · 5</div>
-            <div id="harness-roster-exp" class="harness-list" role="listbox" aria-label="Experimental harnesses"></div>
-          </div>
-
-          <footer class="island-footer">
-            <button id="btn-open-telemetry" class="hud-action-btn" type="button">
-              <span>Open fleet telemetry</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </footer>
-
-          <!-- FLOATING HOVER-INTENT / PINNED HARNESS INSPECTOR -->
-          <div id="harness-hover-popover" class="harness-hover-popover" role="region" aria-label="Harness inspector" hidden></div>
-        </aside>
-
-        <!-- CENTER: UNIFIED 3D + JARVIS/ULTRON MISSION CORE -->
-        <section class="mission-core" id="mission-core" aria-label="Mission Core holographic workspace">
-          <header class="core-header">
-            <div class="core-title-block">
-              <h1 class="core-title">Mission Core</h1>
-              <p class="core-subtitle">Release 0.9 · 8 Keplerian harnesses · drag orbit to inspect</p>
+      <div class="hero-overlay-layer">
+        <aside id="harness-dock" class="glass-panel harness-dock" data-collapsed="false" aria-label="Agent harnesses dock">
+          <header class="panel-header">
+            <div class="panel-heading-group">
+              <h1 class="panel-title">Harnesses · <span id="dock-count">8</span></h1>
+              <p class="panel-meta">6 mapped · 2 local</p>
             </div>
-            <div class="core-legend-strip" aria-label="Core status legend">
-              <span class="legend-item"><span class="legend-dot is-cyan" aria-hidden="true"></span><span>Active orbit</span></span>
-              <span class="legend-item"><span class="legend-dot is-amber" aria-hidden="true"></span><span>Gate hold</span></span>
-              <span class="legend-item"><span class="legend-dot is-alert" aria-hidden="true"></span><span>File collision</span></span>
-            </div>
-          </header>
-
-          <!-- LAYERED WEBGL + GLSL + CONSTELLATION + CORNER READOUTS VIEWPORT -->
-          <div class="core-viewport" id="core-viewport">
-            <div class="core-reticle-aura" aria-hidden="true"></div>
-
-            <!-- JARVIS / ULTRON RADIAL TELEMETRY SHADER (./shaders/jarvis-core.glsl) -->
-            <canvas
-              id="jarvis-shader-canvas"
-              class="jarvis-shader-canvas"
-              aria-hidden="true"
-            ></canvas>
-
-            <!-- THREE.JS 3D GEODESIC CORE + 8 WIREFRAME SPACECRAFT -->
-            <canvas
-              id="core-3d-canvas"
-              class="core-3d-canvas"
-              tabindex="0"
-              role="img"
-              aria-label="3D holographic Mission Core with eight orbiting harness spacecraft. Drag or use arrow keys to rotate."
-            ></canvas>
-
-            <!-- REPO CONSTELLATION OVERLAY (5 DIRECTORY CLUSTERS + COLLISION HALO) -->
-            <div id="repo-constellation" class="repo-constellation" aria-label="Repository file constellation"></div>
-
-            <!-- FLOATING ORBITING SPACECRAFT MARKERS -->
-            <div id="core-orbit-overlay" class="core-orbit-overlay"></div>
-
-            <!-- 4 DATA-SCIENTIST CORNER HUD READOUT PANELS -->
-            <article class="corner-readout tl" id="readout-tests" aria-label="Tests readout">
-              <div class="readout-header">
-                <span class="readout-kicker">TESTS · 12 RUNS</span>
-                <span class="readout-pill is-warn" id="readout-tests-pill">98.6%</span>
-              </div>
-              <div class="readout-val" id="readout-tests-val">412 / 418</div>
-              <div class="readout-sub" id="readout-tests-meta">−6 failing · sync/</div>
-              <div class="mini-bars" id="readout-tests-bars" aria-hidden="true"></div>
-            </article>
-
-            <article class="corner-readout tr" id="readout-diff" aria-label="Diff by directory readout">
-              <div class="readout-header">
-                <span class="readout-kicker">DIFF · BY DIR</span>
-                <span class="readout-pill" id="readout-diff-pill">37 files</span>
-              </div>
-              <div class="readout-val" id="readout-diff-val">+1,284 −392</div>
-              <div class="readout-dir-bars" id="readout-diff-bars" aria-hidden="true"></div>
-            </article>
-
-            <article class="corner-readout bl" id="readout-burn" aria-label="Token burn readout">
-              <div class="readout-header">
-                <span class="readout-kicker">TOKEN BURN · 60 MIN</span>
-                <span class="readout-pill" id="readout-burn-pill">70% cap</span>
-              </div>
-              <div class="readout-val" id="readout-burn-val">1.8k/min</div>
-              <div class="readout-sub" id="readout-burn-meta">$8.40 / $12 cap</div>
-              <svg class="burn-sparkline" id="readout-burn-spark" viewBox="0 0 120 22" aria-hidden="true"></svg>
-            </article>
-
-            <article class="corner-readout br" id="readout-gates" aria-label="Release 0.9 verifier gates readout">
-              <div class="readout-header">
-                <span class="readout-kicker">GATES · RELEASE 0.9</span>
-                <span class="readout-pill is-alert" id="readout-gates-pill">V-3 blocked</span>
-              </div>
-              <div class="readout-val" id="readout-gates-val">V-3 next</div>
-              <div class="readout-sub" id="readout-gates-meta">1 / 6 passed</div>
-              <div class="gate-track" id="readout-gate-track" role="group" aria-label="Release 0.9 verifier gates V-1 to V-6"></div>
-            </article>
-
-            <!-- WEBGL UNAVAILABLE FALLBACK NOTICE -->
-            <div id="core-webgl-fallback" class="core-webgl-fallback" hidden>
-              <span>WebGL context unavailable — showing telemetry &amp; constellation HUD</span>
-            </div>
-          </div>
-
-          <!-- FOCUSED HARNESS LIVE POPOVER BAR + COLLISION ALERT -->
-          <div class="core-focus-popover" id="core-focus-popover" aria-live="polite"></div>
-
-          <!-- 90-TICK INTERACTIVE FLIGHT RECORDER SCRUBBER -->
-          <div id="flight-recorder" class="flight-recorder" aria-label="90-tick flight recorder timeline"></div>
-        </section>
-
-        <!-- RIGHT WING: DECISIONS QUEUE (TILTED -4.5DEG FACING CENTER) -->
-        <aside class="hud-island island-decisions" id="panel-decisions" aria-label="Decisions queue">
-          <div class="island-scanline" aria-hidden="true"></div>
-
-          <header class="island-header">
-            <div class="ring-meter queue-ring" id="decisions-ring" aria-label="4 open decisions">
-              <svg class="ring-meter-svg" viewBox="0 0 48 48" aria-hidden="true">
-                <circle class="ring-track" cx="24" cy="24" r="20"/>
-                <circle class="ring-arc ring-arc-alert" cx="24" cy="24" r="20" stroke-dasharray="94.2 125.66" transform="rotate(-90 24 24)"/>
-              </svg>
-              <span class="ring-meter-text">4</span>
-            </div>
-            <div class="island-title-wrap">
-              <h2 class="island-title">Decisions</h2>
-              <p class="island-subtitle" id="decisions-summary">1 blocking · 2 waiting · 1 FYI</p>
-            </div>
-            <button id="btn-reset-sim" class="hud-btn hud-btn-xs" type="button" title="Reset simulated decisions and alert state">
-              Reset
+            <button id="btn-toggle-dock" class="obs-btn obs-btn-ghost panel-toggle-btn" type="button" aria-expanded="true" aria-controls="harness-dock-body" aria-label="Collapse harness dock">
+              Hide
             </button>
           </header>
 
-          <div class="filter-pills" id="decision-filter-pills" role="group" aria-label="Filter decisions by urgency">
-            <button class="filter-pill is-active" type="button" data-decision-filter="all" aria-pressed="true">All 4</button>
-            <button class="filter-pill" type="button" data-decision-filter="blocking" aria-pressed="false">Blocking 1</button>
-            <button class="filter-pill" type="button" data-decision-filter="waiting" aria-pressed="false">Waiting 2</button>
-            <button class="filter-pill" type="button" data-decision-filter="fyi" aria-pressed="false">FYI 1</button>
-          </div>
-
-          <div id="decision-list" class="decision-list"></div>
-
-          <footer class="island-footer">
-            <p class="policy-note">Root owns the plan · verifiers gate every merge</p>
-            <button id="btn-open-decisions" class="hud-action-btn" type="button">
-              <span>Open decision log</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </footer>
-        </aside>
-      </div>
-
-      <!-- HOLOGRAPHIC VERTICAL CONDUIT BRIDGE INTO PIPELINES -->
-      <div class="pipelines-bridge">
-        <div class="bridge-spine" aria-hidden="true"></div>
-        <button id="btn-scroll-pipelines" class="bridge-cta" type="button">
-          <span class="bridge-cta-arrow" aria-hidden="true">↓</span>
-          <span class="bridge-cta-label">View pipelines</span>
-          <span class="bridge-cta-meta">3 plans · Fleet control · 2-layer autonomy</span>
-        </button>
-        <div class="bridge-spine bridge-spine-lower" aria-hidden="true"></div>
-      </div>
-
-      <!-- BELOW THE FOLD: ARCHIFY PIPELINES ORCHESTRATION DECK (READY FOR PHASE 3) -->
-      <section id="section-pipelines" class="pipelines-deck" aria-label="Pipelines orchestration deck">
-        <header class="deck-header">
-          <div class="deck-title-wrap">
-            <h2 class="deck-title">Pipelines</h2>
-            <p class="deck-subtitle">Root → one architect per phase → 1–3 workers each → one verifier behind every worker</p>
-          </div>
-          <div class="deck-controls">
-            <div class="segmented-switch" id="pipeline-mode-switch" role="tablist" aria-label="Pipeline view mode">
-              <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="autonomy">Autonomy models</button>
-              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-pipeline-mode="composer">Task composer</button>
-              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-pipeline-mode="history">Run history</button>
+          <div id="harness-dock-body" class="panel-body">
+            <div class="dock-search-wrap">
+              <label class="sr-only" for="harness-search">Filter harnesses</label>
+              <div class="dock-search-field">
+                <svg class="dock-search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M10.7 10.7L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <input id="harness-search" class="dock-search-input" type="search" placeholder="Filter harnesses or cities…" autocomplete="off">
+              </div>
             </div>
-            <div class="sim-pill">
-              <span class="sim-dot" aria-hidden="true"></span>
-              <span>SIMULATED · no live dispatch</span>
+
+            <div class="dock-scroll-area" id="dock-scroll-area">
+              <ul id="harness-dock-list" class="harness-list" role="listbox" aria-label="Configured and unmapped harnesses"></ul>
+
+              <div id="dock-empty" class="dock-empty-state" hidden>
+                <p>No harness matches that filter.</p>
+                <button id="dock-clear-filter" class="obs-btn obs-btn-ghost" type="button">Clear filter</button>
+              </div>
+            </div>
+            <div class="dock-scroll-fade" id="dock-scroll-fade" aria-hidden="true" hidden></div>
+          </div>
+        </aside>
+
+        <aside id="harness-inspector" class="glass-panel harness-inspector" data-collapsed="false" data-state="ready" aria-label="Harness provenance and runtime inspector">
+          <header class="panel-header">
+            <div class="panel-heading-group">
+              <h2 class="panel-title">Harness inspector</h2>
+              <p class="panel-meta" id="inspector-subtitle">Provenance &amp; runtime truth</p>
+            </div>
+            <button id="btn-toggle-inspector" class="obs-btn obs-btn-ghost panel-toggle-btn" type="button" aria-expanded="true" aria-controls="harness-inspector-body" aria-label="Collapse harness inspector">
+              Hide
+            </button>
+          </header>
+
+          <div id="harness-inspector-body" class="panel-body">
+            <div id="inspector-state-notice" class="state-notice" hidden></div>
+
+            <section class="inspector-section" aria-label="Selected harness identity">
+              <div class="inspector-identity">
+                <div class="inspector-orb-lg" id="inspector-orb-wrap">
+                  <img id="inspector-orb-img" src="./assets/sprites/orbs/dark-shaping-64.png" alt="Claude thinking orb">
+                </div>
+                <div class="inspector-identity-text">
+                  <div class="inspector-name-row">
+                    <span class="inspector-brand-icon" id="inspector-brand-wrap" aria-hidden="true">
+                      <img id="inspector-brand-img" src="./assets/sprites/brands/anthropic.svg" alt="">
+                    </span>
+                    <h3 class="inspector-name" id="inspector-name">Claude</h3>
+                  </div>
+                  <p class="inspector-role" id="inspector-role">Primary synthesis &amp; engineering harness</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="inspector-section" aria-label="Geographic provenance">
+              <h3 class="inspector-section-label">Geographic provenance</h3>
+              <dl class="inspector-dl">
+                <div class="inspector-dl-row">
+                  <dt class="inspector-dt">Display location</dt>
+                  <dd class="inspector-dd" id="inspector-location">San Francisco, CA</dd>
+                </div>
+                <div class="inspector-dl-row">
+                  <dt class="inspector-dt">Coordinates</dt>
+                  <dd class="inspector-dd" id="inspector-coords">37.7749° N, 122.4194° W</dd>
+                </div>
+                <div class="inspector-dl-row">
+                  <dt class="inspector-dt">Location type</dt>
+                  <dd class="inspector-dd is-prose" id="inspector-loc-type">Public corporate HQ (inference region unverified)</dd>
+                </div>
+                <div class="inspector-dl-row">
+                  <dt class="inspector-dt">Precision &amp; source</dt>
+                  <dd class="inspector-dd is-prose" id="inspector-source">City-level HQ · Anthropic public HQ</dd>
+                </div>
+                <div class="inspector-dl-row" id="inspector-orbital-row">
+                  <dt class="inspector-dt">Orbital overlay</dt>
+                  <dd class="inspector-dd is-prose" id="inspector-orbital-note">Illustrative orbital arc (anchor only — no live traffic)</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="inspector-section" aria-label="Runtime truth">
+              <h3 class="inspector-section-label">Runtime truth</h3>
+              <dl class="inspector-dl">
+                <div class="inspector-dl-row">
+                  <dt class="inspector-dt">Telemetry collector</dt>
+                  <dd class="inspector-dd is-prose" id="inspector-telemetry">Unavailable — no live collector wired</dd>
+                </div>
+                <div class="inspector-dl-row">
+                  <dt class="inspector-dt">Active Savant tasks</dt>
+                  <dd class="inspector-dd is-prose" id="inspector-tasks">Not linked in Savant /api/tasks</dd>
+                </div>
+              </dl>
+            </section>
+
+            <footer class="inspector-footer">
+              <div class="inspector-action-row">
+                <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only surface: no authorized write endpoint">
+                  <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                  </svg>
+                  <span>Dispatch task</span>
+                </button>
+                <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only surface: no authorized write endpoint">
+                  <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                  </svg>
+                  <span>Approve gate</span>
+                </button>
+              </div>
+              <p class="inspector-truth-note">Read-only surface: no authorized write endpoint.</p>
+            </footer>
+          </div>
+        </aside>
+
+        <nav id="orbital-controls" class="orbital-controls" aria-label="Orbital camera viewpoints and navigation">
+          <div class="orbital-controls-bar">
+            <div class="orbital-preset-group" role="group" aria-label="Hemisphere viewpoint presets">
+              <button class="obs-btn obs-btn-pill is-active" type="button" data-viewpoint="americas" data-globe-preset="americas" aria-pressed="true">Americas</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-viewpoint="europe" data-globe-preset="europe" aria-pressed="false">Europe</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-viewpoint="asia" data-globe-preset="asia" aria-pressed="false">Asia</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-viewpoint="reset" data-globe-preset="reset" aria-pressed="false">Reset view</button>
+            </div>
+            <span class="orbital-divider" aria-hidden="true"></span>
+            <div class="orbital-zoom-group" role="group" aria-label="Globe zoom controls">
+              <button id="btn-globe-zoom-out" class="obs-btn obs-btn-pill obs-btn-icon" type="button" aria-label="Zoom out globe">−</button>
+              <button id="btn-globe-zoom-in" class="obs-btn obs-btn-pill obs-btn-icon" type="button" aria-label="Zoom in globe">+</button>
+            </div>
+            <span class="orbital-divider" aria-hidden="true"></span>
+            <button id="btn-focus-unmapped" class="obs-btn obs-btn-pill" type="button">
+              2 Local / Unmapped
+            </button>
+            <span class="orbital-divider" aria-hidden="true"></span>
+            <a id="btn-scroll-pipelines" class="obs-btn obs-btn-pill orbital-scroll-cta" href="#section-pipelines">
+              <span class="cta-label-full">Project pipelines ↓</span>
+              <span class="cta-label-compact">Pipelines ↓</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <section id="section-pipelines" class="section-pipelines" aria-label="Project pipelines workspace">
+      <div class="pipelines-container">
+        <header class="pipelines-header">
+          <div class="pipelines-title-block">
+            <h2 class="pipelines-title">Project pipelines</h2>
+            <p class="pipelines-subtitle">Read-only Savant workspace metadata and task dependency graphs, separated cleanly from illustrative demo data.</p>
+          </div>
+
+          <div class="pipelines-mode-bar">
+            <div class="mode-switch-group" role="tablist" aria-label="Pipeline data source mode">
+              <button id="btn-mode-live" class="obs-btn obs-btn-pill is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="live">
+                Savant live
+              </button>
+              <button id="btn-mode-demo" class="obs-btn obs-btn-pill" type="button" role="tab" aria-selected="false" data-pipeline-mode="demo">
+                Simulated demo
+              </button>
+            </div>
+            <button id="btn-pipeline-refresh" class="obs-btn obs-btn-ghost obs-btn-pill" type="button">
+              Refresh
+            </button>
+            <div id="pipeline-status-indicator" class="provenance-pill" data-source="readonly" role="status" aria-live="polite">
+              <span class="provenance-dot" aria-hidden="true"></span>
+              <span>SAVANT SNAPSHOT · METADATA ONLY</span>
             </div>
           </div>
         </header>
 
-        <div id="pipeline-root-tabs" class="root-tabs" role="tablist" aria-label="Root plans"></div>
-
-        <div class="pipeline-workspace">
-          <div id="archify-dag" class="archify-dag-panel">
-            <div class="dag-toolbar" id="dag-toolbar">
-              <span class="dag-toolbar-label">Archify DAG · Phase 3 workspace</span>
-              <div class="dag-toolbar-actions">
-                <button type="button" class="hud-btn hud-btn-xs" data-dag-control="live">Live</button>
-                <button type="button" class="hud-btn hud-btn-xs" data-dag-control="still">Still</button>
-                <button type="button" class="hud-btn hud-btn-xs" data-dag-control="zoom-in">Zoom +</button>
-                <button type="button" class="hud-btn hud-btn-xs" data-dag-control="zoom-out">Zoom −</button>
-                <button type="button" class="hud-btn hud-btn-xs" data-dag-control="fit">Fit</button>
-              </div>
-            </div>
-            <div id="archify-dag-canvas" class="archify-dag-canvas">
-              <svg id="archify-dag-svg" class="archify-dag-svg" viewBox="0 0 920 340" aria-label="Archify pipeline DAG preview"></svg>
-            </div>
+        <div id="pipeline-truth-banner" class="pipeline-truth-banner" data-state="loading" role="status" aria-live="polite">
+          <div class="pipeline-truth-copy">
+            <div id="pipeline-truth-headline" class="pipeline-truth-headline">Loading Savant snapshot from /api/savant/snapshot…</div>
+            <p id="pipeline-truth-note" class="pipeline-truth-note">Open status is workspace metadata, not active execution; live harness assignments are unavailable.</p>
           </div>
-          <aside id="task-designer" class="task-designer" aria-label="Design a task"></aside>
+          <div id="pipeline-truth-actions" class="pipeline-truth-actions" hidden>
+            <button id="btn-pipeline-retry" class="obs-btn obs-btn-pill" type="button">Retry snapshot</button>
+            <button id="btn-pipeline-switch-demo" class="obs-btn obs-btn-ghost obs-btn-pill" type="button">Load simulated demo</button>
+          </div>
         </div>
 
-        <div id="pipeline-analytics" class="analytics-strip" aria-label="Pipeline verification and token analytics"></div>
-      </section>
-    </section>
+        <div class="pipeline-workspace-grid">
+          <aside class="glass-panel pipeline-project-panel" aria-label="Workspace selector">
+            <div class="panel-header">
+              <div class="panel-heading-group">
+                <h3 class="panel-title">Workspaces · <span id="pipeline-ws-count">0</span></h3>
+                <p id="pipeline-workspace-subtitle" class="panel-meta">Open status indicates metadata only</p>
+              </div>
+            </div>
+            <div class="pipeline-filter-row" role="group" aria-label="Filter workspaces by status">
+              <button class="obs-btn obs-btn-pill is-active" type="button" data-workspace-filter="open" aria-pressed="true">Open</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-workspace-filter="edges" aria-pressed="false">With edges</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-workspace-filter="all" aria-pressed="false">All</button>
+            </div>
+            <div class="pipeline-search-wrap">
+              <label class="sr-only" for="pipeline-workspace-search">Search workspaces</label>
+              <div class="dock-search-field">
+                <svg class="dock-search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M10.7 10.7L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <input id="pipeline-workspace-search" class="dock-search-input" type="search" placeholder="Filter workspaces…" autocomplete="off">
+              </div>
+            </div>
+            <ul id="pipeline-project-list" class="pipeline-project-list" role="listbox" aria-label="Savant workspaces"></ul>
+            <div id="pipeline-ws-empty" class="pipeline-list-state" hidden>
+              <p id="pipeline-ws-empty-text">No workspaces match this filter.</p>
+              <button id="btn-pipeline-ws-reset" class="obs-btn obs-btn-ghost" type="button">Reset filters</button>
+            </div>
+          </aside>
 
-    <!-- COMPANION ENGINE VIEWS (MOUNTED CLEANLY WHEN SELECTED) -->
-    <section id="view-harnesses" class="view-section" aria-label="Harnesses detail workspace"></section>
-    <section id="view-decisions" class="view-section" aria-label="Decisions and warnings"></section>
-    <section id="view-telemetry" class="view-section" aria-label="Fleet telemetry"></section>
-    <section id="view-autonomy" class="view-section" aria-label="2-layer autonomy governance"></section>
+          <div class="glass-panel pipeline-flow-panel" aria-label="Pipeline dependency graph">
+            <div class="pipeline-toolbar">
+              <div class="pipeline-toolbar-left">
+                <span class="pipeline-toolbar-meta" id="pipeline-canvas-status">Loading Savant dependency graph…</span>
+                <button id="btn-pipeline-scope" class="obs-btn obs-btn-ghost obs-btn-pill" type="button" hidden>
+                  All tasks
+                </button>
+              </div>
+              <div class="pipeline-toolbar-actions" role="group" aria-label="Dependency canvas navigation controls">
+                <button class="obs-btn obs-btn-ghost obs-btn-icon" type="button" data-graph-action="pan-left" aria-label="Pan canvas left">←</button>
+                <button class="obs-btn obs-btn-ghost obs-btn-icon" type="button" data-graph-action="pan-up" aria-label="Pan canvas up">↑</button>
+                <button class="obs-btn obs-btn-ghost obs-btn-icon" type="button" data-graph-action="pan-down" aria-label="Pan canvas down">↓</button>
+                <button class="obs-btn obs-btn-ghost obs-btn-icon" type="button" data-graph-action="pan-right" aria-label="Pan canvas right">→</button>
+                <button class="obs-btn obs-btn-ghost" type="button" data-graph-action="zoom-out" aria-label="Zoom out graph">Zoom −</button>
+                <span id="pipeline-zoom-readout" class="pipeline-zoom-readout" aria-live="polite">100%</span>
+                <button class="obs-btn obs-btn-ghost" type="button" data-graph-action="zoom-in" aria-label="Zoom in graph">Zoom +</button>
+                <button class="obs-btn obs-btn-ghost" type="button" data-graph-action="fit" aria-label="Fit graph to view">Fit 0</button>
+              </div>
+            </div>
+
+            <div id="pipeline-canvas-notice" class="pipeline-canvas-notice" hidden>
+              <span id="pipeline-canvas-notice-text"></span>
+            </div>
+
+            <div id="pipeline-flow-canvas" class="pipeline-flow-canvas" tabindex="0" role="region" aria-label="Interactive task dependency graph">
+              <svg id="pipeline-svg" class="pipeline-svg" role="img" aria-label="Task dependency graph"></svg>
+
+              <div id="pipeline-canvas-overlay" class="pipeline-canvas-overlay" hidden>
+                <h3 id="pipeline-overlay-title" class="pipeline-canvas-empty-title">Loading Savant snapshot…</h3>
+                <p id="pipeline-overlay-body" class="pipeline-canvas-empty-body">Fetching workspace and task metadata from /api/savant/snapshot.</p>
+                <div id="pipeline-overlay-actions" class="pipeline-truth-actions" hidden>
+                  <button id="btn-overlay-retry" class="obs-btn obs-btn-pill" type="button">Retry snapshot</button>
+                  <button id="btn-overlay-demo" class="obs-btn obs-btn-ghost obs-btn-pill" type="button">Load simulated demo</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pipeline-keyboard-hint">
+              <span>Drag or Arrow keys pan · Ctrl/⌘ + wheel or +/− zoom · 0 fit · Tab/Enter inspect task</span>
+              <span id="pipeline-stage-legend">Stages: Blocked · Ready / In Progress · Todo · Done / Completed</span>
+            </div>
+          </div>
+
+          <aside id="pipeline-task-inspector" class="glass-panel pipeline-inspector-panel" aria-label="Task detail inspector">
+            <header class="panel-header">
+              <div class="panel-heading-group">
+                <h3 class="panel-title">Task inspector</h3>
+                <p id="pipeline-inspector-subtitle" class="panel-meta">Read-only Savant task record</p>
+              </div>
+            </header>
+
+            <div class="pipeline-inspector-body">
+              <div id="pipeline-inspector-empty" class="pipeline-list-state" hidden>
+                <p>Select a task node on the dependency graph to inspect its metadata and upstream dependencies.</p>
+              </div>
+
+              <div id="pipeline-inspector-content">
+                <section class="inspector-section" aria-label="Task summary">
+                  <h4 id="pipeline-task-title" class="pipeline-task-title">Select a task</h4>
+                  <div class="pipeline-task-badges">
+                    <span id="pipeline-task-status" class="pipeline-status-badge">Pending</span>
+                    <span id="pipeline-task-priority" class="pipeline-status-badge">Priority: —</span>
+                  </div>
+                </section>
+
+                <section class="inspector-section" aria-label="Task metadata">
+                  <h4 class="inspector-section-label">Task metadata</h4>
+                  <dl class="inspector-dl">
+                    <div class="inspector-dl-row">
+                      <dt class="inspector-dt">Task ID</dt>
+                      <dd id="pipeline-task-id" class="inspector-dd">—</dd>
+                    </div>
+                    <div class="inspector-dl-row">
+                      <dt class="inspector-dt">Workspace</dt>
+                      <dd id="pipeline-task-workspace" class="inspector-dd is-prose">—</dd>
+                    </div>
+                    <div class="inspector-dl-row">
+                      <dt class="inspector-dt">Pipeline stage</dt>
+                      <dd id="pipeline-task-stage" class="inspector-dd">—</dd>
+                    </div>
+                    <div class="inspector-dl-row">
+                      <dt class="inspector-dt">Live harness assignment</dt>
+                      <dd id="pipeline-task-harness-note" class="inspector-dd is-prose">Unavailable in Savant /api/tasks</dd>
+                    </div>
+                    <div class="inspector-dl-row">
+                      <dt class="inspector-dt">Created / Updated</dt>
+                      <dd id="pipeline-task-timestamps" class="inspector-dd">—</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="inspector-section" aria-label="Task dependencies">
+                  <h4 class="inspector-section-label">Depends on (upstream)</h4>
+                  <div id="pipeline-task-deps" class="pipeline-dep-list"></div>
+                </section>
+
+                <section class="inspector-section" aria-label="Downstream dependents">
+                  <h4 class="inspector-section-label">Blocks / downstream</h4>
+                  <div id="pipeline-task-dependents" class="pipeline-dep-list"></div>
+                </section>
+              </div>
+            </div>
+
+            <footer class="inspector-footer">
+              <div class="inspector-action-row">
+                <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only surface: no authorized write endpoint">
+                  <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                  </svg>
+                  <span>Approve / Unblock</span>
+                </button>
+                <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only surface: no authorized write endpoint">
+                  <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                  </svg>
+                  <span>Reassign</span>
+                </button>
+              </div>
+              <p class="inspector-truth-note">Read-only surface: no authorized write endpoint.</p>
+            </footer>
+          </aside>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- COMMAND PALETTE (⌘K) -->
-  <dialog id="cmd-palette" class="hud-dialog" aria-labelledby="cmd-palette-title">
-    <div class="cmd-shell">
-      <div class="island-header">
-        <h2 id="cmd-palette-title">Quick jump · VetaOS Engine</h2>
-        <span class="sim-chip">SIMULATED</span>
-        <button id="cmd-close" class="hud-btn hud-btn-xs" type="button" aria-label="Close command search">Esc</button>
-      </div>
-      <div>
-        <input
-          id="cmd-input"
-          class="palette-input"
-          type="search"
-          placeholder="Jump to harness, file star, pipeline plan, decision, or view..."
-          aria-label="Search commands, harnesses, and plans"
-          autocomplete="off"
-        >
-      </div>
-      <div id="cmd-results" class="palette-results" role="listbox" aria-label="Command palette results"></div>
-    </div>
-  </dialog>
-
-  <div id="hud-toast" class="hud-toast" role="status" aria-live="polite" hidden></div>
-
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/v3-shell.js"></script>
+  <script type="module" src="./js/v3-earth.js"></script>
+  <script type="module" src="./js/v3-pipelines.js"></script>
 </body>
 </html>

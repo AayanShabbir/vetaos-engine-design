@@ -1,0 +1,457 @@
+{
+  "phase": "phase1",
+  "url": "http://127.0.0.1:8476/",
+  "timestamp": "2026-11-24T05:18:28.529Z",
+  "viewports": {
+    "1920x1080": {
+      "heroPath": "/tmp/vetaos-v3-captures/phase1-1920x1080-hero.png",
+      "metrics": {
+        "innerWidth": 1920,
+        "innerHeight": 1080,
+        "scrollWidth": 1920,
+        "horizontalOverflow": false,
+        "boxes": {
+          "topbar": {
+            "x": 24,
+            "y": 16,
+            "w": 1872,
+            "h": 58,
+            "right": 1896,
+            "bottom": 74
+          },
+          "dock": {
+            "x": 48,
+            "y": 80,
+            "w": 300,
+            "h": 920,
+            "right": 348,
+            "bottom": 1000
+          },
+          "inspector": {
+            "x": 1528,
+            "y": 80,
+            "w": 344,
+            "h": 920,
+            "right": 1872,
+            "bottom": 1000
+          },
+          "controls": {
+            "x": 609,
+            "y": 998,
+            "w": 703,
+            "h": 58,
+            "right": 1311,
+            "bottom": 1056
+          },
+          "earthStage": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "right": 1920,
+            "bottom": 1080
+          },
+          "pipelines": {
+            "x": 0,
+            "y": 1080,
+            "w": 1920,
+            "h": 707,
+            "right": 1920,
+            "bottom": 1787
+          },
+          "canvasRect": null
+        },
+        "overlaps": {
+          "dock_inspector": false,
+          "topbar_dock": false,
+          "topbar_inspector": false,
+          "dock_controls": false,
+          "inspector_controls": false
+        },
+        "focusOk": true,
+        "fontsCount": 0,
+        "fontsSample": [
+          "IBM Plex Mono:400:error",
+          "IBM Plex Mono:500:error",
+          "IBM Plex Mono:600:error",
+          "IBM Plex Sans:400:error",
+          "IBM Plex Sans:500:error",
+          "IBM Plex Sans:600:error",
+          "Sora:500:unloaded",
+          "Sora:600:error",
+          "Sora:700:unloaded"
+        ],
+        "engineApiPresent": false
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/sora-600.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/sora-600.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-400.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-400.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-600.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-600.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-500.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-500.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-400.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-400.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-500.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-500.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-600.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-600.woff2",
+          "reason": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    "1440x900": {
+      "heroPath": "/tmp/vetaos-v3-captures/phase1-1440x900-hero.png",
+      "metrics": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "horizontalOverflow": false,
+        "boxes": {
+          "topbar": {
+            "x": 16,
+            "y": 16,
+            "w": 1408,
+            "h": 58,
+            "right": 1424,
+            "bottom": 74
+          },
+          "dock": {
+            "x": 16,
+            "y": 80,
+            "w": 272,
+            "h": 740,
+            "right": 288,
+            "bottom": 820
+          },
+          "inspector": {
+            "x": 1114,
+            "y": 80,
+            "w": 310,
+            "h": 740,
+            "right": 1424,
+            "bottom": 820
+          },
+          "controls": {
+            "x": 369,
+            "y": 818,
+            "w": 703,
+            "h": 58,
+            "right": 1071,
+            "bottom": 876
+          },
+          "earthStage": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900,
+            "right": 1440,
+            "bottom": 900
+          },
+          "pipelines": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 670,
+            "right": 1440,
+            "bottom": 1570
+          },
+          "canvasRect": null
+        },
+        "overlaps": {
+          "dock_inspector": false,
+          "topbar_dock": false,
+          "topbar_inspector": false,
+          "dock_controls": false,
+          "inspector_controls": false
+        },
+        "focusOk": true,
+        "fontsCount": 0,
+        "fontsSample": [
+          "IBM Plex Mono:400:error",
+          "IBM Plex Mono:500:error",
+          "IBM Plex Mono:600:error",
+          "IBM Plex Sans:400:error",
+          "IBM Plex Sans:500:error",
+          "IBM Plex Sans:600:error",
+          "Sora:500:unloaded",
+          "Sora:600:error",
+          "Sora:700:unloaded"
+        ],
+        "engineApiPresent": false
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-500.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-500.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-500.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-500.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-400.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-400.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/sora-600.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/sora-600.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-400.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-400.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-600.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-600.woff2",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-600.woff2",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-600.woff2",
+          "reason": "net::ERR_ABORTED"
+        }
+      ]
+    }
+  },
+  "interactions": {
+    "reducedMotionAfterClick": {
+      "attr": "reduced",
+      "pressed": "true"
+    },
+    "highContrastAfterClick": {
+      "attr": "more",
+      "pressed": "true"
+    },
+    "harnessCount": 8,
+    "selectedDeepseek": {
+      "inspectorText": "Harness inspector\n\nGeographic provenance & runtime truth\n\nHide\nDeepSeek\n\nReasoning & code analysis harness\n\nGeographic provenance\nDisplay location\nHangzhou, China\nCoordinates\n30.2741° N, 120.1551° E\nLocation type\nPublic corporate HQ (inference region unverified)\nPrecision & source\nCity-level HQ · Hangzhou DeepSeek AI Research Co.\nRuntime truth\nTelemetry collector\nUnavailable — no live collector wired\nActive Savant tasks\nNot linked in Savant /api/tasks\nDispatch task\nApprove gate\n\nRead-only surfac"
+    },
+    "selectedGrokbot": {
+      "inspectorText": "Harness inspector\n\nGeographic provenance & runtime truth\n\nHide\nGrokBot\n\nPrivate local operator harness\n\nGeographic provenance\nDisplay location\nLocal host (private)\nCoordinates\nWithheld / Unmapped\nLocation type\nPrivate local host; coordinates intentionally withheld\nPrecision & source\nPrivate / Unmapped · Coordinates withheld per safeguard\nRuntime truth\nTelemetry collector\nUnavailable — no live collector wired\nActive Savant tasks\nNot linked in Savant /api/tasks\nDispatch task\nApprove gate\n\nRead-onl"
+    },
+    "pipelinesVisible": {
+      "textSample": "Project pipelines\n\nRead-only Savant workspace metadata and task dependency graphs, separated cleanly from illustrative demo data.\n\nSavant live\nSimulated demo\nSAVANT SNAPSHOT · METADATA ONLY\nWorkspaces\n\nOpen status indicates metadata only\n\nOpen\nAll\n\nWorkspace selector mounts here in Phase 4 from the read-only loopback bridge.\n\nSource: /api/savant/snapshot (metadata only · open ≠ active execution)\n\nAwaiting Phase 4 graph mount · Arrows pan · + / − zoom · 0 fit\nZoom +\nZoom −\nFit\nDependency graph container ready\n\nPhase 4 renders real Savant depends_on edges across task stage columns, or clearly ba",
+      "svgNodeCount": 0
+    }
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "pageErrors": [],
+  "failedRequests": [
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/sora-600.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/sora-600.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-400.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-400.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-600.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-600.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-500.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-500.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-400.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-400.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-500.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-500.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-600.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-600.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-500.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-500.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-500.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-500.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-400.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-400.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/sora-600.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/sora-600.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-400.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-400.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-600.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-sans-600.woff2",
+      "reason": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-600.woff2",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8476/assets/assets/fonts/ibm-plex-mono-600.woff2",
+      "reason": "net::ERR_ABORTED"
+    }
+  ]
+}
