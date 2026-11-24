@@ -390,6 +390,7 @@ function setupCollapsiblePanel(panelId, buttonId, showLabel, hideLabel) {
     panel.setAttribute('data-collapsed', String(nextCollapsed));
     btn.setAttribute('aria-expanded', String(!nextCollapsed));
     btn.textContent = nextCollapsed ? showLabel : hideLabel;
+    btn.setAttribute('title', nextCollapsed ? 'Expand panel' : 'Collapse panel');
   });
 }
 
@@ -500,10 +501,11 @@ function renderHarnessDock() {
     const name = document.createElement('span');
     name.className = 'harness-row-name';
     name.textContent = harness.name;
-    const stateLabel = document.createElement('span');
-    stateLabel.className = 'harness-row-state';
-    stateLabel.textContent = harness.telemetryState;
-    top.append(name, stateLabel);
+    const stateDot = document.createElement('span');
+    stateDot.className = 'harness-row-status-dot';
+    stateDot.title = 'Telemetry unavailable';
+    stateDot.setAttribute('aria-label', 'Telemetry unavailable');
+    top.append(name, stateDot);
 
     const role = document.createElement('span');
     role.className = 'harness-row-role';
@@ -633,6 +635,7 @@ function selectHarness(harnessId) {
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-expanded', 'true');
       toggleBtn.textContent = 'Hide';
+      toggleBtn.setAttribute('title', 'Collapse inspector');
     }
   }
 
@@ -726,6 +729,15 @@ function setupOrbitalControls() {
     toFleetBtn.addEventListener('click', () => {
       if (window.__vetaTabs && typeof window.__vetaTabs.selectTab === 'function') {
         window.__vetaTabs.selectTab('fleet');
+      }
+    });
+  }
+
+  const toPipelinesBtn = document.getElementById('btn-orbital-to-pipelines');
+  if (toPipelinesBtn) {
+    toPipelinesBtn.addEventListener('click', () => {
+      if (window.__vetaTabs && typeof window.__vetaTabs.selectTab === 'function') {
+        window.__vetaTabs.selectTab('pipelines');
       }
     });
   }

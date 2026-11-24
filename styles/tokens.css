@@ -27,26 +27,31 @@
 
   /* --- 2. Apple HIG Dark System Accents & Strict Semantic Roles --- */
   --apple-blue: #0091ff;
+  --apple-blue-label: #58bfff;
   --apple-blue-soft: rgba(0, 145, 255, 0.16);
-  --apple-blue-border: rgba(0, 145, 255, 0.54);
+  --apple-blue-border: rgba(0, 145, 255, 0.56);
   --apple-blue-glow: rgba(0, 145, 255, 0.28);
 
   --apple-amber: #ff9220;
+  --apple-amber-label: #ffb347;
   --apple-amber-soft: rgba(255, 146, 32, 0.16);
-  --apple-amber-border: rgba(255, 146, 32, 0.58);
+  --apple-amber-soft-subtle: rgba(255, 146, 32, 0.12);
+  --apple-amber-border: rgba(255, 146, 32, 0.62);
   --apple-amber-glow: rgba(255, 146, 32, 0.28);
 
   --apple-green: #30d158;
+  --apple-green-label: #4ade80;
   --apple-green-soft: rgba(48, 209, 88, 0.16);
-  --apple-green-border: rgba(48, 209, 88, 0.50);
+  --apple-green-border: rgba(48, 209, 88, 0.54);
 
   --apple-red: #ff4245;
+  --apple-red-label: #ff7073;
   --apple-red-soft: rgba(255, 66, 69, 0.16);
-  --apple-red-border: rgba(255, 66, 69, 0.56);
+  --apple-red-border: rgba(255, 66, 69, 0.58);
 
-  --status-neutral: #9aa7b8;
-  --status-neutral-soft: rgba(154, 167, 184, 0.14);
-  --status-neutral-border: rgba(154, 167, 184, 0.34);
+  --status-neutral: #b4c2d4;
+  --status-neutral-soft: rgba(180, 194, 212, 0.14);
+  --status-neutral-border: rgba(180, 194, 212, 0.36);
 
   /* --- Compatibility Aliases for Earth & Shared Controls --- */
   --bg-radial-horizon: var(--bg-aurora-field);
@@ -64,61 +69,73 @@
   --border-ice-tint: var(--apple-blue-border);
 
   /* --- 3. Tier 1: Floating Liquid Glass Tokens (Navigation & Floating Chrome Only) --- */
-  --glass-liquid-bg: rgba(11, 15, 24, 0.72);
-  --glass-liquid-clear: rgba(10, 14, 22, 0.72);
-  --glass-liquid-hover: rgba(18, 25, 38, 0.82);
+  --glass-liquid-bg: rgba(12, 18, 30, 0.72);
+  --glass-liquid-surface: linear-gradient(
+    180deg,
+    rgba(30, 48, 76, 0.28) 0%,
+    rgba(12, 18, 30, 0.72) 44%,
+    rgba(8, 12, 20, 0.80) 100%
+  );
+  --glass-liquid-clear: rgba(10, 15, 24, 0.72);
+  --glass-liquid-hover: rgba(22, 31, 48, 0.84);
   --glass-liquid-active: rgba(0, 145, 255, 0.24);
   --glass-solid-fallback: #0b0f17;
   --conduit-core: rgba(255, 255, 255, 0.58);
 
-  --glass-specular: rgba(255, 255, 255, 0.54);
-  --glass-specular-flank: rgba(255, 255, 255, 0.16);
-  --glass-specular-bottom: rgba(255, 255, 255, 0.22);
-  --glass-rim-top: rgba(255, 255, 255, 0.42);
-  --glass-rim-side: rgba(255, 255, 255, 0.14);
-  --glass-rim-bottom: rgba(255, 255, 255, 0.20);
-  --glass-rim-active: rgba(0, 145, 255, 0.62);
+  --glass-specular: rgba(255, 255, 255, 0.24);
+  --glass-specular-flank: rgba(255, 255, 255, 0.09);
+  --glass-specular-bottom: rgba(140, 200, 255, 0.14);
+  --glass-rim-top: rgba(255, 255, 255, 0.38);
+  --glass-rim-side: rgba(160, 210, 255, 0.18);
+  --glass-rim-bottom: rgba(140, 195, 255, 0.16);
+  --glass-rim-active: rgba(0, 145, 255, 0.66);
+  --glass-refraction-aura: rgba(88, 185, 255, 0.10);
   --glass-sheen: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.20) 0%,
-    rgba(255, 255, 255, 0.04) 28%,
-    transparent 56%
+    150deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(130, 200, 255, 0.06) 24%,
+    transparent 52%
   );
-  --glass-filter-liquid: blur(16px) saturate(165%) brightness(1.06);
-  --glass-filter-clear: blur(12px) saturate(150%);
+  --glass-filter-liquid: blur(18px) saturate(175%) brightness(1.08);
+  --glass-filter-clear: blur(14px) saturate(160%);
   --glass-filter-refract: url(#v4-lg-refract);
   --glass-shadow-liquid:
-    0 20px 48px rgba(0, 0, 0, 0.54),
-    inset 0 1px 1px var(--glass-specular),
-    inset 0 -1px 1px var(--glass-specular-bottom),
-    inset 1px 0 1px var(--glass-specular-flank),
-    inset -1px 0 1px var(--glass-specular-flank);
+    0 22px 52px rgba(0, 0, 0, 0.58),
+    0 0 0 1px var(--glass-refraction-aura),
+    inset 0 1px 0 var(--glass-specular),
+    inset 1px 0 0 var(--glass-specular-flank),
+    inset -1px 0 0 var(--glass-specular-flank),
+    inset 0 -1px 0 var(--glass-specular-bottom);
   --shadow-capsule:
-    0 14px 36px rgba(0, 0, 0, 0.50),
-    inset 0 1px 1px var(--glass-specular),
-    inset 0 -1px 1px var(--glass-specular-bottom);
+    0 16px 40px rgba(0, 0, 0, 0.54),
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 -1px 0 var(--glass-specular-bottom);
   --shadow-elevation: 0 18px 48px rgba(0, 0, 0, 0.55);
 
   /* --- 4. Tier 2: Calm Content Surfaces & Recessed Wells (Zero Nested Blur) --- */
   --surface-content-thick: rgba(11, 15, 24, 0.90);
-  --surface-content-regular: rgba(13, 18, 28, 0.78);
-  --surface-content-hover: rgba(20, 27, 40, 0.88);
-  --surface-recessed-bg: rgba(7, 10, 16, 0.86);
-  --surface-recessed-hover: rgba(16, 22, 34, 0.92);
-  --surface-recessed-border: rgba(255, 255, 255, 0.14);
-  --surface-scrim-dark: rgba(5, 7, 12, 0.84);
+  --surface-content-regular: rgba(13, 18, 28, 0.80);
+  --surface-content-hover: rgba(20, 27, 40, 0.90);
+  --surface-recessed-bg: rgba(7, 10, 16, 0.88);
+  --surface-recessed-hover: rgba(16, 22, 34, 0.94);
+  --surface-recessed-border: rgba(255, 255, 255, 0.16);
+  --surface-scrim-dark: rgba(5, 7, 12, 0.86);
   --surface-node-bg: rgba(13, 19, 30, 0.94);
   --surface-node-hover: rgba(20, 29, 44, 0.96);
   --surface-node-selected: rgba(10, 25, 42, 0.98);
   --surface-node-rim: rgba(255, 255, 255, 0.22);
   --surface-node-rim-top: rgba(255, 255, 255, 0.34);
   --surface-node-rim-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  --surface-disabled-bg: rgba(14, 19, 29, 0.76);
-  --surface-marker: rgba(10, 14, 22, 0.86);
-  --surface-marker-active: rgba(12, 26, 44, 0.96);
-  --surface-badge: rgba(10, 14, 22, 0.96);
-  --surface-control: rgba(18, 24, 34, 0.86);
-  --surface-control-hover: rgba(26, 34, 48, 0.94);
+  --surface-disabled-bg: rgba(14, 19, 29, 0.72);
+  --surface-marker: rgba(10, 14, 22, 0.88);
+  --surface-marker-active: rgba(24, 18, 10, 0.94);
+  --surface-badge: rgba(16, 24, 38, 0.96);
+  --surface-badge-bright: rgba(24, 36, 56, 0.98);
+  --orb-badge-bg: radial-gradient(circle at 32% 28%, rgba(64, 132, 214, 0.28), rgba(14, 21, 34, 0.94) 72%);
+  --orb-badge-rim: rgba(185, 220, 255, 0.32);
+  --orb-badge-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px rgba(0, 0, 0, 0.40);
+  --surface-control: rgba(18, 24, 34, 0.88);
+  --surface-control-hover: rgba(26, 34, 48, 0.96);
   --surface-recessed: var(--surface-recessed-bg);
   --surface-glass: var(--glass-liquid-bg);
   --surface-glass-hover: var(--glass-liquid-hover);
@@ -127,19 +144,21 @@
   --halo-ambient-ring-inner: rgba(255, 255, 255, 0.06);
 
   /* --- 5. Text Luminance & Outline Contrast Floors (WCAG AA >= 4.5:1 / UI >= 3:1) --- */
-  --text-primary: #eef2f7;
-  --text-secondary: rgba(255, 255, 255, 0.78);
-  --text-muted: #a6b4c6;
+  --text-primary: #f2f6fb;
+  --text-secondary: #cad5e4;
+  --text-tertiary: #b8c6d8;
+  --text-muted: var(--text-tertiary);
   --text-inverse: #05070c;
-  --border-outline-inactive: rgba(255, 255, 255, 0.32);
-  --border-hairline: rgba(255, 255, 255, 0.16);
-  --border-hairline-subtle: rgba(255, 255, 255, 0.10);
-  --border-hairline-strong: rgba(255, 255, 255, 0.34);
-  --border-badge: rgba(255, 255, 255, 0.28);
-  --border-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --border-outline-inactive: rgba(255, 255, 255, 0.34);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-hairline: rgba(255, 255, 255, 0.18);
+  --border-hairline-subtle: rgba(255, 255, 255, 0.12);
+  --border-hairline-strong: rgba(255, 255, 255, 0.36);
+  --border-badge: rgba(210, 232, 255, 0.42);
+  --border-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.20);
   --scroll-edge-mask: linear-gradient(to bottom, transparent 0%, #05070c 16px, #05070c calc(100% - 16px), transparent 100%);
-  --scrollbar-thumb: rgba(218, 226, 238, 0.20);
-  --scrollbar-thumb-hover: rgba(218, 226, 238, 0.34);
+  --scrollbar-thumb: rgba(218, 226, 238, 0.22);
+  --scrollbar-thumb-hover: rgba(218, 226, 238, 0.38);
 
   /* --- 6. Concentric Corner Geometry (R_inner = max(0, R_outer - P_inset)) --- */
   --radius-capsule: 28px;
@@ -182,17 +201,18 @@
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* --- 10. Shell Dimensions & Safe-Area Geometry --- */
-  --rail-width: 68px;
+  --rail-width: 80px;
   --topbar-height: 48px;
   --inspector-width: 360px;
-  --roster-width: 272px;
+  --roster-width: 296px;
+  --shell-edge-right: 20px;
   --safe-top: 80px;
   --safe-bottom: 80px;
-  --safe-left: 100px;
-  --safe-right-inspector: 392px;
+  --safe-left: 112px;
+  --safe-right-inspector: 396px;
   --hit-target-min: 40px;
-  --rail-hit-target: 48px;
-  --focus-ring-color: var(--apple-blue);
+  --rail-hit-target: 64px;
+  --focus-ring-color: #7cc8ff;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
@@ -210,7 +230,7 @@
 @media (max-width: 1599px) {
   :root {
     --inspector-width: 320px;
-    --safe-right-inspector: 352px;
+    --safe-right-inspector: 356px;
   }
 }
 
@@ -223,6 +243,7 @@
   --bg-aurora-field: #030509;
   --bg-aurora-pipelines: #030509;
   --glass-liquid-bg: #090d14;
+  --glass-liquid-surface: #090d14;
   --glass-liquid-clear: #090d14;
   --glass-liquid-hover: #111824;
   --glass-liquid-active: #0c2640;
@@ -238,12 +259,18 @@
   --surface-node-selected: #11243b;
   --surface-node-rim: rgba(255, 255, 255, 0.56);
   --surface-marker: #090d14;
-  --surface-marker-active: #0f243d;
+  --surface-marker-active: #1f1708;
   --surface-control: #101622;
   --surface-control-hover: #192233;
   --text-primary: #ffffff;
-  --text-secondary: #e6ecf5;
-  --text-muted: #c8d2e0;
+  --text-secondary: #eef3fa;
+  --text-tertiary: #d6e0ed;
+  --text-muted: #d6e0ed;
+  --apple-blue-label: #7ed0ff;
+  --apple-amber-label: #ffc56e;
+  --apple-green-label: #6ef09a;
+  --apple-red-label: #ff8e91;
+  --border-subtle: rgba(255, 255, 255, 0.42);
   --border-hairline: rgba(255, 255, 255, 0.56);
   --border-hairline-subtle: rgba(255, 255, 255, 0.34);
   --border-hairline-strong: rgba(255, 255, 255, 0.78);
@@ -259,6 +286,7 @@
 :root[data-transparency="reduced"],
 [data-transparency="reduced"] {
   --glass-liquid-bg: var(--glass-solid-fallback);
+  --glass-liquid-surface: var(--glass-solid-fallback);
   --glass-liquid-clear: var(--glass-solid-fallback);
   --glass-liquid-hover: #131a27;
   --glass-filter-liquid: none;

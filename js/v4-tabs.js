@@ -89,7 +89,7 @@ const KNOWLEDGE_DOCS = [
         bullets: [
           'Orbital arcs carry the explicit disclosure: Illustrative orbital arc (anchor only — no live traffic).',
           'Live telemetry collectors are not wired on Savant; runtime fields truthfully report Unavailable.',
-          'Fleet 5-state orb previews (Idle, Sprinting, Mitosis, Hazard, Focused) carry Contract · Simulated labeling.'
+          'Fleet 5-state orb previews (Idle, Listening, Thinking, Tool-Use, Focused) carry Contract · Simulated labeling.'
         ]
       }
     ]
@@ -98,9 +98,9 @@ const KNOWLEDGE_DOCS = [
 
 const SIM_STATE_LABELS = {
   idle: 'Idle (Contract · Simulated)',
-  sprinting: 'Sprinting (Contract · Simulated)',
-  mitosis: 'Mitosis (Contract · Simulated)',
-  hazard: 'Hazard (Contract · Simulated)',
+  listening: 'Listening (Contract · Simulated)',
+  thinking: 'Thinking (Contract · Simulated)',
+  'tool-use': 'Tool-Use (Contract · Simulated)',
   focused: 'Focused (Contract · Simulated)'
 };
 
@@ -557,10 +557,10 @@ function renderFleetGrid() {
     const name = document.createElement('div');
     name.className = 'v4-fleet-card-name';
     name.textContent = h.name;
-    const geoChip = document.createElement('span');
-    geoChip.className = 'v4-fleet-geo-chip';
-    geoChip.textContent = h.locationChip;
-    titleWrap.append(name, geoChip);
+    const precisionText = document.createElement('div');
+    precisionText.className = 'v4-fleet-card-precision';
+    precisionText.textContent = h.precision;
+    titleWrap.append(name, precisionText);
 
     head.append(orbRing, titleWrap);
 
@@ -575,11 +575,11 @@ function renderFleetGrid() {
     telBadge.className = 'v4-badge is-neutral';
     telBadge.textContent = 'Telemetry: Unavailable';
 
-    const simBadge = document.createElement('span');
-    simBadge.className = 'v4-badge is-amber';
-    simBadge.textContent = tabsState.fleetSimState.charAt(0).toUpperCase() + tabsState.fleetSimState.slice(1);
+    const geoChip = document.createElement('span');
+    geoChip.className = 'v4-fleet-geo-chip';
+    geoChip.textContent = h.locationChip;
 
-    meta.append(telBadge, simBadge);
+    meta.append(telBadge, geoChip);
     card.append(head, role, meta);
 
     card.addEventListener('click', () => {
@@ -670,6 +670,7 @@ function setupFleetTab() {
       inspPanel.setAttribute('data-collapsed', String(next));
       inspToggle.setAttribute('aria-expanded', String(!next));
       inspToggle.textContent = next ? 'Show' : 'Hide';
+      inspToggle.setAttribute('title', next ? 'Expand inspector' : 'Collapse inspector');
     });
   }
 
