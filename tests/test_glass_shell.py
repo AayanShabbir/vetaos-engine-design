@@ -1,29 +1,43 @@
 #!/usr/bin/env python3
-"""VetaOS Engine Glass Shell Verification Suite (Phase p2-glass-shell).
+"""VetaOS Engine Spatial Holographic Shell Verification Suite (Phase h2-spatial-shell-and-dock).
 
-Written red-first before editing index.html or styles/engine.css.
+Written red-first before editing index.html, styles/engine.css, or js/shell.js.
 Verifies:
-1. Persistent 3D Earth backdrop (#earth-stage + #earth-webgl-canvas + #earth-markers-layer + #earth-fallback)
-   sits directly inside #v4-viewport-shell OUTSIDE #panel-orbital, with [data-earth-backdrop="off"] support.
-2. Slim 62px glass side rail (#v4-nav-rail) using var(--rail-width) with 6 destination tabs
-   (orbital, pipelines, fleet, overview, knowledge, system) and bottom utility controls
-   (#rail-btn-command, #btn-glass-mode, #btn-theme-toggle).
-3. Compact 44px floating glass topbar (#v4-topbar) using var(--topbar-height), active tab title
-   (#v4-active-tab-name), quiet Design Sample pill (#data-provenance-pill), 5-metric summary strip
-   (#topbar-metrics with 5 .topbar-metric items), and Inspector toggle (#btn-topbar-inspector).
-4. Zero fake macOS chrome (apple-menu, traffic-light, window-controls) and zero duplicate bottom docks.
-5. Strict CSS hygiene in styles/engine.css: zero raw hex or rgb/rgba literals outside comments,
-   backdrop-filter: var(--glass-filter-liquid) + -webkit-backdrop-filter + @supports fallback,
-   zero backdrop-filter on dense list/table rows, :focus-visible, tabular-nums, flush-left layout,
-   viewport lock (overflow: hidden) with internal scroll panes, and 1440x900 / 1920x1080 responsiveness.
-6. Complete 6-tab HTML structure, <dialog id="command-palette">, preserved module script tags,
-   and zero Savant backend URLs.
+1. <html> defaults: data-theme="dark", data-glass="crystal", data-fringe="vivid",
+   data-tilt="3d", data-sky="hubble", data-earth-backdrop="on".
+2. Deep-space Hubble backdrop (#sky-backdrop) inside #v4-viewport-shell bound to
+   var(--hv-backdrop-image) with [data-sky="aurora"] and [data-sky="void"] rules.
+3. Persistent 3D Earth backdrop (#earth-stage + #earth-webgl-canvas + #earth-markers-layer +
+   #earth-fallback) directly inside #v4-viewport-shell OUTSIDE #panel-orbital, with
+   [data-earth-backdrop="off"] support.
+4. SVG energy tether mount (<svg id="tether-svg">) inside #v4-viewport-shell.
+5. Legacy #v4-nav-rail removed; bottom-center Spatial Prism Dock (#prism-dock-wrap containing
+   #dock-fan, #dock-ruler, and <nav id="prism-dock" role="tablist" aria-orientation="horizontal">
+   containing #dock-lens) is the single navigation source with 6 [data-v4-tab] buttons
+   (id="tab-btn-<tab>", role="tab", aria-controls="panel-<tab>", aria-selected, roving tabindex).
+6. Minimal floating chamfered top telemetry hairline (#v4-topbar) containing
+   #v4-active-tab-name, #data-provenance-pill ("Design Sample"), #topbar-metrics (5 .topbar-metric
+   items with tabular-nums), optics quick-toggles (#btn-glass-mode, #btn-fringe-mode,
+   #btn-tilt-mode, #btn-sky-mode, #btn-theme-toggle), #command-palette-trigger, and
+   #btn-topbar-inspector.
+7. Zero fake macOS chrome and zero v6 pastel/twilight bokeh classes.
+8. Strict CSS hygiene in styles/engine.css: zero raw hex or rgb/rgba literals outside comments,
+   45-deg chamfer clip-path: polygon( using --hv-chamfer-*, tilted wings (.hv-wing-left /
+   .hv-wing-right) using var(--hv-tilt-left) / var(--hv-tilt-right) flattening to rotateY(0deg),
+   backdrop-filter + -webkit-backdrop-filter + @supports fallback, zero backdrop-filter on dense
+   rows, :focus-visible ring, tabular-nums, viewport lock with internal scroll panes, and
+   responsive breakpoints covering 1440x900, 1280x800, and 960x760.
+9. All 6 tab panel landmarks preserved + Optics Lab controls (crystal/frosted/solid,
+   vivid/subtle/off, 3d/flat, hubble/aurora/void, dark/light, accessibility switches).
+10. <dialog id="command-palette">, 4 preserved module script tags, zero Savant backend URLs,
+    zero external font URLs.
 """
 from __future__ import annotations
 
 import pathlib
 import re
 import sys
+import unittest
 from html.parser import HTMLParser
 
 REPO = pathlib.Path("/Users/aayan/code/vetaos-engine-design")
@@ -148,12 +162,11 @@ def find_by_class(root: DOMNode, cls: str) -> list[DOMNode]:
     return [n for n in root.descendants() if cls in n.classes]
 
 
-def run_checks() -> int:
+def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     results: list[tuple[str, bool, str]] = []
 
     def record(name: str, ok: bool, detail: str) -> None:
         results.append((name, ok, detail))
-        print(f"{'PASS' if ok else 'FAIL'} [{name}] — {detail}")
 
     html_raw = INDEX_HTML.read_text(encoding="utf-8") if INDEX_HTML.exists() else ""
     css_raw = ENGINE_CSS.read_text(encoding="utf-8") if ENGINE_CSS.exists() else ""
@@ -163,24 +176,44 @@ def run_checks() -> int:
     parser.feed(html_raw)
     by_id = parser.by_id
 
-    # 1. Root defaults (data-theme="dark", data-glass="liquid")
+    # a. Root defaults
     html_nodes = [n for n in parser.root.children if n.tag == "html"]
     html_el = html_nodes[0] if html_nodes else None
-    root_ok = (
-        html_el is not None
-        and html_el.attrs.get("data-theme") == "dark"
-        and html_el.attrs.get("data-glass") == "liquid"
+    expected_html_attrs = {
+        "data-theme": "dark",
+        "data-glass": "crystal",
+        "data-fringe": "vivid",
+        "data-tilt": "3d",
+        "data-sky": "hubble",
+        "data-earth-backdrop": "on",
+    }
+    actual_html_attrs = {k: (html_el.attrs.get(k) if html_el else None) for k in expected_html_attrs}
+    root_ok = html_el is not None and actual_html_attrs == expected_html_attrs
+    record("html_root_defaults", root_ok, f"attrs={actual_html_attrs}")
+
+    # b. Deep-space Hubble backdrop (#sky-backdrop) + aurora / void variants
+    shell = by_id.get("v4-viewport-shell")
+    sky_backdrop = by_id.get("sky-backdrop")
+    orbital_panel = by_id.get("panel-orbital")
+    sky_dom_ok = (
+        shell is not None
+        and sky_backdrop is not None
+        and shell in sky_backdrop.ancestors()
+        and (orbital_panel is None or orbital_panel not in sky_backdrop.ancestors())
     )
+    sky_css_hubble = bool(
+        re.search(r"#sky-backdrop[^{]*\{[^}]*var\(--hv-backdrop-image\)", css_nocomment, re.S)
+    )
+    sky_css_aurora = bool(re.search(r'\[data-sky=["\']aurora["\']\][^{]*#sky-backdrop', css_nocomment))
+    sky_css_void = bool(re.search(r'\[data-sky=["\']void["\']\][^{]*#sky-backdrop', css_nocomment))
     record(
-        "html_root_defaults",
-        root_ok,
-        f"data-theme={html_el.attrs.get('data-theme') if html_el else None}, data-glass={html_el.attrs.get('data-glass') if html_el else None}",
+        "sky_backdrop_and_variants",
+        sky_dom_ok and sky_css_hubble and sky_css_aurora and sky_css_void,
+        f"dom={sky_dom_ok}, hubble_var={sky_css_hubble}, aurora={sky_css_aurora}, void={sky_css_void}",
     )
 
-    # 2. Persistent 3D Earth backdrop outside #panel-orbital
-    shell = by_id.get("v4-viewport-shell")
+    # c. Persistent 3D Earth backdrop outside #panel-orbital
     earth_stage = by_id.get("earth-stage")
-    orbital_panel = by_id.get("panel-orbital")
     earth_children_ok = all(
         cid in by_id and earth_stage is not None and earth_stage in by_id[cid].ancestors()
         for cid in ("earth-webgl-canvas", "earth-markers-layer", "earth-fallback")
@@ -198,33 +231,89 @@ def run_checks() -> int:
         f"sibling_in_shell={earth_sibling_ok}, children={earth_children_ok}, backdrop_off_css={earth_off_css}",
     )
 
-    # 3. Slim 62px glass side rail (#v4-nav-rail) with 6 tabs + bottom utility controls
-    rail = by_id.get("v4-nav-rail")
-    expected_tabs = ["orbital", "pipelines", "fleet", "overview", "knowledge", "system"]
-    rail_tabs = [n for n in (rail.descendants() if rail else []) if "data-v4-tab" in n.attrs]
-    found_tabs = [n.attrs.get("data-v4-tab") for n in rail_tabs]
-    rail_utils_ok = all(
-        uid in by_id and rail is not None and rail in by_id[uid].ancestors()
-        for uid in ("rail-btn-command", "btn-glass-mode", "btn-theme-toggle")
+    # d. SVG energy tether mount (<svg id="tether-svg">) inside #v4-viewport-shell
+    tether_svg = by_id.get("tether-svg")
+    tether_ok = (
+        shell is not None
+        and tether_svg is not None
+        and tether_svg.tag == "svg"
+        and shell in tether_svg.ancestors()
     )
-    rail_css_ok = bool(re.search(r"(?:#v4-nav-rail|\.v4-nav-rail)\s*\{[^}]*width\s*:\s*var\(--rail-width\)", css_nocomment, re.S))
-    rail_glass_ok = rail is not None and "v4-liquid-glass" in rail.classes
-    record(
-        "slim_glass_rail",
-        rail_glass_ok and found_tabs == expected_tabs and rail_utils_ok and rail_css_ok,
-        f"tabs={found_tabs}, utils={rail_utils_ok}, width_var={rail_css_ok}, glass={rail_glass_ok}",
+    record("svg_tether_mount", tether_ok, f"present={tether_svg is not None}, tag={tether_svg.tag if tether_svg else None}")
+
+    # e. Legacy #v4-nav-rail removed; Spatial Prism Dock is single navigation source
+    legacy_rail_removed = "v4-nav-rail" not in by_id and "v4-nav-rail" not in html_raw
+    dock_wrap = by_id.get("prism-dock-wrap")
+    dock_fan = by_id.get("dock-fan")
+    dock_ruler = by_id.get("dock-ruler")
+    prism_dock = by_id.get("prism-dock")
+    dock_lens = by_id.get("dock-lens")
+
+    dock_structure_ok = (
+        shell is not None
+        and dock_wrap is not None
+        and shell in dock_wrap.ancestors()
+        and dock_fan is not None
+        and dock_wrap in dock_fan.ancestors()
+        and dock_ruler is not None
+        and dock_wrap in dock_ruler.ancestors()
+        and prism_dock is not None
+        and prism_dock.tag == "nav"
+        and dock_wrap in prism_dock.ancestors()
+        and prism_dock.attrs.get("role") == "tablist"
+        and prism_dock.attrs.get("aria-orientation") == "horizontal"
+        and dock_lens is not None
+        and prism_dock in dock_lens.ancestors()
     )
 
-    # 4. Compact 44px floating glass topbar (#v4-topbar) with 5-metric strip & Inspector toggle
+    expected_tabs = ["orbital", "pipelines", "fleet", "overview", "knowledge", "system"]
+    all_tab_triggers = [n for n in parser.root.descendants() if "data-v4-tab" in n.attrs]
+    dock_tabs = [n for n in (prism_dock.descendants() if prism_dock else []) if "data-v4-tab" in n.attrs]
+    found_tabs = [n.attrs.get("data-v4-tab") for n in dock_tabs]
+
+    tab_aria_errors: list[str] = []
+    for btn in dock_tabs:
+        tab_name = btn.attrs.get("data-v4-tab") or ""
+        if btn.id != f"tab-btn-{tab_name}":
+            tab_aria_errors.append(f"bad id {btn.id!r} for {tab_name}")
+        if btn.attrs.get("role") != "tab":
+            tab_aria_errors.append(f"{tab_name} missing role=tab")
+        if btn.attrs.get("aria-controls") != f"panel-{tab_name}":
+            tab_aria_errors.append(f"{tab_name} bad aria-controls={btn.attrs.get('aria-controls')!r}")
+        expected_sel = "true" if tab_name == "orbital" else "false"
+        if btn.attrs.get("aria-selected") != expected_sel:
+            tab_aria_errors.append(f"{tab_name} aria-selected={btn.attrs.get('aria-selected')!r} != {expected_sel!r}")
+        expected_tabindex = "0" if tab_name == "orbital" else "-1"
+        if btn.attrs.get("tabindex") != expected_tabindex:
+            tab_aria_errors.append(f"{tab_name} tabindex={btn.attrs.get('tabindex')!r} != {expected_tabindex!r}")
+
+    record(
+        "prism_dock_single_navigation",
+        legacy_rail_removed
+        and dock_structure_ok
+        and len(all_tab_triggers) == 6
+        and found_tabs == expected_tabs
+        and len(tab_aria_errors) == 0,
+        f"rail_removed={legacy_rail_removed}, structure={dock_structure_ok}, tabs={found_tabs}, total_triggers={len(all_tab_triggers)}, aria_errors={tab_aria_errors or 'none'}",
+    )
+
+    # f. Minimal floating chamfered top telemetry hairline (#v4-topbar)
     topbar = by_id.get("v4-topbar")
     tab_title = by_id.get("v4-active-tab-name")
     prov_pill = by_id.get("data-provenance-pill")
     metrics_strip = by_id.get("topbar-metrics")
     metric_items = find_by_class(metrics_strip, "topbar-metric") if metrics_strip else []
+    cmd_trigger = by_id.get("command-palette-trigger")
     insp_toggle = by_id.get("btn-topbar-inspector")
-    topbar_ancestors_ok = all(
-        el is not None and topbar is not None and topbar in el.ancestors()
-        for el in (tab_title, prov_pill, metrics_strip, insp_toggle)
+    quick_toggle_ids = ("btn-glass-mode", "btn-fringe-mode", "btn-tilt-mode", "btn-sky-mode", "btn-theme-toggle")
+    quick_toggles = [by_id.get(tid) for tid in quick_toggle_ids]
+
+    topbar_ancestors_ok = (
+        topbar is not None
+        and all(
+            el is not None and topbar in el.ancestors()
+            for el in (tab_title, prov_pill, metrics_strip, cmd_trigger, insp_toggle, *quick_toggles)
+        )
     )
     prov_sample_ok = prov_pill is not None and "design sample" in prov_pill.full_text().lower()
     topbar_css_ok = bool(
@@ -234,7 +323,7 @@ def run_checks() -> int:
         re.search(r"\.topbar-metric[^{]*\{[^}]*font-variant-numeric\s*:\s*tabular-nums", css_nocomment, re.S)
     )
     record(
-        "floating_glass_topbar",
+        "floating_chamfered_topbar",
         topbar is not None
         and "v4-liquid-glass" in topbar.classes
         and topbar_ancestors_ok
@@ -245,25 +334,47 @@ def run_checks() -> int:
         f"ancestors={topbar_ancestors_ok}, sample_pill={prov_sample_ok}, metrics={len(metric_items)}, height_var={topbar_css_ok}, tabular={tabular_css_ok}",
     )
 
-    # 5. Zero fake macOS chrome and zero duplicate bottom docks
-    banned_chrome_hits = re.findall(r"apple-menu|traffic-light|window-controls|bottom-dock|os-dock", html_raw + "\n" + css_nocomment, re.I)
-    all_tab_triggers = [n for n in parser.root.descendants() if "data-v4-tab" in n.attrs]
+    # g. Zero fake macOS chrome and zero v6 pastel/twilight bokeh classes
+    banned_chrome_hits = re.findall(
+        r"apple-menu|traffic-light|window-controls|bottom-dock|os-dock|twilight-bokeh|city-bokeh|v6-pill|white-pill|pastel-twilight",
+        html_raw + "\n" + css_nocomment,
+        re.I,
+    )
     record(
-        "no_fake_os_chrome_single_nav",
-        len(banned_chrome_hits) == 0 and len(all_tab_triggers) == 6,
-        f"banned_hits={banned_chrome_hits or 'none'}, total_nav_triggers={len(all_tab_triggers)}",
+        "no_fake_os_chrome_or_v6_slop",
+        len(banned_chrome_hits) == 0,
+        f"banned_hits={banned_chrome_hits or 'none'}",
     )
 
-    # 6. CSS hygiene: zero raw hex or rgb/rgba literals, real glass filters + fallback, zero row blur
+    # h. CSS hygiene: zero raw hex/rgb, chamfer clip-path, tilted wings, glass filters, zero row blur, responsive
     raw_hex = re.findall(r"#[0-9a-fA-F]{3,8}\b", css_nocomment)
-    # Exclude url(#id) SVG fragment refs if any match hex (note: #v4-lg-refract has 'v', not pure hex)
     raw_rgb = re.findall(r"\brgba?\s*\(", css_nocomment, re.I)
 
     blocks = extract_css_blocks(css_raw)
-    liquid_glass_blocks = [body for sel, body in blocks if ".v4-liquid-glass" in sel and "::" not in sel and "is-refracting" not in sel]
-    has_backdrop = any("backdrop-filter: var(--glass-filter-liquid)" in re.sub(r"\s+", " ", b) for b in liquid_glass_blocks)
-    has_webkit_backdrop = any("-webkit-backdrop-filter: var(--glass-filter-liquid)" in re.sub(r"\s+", " ", b) for b in liquid_glass_blocks)
-    has_supports_fallback = "@supports not (backdrop-filter: blur(1px))" in css_nocomment or "@supports not (backdrop-filter:" in css_nocomment
+    liquid_glass_blocks = [
+        body for sel, body in blocks
+        if ".v4-liquid-glass" in sel and "::" not in sel and "is-refracting" not in sel
+    ]
+    has_backdrop = any(
+        "backdrop-filter:" in re.sub(r"\s+", " ", b)
+        and ("var(--hv-glass-filter)" in b or "var(--glass-filter-liquid)" in b)
+        for b in liquid_glass_blocks
+    )
+    has_webkit_backdrop = any(
+        "-webkit-backdrop-filter:" in re.sub(r"\s+", " ", b)
+        for b in liquid_glass_blocks
+    )
+    has_supports_fallback = "@supports not (backdrop-filter:" in css_nocomment
+
+    has_chamfer_clip = bool(
+        re.search(r"clip-path\s*:\s*polygon\([^;]*var\(--hv-chamfer-", css_nocomment, re.S)
+    )
+    has_wing_left = bool(re.search(r"\.hv-wing-left\s*\{[^}]*var\(--hv-tilt-left\)", css_nocomment, re.S))
+    has_wing_right = bool(re.search(r"\.hv-wing-right\s*\{[^}]*var\(--hv-tilt-right\)", css_nocomment, re.S))
+    has_wing_flatten = bool(
+        re.search(r"\.hv-wing-left:hover[^}]*rotateY\(0deg\)", css_nocomment, re.S)
+        and re.search(r"\.hv-wing-right:hover[^}]*rotateY\(0deg\)", css_nocomment, re.S)
+    )
 
     row_blur_violations: list[str] = []
     for sel, body in blocks:
@@ -275,7 +386,9 @@ def run_checks() -> int:
     has_tabular = "font-variant-numeric: tabular-nums" in re.sub(r"\s+", " ", css_nocomment)
     has_viewport_lock = bool(re.search(r"overflow\s*:\s*hidden", css_nocomment))
     has_scroll_panes = bool(re.search(r"overflow-y\s*:\s*auto", css_nocomment))
-    has_responsive = "1599px" in css_nocomment or "1440px" in css_nocomment or "1279px" in css_nocomment
+    has_responsive_1440 = "1440px" in css_nocomment or "1599px" in css_nocomment
+    has_responsive_1280 = "1280px" in css_nocomment or "1279px" in css_nocomment
+    has_responsive_960 = "960px" in css_nocomment or "959px" in css_nocomment
 
     css_hygiene_ok = (
         len(raw_hex) == 0
@@ -283,20 +396,31 @@ def run_checks() -> int:
         and has_backdrop
         and has_webkit_backdrop
         and has_supports_fallback
+        and has_chamfer_clip
+        and has_wing_left
+        and has_wing_right
+        and has_wing_flatten
         and len(row_blur_violations) == 0
         and has_focus_visible
         and has_tabular
         and has_viewport_lock
         and has_scroll_panes
-        and has_responsive
+        and has_responsive_1440
+        and has_responsive_1280
+        and has_responsive_960
     )
     record(
-        "css_token_hygiene_and_glass_physics",
+        "css_token_hygiene_chamfers_wings_and_responsive",
         css_hygiene_ok,
-        f"hex={len(raw_hex)}, rgb={len(raw_rgb)}, backdrop={has_backdrop}/{has_webkit_backdrop}, supports={has_supports_fallback}, row_blur={row_blur_violations or 'none'}, focus={has_focus_visible}, tabular={has_tabular}, lock={has_viewport_lock}",
+        (
+            f"hex={len(raw_hex)}, rgb={len(raw_rgb)}, backdrop={has_backdrop}/{has_webkit_backdrop}, "
+            f"supports={has_supports_fallback}, chamfer={has_chamfer_clip}, wings={has_wing_left}/{has_wing_right}/{has_wing_flatten}, "
+            f"row_blur={row_blur_violations or 'none'}, focus={has_focus_visible}, tabular={has_tabular}, "
+            f"lock={has_viewport_lock}, resp={has_responsive_1440}/{has_responsive_1280}/{has_responsive_960}"
+        ),
     )
 
-    # 7. All 6 Tab Panel Landmarks & High-Density Containers
+    # i. All 6 tab panel landmarks + tilted wings + Optics Lab controls
     required_panels_and_ids = {
         "panel-orbital": ["harness-dock", "orbital-ticker", "orbital-controls", "harness-inspector"],
         "panel-pipelines": ["pipeline-left-nav", "pipeline-flow-canvas", "pipeline-svg", "pipeline-task-inspector"],
@@ -316,27 +440,59 @@ def run_checks() -> int:
             if cnode is None or panel_node not in cnode.ancestors():
                 missing_landmarks.append(f"#{cid} missing inside #{panel_id}")
 
+    wings_left = find_by_class(parser.root, "hv-wing-left")
+    wings_right = find_by_class(parser.root, "hv-wing-right")
+    wings_ok = len(wings_left) >= 3 and len(wings_right) >= 3
+
     knowledge_panel = by_id.get("panel-knowledge")
-    knowledge_label_ok = knowledge_panel is not None and "savant knowledge sector" in knowledge_panel.full_text().lower() and "design sample" in knowledge_panel.full_text().lower()
-
-    system_studio = by_id.get("system-optics-studio")
-    studio_txt = system_studio.full_text().lower() if system_studio else ""
-    studio_controls_ok = all(w in studio_txt for w in ("clear", "liquid", "tinted", "dark", "light", "motion"))
-
-    record(
-        "six_tab_high_density_landmarks",
-        len(missing_landmarks) == 0 and knowledge_label_ok and studio_controls_ok,
-        f"missing={missing_landmarks or 'none'}, knowledge_label={knowledge_label_ok}, studio_controls={studio_controls_ok}",
+    knowledge_label_ok = (
+        knowledge_panel is not None
+        and "savant knowledge sector" in knowledge_panel.full_text().lower()
+        and "design sample" in knowledge_panel.full_text().lower()
     )
 
-    # 8. Dialog, scripts & zero Savant backend URLs
+    system_studio = by_id.get("system-optics-studio")
+    studio_desc = system_studio.descendants() if system_studio else []
+    studio_glass_vals = {n.attrs.get("data-glass-preset") for n in studio_desc if "data-glass-preset" in n.attrs}
+    studio_fringe_vals = {n.attrs.get("data-fringe-preset") for n in studio_desc if "data-fringe-preset" in n.attrs}
+    studio_tilt_vals = {n.attrs.get("data-tilt-preset") for n in studio_desc if "data-tilt-preset" in n.attrs}
+    studio_sky_vals = {n.attrs.get("data-sky-preset") for n in studio_desc if "data-sky-preset" in n.attrs}
+    studio_theme_vals = {n.attrs.get("data-theme-choice") for n in studio_desc if "data-theme-choice" in n.attrs}
+    studio_switches = {
+        sw_id for sw_id in (
+            "sys-switch-earth-backdrop",
+            "sys-switch-motion",
+            "sys-switch-contrast",
+            "sys-switch-transparency",
+        )
+        if sw_id in by_id and system_studio is not None and system_studio in by_id[sw_id].ancestors()
+    }
+
+    optics_lab_ok = (
+        {"crystal", "frosted", "solid"}.issubset(studio_glass_vals)
+        and {"vivid", "subtle", "off"}.issubset(studio_fringe_vals)
+        and {"3d", "flat"}.issubset(studio_tilt_vals)
+        and {"hubble", "aurora", "void"}.issubset(studio_sky_vals)
+        and {"dark", "light"}.issubset(studio_theme_vals)
+        and len(studio_switches) == 4
+    )
+
+    record(
+        "six_tab_landmarks_wings_and_optics_lab",
+        len(missing_landmarks) == 0 and wings_ok and knowledge_label_ok and optics_lab_ok,
+        (
+            f"missing={missing_landmarks or 'none'}, wings={len(wings_left)}L/{len(wings_right)}R, "
+            f"knowledge_label={knowledge_label_ok}, optics_lab={optics_lab_ok}"
+        ),
+    )
+
+    # j. Dialog, scripts & zero Savant backend URLs or external font URLs
     dialog_ok = "command-palette" in by_id and by_id["command-palette"].tag == "dialog"
     required_scripts = ["./js/shell.js", "./js/earth.js", "./js/tabs.js", "./js/pipelines.js"]
     script_srcs = [n.attrs.get("src") for n in parser.root.descendants() if n.tag == "script" and n.attrs.get("src")]
     scripts_ok = all(s in script_srcs for s in required_scripts)
 
-    savant_url_pattern = r"127\.0\.0\.1:8090|/api/savant|mcp__savant"
-    savant_leaks = re.findall(savant_url_pattern, html_raw + "\n" + css_raw)
+    savant_leaks = re.findall(r"127\.0\.0\.1:8090|/api/savant|mcp__savant", html_raw + "\n" + css_raw)
     ext_fonts = re.findall(r"https?://fonts\.(?:googleapis|gstatic)\.com", html_raw + "\n" + css_raw, re.I)
 
     record(
@@ -345,6 +501,56 @@ def run_checks() -> int:
         f"dialog={dialog_ok}, scripts={scripts_ok}, savant_leaks={savant_leaks or 'none'}, ext_fonts={ext_fonts or 'none'}",
     )
 
+    return results
+
+
+class GlassShellTests(unittest.TestCase):
+    """Unittest suite for Phase h2 Spatial Earth + Holographic Liquid-Glass Shell."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.results = {name: (ok, detail) for name, ok, detail in evaluate_all_checks()}
+
+    def _assert_check(self, name: str) -> None:
+        self.assertIn(name, self.results, f"Missing check result for {name}")
+        ok, detail = self.results[name]
+        self.assertTrue(ok, f"[{name}] {detail}")
+
+    def test_html_root_defaults(self) -> None:
+        self._assert_check("html_root_defaults")
+
+    def test_sky_backdrop_and_variants(self) -> None:
+        self._assert_check("sky_backdrop_and_variants")
+
+    def test_persistent_earth_backdrop(self) -> None:
+        self._assert_check("persistent_earth_backdrop")
+
+    def test_svg_tether_mount(self) -> None:
+        self._assert_check("svg_tether_mount")
+
+    def test_prism_dock_single_navigation(self) -> None:
+        self._assert_check("prism_dock_single_navigation")
+
+    def test_floating_chamfered_topbar(self) -> None:
+        self._assert_check("floating_chamfered_topbar")
+
+    def test_no_fake_os_chrome_or_v6_slop(self) -> None:
+        self._assert_check("no_fake_os_chrome_or_v6_slop")
+
+    def test_css_token_hygiene_chamfers_wings_and_responsive(self) -> None:
+        self._assert_check("css_token_hygiene_chamfers_wings_and_responsive")
+
+    def test_six_tab_landmarks_wings_and_optics_lab(self) -> None:
+        self._assert_check("six_tab_landmarks_wings_and_optics_lab")
+
+    def test_dialog_scripts_and_zero_savant_urls(self) -> None:
+        self._assert_check("dialog_scripts_and_zero_savant_urls")
+
+
+def run_checks() -> int:
+    results = evaluate_all_checks()
+    for name, ok, detail in results:
+        print(f"{'PASS' if ok else 'FAIL'} [{name}] — {detail}")
     passed = sum(1 for _, ok, _ in results if ok)
     failed = len(results) - passed
     print(f"\nSUMMARY: {passed} passed, {failed} failed")

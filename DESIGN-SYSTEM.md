@@ -1,9 +1,9 @@
 # VetaOS Engine Design System (`DESIGN-SYSTEM.md`)
 
-- **Version:** `1.0.0` (Phase `p1-design-system`)
+- **Version:** `1.1.0` (Phase `h1-tokens-and-hubble`, building on `p1-design-system`)
 - **Status:** Canonical Design System Specification (`styles/tokens.css` + `tokens.json` synced 1:1)
 - **Durable Vault Mirror:** `/Users/aayan/Documents/VetaVault/Knowledge/vetaos-design-system.md` (byte-identical)
-- **Direction:** Apple Golden Gate Liquid Glass optical translucency paired with calm, high-density operational craft ("One Designer, One OS")
+- **Direction:** Canonical `Vetaos.pen` Holographic HUD + `v5` Spatial Shell (`45°` chamfers, Crystal Liquid Glass, cyan+magenta lens refraction, Hubble `AM 0644-741` backdrop) layered over the persistent 3D Earth core, with legacy compatibility tokens preserved
 - **Target Frame:** Viewport-locked desktop (`1440×900` baseline and `1920×1080` widescreen) with persistent 3D atmospheric Earth backdrop
 
 ---
@@ -47,7 +47,7 @@ Floating interface chrome lets the live 3D Orbital Earth and atmospheric horizon
 
 - **Dark Void & Atmospheric Field:** `#05070c` (`--bg-void`), `#0a1422` (`--bg-depth`), `#0d1d30` (`--bg-slate-deep`), `#f5f8fc` (`--text-primary`), `#d6e0ee` (`--text-secondary`), `#b8c6da` (`--text-tertiary`).
 - **Light Daylight Field (`:root[data-theme="light"]`):** `#e8eff8` (`--bg-void`), `#dce6f3` (`--bg-depth`), `#cedbea` (`--bg-slate-deep`), `#0b1220` (`--text-primary`), `#1f2d42` (`--text-secondary`), `#324156` (`--text-tertiary`).
-- **Zero Magenta / Purple Neon-Bloom Spam:** Banned hexes (`#ff00ff`, `#d946ef`, `#a855f7`, `#9333ea`, `#8b3dff`, `#c084fc`) never appear in tokens, stylesheets, or SVG chrome. All ambient glow uses restrained, single-role Apple HIG system hues.
+- **Tokenized Chromatic Restraint (Zero Arbitrary Neon Spam):** Arbitrary un-tokenized magenta/purple hexes (`#ff00ff`, `#d946ef`, `#a855f7`, `#9333ea`, `#8b3dff`) are banned across all tokens, stylesheets, and SVG chrome. Under the canonical `Vetaos.pen` Holographic HUD spec, `--hv-fringe-magenta` (`#FF5CD866`) and `--hv-role-designer` (`#C084FC`) are explicitly authorized tokens for optical lens refraction and Designer role identity only.
 
 ### 2.2 Computed WCAG 2.x Contrast Matrix
 
@@ -180,3 +180,45 @@ Every interactive component in VetaOS Engine MUST support the complete 5-state c
 
 - **Engine Surfaces (`Orbital`, `Pipelines`, `Fleet`, `Overview`, `System`):** Pure VetaOS Engine control-plane UI surfaces authored design-first with clearly labeled `Design Sample` / `Simulated` datasets. Zero Savant backend endpoints, live MCP calls, or local daemon URLs are wired in this design system or Phase `p1`–`p3` UI build.
 - **Reserved Knowledge Sector (`Knowledge`):** The `Knowledge` tab is structurally aligned with the future Savant Knowledge Graph workspace (`pages/07-savant.md`: searchable entity index, tag filters, interactive node-link graph, structured note reader, and backlinks inspector) and is explicitly labeled `Design Sample · Savant Knowledge Sector` until a later authorized integration phase wires Savant APIs.
+
+---
+
+## 8. Holographic HUD Layer (`Vetaos.pen` + `v5` Spatial Shell)
+
+Phase `h1-tokens-and-hubble` encodes the canonical `Vetaos.pen` Holographic HUD `hv-*` token layer (`tokens.json` + `styles/tokens.css`, 1:1 synced) alongside preserved legacy compatibility tokens so Phases `h2` and `h3` can upgrade the spatial shell around the untouched `js/earth.js` 3D Earth core.
+
+### 8.1 Core Geometry & Optical Principles (`Cut, don't round`)
+
+- **45° Chamfered Corners:** `--hv-chamfer-sm: 6px` (tabs, chips), `--hv-chamfer-md: 8px` (rows, fields, buttons), `--hv-chamfer-lg: 12px` (featured rows), `--hv-chamfer-panel: 14px` (inspector and primary floating wings). Circular radii are reserved exclusively for round elements (orbital rings, status dots, spherical badges).
+- **One Bright Element & Cyan Interactivity:** `--hv-accent` (`#6FE3FF`) marks selection, links, actions, and 12-notch context meter ticks. Active borders carry `--hv-edge` (`#9FEBFF`); inactive outlines drop to `--hv-edge-dim` (`rgba(127, 227, 255, 0.55)`, `4.56:1` over `#0A141C`), with inset inner borders `--hv-edge-inner` (`#5FD8F280`) and keyboard focus `--hv-focus-ring` (`#5FD8F2`, `11.15:1` over `#0A141C`).
+- **Single-Layer Crystal Liquid Glass & Chromatic Lens Refraction:** `--hv-glass-tint` (`#0B2A38`), `--hv-glass-crystal` (`rgba(11, 42, 56, 0.16)`), `--hv-glass-frosted` (`rgba(10, 26, 42, 0.48)`), `--hv-glass-solid` (`rgba(8, 18, 30, 0.86)`), `--hv-glass-active-bg` (`var(--hv-glass-crystal)`), `--hv-glass-blur` (`14px`), `--hv-glass-sat` (`170%`), `--hv-glass-filter` (`blur(14px) saturate(170%)`), plus optical fringes `--hv-fringe-magenta` (`#FF5CD866`) and `--hv-fringe-cyan` (`#5CF0FF66`) at `--hv-fringe-strength: 1`. Reduced-transparency solid surface fallback is `--hv-surface` (`#0A141C`).
+- **Tilted Floating Wings & Hubble Deep-Space Backdrop:** `--hv-tilt-left` (`perspective(1400px) rotateY(2.5deg)`) and `--hv-tilt-right` (`perspective(1400px) rotateY(-2.5deg)`) cant the floating side wings toward the central 3D Earth core over the vendored **Hubble Ring Galaxy AM 0644-741** deep-space backdrop (`--hv-backdrop-image: url('../assets/hubble-backdrop.jpg')`).
+
+### 8.2 Holographic Ink, 4 Distinct 3-Cue Statuses & 5 Role Spectral Accents
+
+| Category | Token | Value | WCAG CR over `--hv-surface` (`#0A141C`) | Role / Cue |
+| :--- | :--- | :--- | :--- | :--- |
+| **Ink** | `--hv-text-primary` | `#F2F7FA` | `17.23:1` (`>= 4.5:1`) | Primary ink |
+| **Ink** | `--hv-text-secondary` | `#B4C4CD` | `10.37:1` (`>= 4.5:1`) | Secondary labels |
+| **Ink** | `--hv-text-tertiary` | `#A9BCC6` | `9.47:1` (`>= 4.5:1`) | Metadata & tabular indices |
+| **Status** | `--hv-status-working` | `#5CF2A8` | `13.03:1` (`>= 4.5:1`) | `● Working` (filled dot + label) |
+| **Status** | `--hv-status-idle` | `#8AD8F0` | `11.65:1` (`>= 4.5:1`) | `○ Idle` (hollow ring + label) |
+| **Status** | `--hv-status-attention` | `#FFC857` | `12.08:1` (`>= 4.5:1`) | `▲ Attention` (outlined triangle + label) |
+| **Status** | `--hv-status-offline` | `#FF8A8A` | `8.19:1` (`>= 4.5:1`) | `⊘ Offline` (slashed circle + label) |
+| **UI Edge** | `--hv-edge-dim` | `rgba(127, 227, 255, 0.55)` | `4.56:1` (`>= 3.0:1`) | Inactive chamfer outline |
+| **Focus** | `--hv-focus-ring` | `#5FD8F2` | `11.15:1` (`>= 3.0:1`) | Keyboard focus ring |
+| **Role** | `--hv-role-root` | `#F2F7FA` | `—` | Root orchestration accent |
+| **Role** | `--hv-role-architect` | `#FFD166` | `—` | Architect role accent |
+| **Role** | `--hv-role-designer` | `#C084FC` | `—` | Designer role accent (authorized token) |
+| **Role** | `--hv-role-engineer` | `#5CF2A8` | `—` | Engineer role accent |
+| **Role** | `--hv-role-verifier` | `#FF9F43` | `—` | Verifier role accent |
+
+### 8.3 Holographic Optics Modes & Boot-Up Motion
+
+- **Glass Modes (`:root[data-glass="crystal|frosted|solid"]`):**
+  - `crystal`: `--hv-glass-active-bg: var(--hv-glass-crystal)` (`0.16` alpha), `--hv-glass-blur: 14px`, `--hv-glass-sat: 170%`, `--hv-glass-filter: blur(14px) saturate(170%)`.
+  - `frosted`: `--hv-glass-active-bg: var(--hv-glass-frosted)` (`0.48` alpha), `--hv-glass-blur: 22px`, `--hv-glass-sat: 190%`, `--hv-glass-filter: blur(22px) saturate(190%)`.
+  - `solid`: `--hv-glass-active-bg: var(--hv-glass-solid)` (`0.86` alpha), `--hv-glass-blur: 6px`, `--hv-glass-sat: 120%`, `--hv-glass-filter: blur(6px) saturate(120%)`.
+- **Chromatic Fringe Modes (`:root[data-fringe="vivid|subtle|off"]`):** Adjust `--hv-fringe-cyan`, `--hv-fringe-magenta`, and `--hv-fringe-strength` (`1.35`, `0.7`, `0`).
+- **Wing Tilt Mode (`:root[data-tilt="flat"]`):** Flattens `--hv-tilt-left` and `--hv-tilt-right` to `perspective(1400px) rotateY(0deg)`.
+- **Boot-Up Motion Tokens:** `--hv-motion-intent: 80ms`, `--hv-motion-lock: 140ms`, `--hv-motion-rise: 180ms`, `--hv-motion-open: 250ms`, `--hv-motion-close: 150ms`, `--hv-ease-boot: cubic-bezier(0.22, 1, 0.36, 1)`.

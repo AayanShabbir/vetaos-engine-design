@@ -1,8 +1,8 @@
 /* ==========================================================================
-   VetaOS Engine Design System · Canonical Optical Liquid Glass Tokens
+   VetaOS Engine Design System · Canonical Holographic HUD & Optical Liquid Glass Tokens
    Authoritative 1:1 CSS Custom Property Export (synced with tokens.json)
-   Dark (default) + Light themes · Clear / Liquid / Tinted glass optics
-   Strict 8pt spatial scale (4px hairline-only) · Zero magenta/purple chrome
+   Dark (default) + Light themes · Crystal / Frosted / Solid + Clear / Liquid / Tinted optics
+   Strict 8pt spatial scale (4px hairline-only) · Zero untokenized neon spam
    ========================================================================== */
 
 :root {
@@ -218,6 +218,80 @@
   --pipeline-edge-done: var(--apple-green);
   --pipeline-edge-todo: var(--status-neutral);
   --pipeline-chip-bg: rgba(14, 20, 32, 0.78);
+
+  /* --- 12. Holographic HUD Layer (Vetaos.pen + v5 Spatial Shell) --- */
+  --hv-chamfer-sm: 6px;
+  --hv-chamfer-md: 8px;
+  --hv-chamfer-lg: 12px;
+  --hv-chamfer-panel: 14px;
+
+  --hv-accent: #6FE3FF;
+  --hv-edge: #9FEBFF;
+  --hv-edge-dim: rgba(127, 227, 255, 0.55);
+  --hv-edge-inner: #5FD8F280;
+  --hv-focus-ring: #5FD8F2;
+  --hv-fringe-magenta: #FF5CD866;
+  --hv-fringe-cyan: #5CF0FF66;
+  --hv-fringe-strength: 1;
+  --hv-glass-tint: #0B2A38;
+  --hv-glass-crystal: rgba(11, 42, 56, 0.16);
+  --hv-glass-frosted: rgba(10, 26, 42, 0.48);
+  --hv-glass-solid: rgba(8, 18, 30, 0.86);
+  --hv-glass-active-bg: var(--hv-glass-crystal);
+  --hv-glass-blur: 14px;
+  --hv-glass-sat: 170%;
+  --hv-glass-filter: blur(14px) saturate(170%);
+  --hv-surface: #0A141C;
+  --hv-backdrop-image: url('../assets/hubble-backdrop.jpg');
+  --hv-tilt-left: perspective(1400px) rotateY(2.5deg);
+  --hv-tilt-right: perspective(1400px) rotateY(-2.5deg);
+
+  --hv-text-primary: #F2F7FA;
+  --hv-text-secondary: #B4C4CD;
+  --hv-text-tertiary: #A9BCC6;
+
+  --hv-status-working: #5CF2A8;
+  --hv-status-idle: #8AD8F0;
+  --hv-status-attention: #FFC857;
+  --hv-status-offline: #FF8A8A;
+
+  --hv-role-root: #F2F7FA;
+  --hv-role-architect: #FFD166;
+  --hv-role-designer: #C084FC;
+  --hv-role-engineer: #5CF2A8;
+  --hv-role-verifier: #FF9F43;
+
+  --hv-motion-intent: 80ms;
+  --hv-motion-lock: 140ms;
+  --hv-motion-rise: 180ms;
+  --hv-motion-open: 250ms;
+  --hv-motion-close: 150ms;
+  --hv-ease-boot: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --hv-safe-top: 64px;
+  --hv-safe-bottom: 88px;
+  --hv-safe-left: 16px;
+  --hv-safe-right: 16px;
+  --hv-sky-hubble-overlay: radial-gradient(circle at 50% 48%, rgba(28, 124, 184, 0.14) 0%, rgba(5, 12, 24, 0.58) 62%, rgba(2, 6, 12, 0.88) 100%);
+  --hv-sky-aurora: radial-gradient(ellipse 80% 50% at 24% 22%, rgba(92, 242, 168, 0.22), transparent 60%), radial-gradient(ellipse 70% 48% at 78% 26%, rgba(192, 132, 252, 0.24), transparent 58%), radial-gradient(ellipse 90% 55% at 50% 80%, rgba(92, 240, 255, 0.16), transparent 65%), radial-gradient(circle at 50% 50%, rgba(7, 19, 34, 0.72), rgba(2, 5, 12, 0.94));
+  --hv-sky-void: radial-gradient(1px 1px at 14% 22%, rgba(242, 247, 250, 0.8), transparent), radial-gradient(1.2px 1.2px at 36% 14%, rgba(92, 240, 255, 0.7), transparent), radial-gradient(1px 1px at 64% 18%, rgba(242, 247, 250, 0.7), transparent), radial-gradient(1.5px 1.5px at 82% 31%, rgba(255, 209, 102, 0.75), transparent), radial-gradient(1px 1px at 22% 72%, rgba(192, 132, 252, 0.7), transparent), radial-gradient(1px 1px at 74% 76%, rgba(92, 240, 255, 0.65), transparent), radial-gradient(circle at 50% 48%, rgba(12, 34, 58, 0.42) 0%, #03070f 75%);
+  --hv-spotlight-core: rgba(255, 255, 255, 0.11);
+  --hv-spotlight-edge: rgba(92, 240, 255, 0.04);
+  --hv-glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --hv-topbar-bg: rgba(7, 17, 29, 0.74);
+  --hv-topbar-pill-bg: rgba(111, 227, 255, 0.10);
+  --hv-topbar-pill-hover: rgba(111, 227, 255, 0.20);
+  --hv-dock-bg: rgba(6, 16, 28, 0.74);
+  --hv-dock-shadow: inset 0 1px 0 rgba(92, 240, 255, 0.40), inset 0 -1px 0 rgba(255, 92, 216, 0.25), 0 14px 38px rgba(0, 0, 0, 0.65);
+  --hv-dock-lens-bg: linear-gradient(120deg, rgba(92, 240, 255, 0.28) 0%, rgba(242, 247, 250, 0.14) 50%, rgba(255, 92, 216, 0.24) 100%);
+  --hv-dock-lens-shadow: -2px 0 10px rgba(92, 240, 255, 0.32), 2px 0 10px rgba(255, 92, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --hv-dock-fan-bg: conic-gradient(from 164deg at 50% 100%, transparent 0deg, rgba(92, 240, 255, 0.18) 11deg, rgba(255, 92, 216, 0.12) 16deg, rgba(92, 240, 255, 0.18) 21deg, transparent 32deg);
+  --hv-dock-ruler-ticks: repeating-linear-gradient(to right, rgba(111, 227, 255, 0.34) 0px, rgba(111, 227, 255, 0.34) 1px, transparent 1px, transparent 8px);
+  --hv-dock-ruler-mask: linear-gradient(to right, transparent, #000000 15%, #000000 85%, transparent);
+  --hv-dock-text-glow: 0 0 10px rgba(92, 240, 255, 0.55);
+  --hv-brand-glow: 0 0 8px #6FE3FF, 2px 0 6px #FF5CD8;
+  --hv-chip-active-bg: linear-gradient(125deg, rgba(92, 240, 255, 0.22), rgba(255, 92, 216, 0.16));
+  --hv-chip-active-shadow: -1.5px 0 0 rgba(92, 240, 255, 0.70), 1.5px 0 0 rgba(255, 92, 216, 0.55);
 }
 
 @media (max-width: 1599px) {
@@ -255,6 +329,53 @@
   --glass-filter-liquid: blur(22px) saturate(165%) brightness(1.02);
   --surface-content-regular: rgba(8, 12, 20, 0.56);
   --surface-content-thick: rgba(9, 13, 22, 0.86);
+}
+
+/* ==========================================================================
+   Holographic HUD Optics Modes (Crystal / Frosted / Solid, Fringe, Tilt)
+   ========================================================================== */
+:root[data-glass="crystal"] {
+  --hv-glass-active-bg: var(--hv-glass-crystal);
+  --hv-glass-blur: 14px;
+  --hv-glass-sat: 170%;
+  --hv-glass-filter: blur(14px) saturate(170%);
+}
+
+:root[data-glass="frosted"] {
+  --hv-glass-active-bg: var(--hv-glass-frosted);
+  --hv-glass-blur: 22px;
+  --hv-glass-sat: 190%;
+  --hv-glass-filter: blur(22px) saturate(190%);
+}
+
+:root[data-glass="solid"] {
+  --hv-glass-active-bg: var(--hv-glass-solid);
+  --hv-glass-blur: 6px;
+  --hv-glass-sat: 120%;
+  --hv-glass-filter: blur(6px) saturate(120%);
+}
+
+:root[data-fringe="vivid"] {
+  --hv-fringe-cyan: rgba(92, 240, 255, 0.72);
+  --hv-fringe-magenta: rgba(255, 92, 216, 0.54);
+  --hv-fringe-strength: 1.35;
+}
+
+:root[data-fringe="subtle"] {
+  --hv-fringe-cyan: rgba(92, 240, 255, 0.36);
+  --hv-fringe-magenta: rgba(255, 92, 216, 0.22);
+  --hv-fringe-strength: 0.7;
+}
+
+:root[data-fringe="off"] {
+  --hv-fringe-cyan: rgba(145, 195, 225, 0.24);
+  --hv-fringe-magenta: rgba(145, 195, 225, 0.14);
+  --hv-fringe-strength: 0;
+}
+
+:root[data-tilt="flat"] {
+  --hv-tilt-left: perspective(1400px) rotateY(0deg);
+  --hv-tilt-right: perspective(1400px) rotateY(0deg);
 }
 
 /* ==========================================================================

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * VetaOS Engine UI Behavioral & Pure-Design Test Suite (Phase p3-dense-tabs)
- * Written red-first before editing js/*.js.
+ * VetaOS Engine UI Behavioral & Pure-Design Test Suite (Phase h3-living-tabs-and-tethers)
+ * Written red-first before editing js/tabs.js, js/pipelines.js, js/shell.js, or styles/engine.css.
  * Runs in pure Node.js (stdlib only) against the real index.html landmarks.
  */
 'use strict';
@@ -74,7 +74,19 @@ class MiniElement extends MiniNode {
     this.namespaceURI = namespaceURI;
     this._attrs = new Map();
     this._listeners = new Map();
-    this.style = {};
+    const styleProps = {};
+    this.style = new Proxy(styleProps, {
+      set(target, prop, val) {
+        target[prop] = val;
+        return true;
+      },
+      get(target, prop) {
+        if (prop === 'setProperty') {
+          return (k, v) => { target[k] = String(v); };
+        }
+        return target[prop];
+      }
+    });
     this.value = '';
     this.disabled = false;
     this.open = false;
@@ -82,8 +94,10 @@ class MiniElement extends MiniNode {
     this.clientHeight = 900;
     this.offsetWidth = 328;
     this.offsetHeight = 760;
+    this.offsetLeft = 0;
     this.scrollHeight = 400;
     this.scrollTop = 0;
+    this._mockRect = null;
 
     for (const [k, v] of Object.entries(attrs)) {
       this.setAttribute(k, v === true ? '' : String(v));
@@ -189,6 +203,23 @@ class MiniElement extends MiniNode {
 
   hasAttribute(name) {
     return this._attrs.has(String(name).toLowerCase());
+  }
+
+  getBoundingClientRect() {
+    if (this._mockRect) return { ...this._mockRect };
+    if (this.id === 'harness-dock') {
+      return { left: 16, top: 64, right: 260, bottom: 780, width: 244, height: 716 };
+    }
+    if (this.id === 'harness-inspector') {
+      return { left: 1114, top: 64, right: 1424, bottom: 812, width: 310, height: 748 };
+    }
+    if (this.id === 'earth-stage' || this.id === 'v4-viewport-shell') {
+      return { left: 0, top: 0, right: 1440, bottom: 900, width: 1440, height: 900 };
+    }
+    if (this.classList.contains('harness-row-btn')) {
+      return { left: 24, top: 210, right: 252, bottom: 258, width: 228, height: 48 };
+    }
+    return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
   }
 
   appendChild(child) {
@@ -644,66 +675,123 @@ test('01_zero_savant_backend_urls_and_safe_dom_apis', () => {
   }
 });
 
-test('02_glass_mode_cycling_theme_and_earth_backdrop', () => {
-  const { window, document, context } = createBrowserEnv();
+test('02_holographic_optics_controls_theme_and_earth_backdrop', () => {
+  const { document, context } = createBrowserEnv();
   loadScripts(context);
 
+  const root = document.documentElement;
+  assert.equal(root.dataset.glass, 'crystal');
+  assert.equal(root.dataset.fringe, 'vivid');
+  assert.equal(root.dataset.tilt, '3d');
+  assert.equal(root.dataset.sky, 'hubble');
+  assert.equal(root.dataset.theme, 'dark');
+  assert.equal(root.dataset.earthBackdrop, 'on');
+
   const btnGlass = document.getElementById('btn-glass-mode');
-  const railGlassLabel = document.getElementById('rail-glass-mode-label');
+  const topGlassLabel = document.getElementById('topbar-glass-label');
   const tmGlass = document.getElementById('tm-glass');
   const studio = document.getElementById('system-optics-studio');
   const wcagReadout = document.getElementById('system-wcag-primary');
   const tierBadge = document.getElementById('system-tier-badge');
+  const surfaceReadout = document.getElementById('system-glass-surface-readout');
+  const tokenGlassVal = document.getElementById('token-val-glass-bg');
 
-  assert.equal(document.documentElement.dataset.glass, 'liquid');
-
-  // liquid -> tinted -> clear -> liquid
+  // crystal -> frosted -> solid -> crystal
   btnGlass.click();
-  assert.equal(document.documentElement.dataset.glass, 'tinted');
-  assert.equal(railGlassLabel.textContent, 'Tinted');
-  assert.equal(tmGlass.textContent, 'Tinted');
-  assert.equal(studio.querySelector('[data-glass-preset="tinted"]').getAttribute('aria-pressed'), 'true');
-  assert.match(tierBadge.textContent, /Tinted/i);
-
-  btnGlass.click();
-  assert.equal(document.documentElement.dataset.glass, 'clear');
-  assert.equal(railGlassLabel.textContent, 'Clear');
-  assert.equal(tmGlass.textContent, 'Clear');
-  assert.equal(studio.querySelector('[data-glass-preset="clear"]').getAttribute('aria-pressed'), 'true');
-  assert.match(tierBadge.textContent, /Clear/i);
+  assert.equal(root.dataset.glass, 'frosted');
+  assert.equal(topGlassLabel.textContent, 'Glass: Frosted');
+  assert.equal(tmGlass.textContent, 'Frosted');
+  assert.equal(studio.querySelector('[data-glass-preset="frosted"]').getAttribute('aria-pressed'), 'true');
+  assert.match(tierBadge.textContent, /Frosted · 48%/i);
+  assert.match(surfaceReadout.textContent, /Frosted · 48% · Dark/i);
+  assert.match(tokenGlassVal.textContent, /rgba\(10, 26, 42, 0\.48\)/);
 
   btnGlass.click();
-  assert.equal(document.documentElement.dataset.glass, 'liquid');
-  assert.equal(railGlassLabel.textContent, 'Liquid');
-  assert.equal(tmGlass.textContent, 'Liquid');
+  assert.equal(root.dataset.glass, 'solid');
+  assert.equal(topGlassLabel.textContent, 'Glass: Solid');
+  assert.equal(tmGlass.textContent, 'Solid');
+  assert.equal(studio.querySelector('[data-glass-preset="solid"]').getAttribute('aria-pressed'), 'true');
+  assert.match(tierBadge.textContent, /Solid · 86%/i);
+  assert.match(surfaceReadout.textContent, /Solid · 86% · Dark/i);
+  assert.match(tokenGlassVal.textContent, /rgba\(8, 18, 30, 0\.86\)/);
+
+  btnGlass.click();
+  assert.equal(root.dataset.glass, 'crystal');
+  assert.equal(topGlassLabel.textContent, 'Glass: Crystal');
+  assert.equal(tmGlass.textContent, 'Crystal');
+  assert.match(tierBadge.textContent, /Crystal · 16%/i);
+
+  // Fringe cycling: vivid -> subtle -> off -> vivid
+  const btnFringe = document.getElementById('btn-fringe-mode');
+  const topFringeLabel = document.getElementById('topbar-fringe-label');
+  btnFringe.click();
+  assert.equal(root.dataset.fringe, 'subtle');
+  assert.equal(topFringeLabel.textContent, 'Fringe: Subtle');
+  assert.equal(studio.querySelector('[data-fringe-preset="subtle"]').getAttribute('aria-pressed'), 'true');
+  btnFringe.click();
+  assert.equal(root.dataset.fringe, 'off');
+  assert.equal(topFringeLabel.textContent, 'Fringe: Off');
+  btnFringe.click();
+  assert.equal(root.dataset.fringe, 'vivid');
+
+  // Tilt toggle: 3d <-> flat
+  const btnTilt = document.getElementById('btn-tilt-mode');
+  const topTiltLabel = document.getElementById('topbar-tilt-label');
+  btnTilt.click();
+  assert.equal(root.dataset.tilt, 'flat');
+  assert.equal(topTiltLabel.textContent, 'Tilt: Flat');
+  assert.equal(studio.querySelector('[data-tilt-preset="flat"]').getAttribute('aria-pressed'), 'true');
+  btnTilt.click();
+  assert.equal(root.dataset.tilt, '3d');
+  assert.equal(topTiltLabel.textContent, 'Tilt: 3D');
+
+  // Sky cycling: hubble -> aurora -> void -> hubble
+  const btnSky = document.getElementById('btn-sky-mode');
+  const topSkyLabel = document.getElementById('topbar-sky-label');
+  const tmEarth = document.getElementById('tm-earth');
+  btnSky.click();
+  assert.equal(root.dataset.sky, 'aurora');
+  assert.equal(topSkyLabel.textContent, 'Sky: Aurora');
+  assert.equal(tmEarth.textContent, 'Aurora');
+  assert.equal(studio.querySelector('[data-sky-preset="aurora"]').getAttribute('aria-pressed'), 'true');
+  btnSky.click();
+  assert.equal(root.dataset.sky, 'void');
+  assert.equal(topSkyLabel.textContent, 'Sky: Void');
+  btnSky.click();
+  assert.equal(root.dataset.sky, 'hubble');
 
   // Dark <-> Light theme toggle
   const btnTheme = document.getElementById('btn-theme-toggle');
-  const railThemeLabel = document.getElementById('rail-theme-label');
+  const topThemeLabel = document.getElementById('topbar-theme-label');
   const beforeWcag = wcagReadout.textContent;
-
   btnTheme.click();
-  assert.equal(document.documentElement.dataset.theme, 'light');
-  assert.equal(railThemeLabel.textContent, 'Light');
+  assert.equal(root.dataset.theme, 'light');
+  assert.equal(topThemeLabel.textContent, 'Light');
   assert.equal(studio.querySelector('[data-theme-choice="light"]').getAttribute('aria-pressed'), 'true');
   assert.notEqual(wcagReadout.textContent, beforeWcag, 'Theme change should update live contrast readout');
-
   btnTheme.click();
-  assert.equal(document.documentElement.dataset.theme, 'dark');
-  assert.equal(railThemeLabel.textContent, 'Dark');
+  assert.equal(root.dataset.theme, 'dark');
+  assert.equal(topThemeLabel.textContent, 'Dark');
 
   // Earth behind tabs toggle
   const earthSwitch = document.getElementById('sys-switch-earth-backdrop');
-  assert.equal(document.documentElement.dataset.earthBackdrop, 'on');
   earthSwitch.click();
-  assert.equal(document.documentElement.dataset.earthBackdrop, 'off');
+  assert.equal(root.dataset.earthBackdrop, 'off');
   assert.equal(earthSwitch.getAttribute('aria-checked'), 'false');
+  assert.equal(tmEarth.textContent, 'Off');
   earthSwitch.click();
-  assert.equal(document.documentElement.dataset.earthBackdrop, 'on');
+  assert.equal(root.dataset.earthBackdrop, 'on');
   assert.equal(earthSwitch.getAttribute('aria-checked'), 'true');
+  assert.equal(tmEarth.textContent, 'Hubble');
+
+  // Optics studio presets sync back cleanly
+  studio.querySelector('[data-glass-preset="solid"]').click();
+  assert.equal(root.dataset.glass, 'solid');
+  studio.querySelector('[data-glass-preset="crystal"]').click();
+  assert.equal(root.dataset.glass, 'crystal');
 });
 
-test('03_orbital_dock_filters_ticker_and_inspector', () => {
+test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   const { document, context } = createBrowserEnv();
   loadScripts(context);
 
@@ -729,14 +817,114 @@ test('03_orbital_dock_filters_ticker_and_inspector', () => {
   assert.match(ticker.textContent, /Design Sample/i);
   assert.ok(ticker.querySelectorAll('.orbital-ticker-item').length >= 3);
 
-  // Selecting a harness updates inspector
+  // Selecting a harness updates inspector & 12-notch meter
   const geminiBtn = dockList.querySelector('[data-harness-id="gemini"]');
   geminiBtn.click();
   assert.equal(document.getElementById('inspector-name').textContent, 'Gemini');
   assert.equal(document.getElementById('inspector-location').textContent, 'London, UK');
+
+  const orbInspMeters = document.getElementById('harness-inspector').querySelectorAll('.hv-notch-meter');
+  assert.ok(orbInspMeters.length >= 1, 'Orbital inspector must render a 12-notch context meter');
+  assert.equal(orbInspMeters[0].querySelectorAll('.hv-notch').length, 12);
 });
 
-test('04_pipelines_design_sample_boot_or_and_filters_and_inspector', () => {
+test('04_prism_dock_aria_keyboard_shortcuts_and_single_fire_inspector', () => {
+  const { window, document, context } = createBrowserEnv();
+  loadScripts(context);
+
+  const dock = document.getElementById('prism-dock');
+  const tabBtns = dock.querySelectorAll('[data-v4-tab]');
+  assert.equal(tabBtns.length, 6);
+
+  const observedEvents = [];
+  window.addEventListener('veta:tab-change', (e) => {
+    observedEvents.push(e.detail.activeTab);
+  });
+
+  // Keyboard ArrowRight / ArrowLeft / Home / End roving tabindex on #prism-dock
+  tabBtns[0].focus();
+  tabBtns[0].dispatchEvent(makeEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'pipelines');
+  assert.equal(document.getElementById('v4-active-tab-name').textContent, 'Pipelines');
+  assert.equal(tabBtns[1].getAttribute('aria-selected'), 'true');
+  assert.equal(tabBtns[1].getAttribute('tabindex'), '0');
+  assert.equal(tabBtns[0].getAttribute('tabindex'), '-1');
+
+  tabBtns[1].dispatchEvent(makeEvent('keydown', { key: 'End', bubbles: true }));
+  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'system');
+  assert.equal(tabBtns[5].getAttribute('aria-selected'), 'true');
+
+  tabBtns[5].dispatchEvent(makeEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'knowledge');
+
+  tabBtns[4].dispatchEvent(makeEvent('keydown', { key: 'Home', bubbles: true }));
+  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'orbital');
+
+  // Number keys 1-6 switch tabs
+  window.dispatchEvent(makeEvent('keydown', { key: '3' }));
+  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'fleet');
+  window.dispatchEvent(makeEvent('keydown', { key: '1' }));
+  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'orbital');
+  assert.ok(observedEvents.includes('pipelines') && observedEvents.includes('fleet'));
+
+  // Single-fire #btn-topbar-inspector toggle (must NOT double-fire!)
+  const orbInsp = document.getElementById('harness-inspector');
+  const topInspBtn = document.getElementById('btn-topbar-inspector');
+  assert.equal(orbInsp.getAttribute('data-collapsed'), 'false');
+  topInspBtn.click();
+  assert.equal(orbInsp.getAttribute('data-collapsed'), 'true', 'First click must collapse inspector (single-fire)');
+  assert.equal(topInspBtn.getAttribute('aria-pressed'), 'false');
+  topInspBtn.click();
+  assert.equal(orbInsp.getAttribute('data-collapsed'), 'false', 'Second click must expand inspector');
+  assert.equal(topInspBtn.getAttribute('aria-pressed'), 'true');
+});
+
+test('05_earth_to_wing_tethers_svg_lifecycle', () => {
+  const { window, document, context } = createBrowserEnv();
+  loadScripts(context);
+
+  const tetherSvg = document.getElementById('tether-svg');
+  assert.ok(context.window.__vetaTabs && typeof context.window.__vetaTabs.renderTethers === 'function', 'window.__vetaTabs.renderTethers must be exposed');
+
+  // Orbital active + earthBackdrop on => SVG paths populated via createElementNS
+  context.window.__vetaTabs.renderTethers();
+  const paths = tetherSvg.querySelectorAll('path.hv-tether-path');
+  const fringes = tetherSvg.querySelectorAll('path.hv-tether-fringe');
+  const pulses = tetherSvg.querySelectorAll('circle.hv-tether-pulse');
+  assert.ok(paths.length >= 2, `Expected >= 2 primary tether paths (left + right wings), got ${paths.length}`);
+  assert.ok(fringes.length >= 2, 'Expected chromatic fringe tether paths');
+  assert.ok(pulses.length >= 2, 'Expected animated pulse circles when motion is not reduced');
+  assert.ok(paths[0].getAttribute('d').includes('C '), 'Tether paths must use cubic-Bezier curves');
+  assert.equal(paths[0].namespaceURI, 'http://www.w3.org/2000/svg');
+
+  // Non-orbital tab clears tethers
+  document.getElementById('tab-btn-pipelines').click();
+  assert.equal(tetherSvg.children.length, 0, 'Tethers must clear on non-orbital tabs');
+
+  // Back to orbital restores tethers
+  document.getElementById('tab-btn-orbital').click();
+  assert.ok(tetherSvg.querySelectorAll('path.hv-tether-path').length >= 2, 'Tethers must render when returning to orbital');
+
+  // Projected marker inside #earth-markers-layer overrides center fallback
+  const markersLayer = document.getElementById('earth-markers-layer');
+  const pinBtn = document.createElement('button');
+  pinBtn.className = 'earth-marker-btn is-selected';
+  pinBtn.setAttribute('data-marker-id', 'claude');
+  pinBtn._mockRect = { left: 610, top: 380, right: 680, bottom: 408, width: 70, height: 28 };
+  markersLayer.appendChild(pinBtn);
+  context.window.__vetaTabs.renderTethers();
+  const rightPathD = tetherSvg.querySelector('path.hv-tether-path[data-tether-side="right"]').getAttribute('d');
+  assert.match(rightPathD, /^M 645\.0 394\.0 C /, 'Tether should anchor to active Earth marker center');
+
+  // Earth backdrop off clears tethers; turning back on restores
+  const earthSwitch = document.getElementById('sys-switch-earth-backdrop');
+  earthSwitch.click();
+  assert.equal(tetherSvg.children.length, 0, 'Tethers must clear when earth-backdrop is off');
+  earthSwitch.click();
+  assert.ok(tetherSvg.querySelectorAll('path.hv-tether-path').length >= 2, 'Tethers must restore when earth-backdrop turns back on');
+});
+
+test('06_pipelines_dag_and_constellation_48px_gutters_filters_inspector', () => {
   const { document, context, fetchCalls } = createBrowserEnv();
   loadScripts(context);
 
@@ -750,6 +938,32 @@ test('04_pipelines_design_sample_boot_or_and_filters_and_inspector', () => {
 
   const initialNodes = document.querySelectorAll('#pipeline-svg .pipeline-node');
   assert.equal(initialNodes.length, 7, 'Default Orion workspace should render all 7 DAG nodes');
+
+  // Verify >= 48px horizontal column gutters in DAG mode
+  const dagState = context.window.__vetaPipelines.getState();
+  assert.equal(dagState.layoutMode, 'dag');
+  assert.ok(Array.isArray(dagState.colHeaders) && dagState.colHeaders.length >= 3, 'DAG must expose colHeaders');
+  for (let i = 1; i < dagState.colHeaders.length; i += 1) {
+    const prev = dagState.colHeaders[i - 1];
+    const next = dagState.colHeaders[i];
+    const gutter = next.x - (prev.x + prev.width);
+    assert.ok(gutter >= 48, `DAG column gutter ${i - 1}->${i} is ${gutter}px (< 48px)`);
+  }
+
+  // Switch to Unlinked Inventory Sample (zero-edge constellation fallback) and verify >= 48px gutters
+  context.window.__vetaPipelines.selectWorkspace('demo-ws-inventory');
+  const constState = context.window.__vetaPipelines.getState();
+  assert.equal(constState.layoutMode, 'constellation');
+  assert.ok(Array.isArray(constState.colHeaders) && constState.colHeaders.length >= 2, 'Constellation must have >= 2 columns');
+  for (let i = 1; i < constState.colHeaders.length; i += 1) {
+    const prev = constState.colHeaders[i - 1];
+    const next = constState.colHeaders[i];
+    const gutter = next.x - (prev.x + prev.width);
+    assert.ok(gutter >= 48, `Constellation column gutter ${i - 1}->${i} is ${gutter}px (< 48px)`);
+  }
+
+  // Return to Orion workspace for filter & inspector checks
+  context.window.__vetaPipelines.selectWorkspace('demo-ws-observatory');
 
   // OR-within-status + AND-across-priority filter bar
   const blockedBtn = document.querySelector('[data-pipeline-status="blocked"]');
@@ -787,7 +1001,7 @@ test('04_pipelines_design_sample_boot_or_and_filters_and_inspector', () => {
   assert.equal(overlay.hidden, true, 'Returning to Design Sample hides overlay');
 });
 
-test('05_fleet_3pane_table_orb_states_and_inspector', () => {
+test('07_fleet_3pane_4cue_status_notch_meters_and_orb_states', () => {
   const { document, context } = createBrowserEnv();
   loadScripts(context);
 
@@ -797,7 +1011,17 @@ test('05_fleet_3pane_table_orb_states_and_inspector', () => {
   const tableRows = document.querySelectorAll('#fleet-table-wrap tbody tr');
   assert.equal(tableRows.length, 8, 'Fleet table must render 8 harness rows');
   const tableText = document.getElementById('fleet-table-wrap').textContent;
-  assert.match(tableText, /●|✓|▲|○/, 'Fleet table must include shape status glyphs');
+  assert.match(tableText, /● Working/);
+  assert.match(tableText, /○ Idle/);
+  assert.match(tableText, /▲ Attention/);
+  assert.match(tableText, /⊘ Offline/);
+
+  // 12-notch context meters in Fleet
+  const fleetMeters = document.getElementById('panel-fleet').querySelectorAll('.hv-notch-meter');
+  assert.ok(fleetMeters.length >= 8, `Expected >= 8 notch meters in Fleet, got ${fleetMeters.length}`);
+  fleetMeters.forEach((m) => {
+    assert.equal(m.querySelectorAll('.hv-notch').length, 12, 'Each .hv-notch-meter must have exactly 12 .hv-notch spans');
+  });
 
   // 5-state orb preview
   const states = ['idle', 'listening', 'thinking', 'tool-use', 'focused'];
@@ -815,7 +1039,7 @@ test('05_fleet_3pane_table_orb_states_and_inspector', () => {
   assert.ok(document.getElementById('fleet-insp-tools').textContent.trim().length > 0);
 });
 
-test('06_overview_5_bento_panels_and_cross_tab_jump', () => {
+test('08_overview_5_bento_panels_notch_meters_and_cross_tab_jump', () => {
   const { document, context } = createBrowserEnv();
   loadScripts(context);
 
@@ -824,7 +1048,14 @@ test('06_overview_5_bento_panels_and_cross_tab_jump', () => {
     assert.ok(el && el.textContent.trim().length > 20, `#${id} must be populated`);
   }
 
-  assert.equal(document.querySelectorAll('#overview-harness-matrix .overview-row').length, 8);
+  const matrixRows = document.querySelectorAll('#overview-harness-matrix .overview-row');
+  assert.equal(matrixRows.length, 8);
+  const matrixMeters = document.getElementById('overview-harness-matrix').querySelectorAll('.hv-notch-meter');
+  assert.equal(matrixMeters.length, 8, 'Overview harness matrix must render 8 12-notch meters');
+  matrixMeters.forEach((m) => {
+    assert.equal(m.querySelectorAll('.hv-notch').length, 12);
+  });
+
   const wsRows = document.querySelectorAll('#overview-workstreams tbody tr');
   assert.ok(wsRows.length >= 3);
 
@@ -833,12 +1064,13 @@ test('06_overview_5_bento_panels_and_cross_tab_jump', () => {
   assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'pipelines');
 });
 
-test('07_knowledge_entities_filters_svg_graph_and_reader', () => {
+test('09_knowledge_entities_filters_svg_graph_and_reader', () => {
   const { document, context } = createBrowserEnv();
   loadScripts(context);
 
   const panelText = document.getElementById('panel-knowledge').textContent;
-  assert.match(panelText, /Design Sample · Savant Knowledge Sector/i);
+  assert.match(panelText, /Savant Knowledge Sector/i);
+  assert.match(panelText, /Design Sample/i);
 
   const listItems = document.querySelectorAll('#knowledge-list .knowledge-row');
   assert.ok(listItems.length >= 8, `Expected >= 8 knowledge entities, got ${listItems.length}`);
@@ -874,50 +1106,49 @@ test('07_knowledge_entities_filters_svg_graph_and_reader', () => {
   assert.ok(document.getElementById('knowledge-backlinks').querySelectorAll('li, button').length >= 1);
 });
 
-test('08_system_panels_token_board_posture_and_provenance', () => {
-  const { document, context } = createBrowserEnv();
+test('10_system_panels_token_board_posture_and_command_palette', () => {
+  const { window, document, context } = createBrowserEnv();
   loadScripts(context);
 
   const tokenBoard = document.getElementById('system-token-board');
-  assert.match(tokenBoard.textContent, /●/);
-  assert.match(tokenBoard.textContent, /▲/);
-  assert.match(tokenBoard.textContent, /✕/);
-  assert.match(tokenBoard.textContent, /✓/);
+  assert.match(tokenBoard.textContent, /● Working/);
+  assert.match(tokenBoard.textContent, /○ Idle/);
+  assert.match(tokenBoard.textContent, /▲ Attention/);
+  assert.match(tokenBoard.textContent, /⊘ Offline/);
 
   const provRows = document.querySelectorAll('#system-provenance-register tbody tr');
   assert.ok(provRows.length >= 5);
 
   document.getElementById('btn-recheck-health').click();
   assert.notEqual(document.getElementById('health-webgl-status').textContent.trim(), '');
-});
 
-test('09_command_palette_and_topbar_inspector_toggle', () => {
-  const { document, context } = createBrowserEnv();
-  loadScripts(context);
-
-  // Open command palette via rail button
-  document.getElementById('rail-btn-command').click();
+  // Open command palette via topbar trigger
+  document.getElementById('command-palette-trigger').click();
   const dialog = document.getElementById('command-palette');
   assert.equal(dialog.open, true);
 
-  // Search for a knowledge document inside command palette
+  // Search for Holographic optics command inside Command Palette
   const cmdInput = document.getElementById('command-palette-input');
+  cmdInput.value = 'Cycle Glass Clarity';
+  cmdInput.dispatchEvent(makeEvent('input'));
+  const optResults = document.querySelectorAll('#command-palette-results .v4-cmd-item-btn');
+  assert.ok(optResults.length >= 1, 'Command palette must offer Holographic optics commands');
+  assert.match(optResults[0].textContent, /Crystal \/ Frosted \/ Solid/i);
+  optResults[0].click();
+  assert.equal(document.documentElement.dataset.glass, 'frosted', 'Cycling glass via Command Palette must advance crystal -> frosted');
+  document.getElementById('btn-glass-mode').click();
+  document.getElementById('btn-glass-mode').click();
+  assert.equal(document.documentElement.dataset.glass, 'crystal');
+
+  // Open via Cmd+K and search Knowledge document
+  window.dispatchEvent(makeEvent('keydown', { key: 'k', metaKey: true }));
+  assert.equal(dialog.open, true);
   cmdInput.value = 'Machado';
   cmdInput.dispatchEvent(makeEvent('input'));
   const results = document.querySelectorAll('#command-palette-results .v4-cmd-item-btn');
   assert.ok(results.length >= 1, 'Command palette must search knowledge docs');
   results[0].click();
   assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'knowledge');
-
-  // Switch to Orbital and toggle active inspector via #btn-topbar-inspector
-  document.getElementById('tab-btn-orbital').click();
-  const orbInsp = document.getElementById('harness-inspector');
-  const topInspBtn = document.getElementById('btn-topbar-inspector');
-  assert.equal(orbInsp.getAttribute('data-collapsed'), 'false');
-  topInspBtn.click();
-  assert.equal(orbInsp.getAttribute('data-collapsed'), 'true');
-  topInspBtn.click();
-  assert.equal(orbInsp.getAttribute('data-collapsed'), 'false');
 });
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed`);

@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""VetaOS Engine Design System Verification Suite (Phase p1-design-system).
+"""VetaOS Engine Design System Verification Suite (Phase p1 + h1-tokens-and-hubble).
 
 Verifies:
-1. 7 required sections in DESIGN-SYSTEM.md and byte-identical VetaVault copy.
-2. Valid W3C-style tokens.json (zero duplicate keys) synced 1:1 with styles/tokens.css.
+1. 7 required baseline sections + Holographic HUD hv-* documentation in DESIGN-SYSTEM.md
+   and byte-identical VetaVault copy.
+2. Valid W3C-style tokens.json (zero duplicate keys) synced 1:1 with styles/tokens.css,
+   including all canonical Vetaos.pen hv-* tokens and optics modes.
 3. Exact WCAG 2.x relative luminance contrast ratios (>= 4.5:1 text, >= 3.0:1 UI/borders/focus)
-   across Dark (default) and Light (:root[data-theme="light"]) over composited glass & frosted plates.
+   across Dark (default), Light (:root[data-theme="light"]), and hv-* surface #0A141C.
 4. Liquid Glass optical alpha bounds: Clear (0.22-0.30), Liquid (0.34-0.44), Tinted (0.66-0.76),
    plus solid reduced-transparency fallbacks.
-5. Shell dimensions (--rail-width: 62px, --topbar-height: 44px, --hit-target-min: 28px) and
-   offline-safe Geist + local IBM Plex fallback font stacks (zero external font URLs).
-6. Unambiguous status-color-plus-shape map (no duplicate color roles, zero magenta/purple chrome).
-7. Reduced-motion parity, compatibility CSS variable preservation, and zero Savant backend URLs.
+5. Shell dimensions and offline-safe Geist + local IBM Plex fallback font stacks (zero external font URLs).
+6. Unambiguous status-color-plus-shape maps: legacy statusContract and 4-cue holographicStatusContract
+   (working ● #5CF2A8, idle ○ #8AD8F0, attention ▲ #FFC857, offline ⊘ #FF8A8A), plus zero un-tokenized neon spam.
+7. Reduced-motion parity, compatibility CSS variable preservation, zero raw color literals in
+   styles/engine.css, valid vendored assets/hubble-backdrop.jpg, and zero Savant backend URLs.
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ import json
 import pathlib
 import re
 import sys
+import unittest
 from typing import Any
 
 REPO = pathlib.Path("/Users/aayan/code/vetaos-engine-design")
@@ -26,6 +30,8 @@ DESIGN_DOC = REPO / "DESIGN-SYSTEM.md"
 VAULT_DOC = pathlib.Path("/Users/aayan/Documents/VetaVault/Knowledge/vetaos-design-system.md")
 TOKENS_JSON = REPO / "tokens.json"
 TOKENS_CSS = REPO / "styles/tokens.css"
+ENGINE_CSS = REPO / "styles/engine.css"
+HUBBLE_BACKDROP = REPO / "assets/hubble-backdrop.jpg"
 
 REQUIRED_SECTIONS = [
     ("1. Foundations", ["foundations", "liquid glass", "clear", "liquid", "tinted", "reduced-transparency", "specular", "earth"]),
@@ -35,6 +41,20 @@ REQUIRED_SECTIONS = [
     ("5. Component & 5-State Spec", ["component", "default", "hover", "empty", "error", "design sample", "simulated"]),
     ("6. Motion & Restraint Spec", ["motion", "cubic-bezier(0.22, 1, 0.36, 1)", "140ms", "200ms", "280ms", "transform", "opacity", "prefers-reduced-motion"]),
     ("7. Domain Boundary Note", ["domain boundary", "knowledge", "savant"]),
+    (
+        "8. Holographic HUD Layer",
+        [
+            "holographic hud",
+            "vetaos.pen",
+            "--hv-chamfer-sm",
+            "--hv-accent",
+            "--hv-glass-crystal",
+            "--hv-status-working",
+            "--hv-role-designer",
+            "--hv-motion-lock",
+            "am 0644-741",
+        ],
+    ),
 ]
 
 COMPAT_ALIASES = [
@@ -129,6 +149,57 @@ COMPAT_ALIASES = [
     "--pipeline-chip-bg",
 ]
 
+REQUIRED_HV_TOKENS: dict[str, str] = {
+    # Chamfers
+    "--hv-chamfer-sm": "6px",
+    "--hv-chamfer-md": "8px",
+    "--hv-chamfer-lg": "12px",
+    "--hv-chamfer-panel": "14px",
+    # Optics / Edges
+    "--hv-accent": "#6FE3FF",
+    "--hv-edge": "#9FEBFF",
+    "--hv-edge-dim": "rgba(127, 227, 255, 0.55)",
+    "--hv-edge-inner": "#5FD8F280",
+    "--hv-focus-ring": "#5FD8F2",
+    "--hv-fringe-magenta": "#FF5CD866",
+    "--hv-fringe-cyan": "#5CF0FF66",
+    "--hv-fringe-strength": "1",
+    "--hv-glass-tint": "#0B2A38",
+    "--hv-glass-crystal": "rgba(11, 42, 56, 0.16)",
+    "--hv-glass-frosted": "rgba(10, 26, 42, 0.48)",
+    "--hv-glass-solid": "rgba(8, 18, 30, 0.86)",
+    "--hv-glass-active-bg": "rgba(11, 42, 56, 0.16)",  # resolves var(--hv-glass-crystal)
+    "--hv-glass-blur": "14px",
+    "--hv-glass-sat": "170%",
+    "--hv-glass-filter": "blur(14px) saturate(170%)",
+    "--hv-surface": "#0A141C",
+    "--hv-backdrop-image": "url('../assets/hubble-backdrop.jpg')",
+    "--hv-tilt-left": "perspective(1400px) rotateY(2.5deg)",
+    "--hv-tilt-right": "perspective(1400px) rotateY(-2.5deg)",
+    # Ink
+    "--hv-text-primary": "#F2F7FA",
+    "--hv-text-secondary": "#B4C4CD",
+    "--hv-text-tertiary": "#A9BCC6",
+    # 4 distinct 3-cue statuses
+    "--hv-status-working": "#5CF2A8",
+    "--hv-status-idle": "#8AD8F0",
+    "--hv-status-attention": "#FFC857",
+    "--hv-status-offline": "#FF8A8A",
+    # 5 role spectral accents
+    "--hv-role-root": "#F2F7FA",
+    "--hv-role-architect": "#FFD166",
+    "--hv-role-designer": "#C084FC",
+    "--hv-role-engineer": "#5CF2A8",
+    "--hv-role-verifier": "#FF9F43",
+    # Boot-up motion
+    "--hv-motion-intent": "80ms",
+    "--hv-motion-lock": "140ms",
+    "--hv-motion-rise": "180ms",
+    "--hv-motion-open": "250ms",
+    "--hv-motion-close": "150ms",
+    "--hv-ease-boot": "cubic-bezier(0.22, 1, 0.36, 1)",
+}
+
 MODE_SELECTOR_MAP = {
     "light": ':root[data-theme="light"]',
     "glassClear": ':root[data-glass="clear"]',
@@ -137,6 +208,13 @@ MODE_SELECTOR_MAP = {
     "lightGlassClear": ':root[data-theme="light"][data-glass="clear"]',
     "lightGlassLiquid": ':root[data-theme="light"][data-glass="liquid"]',
     "lightGlassTinted": ':root[data-theme="light"][data-glass="tinted"]',
+    "glassCrystal": ':root[data-glass="crystal"]',
+    "glassFrosted": ':root[data-glass="frosted"]',
+    "glassSolid": ':root[data-glass="solid"]',
+    "fringeVivid": ':root[data-fringe="vivid"]',
+    "fringeSubtle": ':root[data-fringe="subtle"]',
+    "fringeOff": ':root[data-fringe="off"]',
+    "tiltFlat": ':root[data-tilt="flat"]',
     "reducedTransparency": ':root[data-transparency="reduced"]',
     "lightReducedTransparency": ':root[data-theme="light"][data-transparency="reduced"]',
     "moreContrast": ':root[data-contrast="more"]',
@@ -144,9 +222,15 @@ MODE_SELECTOR_MAP = {
     "reducedMotion": ':root[data-motion="reduced"]',
 }
 
-
-class TestFailure(Exception):
-    pass
+HOLO_OPTICS_MODES = [
+    "glassCrystal",
+    "glassFrosted",
+    "glassSolid",
+    "fringeVivid",
+    "fringeSubtle",
+    "fringeOff",
+    "tiltFlat",
+]
 
 
 def no_dup_pairs_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -211,10 +295,12 @@ def resolve_css_var(var_name: str, env: dict[str, str], depth: int = 0) -> str:
     if depth > 12 or var_name not in env:
         return ""
     raw = env[var_name]
+
     def repl(m: re.Match[str]) -> str:
         ref = m.group(1)
         resolved = resolve_css_var(ref, env, depth + 1)
         return resolved if resolved else m.group(0)
+
     return re.sub(r"var\((--[a-zA-Z0-9_-]+)\)", repl, raw)
 
 
@@ -278,7 +364,7 @@ def flatten_tokens_json_base(data: dict[str, Any]) -> dict[str, str]:
             out[css_var] = normalize_css_value(str(node["$value"]))
             return
         for k, v in node.items():
-            if k in ("modes", "$extensions", "meta", "statusContract"):
+            if k in ("modes", "$extensions", "meta", "statusContract", "holographicStatusContract"):
                 continue
             if isinstance(v, dict):
                 walk(v)
@@ -310,52 +396,23 @@ def resolve_dtcg_refs(val: str, data: dict[str, Any], depth: int = 0) -> str:
     return re.sub(r"\{([a-zA-Z0-9_.-]+)\}", repl, val)
 
 
-def run_checks() -> int:
-    results: list[tuple[str, bool, str]] = []
-
-    def record(name: str, ok: bool, detail: str) -> None:
-        results.append((name, ok, detail))
-        print(f"{'PASS' if ok else 'FAIL'} [{name}] — {detail}")
-
-    # 1. Required files exist
-    for label, path in [
-        ("design_doc_exists", DESIGN_DOC),
-        ("vault_doc_exists", VAULT_DOC),
-        ("tokens_json_exists", TOKENS_JSON),
-        ("tokens_css_exists", TOKENS_CSS),
-    ]:
-        record(label, path.exists() and path.stat().st_size > 200, f"{path} (exists={path.exists()}, size={path.stat().st_size if path.exists() else 0})")
-
+def load_artifacts() -> dict[str, Any]:
     design_text = DESIGN_DOC.read_text(encoding="utf-8") if DESIGN_DOC.exists() else ""
     vault_text = VAULT_DOC.read_text(encoding="utf-8") if VAULT_DOC.exists() else ""
     tokens_json_raw = TOKENS_JSON.read_text(encoding="utf-8") if TOKENS_JSON.exists() else ""
     tokens_css_raw = TOKENS_CSS.read_text(encoding="utf-8") if TOKENS_CSS.exists() else ""
+    engine_css_raw = ENGINE_CSS.read_text(encoding="utf-8") if ENGINE_CSS.exists() else ""
 
-    # 2. Byte-identical DESIGN-SYSTEM.md and VetaVault copy + 7 required sections
-    byte_identical = bool(design_text) and (DESIGN_DOC.read_bytes() == VAULT_DOC.read_bytes() if VAULT_DOC.exists() else False)
-    record("docs_byte_identical", byte_identical, f"DESIGN-SYSTEM.md ({len(design_text)} chars) == VetaVault copy ({len(vault_text)} chars)")
-
-    design_lower = design_text.lower()
-    missing_sections: list[str] = []
-    for sec_name, keywords in REQUIRED_SECTIONS:
-        if not all(kw in design_lower for kw in keywords):
-            missing = [kw for kw in keywords if kw not in design_lower]
-            missing_sections.append(f"{sec_name} missing {missing}")
-    record("docs_seven_sections", len(design_text) > 3000 and not missing_sections, f"missing={missing_sections or 'none'}")
-
-    # 3. Parse tokens.json strictly (zero duplicate keys)
     tokens_data: dict[str, Any] = {}
     json_ok = False
     json_err = ""
     if tokens_json_raw:
         try:
             tokens_data = json.loads(tokens_json_raw, object_pairs_hook=no_dup_pairs_hook)
-            json_ok = isinstance(tokens_data, dict) and "$schema" in tokens_data or "meta" in tokens_data
+            json_ok = isinstance(tokens_data, dict) and ("$schema" in tokens_data or "meta" in tokens_data)
         except Exception as exc:
             json_err = str(exc)
-    record("tokens_json_valid", json_ok, f"parsed={json_ok} err={json_err or 'none'}")
 
-    # 4. Parse CSS blocks and check 1:1 sync between tokens.json and styles/tokens.css
     blocks = extract_css_blocks(tokens_css_raw) if tokens_css_raw else []
     root_blocks = [parse_css_vars(body) for sel, body in blocks if sel == ":root"]
     root_vars: dict[str, str] = {}
@@ -366,12 +423,79 @@ def run_checks() -> int:
     for sel, body in blocks:
         selector_vars.setdefault(sel, {}).update(parse_css_vars(body))
 
+    return {
+        "design_text": design_text,
+        "vault_text": vault_text,
+        "tokens_json_raw": tokens_json_raw,
+        "tokens_css_raw": tokens_css_raw,
+        "engine_css_raw": engine_css_raw,
+        "tokens_data": tokens_data,
+        "json_ok": json_ok,
+        "json_err": json_err,
+        "root_vars": root_vars,
+        "selector_vars": selector_vars,
+    }
+
+
+def evaluate_all_checks() -> list[tuple[str, bool, str]]:
+    ctx = load_artifacts()
+    design_text: str = ctx["design_text"]
+    vault_text: str = ctx["vault_text"]
+    tokens_json_raw: str = ctx["tokens_json_raw"]
+    tokens_css_raw: str = ctx["tokens_css_raw"]
+    engine_css_raw: str = ctx["engine_css_raw"]
+    tokens_data: dict[str, Any] = ctx["tokens_data"]
+    json_ok: bool = ctx["json_ok"]
+    json_err: str = ctx["json_err"]
+    root_vars: dict[str, str] = ctx["root_vars"]
+    selector_vars: dict[str, dict[str, str]] = ctx["selector_vars"]
+
+    results: list[tuple[str, bool, str]] = []
+
+    def record(name: str, ok: bool, detail: str) -> None:
+        results.append((name, ok, detail))
+
+    # 1. Required files exist
+    for label, path in [
+        ("design_doc_exists", DESIGN_DOC),
+        ("vault_doc_exists", VAULT_DOC),
+        ("tokens_json_exists", TOKENS_JSON),
+        ("tokens_css_exists", TOKENS_CSS),
+    ]:
+        record(
+            label,
+            path.exists() and path.stat().st_size > 200,
+            f"{path} (exists={path.exists()}, size={path.stat().st_size if path.exists() else 0})",
+        )
+
+    # 2. Byte-identical DESIGN-SYSTEM.md and VetaVault copy + 8 required sections
+    byte_identical = bool(design_text) and (
+        DESIGN_DOC.read_bytes() == VAULT_DOC.read_bytes() if VAULT_DOC.exists() else False
+    )
+    record(
+        "docs_byte_identical",
+        byte_identical,
+        f"DESIGN-SYSTEM.md ({len(design_text)} chars) == VetaVault copy ({len(vault_text)} chars)",
+    )
+
+    design_lower = design_text.lower()
+    missing_sections: list[str] = []
+    for sec_name, keywords in REQUIRED_SECTIONS:
+        if not all(kw in design_lower for kw in keywords):
+            missing = [kw for kw in keywords if kw not in design_lower]
+            missing_sections.append(f"{sec_name} missing {missing}")
+    record("docs_required_sections", len(design_text) > 3000 and not missing_sections, f"missing={missing_sections or 'none'}")
+
+    # 3. Parse tokens.json strictly (zero duplicate keys)
+    record("tokens_json_valid", json_ok, f"parsed={json_ok} err={json_err or 'none'}")
+
+    # 4. 1:1 sync between tokens.json and styles/tokens.css
     sync_errors: list[str] = []
+    json_base: dict[str, str] = {}
     if json_ok and root_vars:
         try:
             json_base = flatten_tokens_json_base(tokens_data)
         except Exception as exc:
-            json_base = {}
             sync_errors.append(str(exc))
 
         only_in_css = sorted(set(root_vars) - set(json_base))
@@ -399,7 +523,9 @@ def run_checks() -> int:
                 sync_errors.append(f"selector {css_sel} missing in styles/tokens.css")
                 continue
             mode_flat = {
-                k: normalize_css_value(resolve_dtcg_refs(str(v["$value"] if isinstance(v, dict) and "$value" in v else v), tokens_data))
+                k: normalize_css_value(
+                    resolve_dtcg_refs(str(v["$value"] if isinstance(v, dict) and "$value" in v else v), tokens_data)
+                )
                 for k, v in mode_map.items()
             }
             m_only_css = sorted(set(css_map) - set(mode_flat))
@@ -416,12 +542,40 @@ def run_checks() -> int:
 
     record("tokens_1to1_sync", len(sync_errors) == 0, f"errors={sync_errors[:5] or 'none'}")
 
+    # 4b. Canonical Vetaos.pen hv-* base tokens in both CSS :root and tokens.json
+    hv_errors: list[str] = []
+    if root_vars.get("--hv-glass-active-bg") != "var(--hv-glass-crystal)":
+        hv_errors.append(f"--hv-glass-active-bg={root_vars.get('--hv-glass-active-bg')!r} != 'var(--hv-glass-crystal)'")
+    for tok, expected in REQUIRED_HV_TOKENS.items():
+        if tok not in root_vars:
+            hv_errors.append(f"missing {tok} in styles/tokens.css :root")
+            continue
+        css_resolved = normalize_css_value(resolve_css_var(tok, root_vars))
+        if css_resolved.lower() != normalize_css_value(expected).lower():
+            hv_errors.append(f"CSS {tok}={css_resolved!r} != {expected!r}")
+        if tok not in json_base:
+            hv_errors.append(f"missing {tok} in tokens.json")
+        else:
+            json_resolved = normalize_css_value(resolve_dtcg_refs(json_base[tok], tokens_data))
+            if json_resolved.lower() != normalize_css_value(expected).lower():
+                hv_errors.append(f"JSON {tok}={json_resolved!r} != {expected!r}")
+
+    for mode_key in HOLO_OPTICS_MODES:
+        css_sel = MODE_SELECTOR_MAP[mode_key]
+        if not selector_vars.get(css_sel):
+            hv_errors.append(f"missing CSS selector {css_sel}")
+        if not isinstance(tokens_data.get("modes", {}).get(mode_key), dict):
+            hv_errors.append(f"missing tokens.json modes.{mode_key}")
+
+    record("hv_tokens_and_optics_modes", len(hv_errors) == 0, f"errors={hv_errors[:6] or 'none'}")
+
     # 5. Compatibility aliases preserved
     missing_aliases = [a for a in COMPAT_ALIASES if a not in root_vars]
     record("compat_aliases_preserved", len(missing_aliases) == 0, f"missing={missing_aliases or 'none'}")
 
     # 6. Liquid Glass optical alpha bounds
     alpha_errors: list[str] = []
+
     def check_alpha(label: str, env: dict[str, str], var_name: str, lo: float, hi: float) -> None:
         raw = resolve_css_var(var_name, env)
         if not raw:
@@ -454,7 +608,6 @@ def run_checks() -> int:
     check_alpha("dark_reading_plate", root_vars, "--surface-content-regular", 0.42, 0.56)
     check_alpha("light_reading_plate", light_vars, "--surface-content-regular", 0.42, 0.56)
 
-    # Reduced transparency solid fallback (attribute + @media query)
     dark_red_trans = {**root_vars, **selector_vars.get(':root[data-transparency="reduced"]', {})}
     light_red_trans = {**light_vars, **selector_vars.get(':root[data-theme="light"][data-transparency="reduced"]', {})}
     check_alpha("dark_reduced_trans", dark_red_trans, "--glass-liquid-bg", 0.96, 1.00)
@@ -466,7 +619,7 @@ def run_checks() -> int:
 
     record("liquid_glass_alpha_bounds", len(alpha_errors) == 0, f"errors={alpha_errors or 'none'}")
 
-    # 7. Exact WCAG 2.x contrast verification for Dark and Light themes
+    # 7. Exact WCAG 2.x contrast verification for Dark, Light, and hv-* #0A141C surface
     wcag_errors: list[str] = []
 
     def check_theme_wcag(theme_label: str, env: dict[str, str], worst_bg_rgb: tuple[int, int, int]) -> None:
@@ -517,11 +670,45 @@ def run_checks() -> int:
                 if cr < 3.0:
                     wcag_errors.append(f"{theme_label} {ui_var} on {surf_var} CR={cr:.2f} < 3.00")
 
-    # Worst-case atmospheric Earth/cloud backdrop behind Dark vs Light glass
-    check_theme_wcag("dark", root_vars, (74, 101, 132))     # sunlit Earth/atmosphere cap #4a6584
-    check_theme_wcag("light", light_vars, (156, 176, 201)) # cool ocean/slate midtone #9cb0c9
+    check_theme_wcag("dark", root_vars, (74, 101, 132))
+    check_theme_wcag("light", light_vars, (156, 176, 201))
 
-    record("wcag_aa_contrast_dark_and_light", len(wcag_errors) == 0, f"errors={wcag_errors[:6] or 'none'}")
+    # hv-* WCAG over --hv-surface (#0A141C)
+    hv_surface_raw = resolve_css_var("--hv-surface", root_vars)
+    if not hv_surface_raw:
+        wcag_errors.append("missing --hv-surface")
+    else:
+        hv_bg, _ = parse_color(hv_surface_raw)
+        for hv_text_var in (
+            "--hv-text-primary",
+            "--hv-text-secondary",
+            "--hv-text-tertiary",
+            "--hv-status-working",
+            "--hv-status-idle",
+            "--hv-status-attention",
+            "--hv-status-offline",
+        ):
+            raw_fg = resolve_css_var(hv_text_var, root_vars)
+            if not raw_fg:
+                wcag_errors.append(f"hv missing {hv_text_var}")
+                continue
+            fg_rgb, fg_a = parse_color(raw_fg)
+            eff_fg = composite(fg_rgb, fg_a, hv_bg) if fg_a < 1.0 else fg_rgb
+            cr = contrast_ratio(eff_fg, hv_bg)
+            if cr < 4.5:
+                wcag_errors.append(f"hv {hv_text_var} on --hv-surface CR={cr:.2f} < 4.50")
+        for hv_ui_var in ("--hv-edge-dim", "--hv-focus-ring"):
+            raw_ui = resolve_css_var(hv_ui_var, root_vars)
+            if not raw_ui:
+                wcag_errors.append(f"hv missing {hv_ui_var}")
+                continue
+            ui_rgb, ui_a = parse_color(raw_ui)
+            eff_ui = composite(ui_rgb, ui_a, hv_bg) if ui_a < 1.0 else ui_rgb
+            cr = contrast_ratio(eff_ui, hv_bg)
+            if cr < 3.0:
+                wcag_errors.append(f"hv {hv_ui_var} on --hv-surface CR={cr:.2f} < 3.00")
+
+    record("wcag_aa_contrast_dark_light_and_hv", len(wcag_errors) == 0, f"errors={wcag_errors[:6] or 'none'}")
 
     # 8. Shell dimensions & offline-safe Geist + local fallback fonts
     shell_errors: list[str] = []
@@ -548,7 +735,7 @@ def run_checks() -> int:
 
     record("shell_dimensions_and_fonts", len(shell_errors) == 0, f"errors={shell_errors or 'none'}")
 
-    # 9. Single unambiguous status-color-plus-shape map + zero magenta/purple chrome
+    # 9. Status contracts (legacy + holographicStatusContract) and no untokenized neon spam
     status_errors: list[str] = []
     status_contract = tokens_data.get("statusContract", {}) if isinstance(tokens_data, dict) else {}
     required_roles = {
@@ -577,13 +764,70 @@ def run_checks() -> int:
                 if st not in states_str:
                     status_errors.append(f"role {role} missing state {st}")
 
-    banned_magenta = re.findall(r"#(?:ff00ff|d946ef|a855f7|9333ea|8b3dff|c084fc)\b", tokens_css_raw + "\n" + tokens_json_raw, re.I)
-    if banned_magenta:
-        status_errors.append(f"banned magenta/purple hexes found: {banned_magenta}")
+    holo_contract = tokens_data.get("holographicStatusContract", {}) if isinstance(tokens_data, dict) else {}
+    expected_holo = {
+        "working": ("#5CF2A8", "●"),
+        "idle": ("#8AD8F0", "○"),
+        "attention": ("#FFC857", "▲"),
+        "offline": ("#FF8A8A", "⊘"),
+    }
+    if not isinstance(holo_contract, dict) or set(expected_holo) - set(holo_contract):
+        status_errors.append("holographicStatusContract missing working/idle/attention/offline")
+    else:
+        seen_holo_colors: set[str] = set()
+        seen_holo_shapes: set[str] = set()
+        for key, (exp_hex, exp_glyph) in expected_holo.items():
+            entry = holo_contract.get(key, {})
+            raw_color = resolve_dtcg_refs(str(entry.get("color", "")), tokens_data)
+            hex_field = str(entry.get("hex", ""))
+            glyph = str(entry.get("glyph", ""))
+            shape = str(entry.get("shape", ""))
+            if raw_color.upper() != exp_hex or hex_field.upper() != exp_hex:
+                status_errors.append(f"holographicStatusContract.{key} color={raw_color!r} hex={hex_field!r} != {exp_hex}")
+            if glyph != exp_glyph:
+                status_errors.append(f"holographicStatusContract.{key} glyph={glyph!r} != {exp_glyph!r}")
+            if not shape:
+                status_errors.append(f"holographicStatusContract.{key} missing shape")
+            if raw_color.upper() in seen_holo_colors:
+                status_errors.append(f"duplicate color in holographicStatusContract: {raw_color}")
+            if shape in seen_holo_shapes:
+                status_errors.append(f"duplicate shape in holographicStatusContract: {shape}")
+            seen_holo_colors.add(raw_color.upper())
+            seen_holo_shapes.add(shape)
 
-    record("status_color_shape_and_no_magenta", len(status_errors) == 0, f"errors={status_errors or 'none'}")
+    # Arbitrary un-tokenized magenta/purple neon spam remains banned; #c084fc allowed only as --hv-role-designer
+    banned_neon = re.findall(r"#(?:ff00ff|d946ef|a855f7|9333ea|8b3dff)\b", tokens_css_raw + "\n" + tokens_json_raw, re.I)
+    if banned_neon:
+        status_errors.append(f"banned neon hexes found: {banned_neon}")
+    # Verify #c084fc appears only for --hv-role-designer in tokens.css/tokens.json
+    c084fc_css_lines = [ln.strip() for ln in tokens_css_raw.splitlines() if re.search(r"#c084fc\b", ln, re.I)]
+    for ln in c084fc_css_lines:
+        if not ln.startswith("--hv-role-designer:"):
+            status_errors.append(f"unauthorized #c084fc line in tokens.css: {ln}")
 
-    # 10. Reduced-motion parity + zero Savant backend URLs
+    record("status_contracts_and_no_unlicensed_neon", len(status_errors) == 0, f"errors={status_errors or 'none'}")
+
+    # 10. Hubble AM 0644-741 backdrop asset vendored cleanly
+    asset_ok = False
+    asset_detail = f"missing {HUBBLE_BACKDROP}"
+    if HUBBLE_BACKDROP.exists():
+        size = HUBBLE_BACKDROP.stat().st_size
+        header = HUBBLE_BACKDROP.read_bytes()[:3]
+        asset_ok = size > 100_000 and header == b"\xff\xd8\xff"
+        asset_detail = f"size={size}, header={header.hex()}"
+    record("hubble_backdrop_asset", asset_ok, asset_detail)
+
+    # 11. Zero raw hex/rgb color literals in styles/engine.css (outside comments)
+    engine_no_comments = strip_css_comments(engine_css_raw)
+    raw_hex = re.findall(r"#[0-9a-fA-F]{3,8}\b", engine_no_comments)
+    raw_rgb = re.findall(r"rgba?\([^)]+\)", engine_no_comments)
+    record(
+        "engine_css_zero_raw_colors",
+        len(raw_hex) == 0 and len(raw_rgb) == 0,
+        f"raw_hex={raw_hex[:4] or 'none'}, raw_rgb={raw_rgb[:4] or 'none'}",
+    )
+
+    # 12. Reduced-motion parity + zero Savant backend URLs
     motion_ok = (
         "@media (prefers-reduced-motion: reduce)" in tokens_css_raw
         and ':root[data-motion="reduced"]' in tokens_css_raw
@@ -602,6 +846,71 @@ def run_checks() -> int:
             savant_leaks.append(fname)
     record("zero_savant_backend_urls", len(savant_leaks) == 0, f"leaks={savant_leaks or 'none'}")
 
+    return results
+
+
+class DesignSystemTests(unittest.TestCase):
+    """Unittest wrapper executing every design system verification check."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.results = {name: (ok, detail) for name, ok, detail in evaluate_all_checks()}
+
+    def _assert_check(self, name: str) -> None:
+        self.assertIn(name, self.results, f"Missing check result for {name}")
+        ok, detail = self.results[name]
+        self.assertTrue(ok, f"[{name}] {detail}")
+
+    def test_required_files_exist(self) -> None:
+        for name in ("design_doc_exists", "vault_doc_exists", "tokens_json_exists", "tokens_css_exists"):
+            with self.subTest(file=name):
+                self._assert_check(name)
+
+    def test_docs_byte_identical_and_sections(self) -> None:
+        self._assert_check("docs_byte_identical")
+        self._assert_check("docs_required_sections")
+
+    def test_tokens_json_valid(self) -> None:
+        self._assert_check("tokens_json_valid")
+
+    def test_tokens_1to1_sync(self) -> None:
+        self._assert_check("tokens_1to1_sync")
+
+    def test_hv_tokens_and_optics_modes(self) -> None:
+        self._assert_check("hv_tokens_and_optics_modes")
+
+    def test_compat_aliases_preserved(self) -> None:
+        self._assert_check("compat_aliases_preserved")
+
+    def test_liquid_glass_alpha_bounds(self) -> None:
+        self._assert_check("liquid_glass_alpha_bounds")
+
+    def test_wcag_aa_contrast(self) -> None:
+        self._assert_check("wcag_aa_contrast_dark_light_and_hv")
+
+    def test_shell_dimensions_and_fonts(self) -> None:
+        self._assert_check("shell_dimensions_and_fonts")
+
+    def test_status_contracts_and_no_unlicensed_neon(self) -> None:
+        self._assert_check("status_contracts_and_no_unlicensed_neon")
+
+    def test_hubble_backdrop_asset(self) -> None:
+        self._assert_check("hubble_backdrop_asset")
+
+    def test_engine_css_zero_raw_colors(self) -> None:
+        self._assert_check("engine_css_zero_raw_colors")
+
+    def test_reduced_motion_and_easing(self) -> None:
+        self._assert_check("reduced_motion_and_easing")
+
+    def test_zero_savant_backend_urls(self) -> None:
+        self._assert_check("zero_savant_backend_urls")
+
+
+def run_checks() -> int:
+    results = evaluate_all_checks()
+    for name, ok, detail in results:
+        print(f"{'PASS' if ok else 'FAIL'} [{name}] — {detail}")
     passed = sum(1 for _, ok, _ in results if ok)
     failed = len(results) - passed
     print(f"\nSUMMARY: {passed} passed, {failed} failed")

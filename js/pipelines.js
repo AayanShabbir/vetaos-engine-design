@@ -18,6 +18,7 @@ const STAGES = [
 const NODE_W = 240;
 const NODE_H = 88;
 const COL_GAP = 72;
+const CONSTELLATION_COL_GAP = 56;
 const ROW_GAP = 20;
 const HEADER_Y = 0;
 const HEADER_H = 34;
@@ -774,7 +775,7 @@ function buildZeroEdgeConstellationLayout(allWsTasks) {
     const list = buckets.get(st.key) || [];
     if (!list.length) return;
     maxRows = Math.max(maxRows, list.length);
-    const x = WORLD_PAD + colIdx * (NODE_W + COL_GAP * 0.6);
+    const x = WORLD_PAD + colIdx * (NODE_W + CONSTELLATION_COL_GAP);
 
     colHeaders.push({
       depthIdx: colIdx,
@@ -804,7 +805,7 @@ function buildZeroEdgeConstellationLayout(allWsTasks) {
     colIdx += 1;
   });
 
-  const totalWidth = WORLD_PAD * 2 + Math.max(1, colIdx) * NODE_W + Math.max(0, colIdx - 1) * (COL_GAP * 0.6);
+  const totalWidth = WORLD_PAD * 2 + Math.max(1, colIdx) * NODE_W + Math.max(0, colIdx - 1) * CONSTELLATION_COL_GAP;
   const totalHeight = NODES_TOP_Y + maxRows * NODE_H + Math.max(0, maxRows - 1) * ROW_GAP + WORLD_PAD;
 
   return {
@@ -846,10 +847,10 @@ function getSafeCanvasRect() {
   const inspCollapsed = inspector && inspector.getAttribute('data-collapsed') === 'true';
   const inspWidth = inspCollapsed ? 32 : ((inspector && inspector.offsetWidth) || 328) + 32;
 
-  const safeLeft = 354;
+  const safeLeft = 292;
   const safeRight = cw - inspWidth;
   const safeTop = 136;
-  const safeBottom = ch - (pipelineState.layoutCache.unlinkedTasks.length > 0 ? 124 : 84);
+  const safeBottom = ch - (pipelineState.layoutCache.unlinkedTasks.length > 0 ? 132 : 112);
 
   return {
     cw,
@@ -1271,6 +1272,7 @@ function renderPipelineGraph() {
   const layout = buildTopologicalFlowLayout(filteredTasks, isFiltered);
   pipelineState.worldBounds = layout.bounds;
   pipelineState.layoutCache = {
+    colHeaders: layout.colHeaders,
     nodes: layout.nodes,
     edges: layout.edges,
     unlinkedTasks: layout.unlinkedTasks,
@@ -1325,13 +1327,14 @@ function renderPipelineGraph() {
 
   const viewportGroup = createSvgEl('g', { id: 'pipeline-svg-viewport' });
 
+  const colDividerGap = layout.layoutMode === 'constellation' ? CONSTELLATION_COL_GAP : COL_GAP;
   layout.colHeaders.forEach((col, idx) => {
     if (idx > 0) {
       viewportGroup.appendChild(
         createSvgEl('line', {
-          x1: col.x - COL_GAP / 2,
+          x1: col.x - colDividerGap / 2,
           y1: HEADER_Y,
-          x2: col.x - COL_GAP / 2,
+          x2: col.x - colDividerGap / 2,
           y2: layout.bounds.height - WORLD_PAD,
           class: 'pipeline-depth-divider'
         })
@@ -1622,7 +1625,18 @@ function toggleWorkspacePopover(forceOpen) {
 }
 
 function selectWorkspace(workspaceId) {
-  pipelineState.selectedWorkspaceId = String(workspaceId || '');
+  const targetId = String(workspaceId || '');
+  const dataset = activeDataset();
+  const { workspaces, tasksByWs } = computeWorkspaceStats(dataset);
+  const filtered = getFilteredWorkspaces(workspaces, tasksByWs);
+  if (workspaces.some((w) => w.workspace_id === targetId) && !filtered.some((w) => w.workspace_id === targetId)) {
+    pipelineState.workspaceFilter = 'all';
+    pipelineState.searchQuery = '';
+    const searchInput = document.getElementById('pipeline-workspace-search');
+    if (searchInput) searchInput.value = '';
+    syncModeButtonsDom();
+  }
+  pipelineState.selectedWorkspaceId = targetId;
   pipelineState.selectedTaskId = null;
   pipelineState.unlinkedExpanded = false;
   renderWorkspaceList();
@@ -1918,7 +1932,11 @@ function getState() {
     visibleEdgeCount: pipelineState.layoutCache.edges.length,
     unlinkedTaskCount: pipelineState.layoutCache.unlinkedTasks.length,
     totalTasksInWorkspace: pipelineState.layoutCache.totalTasksInWorkspace,
-    totalEdgesInWorkspace: pipelineState.layoutCache.totalEdgesInWorkspace
+    totalEdgesInWorkspace: pipelineState.layoutCache.totalEdgesInWorkspace,
+    layoutMode: pipelineState.layoutCache.mode,
+    colHeaders: Array.isArray(pipelineState.layoutCache.colHeaders)
+      ? pipelineState.layoutCache.colHeaders.map((c) => ({ ...c }))
+      : []
   };
 }
 
@@ -1935,7 +1953,8 @@ function initPipelines() {
     panBy,
     refresh,
     setScope,
-    getState
+    getState,
+    getLayout: () => ({ ...pipelineState.layoutCache })
   };
 
   refresh();
