@@ -40,7 +40,7 @@ import sys
 import unittest
 from html.parser import HTMLParser
 
-REPO = pathlib.Path("/Users/aayan/code/vetaos-engine-design")
+REPO = pathlib.Path(__file__).resolve().parent.parent
 INDEX_HTML = REPO / "index.html"
 ENGINE_CSS = REPO / "styles/engine.css"
 

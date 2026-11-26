@@ -10,7 +10,7 @@ import sys
 import time
 import urllib.request
 
-MAIN_REPO = pathlib.Path("/Users/aayan/code/vetaos-engine-design")
+MAIN_REPO = pathlib.Path(__file__).resolve().parent.parent
 
 
 def wait_http(url: str, timeout_s: float = 8.0) -> int:

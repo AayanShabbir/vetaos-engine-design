@@ -19,15 +19,21 @@ Verifies:
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import sys
 import unittest
 from typing import Any
 
-REPO = pathlib.Path("/Users/aayan/code/vetaos-engine-design")
+REPO = pathlib.Path(__file__).resolve().parent.parent
 DESIGN_DOC = REPO / "DESIGN-SYSTEM.md"
-VAULT_DOC = pathlib.Path("/Users/aayan/Documents/VetaVault/Knowledge/vetaos-design-system.md")
+VAULT_DOC = pathlib.Path(
+    os.environ.get(
+        "VETA_VAULT_DESIGN_DOC",
+        str(pathlib.Path.home() / "Documents/VetaVault/Knowledge/vetaos-design-system.md"),
+    )
+)
 TOKENS_JSON = REPO / "tokens.json"
 TOKENS_CSS = REPO / "styles/tokens.css"
 ENGINE_CSS = REPO / "styles/engine.css"

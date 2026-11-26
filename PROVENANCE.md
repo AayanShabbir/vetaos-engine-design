@@ -3,10 +3,10 @@
 Recorded during Phase 0 preflight on branch `v3-orbital-earth` (base commit `1c1de40`).
 
 ## 1. Preserved Untouched Baselines (Read-Only)
-- `/Users/aayan/.pencil/documents/aa96e498-10c1-401b-81e5-26938af87411/Vetaos.pen`
+- Pencil source: `Vetaos.pen` (read-only design DNA)
   - SHA-256: `3f28fee12eabdd67334378d4e56a62bc762787d70f136b638472d0a43dd53636`
-- `/Users/aayan/code/vetaos-facade/` (all 9 files hashed in Phase 0, preserved untouched).
-- `main` branch at `1c1de40` (rejected V2 baseline preserved untouched on `main`).
+- Sibling facade baseline: `../vetaos-facade/` (all 9 files hashed in Phase 0, preserved untouched).
+- Pre-consolidation V2 tag: `v2-baseline` (`1c1de40`).
 
 ## 2. Earth Textures (`assets/earth/`)
 - **Byte match, not chain of custody:** on 2026-11-24 all five files below matched the SHA-256 of the same-named files at `https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/`. This is a moving upstream branch; the recorded hashes identify the bytes checked. An identical upstream copy does not prove which copy was actually downloaded.

@@ -13,7 +13,7 @@ Generates 9 lightweight (<250 KB), Apple visionOS titanium + crystal-glass + emi
   9. deepseek.glb
 
 Run via:
-  /opt/homebrew/bin/blender --background --python /Users/aayan/code/vetaos-engine-design/scripts/generate_blender_models.py
+  blender --background --python scripts/generate_blender_models.py
 """
 
 import math

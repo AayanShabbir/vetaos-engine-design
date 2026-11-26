@@ -1,0 +1,28 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Node / JS
+node_modules/
+npm-debug.log*
+
+# Local captures, evidence, backups, and secrets
+evidence/
+*.bundle
+*.log
+.env
+.env.*
+*.pem
+*.key

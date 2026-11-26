@@ -2,7 +2,7 @@
 
 - **Version:** `1.1.0` (Phase `h1-tokens-and-hubble`, building on `p1-design-system`)
 - **Status:** Canonical Design System Specification (`styles/tokens.css` + `tokens.json` synced 1:1)
-- **Durable Vault Mirror:** `/Users/aayan/Documents/VetaVault/Knowledge/vetaos-design-system.md` (byte-identical)
+- **Durable Vault Mirror:** `VetaVault/Knowledge/vetaos-design-system.md` (byte-identical)
 - **Direction:** Canonical `Vetaos.pen` Holographic HUD + `v5` Spatial Shell (`45°` chamfers, Crystal Liquid Glass, cyan+magenta lens refraction, Hubble `AM 0644-741` backdrop) layered over the persistent 3D Earth core, with legacy compatibility tokens preserved
 - **Target Frame:** Viewport-locked desktop (`1440×900` baseline and `1920×1080` widescreen) with persistent 3D atmospheric Earth backdrop
 

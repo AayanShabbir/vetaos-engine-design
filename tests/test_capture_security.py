@@ -42,7 +42,7 @@ for (const [url, status, expected] of [
 
     def test_missing_or_invalid_failed_requests_rejected(self):
         for value in ('missing', None, {}, ''):
-            with self.subTest(value=value), tempfile.TemporaryDirectory(dir='/Users/aayan/.hermes/profiles/engineer/cache/scratch') as tmp:
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as tmp:
                 report = {'audits': [{'navTabCount': 6}]}
                 if value != 'missing':
                     report['failedRequests'] = value
@@ -73,7 +73,7 @@ if (report.failedRequests.length !== 2) throw new Error('network failures were i
         subprocess.run(['node', '-e', script, str(ROOT / 'tests/v4_rig_capture.mjs')], check=True)
 
     def test_capture_gate_rejects_http_404(self):
-        with tempfile.TemporaryDirectory(dir='/Users/aayan/.hermes/profiles/engineer/cache/scratch') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             report = {'failedRequests': [{'url': 'http://localhost/missing.js', 'status': 404}], 'audits': [{'navTabCount': 6}]}
             (pathlib.Path(tmp) / 'test-report.json').write_text(json.dumps(report))
             proc = MagicMock()
