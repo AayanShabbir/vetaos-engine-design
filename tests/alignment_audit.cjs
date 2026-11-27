@@ -5,9 +5,14 @@
  *   PLAYWRIGHT_CORE=/home/zapitking/.hermes/work/figma-cua/node_modules/playwright-core \
  *   node tests/alignment_audit.cjs http://127.0.0.1:8491/ out/alignment.json
  *
- * Exit 1 when shell chrome has a 1-4px near-miss, an empty region taller than 160px
- * inside the chrome bands, or the page scrolls at 1440x900. Station-content findings
- * are reported and do not fail the process.
+ * Heuristics: compare text edges/baselines within 1–4px in common flex/grid rows,
+ * or explicitly tagged alignment groups. Ignore aria-hidden, decorative backgrounds,
+ * absolute/fixed decorative layers, and invisible nodes. Content under shell chrome
+ * is reported only for leaf content. Sample visible leaf boxes on a 20px grid within
+ * the station content; report contiguous empty rectangles over 240px wide and 160px
+ * tall. Report leaf content clipped by hidden/clip ancestors, except intentional
+ * scroll containers (auto/scroll) and decorative nodes. Document scroll is forbidden.
+ * Grid sampling and box bounds are approximations, not pixel-perfect visual review.
  */
 'use strict';
 
@@ -20,8 +25,15 @@ const { chromium } = require(corePath);
 
 const url = process.argv[2];
 const outPath = process.argv[3] || 'alignment-audit.json';
-if (!url) {
-  console.error('usage: node tests/alignment_audit.cjs <url> [out.json]');
+const args = process.argv.slice(4);
+let station = '/', viewport = '1440x900';
+for (let i = 0; i < args.length; i += 2) {
+  if (args[i] === '--station' && args[i + 1]) station = args[i + 1];
+  else if (args[i] === '--viewport' && args[i + 1]) viewport = args[i + 1];
+  else { console.error('invalid option:', args[i]); process.exit(2); }
+}
+if (!url || !station.startsWith('/') || !['1440x900', '1920x1080'].includes(viewport)) {
+  console.error('usage: node tests/alignment_audit.cjs <url> [out.json] [--station <route>] [--viewport 1440x900|1920x1080]');
   process.exit(2);
 }
 
@@ -29,7 +41,7 @@ function auditInPage() {
   const chromeSel = '[data-shell-chrome]';
   const viewH = window.innerHeight;
   const viewW = window.innerWidth;
-  const scroll = document.documentElement.scrollHeight > viewH + 1;
+  const scroll = document.documentElement.scrollHeight > viewH;
 
   function textOf(el) {
     return (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48);
@@ -47,7 +59,7 @@ function auditInPage() {
   }
 
   function shown(el) {
-    if (!el || !el.getClientRects().length) return false;
+    if (!el || !el.getClientRects().length || el.closest('[aria-hidden="true"], [hidden]')) return false;
     const style = getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
     return true;
@@ -162,70 +174,72 @@ function auditInPage() {
     rect: el.getBoundingClientRect()
   }));
 
+  function contentLeaf(el) {
+    if (!shown(el) || el.closest(chromeSel) || el.closest('[aria-hidden="true"], #earth-stage, #apple-wallpaper, #sky-backdrop, .wallpaper, .apple-wallpaper')) return false;
+    const style = getComputedStyle(el);
+    if ((style.position === 'absolute' || style.position === 'fixed') && !el.matches('input, button, canvas, svg')) return false;
+    return el.matches('input, button, textarea, select, canvas, svg, img') || [...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+  }
+  const leaves = [...document.querySelectorAll('body *')].filter(contentLeaf);
   const under = [];
-  document.querySelectorAll('body *').forEach((el) => {
-    if (!shown(el) || el.closest(chromeSel)) return;
-    if (el.id === 'apple-wallpaper' || el.id === 'sky-backdrop' || el.id === 'earth-stage' || el.id === 'v4-viewport-shell') return;
-    if (el.classList.contains('wallpaper') || el.classList.contains('apple-wallpaper')) return;
+  leaves.forEach((el) => {
     const vis = visibleRect(el);
     if (!vis) return;
     chromeBoxes.forEach((chrome) => {
       const hit = intersect(vis, chrome.rect);
-      if (!hit) return;
-      under.push({
-        chrome: chrome.id,
-        text: textOf(el) || el.id || el.className.toString().slice(0, 32),
-        width: Math.round(hit.width),
-        height: Math.round(hit.height)
-      });
+      if (hit) under.push({ chrome: chrome.id, text: textOf(el), width: Math.round(hit.width), height: Math.round(hit.height) });
     });
   });
-
+  const clipped = [];
+  leaves.forEach((el) => {
+    const box = el.getBoundingClientRect();
+    for (let node = el.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (/(auto|scroll)/.test(style.overflowX + ' ' + style.overflowY)) break;
+      const clipX = /^(hidden|clip)$/.test(style.overflowX);
+      const clipY = /^(hidden|clip)$/.test(style.overflowY);
+      if (!clipX && !clipY) continue;
+      const rect = node.getBoundingClientRect();
+      if ((clipX && (box.left < rect.left - 1 || box.right > rect.right + 1)) || (clipY && (box.top < rect.top - 1 || box.bottom > rect.bottom + 1))) {
+        clipped.push({ text: textOf(el), element: el.tagName, ancestor: node.id || node.className.toString().slice(0, 80) });
+        break;
+      }
+    }
+  });
+  const root = document.querySelector('[data-audit-area], .v4-tab-panel.is-active .veta-pillar-shell, .v4-tab-panel.is-active, main') || document.body;
+  const bounds = intersect(root.getBoundingClientRect(), {left: 0, top: 0, right: viewW, bottom: viewH});
   const empty = [];
-  const step = 40;
-  for (let x = 20; x < viewW; x += step) {
-    let runStart = null;
-    for (let y = 0; y <= viewH; y += 8) {
-      const hit = document.elementFromPoint(x, Math.min(y, viewH - 1));
-      const covered = hit && hit !== document.body && hit !== document.documentElement
-        && !hit.classList.contains('wallpaper')
-        && !hit.classList.contains('apple-wallpaper');
-      if (!covered && runStart == null) runStart = y;
-      if ((covered || y >= viewH) && runStart != null) {
-        const tall = y - runStart;
-        if (tall > 160) {
-          const mid = runStart + tall / 2;
-          const probe = document.elementFromPoint(x, Math.min(mid, viewH - 1));
-          empty.push({
-            x: x,
-            y: runStart,
-            height: tall,
-            chrome: probe ? probe.closest(chromeSel) != null : false
-          });
+  if (bounds) {
+    const step = 20, cols = Math.floor(bounds.width / step), rows = Math.floor(bounds.height / step);
+    const boxes = leaves.map(visibleRect).filter(Boolean);
+    const heights = Array(cols).fill(0);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const px = bounds.left + (x + 0.5) * step, py = bounds.top + (y + 0.5) * step;
+        heights[x] = boxes.some(b => px >= b.left && px <= b.right && py >= b.top && py <= b.bottom) ? 0 : heights[x] + 1;
+      }
+      for (let x = 0; x < cols;) {
+        if (heights[x] * step <= 160) { x++; continue; }
+        const begin = x; let minHeight = heights[x];
+        while (x < cols && heights[x] * step > 160) { minHeight = Math.min(minHeight, heights[x]); x++; }
+        if ((x - begin) * step > 240 && (y === rows - 1 || heights.slice(begin, x).some(h => h > minHeight))) {
+          const region = { x: Math.round(bounds.left + begin * step), y: Math.round(bounds.top + (y + 1 - minHeight) * step), width: (x - begin) * step, height: minHeight * step };
+          if (!empty.some(r => r.x === region.x && r.y === region.y && r.width >= region.width && r.height >= region.height)) empty.push(region);
         }
-        runStart = null;
       }
     }
   }
-
-  const chromeNear = nearMisses.filter((item) => item.chrome);
-  const taggedContentNear = nearMisses.filter((item) => !item.chrome);
-  const chromeEmpty = empty.filter((item) => item.chrome);
-  const contentEmpty = empty.filter((item) => !item.chrome);
-  const contentNearMisses = contentNear.concat(taggedContentNear);
+  const chromeNear = nearMisses.filter(item => item.chrome);
+  const contentNearMisses = contentNear.concat(nearMisses.filter(item => !item.chrome));
   return {
     viewport: viewW + 'x' + viewH,
+    chrome: { nearMisses: chromeNear },
+    content: { nearMisses: contentNearMisses, underChrome: under },
+    emptyRegions: empty,
+    clipped,
     pageScroll: scroll,
     scrollHeight: document.documentElement.scrollHeight,
-    chromeNearMisses: chromeNear,
-    contentNearMisses: contentNearMisses.slice(0, 40),
-    contentNearMissCount: contentNearMisses.length,
-    contentUnderChrome: under.slice(0, 40),
-    contentUnderChromeCount: under.length,
-    chromeEmptyRegions: chromeEmpty,
-    contentEmptyRegions: contentEmpty,
-    chromeFailures: chromeNear.length + chromeEmpty.length + (scroll ? 1 : 0),
-    fail: chromeNear.length > 0 || chromeEmpty.length > 0 || scroll
+    pass: !scroll && !chromeNear.length && !contentNearMisses.length && !under.length && !empty.length && !clipped.length
   };
 }
 
@@ -234,29 +248,22 @@ function auditInPage() {
     executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
   });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const [width, height] = viewport.split('x').map(Number);
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 }).catch((err) => errors.push(String(err)));
+  await page.goto(new URL(station, url).href, { waitUntil: 'networkidle', timeout: 30000 }).catch((err) => errors.push(String(err)));
+  await page.waitForTimeout(2500);
   await page.evaluate(() => document.fonts.ready);
   const report = await page.evaluate(auditInPage);
   report.pageErrors = errors;
-  report.url = url;
+  report.url = new URL(station, url).href;
+  if (errors.length) report.pass = false;
   fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({
-    fail: report.fail,
-    pageScroll: report.pageScroll,
-    chromeFailures: report.chromeFailures,
-    chromeNearMisses: report.chromeNearMisses.length,
-    chromeEmptyRegions: report.chromeEmptyRegions.length,
-    contentNearMisses: report.contentNearMissCount,
-    contentUnderChrome: report.contentUnderChromeCount,
-    contentEmptyRegions: report.contentEmptyRegions.length,
-    out: outPath
-  }));
+  console.log(JSON.stringify({ pass: report.pass, chrome: report.chrome.nearMisses.length, content: report.content.nearMisses.length, underChrome: report.content.underChrome.length, emptyRegions: report.emptyRegions.length, clipped: report.clipped.length, pageScroll: report.pageScroll, out: outPath }));
   await browser.close();
-  process.exit(report.fail || errors.length ? 1 : 0);
+  process.exit(report.pass ? 0 : 1);
 })().catch((err) => {
   console.error(err);
   process.exit(1);
