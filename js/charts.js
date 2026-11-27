@@ -46,6 +46,9 @@
   function formatNum(value, digits) {
     if (value == null || Number.isNaN(value)) return 'No data';
     var n = Number(value);
+    var magnitude = Math.abs(n);
+    if (magnitude >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (magnitude >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
     if (digits == null) digits = Number.isInteger(n) ? 0 : 1;
     return n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
@@ -184,10 +187,11 @@
 
     function draw(containerWidth) {
       while (frame.firstChild) frame.removeChild(frame.firstChild);
+      var min = 0;
       var max = 0;
-      values.forEach(function (v) { if (v != null && v > max) max = v; });
-      if (max === 0) max = 1;
-      var ticks = yTicks(0, max, 4).map(function (v) { return formatNum(v, 0); });
+      values.forEach(function (v) { if (v != null) { min = Math.min(min, v); max = Math.max(max, v); } });
+      if (min === max) max = 1;
+      var ticks = yTicks(min, max, 4).map(function (v) { return formatNum(v, 0); });
       var ySize = axisSize(ticks.concat([unit || 'min']), 48);
       var box = plotBox(containerWidth, ySize);
       var width = box.width;
@@ -218,8 +222,9 @@
         unitText.textContent = unit;
         svg.appendChild(unitText);
       }
-      yTicks(0, max, 4).forEach(function (tick) {
-        var y = padT + plotH - (tick / max) * plotH;
+      function position(value) { return padT + plotH - ((value - min) / (max - min)) * plotH; }
+      yTicks(min, max, 4).forEach(function (tick) {
+        var y = position(tick);
         svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
         var tickText = svgEl('text', {
           x: padL - 8,
@@ -243,14 +248,21 @@
           'font-size': '12',
           'font-family': 'Geist, system-ui, sans-serif'
         });
-        name.textContent = label;
+        var shortLabel = String(label);
+        while (shortLabel.length && measure(shortLabel + '…') > barW) shortLabel = shortLabel.slice(0, -1);
+        if (shortLabel !== String(label)) {
+          name.textContent = shortLabel + '…';
+          var title = svgEl('title');
+          title.textContent = label;
+          name.appendChild(title);
+        } else name.textContent = label;
         svg.appendChild(name);
         if (value == null) {
           svg.appendChild(svgEl('line', {
             x1: x + 4,
             x2: x + barW - 4,
-            y1: padT + plotH,
-            y2: padT + plotH,
+            y1: position(0),
+            y2: position(0),
             stroke: MUTED,
             'stroke-width': '1'
           }));
@@ -265,10 +277,10 @@
           missing.textContent = 'no data';
           svg.appendChild(missing);
         } else {
-          var h = Math.max(value === 0 ? 2 : 0, (value / max) * plotH);
+          var h = Math.max(value === 0 ? 2 : 0, Math.abs(position(value) - position(0)));
           svg.appendChild(svgEl('rect', {
             x: x,
-            y: padT + plotH - h,
+            y: value < 0 ? position(0) : position(0) - h,
             width: barW,
             height: h,
             fill: spec.accent || APPLE_BLUE,
