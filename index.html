@@ -1628,9 +1628,15 @@
     <div id="veta-bulk-bar" class="veta-bulk-bar v4-liquid-glass" role="region" aria-label="Bulk selection actions" hidden></div>
     <div id="veta-toast-region" class="veta-toast-region" role="status" aria-live="polite"></div>
 
-    <button id="engine-back" type="button" data-shell-chrome="engine">Back</button>
+    <button id="engine-back" class="chamfer ch-sm" type="button" data-shell-chrome="engine" aria-label="Back to Life">
+      <svg class="engine-back-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M7.5 2.5 L3.5 6 L7.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="engine-back-label">Life</span>
+      <kbd class="engine-back-esc">Esc</kbd>
+    </button>
 
-    <nav id="veta-dock" class="apple-material-regular" data-shell-chrome role="navigation" aria-label="Stations">
+    <nav id="veta-dock" class="veta-dock apple-material-regular" data-shell-chrome role="navigation" aria-label="Stations">
       <button id="domain-btn-life" class="dock-station" type="button" data-veta-domain="life" data-label="Life" aria-label="Life" aria-current="page" title="Life">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0A84FF"/><path d="M14 26 V34 H22 V28 H26 V34 H34 V26 L24 16 Z" fill="#fff"/></svg>
         <span class="dock-station-dot"></span>
@@ -1661,11 +1667,16 @@
       </button>
     </nav>
 
-    <div id="veta-spotlight" class="apple-material-thick" data-shell-chrome role="dialog" aria-label="Ask Athena" hidden>
-      <form id="veta-spotlight-form">
-        <input id="veta-spotlight-input" type="text" placeholder="Ask Athena" aria-label="Ask Athena" autocomplete="off">
+    <div id="veta-spotlight" class="veta-spotlight apple-material-thick" data-shell-chrome role="dialog" aria-label="Ask Athena" hidden>
+      <form id="veta-spotlight-form" class="veta-spotlight-field">
+        <svg class="veta-spotlight-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.7 10.7 L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input id="veta-spotlight-input" class="veta-spotlight-input" type="text" placeholder="Ask Athena" aria-label="Ask Athena" autocomplete="off">
       </form>
-      <p id="veta-spotlight-empty" class="veta-spotlight-note">Type a question, then press Return.</p>
+      <ul id="veta-spotlight-results" class="veta-spotlight-results" role="listbox" aria-label="Suggested asks"></ul>
+      <p id="veta-spotlight-empty" class="veta-spotlight-note" hidden>Type a question, then press Return.</p>
       <p id="veta-spotlight-error" class="veta-spotlight-note is-error" hidden>Athena did not open. Press Escape and try again.</p>
     </div>
 
