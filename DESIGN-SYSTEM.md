@@ -135,3 +135,13 @@ Life, School, Fitness, Money, Knowledge and Settings are Apple operating surface
 ## 8. Holographic HUD layer
 
 Engine only, scoped with `[data-space="engine"]` in `styles/hud.css`. Pencil file `Vetaos.pen` is the source. One bright element. Tokens: `--hv-chamfer-sm`, `--hv-accent`, `--hv-status-working`, `--hv-motion-lock`. Layout: 56px left rail, center, 280px inspector at 1440 and 320px at 1920, 24px status bar.
+
+## Alignment audit
+
+`tests/alignment_audit.cjs` runs on the rig with the same Playwright path as `rig_render.sh`. After `document.fonts.ready` it writes JSON and exits nonzero when shell chrome (`[data-shell-chrome]`) has a 1-4px left-edge or baseline near-miss, an empty band taller than 160px, or the page scrolls at 1440x900. Findings inside old station content are listed and do not fail the run.
+
+```bash
+PLAYWRIGHT_CORE=/home/zapitking/.hermes/work/figma-cua/node_modules/playwright-core \
+CHROMIUM_PATH=/usr/bin/chromium \
+node tests/alignment_audit.cjs http://127.0.0.1:8491/ alignment.json
+```
