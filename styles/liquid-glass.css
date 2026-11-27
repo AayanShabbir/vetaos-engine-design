@@ -119,7 +119,7 @@ html[data-space="apple"] .veta-pillar-panel {
 }
 
 #apple-wallpaper {
-  filter: blur(10px);
+  filter: blur(5px);
   transform: scale(1.06);
 }
 
@@ -127,11 +127,11 @@ html[data-space="apple"] .veta-pillar-panel {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(2, 8, 18, 0.42) 0%, rgba(0, 0, 0, 0.55) 100%);
+  background: rgba(0, 0, 0, 0.3);
 }
 
 #apple-wallpaper {
-  background-image: url('../assets/hubble-backdrop.jpg');
+  background-image: url('../assets/generated/space-plate.webp');
   background-size: cover;
   background-position: center;
 }
