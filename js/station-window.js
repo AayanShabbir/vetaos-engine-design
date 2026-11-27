@@ -62,7 +62,9 @@
       show(shell, pred);
     }
     today.addEventListener('click', function () {
-      select(today, function (child) { return !child.classList.contains('veta-pillar-grid'); });
+      select(today, function (child) {
+        return !child.classList.contains('veta-pillar-grid') && !child.classList.contains('veta-graphs-row');
+      });
     });
     activity.addEventListener('click', function () {
       select(activity, function (child) { return child.classList.contains('veta-graphs-row'); });
@@ -72,7 +74,9 @@
     });
     bar.append(today, activity, queue);
     win.insertBefore(bar, shell);
-    select(today, function (child) { return !child.classList.contains('veta-pillar-grid'); });
+    select(today, function (child) {
+      return !child.classList.contains('veta-pillar-grid') && !child.classList.contains('veta-graphs-row');
+    });
   }
 
   function hoistControls(win, shell) {

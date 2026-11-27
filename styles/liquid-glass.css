@@ -81,12 +81,14 @@ html.has-liquid-filter .liquid-glass > .glass-warp {
 }
 
 .veta-station-window .veta-pillar-shell {
-  flex: 1;
+  flex: 1 1 auto;
+  height: calc(100% - 64px);
   min-height: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   margin: 0;
   max-width: none;
-  padding: 16px 24px 24px;
+  padding: 16px 24px 32px;
 }
 
 html[data-space="apple"] #v4-stage-viewport {
