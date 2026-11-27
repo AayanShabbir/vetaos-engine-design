@@ -26,12 +26,20 @@ html.has-liquid-filter .liquid-glass > .glass-warp {
   z-index: 1;
 }
 
+.veta-dock.liquid-glass,
+.veta-spotlight.liquid-glass {
+  position: fixed;
+}
+
 .veta-station-window {
-  height: 100%;
+  position: absolute;
+  inset: 0;
+  height: auto;
   border-radius: 24px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .veta-station-tabs {
