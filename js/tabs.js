@@ -144,7 +144,7 @@ const KNOWLEDGE_DOCS = [
         ],
         bullets: [
           'Rejects malformed or external Host headers with 400/403.',
-          'All dynamic DOM rendering uses textContent and createElementNS (zero unsafe innerHTML).',
+          'All dynamic DOM rendering uses textContent and createElementNS.',
           'Zero external CDN font or asset requests.'
         ]
       }
