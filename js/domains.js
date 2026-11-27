@@ -1479,7 +1479,8 @@
     const due = widget('Due soon', 'due');
     state.schoolDueItems.filter(item => !item.done).slice(0,4).forEach(item => {
       const row = el('div', 'life-due-row');
-      row.append(el('span', 'life-course-tag', item.course), el('span', 'life-row-text', item.text), el('span', 'life-muted life-due-date', 'No date'));
+      row.append(el('span', 'life-course-tag', item.course), el('span', 'life-row-text', item.text));
+      if (item.dueDate) row.appendChild(el('span', 'life-muted life-due-date', item.dueDate));
       due.appendChild(row);
     });
     const activity = widget('Activity', 'activity');
