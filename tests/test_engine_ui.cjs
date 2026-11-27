@@ -607,6 +607,8 @@ function createBrowserEnv() {
     navigator: { userAgent: 'NodeHarness', userAgentData: null },
     console,
     performance: { now: () => 100 },
+    URLSearchParams,
+    URL,
     CustomEvent: class CustomEvent {
       constructor(type, init = {}) {
         this.type = type;

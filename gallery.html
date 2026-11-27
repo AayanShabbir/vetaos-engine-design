@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VetaOS · Component gallery</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/components.css">
+<style>
+  body {
+    margin: 0;
+    background:
+      radial-gradient(90% 50% at 50% -10%, rgba(111, 227, 255, 0.05), transparent 60%),
+      var(--hv-surface);
+    color: var(--hv-text-primary);
+    font-family: var(--font-ui);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: var(--space-6) var(--space-3) var(--space-8); }
+  header.g-page { margin: 0 0 var(--space-6); padding-top: var(--space-6); }
+  h1 {
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
+    font-weight: var(--type-display-weight);
+    letter-spacing: var(--type-display-tracking);
+    margin: 0 0 var(--space-1);
+    text-wrap: balance;
+  }
+  .lede { max-width: 62ch; color: var(--hv-text-secondary); margin: 0; text-wrap: pretty; }
+  section { margin-top: var(--space-6); }
+  h2 {
+    font-size: var(--type-title-size);
+    line-height: var(--type-title-line);
+    font-weight: var(--type-title-weight);
+    letter-spacing: var(--type-title-tracking);
+    margin: 0 0 var(--space-1);
+  }
+  .states { font-family: var(--font-mono); font-size: var(--type-micro-size); letter-spacing: var(--type-micro-tracking); text-transform: uppercase; color: var(--hv-text-tertiary); margin: 0 0 var(--space-2); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-1); }
+  .cell { display: flex; flex-direction: column; gap: var(--space-1); }
+  .cap { font-size: var(--type-label-size); color: var(--hv-text-tertiary); }
+  ::selection { background: var(--hv-accent); color: var(--hv-surface); }
+  :focus-visible { outline: 2px solid var(--hv-focus-ring); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="g-page">
+  <h1>VetaOS components</h1>
+  <p class="lede">The shared parts every station is built from. Corners are cut, not rounded. Cyan marks the one thing you can act on. Status is always a shape, a word and a color together.</p>
+</header>
+
+<section id="button">
+  <h2>Button</h2>
+  <p class="states">Default · Hover · Focus · Loading · Error · Disabled shown · Empty: n/a</p>
+  <div class="row">
+    <div class="cell"><button class="g-btn g-btn-primary chamfer ch-md is-bright">Start session</button><span class="cap">Primary</span></div>
+    <div class="cell"><button class="g-btn g-btn-secondary chamfer ch-md">Save draft</button><span class="cap">Secondary</span></div>
+    <div class="cell"><button class="g-btn g-btn-ghost chamfer ch-md">Cancel</button><span class="cap">Ghost</span></div>
+    <div class="cell"><button class="g-btn g-btn-primary chamfer ch-md is-loading" disabled>Saving</button><span class="cap">Loading</span></div>
+    <div class="cell"><button class="g-btn g-btn-secondary chamfer ch-md is-error">Retry</button><span class="cap">Error</span></div>
+    <div class="cell"><button class="g-btn g-btn-ghost chamfer ch-md" disabled>Unavailable</button><span class="cap">Disabled</span></div>
+  </div>
+</section>
+
+<section id="topbar">
+  <h2>Top bar</h2>
+  <p class="states">Default · Active station · Hover · Focus · Loading: n/a · Empty: n/a · Error: n/a</p>
+  <div class="g-topbar chamfer ch-lg">
+    <span class="g-logo" role="img" aria-label="VetaOS"></span>
+    <nav class="g-stations" aria-label="Stations">
+      <button class="g-tab" aria-selected="true">Life<span class="g-tab-underline"></span></button>
+      <button class="g-tab">School</button>
+      <button class="g-tab">Fitness</button>
+      <button class="g-tab">Money</button>
+      <button class="g-tab">Knowledge</button>
+      <button class="g-tab">Engine</button>
+    </nav>
+    <div class="g-topbar-side">
+      <button class="g-btn g-btn-ghost chamfer ch-sm">Athena</button>
+      <button class="g-btn g-btn-ghost chamfer ch-sm" aria-label="Settings">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.5" stroke="currentColor"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4" stroke="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="station-tab">
+  <h2>Station tab</h2>
+  <p class="states">Default · Hover · Selected · Focus · Loading: n/a · Empty: n/a · Error: n/a</p>
+  <div class="row" role="tablist" aria-label="Station">
+    <button class="g-tab chamfer" role="tab" aria-selected="false">School</button>
+    <button class="g-tab chamfer" role="tab" aria-selected="true">Fitness<span class="g-tab-fringe"></span><span class="g-tab-underline"></span></button>
+    <button class="g-tab chamfer" role="tab" aria-selected="false">Money</button>
+  </div>
+</section>
+
+<section id="glass-window">
+  <h2>Glass window</h2>
+  <p class="states">Default · Hover: n/a · Selected: n/a · Loading: n/a · Empty · Error</p>
+  <div class="row">
+    <div class="g-window chamfer ch-xl" style="width:320px">
+      <div class="g-tile-label">Today</div>
+      <p class="g-msg" style="margin:8px 0 0">Three things left before 6 pm. The hardest one is first.</p>
+    </div>
+    <div class="g-window chamfer ch-xl" style="width:320px">
+      <p class="g-empty">Nothing scheduled. Add the first block.</p>
+    </div>
+    <div class="g-window chamfer ch-xl" style="width:320px">
+      <p class="g-error-note">Could not load this window. Try again.</p>
+    </div>
+  </div>
+</section>
+
+<section id="card">
+  <h2>Chamfered card</h2>
+  <p class="states">Default · Hover · Selected · Loading · Empty · Error</p>
+  <div class="row">
+    <div class="g-card chamfer ch-lg" style="width:240px"><div class="g-tile-label">Readiness</div><div class="g-tile-value">82<span class="g-tile-unit">%</span></div></div>
+    <div class="g-card chamfer ch-lg is-selected" style="width:240px"><div class="g-tile-label">Selected</div><div class="g-msg">This card carries the outline.</div></div>
+    <div class="g-card chamfer ch-lg" style="width:240px"><div class="g-skeleton" style="width:60%"></div><div class="g-skeleton" style="width:40%;margin-top:8px"></div><span class="cap">Loading</span></div>
+    <div class="g-card chamfer ch-lg" style="width:240px"><p class="g-empty">No entries yet.</p></div>
+    <div class="g-card chamfer ch-lg" style="width:240px"><p class="g-error-note">Failed to load. Retry.</p></div>
+  </div>
+</section>
+
+<section id="list-row">
+  <h2>List row</h2>
+  <p class="states">Default · Hover · Selected · Loading · Empty · Error</p>
+  <div class="stack" style="max-width:640px">
+    <div class="g-row chamfer ch-md"><span class="g-row-title">Morning review</span><span class="g-row-meta num">08:30</span></div>
+    <div class="g-row chamfer ch-md is-selected"><span class="g-row-title">Deep work block</span><span class="g-row-meta num">10:00</span></div>
+    <div class="g-row chamfer ch-md"><span class="g-skeleton" style="width:45%"></span><span class="g-row-meta">Loading</span></div>
+    <div class="g-row chamfer ch-md"><span class="g-empty">No rows match.</span></div>
+    <div class="g-row chamfer ch-md"><span class="g-error-note">This row failed to sync.</span></div>
+  </div>
+</section>
+
+<section id="status-chip">
+  <h2>Status chip</h2>
+  <p class="states">Working · Idle · Attention · Offline · Hover: n/a · Loading: n/a · Empty: n/a · Error: n/a</p>
+  <div class="row">
+    <span class="g-chip chamfer ch-sm is-working"><i class="g-mark g-mark-dot"></i>Working</span>
+    <span class="g-chip chamfer ch-sm is-idle"><i class="g-mark g-mark-ring"></i>Idle</span>
+    <span class="g-chip chamfer ch-sm is-attention"><i class="g-mark g-mark-triangle"></i>Attention</span>
+    <span class="g-chip chamfer ch-sm is-offline"><i class="g-mark g-mark-slash"></i>Offline</span>
+  </div>
+</section>
+
+<section id="selection">
+  <h2>Selection outline</h2>
+  <p class="states">Default · Selected · Focus · Hover: n/a · Loading: n/a · Empty: n/a · Error: n/a</p>
+  <div class="row">
+    <div class="g-select chamfer ch-md" style="width:200px"><span class="g-row-title">Resting</span></div>
+    <div class="g-select chamfer ch-md is-selected is-bright" style="width:200px"><span class="g-row-title">Selected</span></div>
+  </div>
+</section>
+
+<section id="metric-tile">
+  <h2>Metric tile</h2>
+  <p class="states">Default · Selected · Loading · Empty · Error · Hover: n/a</p>
+  <div class="row">
+    <div class="g-tile chamfer ch-lg"><div class="g-tile-label">Sleep</div><div class="g-tile-value num">7:42</div></div>
+    <div class="g-tile chamfer ch-lg is-selected"><div class="g-tile-label">Steps</div><div class="g-tile-value num">8,431</div></div>
+    <div class="g-tile chamfer ch-lg"><div class="g-skeleton" style="width:70%;height:24px"></div><span class="cap">Loading</span></div>
+    <div class="g-tile chamfer ch-lg"><div class="g-tile-label">Heart rate</div><div class="g-tile-value num">—</div><span class="cap">No reading yet</span></div>
+    <div class="g-tile chamfer ch-lg"><div class="g-tile-label">Weight</div><p class="g-error-note">Sensor offline</p></div>
+  </div>
+</section>
+
+<section id="task-card">
+  <h2>Task card</h2>
+  <p class="states">Default · Selected · Loading · Empty · Error · Hover: n/a</p>
+  <div class="row">
+    <article class="g-task chamfer ch-lg" style="width:280px">
+      <div class="g-task-head"><span class="g-course">BIO 202</span><span class="g-chip chamfer ch-sm is-working"><i class="g-mark g-mark-dot"></i>Working</span></div>
+      <div class="g-task-title">Lab report draft</div>
+      <div class="g-task-due">Due Fri · Essay</div>
+    </article>
+    <article class="g-task chamfer ch-lg is-selected" style="width:280px">
+      <div class="g-task-head"><span class="g-course">CS 301</span><span class="g-chip chamfer ch-sm is-attention"><i class="g-mark g-mark-triangle"></i>Attention</span></div>
+      <div class="g-task-title">Problem set 4</div>
+      <div class="g-task-due">Due Mon · Problem set</div>
+    </article>
+    <article class="g-task chamfer ch-lg" style="width:280px"><div class="g-skeleton"></div><div class="g-skeleton" style="width:50%;margin-top:8px"></div><span class="cap">Loading</span></article>
+    <article class="g-task chamfer ch-lg" style="width:280px"><p class="g-empty">No tasks this week.</p></article>
+    <article class="g-task chamfer ch-lg" style="width:280px"><p class="g-error-note">Could not load tasks. Retry.</p></article>
+  </div>
+</section>
+
+<section id="athena-drawer">
+  <h2>Athena drawer</h2>
+  <p class="states">Default · Focus · Loading · Empty · Error · Hover: n/a</p>
+  <div class="row">
+    <aside class="g-drawer chamfer ch-xl">
+      <div class="g-drawer-head"><span class="g-orb" aria-hidden="true"></span><span class="g-context">School</span></div>
+      <p class="g-msg">Two assignments are due before Friday. Want me to order them by weight?</p>
+      <input class="g-input chamfer ch-md" type="text" placeholder="Ask about this station" aria-label="Message Athena">
+    </aside>
+    <aside class="g-drawer chamfer ch-xl">
+      <div class="g-drawer-head"><span class="g-orb is-thinking" aria-hidden="true"></span><span class="g-context">Thinking</span></div>
+      <div class="g-skeleton"></div>
+      <div class="g-skeleton" style="width:70%"></div>
+    </aside>
+    <aside class="g-drawer chamfer ch-xl">
+      <p class="g-empty">No messages yet. Ask something about this station.</p>
+      <input class="g-input chamfer ch-md" type="text" placeholder="Ask about this station" aria-label="Message Athena">
+    </aside>
+    <aside class="g-drawer chamfer ch-xl">
+      <div class="g-drawer-head"><span class="g-orb is-error" aria-hidden="true"></span><span class="g-context">Error</span></div>
+      <p class="g-error-note">Athena did not answer. Send it again.</p>
+      <input class="g-input chamfer ch-md" type="text" value="Order my assignments" aria-label="Message Athena">
+    </aside>
+  </div>
+</section>
+
+<section id="chat-bar">
+  <h2>Chat bar</h2>
+  <p class="states">Default · Focus · Loading · Error · Empty: n/a · Hover: n/a</p>
+  <div class="stack" style="max-width:640px">
+    <form class="g-chat chamfer ch-lg">
+      <input class="g-input chamfer ch-md" type="text" placeholder="Message the harness" aria-label="Message">
+      <button class="g-btn g-btn-primary chamfer ch-md is-bright" type="button">Send</button>
+    </form>
+    <form class="g-chat chamfer ch-lg">
+      <input class="g-input chamfer ch-md" type="text" value="Sending…" disabled aria-label="Message">
+      <button class="g-btn g-btn-primary chamfer ch-md is-loading" disabled>Sending</button>
+    </form>
+    <form class="g-chat chamfer ch-lg">
+      <input class="g-input chamfer ch-md is-error" type="text" value="Connection lost" aria-label="Message">
+      <button class="g-btn g-btn-secondary chamfer ch-md is-error" type="button">Retry</button>
+    </form>
+  </div>
+</section>
+
+<section id="thinking-orb">
+  <h2>Thinking orb</h2>
+  <p class="states">Idle · Thinking · Error · Hover: n/a · Loading: n/a · Empty: n/a</p>
+  <div class="row">
+    <div class="cell"><span class="g-orb" role="img" aria-label="Idle"></span><span class="cap">Idle</span></div>
+    <div class="cell"><span class="g-orb is-thinking" role="img" aria-label="Thinking"></span><span class="cap">Thinking</span></div>
+    <div class="cell"><span class="g-orb is-error" role="img" aria-label="Error"></span><span class="cap">Error</span></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

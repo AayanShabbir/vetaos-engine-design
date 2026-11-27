@@ -163,9 +163,9 @@
   --space-16: 128px;
 
   /* --- 8. Clean Geometric/System Sans & Restricted Tabular Monospace --- */
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "IBM Plex Sans", "Inter", system-ui, sans-serif;
-  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "IBM Plex Sans", "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Geist', system-ui, sans-serif;
+  --font-ui: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
 
   --text-cockpit-micro: 11px;
   --text-cockpit-body: 13px;
@@ -225,15 +225,16 @@
   --hv-chamfer-lg: 12px;
   --hv-chamfer-panel: 14px;
 
-  --hv-accent: #C9D6E4;
-  --hv-edge: #E2EAF4;
-  --hv-edge-dim: rgba(210, 222, 236, 0.50);
-  --hv-edge-inner: rgba(226, 234, 244, 0.36);
-  --hv-focus-ring: #DCE6F2;
-  --hv-fringe-magenta: rgba(164, 178, 198, 0.24);
-  --hv-fringe-cyan: rgba(224, 234, 246, 0.34);
+  --hv-accent: #6FE3FF;
+  --hv-edge: #9FEBFF;
+  --hv-edge-dim: #7FE3FF40;
+  --hv-edge-dim-solid: #7FB6C4;
+  --hv-edge-inner: #5FD8F280;
+  --hv-focus-ring: #6FE3FF;
+  --hv-fringe-magenta: #FF5CD866;
+  --hv-fringe-cyan: #5CF0FF66;
   --hv-fringe-strength: 1;
-  --hv-glass-tint: #121822;
+  --hv-glass-tint: #0E4A66;
   --hv-glass-crystal: rgba(18, 24, 34, 0.24);
   --hv-glass-frosted: rgba(16, 21, 30, 0.54);
   --hv-glass-solid: rgba(13, 17, 24, 0.88);
@@ -245,7 +246,7 @@
   --hv-card-bg-hover: rgba(24, 32, 46, 0.56);
   --hv-glass-sat: 170%;
   --hv-glass-filter: blur(14px) saturate(170%);
-  --hv-surface: #0B0F16;
+  --hv-surface: #0A141C;
   --hv-backdrop-image: url('../assets/hubble-backdrop.jpg');
   --hv-tilt-left: perspective(1400px) rotateY(2.5deg);
   --hv-tilt-right: perspective(1400px) rotateY(-2.5deg);
@@ -255,7 +256,7 @@
   --hv-text-tertiary: #A9BCC6;
 
   --hv-status-working: #5CF2A8;
-  --hv-status-idle: #8AD8F0;
+  --hv-status-idle: #FFC857;
   --hv-status-attention: #FFC857;
   --hv-status-offline: #FF8A8A;
 
@@ -306,11 +307,11 @@
   --hv-brand-glow: 0 0 8px rgba(226, 236, 248, 0.65), 1px 0 4px rgba(176, 192, 212, 0.45);
   --hv-chip-active-bg: linear-gradient(125deg, rgba(224, 234, 246, 0.20), rgba(166, 182, 202, 0.14));
   --hv-chip-active-shadow: -1px 0 0 rgba(232, 240, 248, 0.62), 1px 0 0 rgba(172, 188, 208, 0.48);
-  --hv-selection-outline: rgba(226, 234, 244, 0.72);
-  --hv-selection-glow: 0 0 0 1px rgba(226, 234, 244, 0.72), 0 0 14px rgba(214, 226, 240, 0.18);
+  --hv-selection-outline: #9FEBFF;
+  --hv-selection-glow: 0 0 0 1px #9FEBFF, 0 0 14px #5FD8F259;
   --hv-cyber-grid: linear-gradient(to right, rgba(226, 234, 244, 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 234, 244, 0.055) 1px, transparent 1px);
   --hv-cyber-scanline: linear-gradient(180deg, transparent 0%, rgba(226, 234, 244, 0.16) 46%, rgba(242, 247, 250, 0.34) 50%, rgba(226, 234, 244, 0.12) 54%, transparent 100%);
-  --hv-cyber-border-active: rgba(232, 240, 250, 0.85);
+  --hv-cyber-border-active: #9FEBFF;
   --hv-cyber-depth-shadow: 0 22px 48px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(226, 234, 244, 0.42), inset 0 0 22px rgba(214, 228, 244, 0.07);
   --hv-comm-taper-mask: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.18) 22%, rgba(0, 0, 0, 0.78) 58%, #000000 100%);
 
@@ -339,6 +340,43 @@
   --hv-ai-bubble-user: rgba(0, 145, 255, 0.16);
   --hv-logo-specular: rgba(226, 234, 244, 0.26);
   --hv-logo-glow: 0 0 14px rgba(111, 227, 255, 0.22);
+
+  /* --- 15. Pencil canon v6: type ramp, glass tiers, missing alias --- */
+  --space-12px: 12px;
+  --hv-radius-card: 14px;
+  --type-display-size: 32px;
+  --type-display-line: 40px;
+  --type-display-weight: 600;
+  --type-display-tracking: -0.02em;
+  --type-title-size: 24px;
+  --type-title-line: 32px;
+  --type-title-weight: 600;
+  --type-title-tracking: -0.01em;
+  --type-heading-size: 16px;
+  --type-heading-line: 24px;
+  --type-heading-weight: 600;
+  --type-body-size: 14px;
+  --type-body-line: 20px;
+  --type-body-weight: 400;
+  --type-label-size: 12px;
+  --type-label-line: 16px;
+  --type-label-weight: 500;
+  --type-label-tracking: 0.02em;
+  --type-data-size: 13px;
+  --type-data-line: 20px;
+  --type-data-weight: 400;
+  --type-micro-size: 11px;
+  --type-micro-line: 16px;
+  --type-micro-weight: 500;
+  --type-micro-tracking: 0.08em;
+  --glass-window-fill: rgba(14, 74, 102, 0.18);
+  --glass-window-blur: 22px;
+  --glass-card-fill: rgba(14, 74, 102, 0.28);
+  --glass-card-blur: 16px;
+  --glass-row-fill: rgba(14, 74, 102, 0.40);
+  --glass-row-blur: 0px;
+  --glass-rim: 1px solid #7FE3FF40;
+  --glass-specular-line: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 @media (max-width: 1599px) {

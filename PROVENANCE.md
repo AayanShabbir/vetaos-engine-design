@@ -68,6 +68,21 @@ Texture licensing note: the three.js MIT license in section 2 does not by itself
 - `GET /api/pipelines`, `/api/agents`, `/api/harnesses` -> HTTP 404.
 - Conclusion: Savant provides real **workspace metadata** and **task dependency graphs**, NOT live harness assignments, live token burn, or live execution heartbeats. All missing telemetry fields MUST be labeled `Unavailable` / `Metadata only`, and any illustrative fixture MUST be labeled `SIMULATED DEMO`.
 
+## 8. Geist + Geist Mono (added 2026-11-27, Pencil canon v6)
+
+- **Source:** npm package `geist` version `1.9.2` (`geist-sans/Geist-{Regular,Medium,SemiBold}.woff2` and `geist-mono/GeistMono-{Regular,Medium}.woff2`).
+- **License:** SIL Open Font License 1.1, Copyright (c) 2023 Vercel, in collaboration with basement.studio. Full text copied to `assets/fonts/LICENSE-geist.txt`.
+- **Subset:** each file was reduced to Latin, figures, arrows, box drawing and the glyphs the UI uses, with every layout feature kept:
+
+```
+env -u PYTHONPATH uv run -q --with fonttools --with brotli pyftsubset IN \
+  --output-file=OUT --flavor=woff2 --layout-features='*' \
+  --unicodes='U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215,U+2318,U+2325,U+2303,U+21E7,U+2500-257F,U+25A0-25FF,U+2713,U+2715'
+```
+
+- **Shipped files:** `geist-400.woff2`, `geist-500.woff2`, `geist-600.woff2`, `geist-mono-400.woff2`, `geist-mono-500.woff2`, declared in `assets/fonts/fonts.css` as `Geist` and `Geist Mono` with `font-display: swap`.
+- **Removed:** the earlier `sora-*.woff2` and `ibm-plex-*.woff2` files. Their origin was never verified (see section 3, kept as history), and `Vetaos.pen` names Geist as the only face.
+
 ## 7. Runtime Route & Review Audit (Observed 2026-11-24)
 - Live `delegate_task` uses `delegation.backend = profile_routes` with enum `academic | architect | designer | engineer | researcher | verifier` and NO per-task `model`/`provider` override parameter.
 - Configured profile primaries (allowlisted non-secret inspection):
