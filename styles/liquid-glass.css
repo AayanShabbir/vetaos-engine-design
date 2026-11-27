@@ -171,3 +171,12 @@ html[data-space="apple"] .veta-pillar-panel {
 .life-calendar-row { justify-content:space-between; }
 @media (min-width:1700px) { .life-grid { grid-template-columns:repeat(6,minmax(0,1fr)); } .life-agents { grid-column:span 2; } }
 @media (max-width:900px) { .life-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; grid-auto-rows:minmax(180px,auto); } }
+.life-grid[hidden], .life-week[hidden], .life-goals[hidden] { display:none; }
+.life-week { flex:1; min-height:0; display:flex; flex-direction:column; gap:16px; }
+.life-agenda { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:16px; flex:1; min-height:0; }
+.life-day { line-height:1.5; font-size:13px; }
+.life-day p { margin:0; }
+.life-week-chart { min-height:224px; }
+.life-focus-chart .chart-summary, .life-goal-chart .chart-summary { display:none; }
+.life-goals { flex:1; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:16px; }
+.life-goal { display:flex; flex-direction:column; justify-content:center; }

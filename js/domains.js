@@ -1490,7 +1490,24 @@
     VetaOrbs.harnesses.forEach(harness => { const cell = el('div', 'life-agent'); cell.append(VetaOrbs.createOrb(harness, 'idle', 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', 'Idle')); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
     const calendar = widget('Today calendar', 'calendar');
     day.blocks.slice(0,3).forEach(block => { const row = el('div', 'life-calendar-row'); row.append(el('span', 'life-muted', block.time), el('span', '', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room)); calendar.appendChild(row); });
-    shell.appendChild(grid); panel.replaceChildren(shell); updateClock();
+    grid.dataset.lifePane = 'today'; shell.appendChild(grid);
+    const week = el('section', 'life-week'); week.dataset.lifePane = 'week';
+    const agenda = el('div', 'life-agenda');
+    LIFE_WEEK_DAYS.forEach(d => { const col = el('article', 'life-widget life-day'); col.append(el('h2', 'life-widget-title', d.label), el('p', '', d.focus)); agenda.appendChild(col); });
+    const chartCard = el('section', 'life-widget life-week-chart'); chartCard.appendChild(el('h2', 'life-widget-title', 'Focus hours'));
+    const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agenda, chartCard); shell.appendChild(week);
+    const goals = el('section', 'life-goals'); goals.dataset.lifePane = 'goals';
+    const goalData = [
+      {label:'School priorities',value:state.schoolDueItems.filter(i => i.done).length,target:state.schoolDueItems.length,unit:'items'},
+      {label:'Life priorities',value:state.lifeTasks.filter(i => i.done).length,target:state.lifeTasks.length,unit:'items'},
+      {label:'Routine anchors',value:state.routineAnchors.filter(i => i.done).length,target:state.routineAnchors.length,unit:'items'},
+      {label:'Nutrition checklist',value:state.primalChecklist.filter(i => i.done).length,target:state.primalChecklist.length,unit:'items'}
+    ];
+    const goalCharts = [];
+    goalData.forEach(g => { const card = el('article', 'life-widget life-goal'); card.appendChild(el('h2', 'life-widget-title', g.label)); const host = el('div', 'life-goal-chart'); card.appendChild(host); goals.appendChild(card); goalCharts.push([host,g]); });
+    shell.appendChild(goals); panel.replaceChildren(shell); updateClock();
+    VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
+    goalCharts.forEach(([host,g]) => VetaCharts.mountBullet(host,g));
     if (window.lifeClockTimer) clearInterval(window.lifeClockTimer);
     window.lifeClockTimer = setInterval(updateClock, 1000);
     if (!isRenderingAll) dispatchDomainsRendered('life');

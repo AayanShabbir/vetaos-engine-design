@@ -52,32 +52,18 @@
     var bar = el('div', 'veta-station-tabs liquid-glass');
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', 'Life sections');
-    var today = tab('Today', true);
-    var activity = tab('Activity', false);
-    var queue = tab('Queue', false);
-    function select(button, pred) {
-      [today, activity, queue].forEach(function (item) {
-        item.setAttribute('aria-selected', item === button ? 'true' : 'false');
-      });
-      shell.dataset.pane = button.textContent.toLowerCase();
-      show(shell, pred);
+    var names = ['Today', 'Week', 'Goals'];
+    var buttons = names.map(function (name) { return tab(name, false); });
+    function select(name, update) {
+      buttons.forEach(function (button) { button.setAttribute('aria-selected', button.textContent.toLowerCase() === name ? 'true' : 'false'); });
+      shell.dataset.pane = name;
+      shell.querySelectorAll('[data-life-pane]').forEach(function (pane) { pane.hidden = pane.dataset.lifePane !== name; });
+      if (update) { var url = new URL(window.location.href); if (name === 'today') url.searchParams.delete('life'); else url.searchParams.set('life', name); history.replaceState(null, '', url); }
     }
-    today.addEventListener('click', function () {
-      select(today, function (child) {
-        return !child.classList.contains('veta-pillar-grid') && !child.classList.contains('veta-graphs-row');
-      });
-    });
-    activity.addEventListener('click', function () {
-      select(activity, function (child) { return child.classList.contains('veta-graphs-row'); });
-    });
-    queue.addEventListener('click', function () {
-      select(queue, function (child) { return child.classList.contains('veta-pillar-grid'); });
-    });
-    bar.append(today, activity, queue);
+    buttons.forEach(function (button) { button.addEventListener('click', function () { select(button.textContent.toLowerCase(), true); }); bar.appendChild(button); });
     win.insertBefore(bar, shell);
-    select(today, function (child) {
-      return !child.classList.contains('veta-pillar-grid') && !child.classList.contains('veta-graphs-row');
-    });
+    var initial = new URLSearchParams(window.location.search).get('life');
+    select(initial === 'week' || initial === 'goals' ? initial : 'today', false);
   }
 
   function hoistControls(win, shell) {
