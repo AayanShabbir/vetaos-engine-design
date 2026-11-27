@@ -40,7 +40,7 @@ const DEMO_SNAPSHOT = {
   source: 'design_sample',
   metadata_only: true,
   read_only: true,
-  note: 'Design Sample dataset — illustrative Antigravity run_workflow topological flow only, zero backend wiring.',
+  note: 'Illustrative dataset. Antigravity run_workflow topological flow only, zero backend wiring.',
   fetched_at: '2026-11-26T00:00:00Z',
   summary: {
     workspaces_total: 4,
@@ -1254,7 +1254,7 @@ function renderPipelineGraph() {
       overlayEl.hidden = false;
       if (overlayTitle) overlayTitle.textContent = 'Offline / Snapshot state preview';
       if (overlayBody) {
-        overlayBody.textContent = 'Pure-design build with zero live backend wiring. Switch back to Design Sample to inspect interactive DAG pipelines.';
+        overlayBody.textContent = 'Pure-design build with zero live backend wiring. Switch back to the sample flow to inspect interactive DAG pipelines.';
       }
       if (overlayActions) overlayActions.hidden = false;
     }
@@ -1281,7 +1281,7 @@ function renderPipelineGraph() {
     if (overlayEl) {
       overlayEl.hidden = false;
       if (overlayTitle) overlayTitle.textContent = 'No matching workspace';
-      if (overlayBody) overlayBody.textContent = 'Adjust workspace filters or reset to inspect Design Sample pipelines.';
+      if (overlayBody) overlayBody.textContent = 'Adjust workspace filters or reset to inspect the sample pipelines.';
       if (overlayActions) overlayActions.hidden = true;
     }
     renderTaskInspector(null, null, []);
@@ -1295,7 +1295,7 @@ function renderPipelineGraph() {
     if (overlayEl) {
       overlayEl.hidden = false;
       if (overlayTitle) overlayTitle.textContent = 'Empty sandbox workspace';
-      if (overlayBody) overlayBody.textContent = 'Design Sample empty state — zero tasks recorded in this sandbox workspace.';
+      if (overlayBody) overlayBody.textContent = 'Empty state. Zero tasks recorded in this sandbox workspace.';
       if (overlayActions) overlayActions.hidden = true;
     }
     pipelineState.layoutCache = {

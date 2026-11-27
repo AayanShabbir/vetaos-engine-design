@@ -1165,10 +1165,6 @@ function renderOrbitalTicker() {
   const feed = [selected, ...others];
 
   const nodes = [];
-  const badge = document.createElement('span');
-  badge.className = 'v4-badge is-amber';
-  badge.textContent = 'Design Sample';
-  nodes.push(badge);
 
   feed.forEach((h) => {
     const item = document.createElement('span');

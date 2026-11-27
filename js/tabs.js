@@ -47,7 +47,7 @@ const KNOWLEDGE_DOCS = [
         bullets: [
           '1:1 DTCG token sync between tokens.json and styles/tokens.css (including hv-* optics).',
           'Bottom-center Spatial Prism Dock + minimal floating chamfered topbar.',
-          'Honest Design Sample / Simulated disclosure on every synthetic dataset.'
+          'Synthetic datasets stay labeled as simulated.'
         ]
       }
     ]
