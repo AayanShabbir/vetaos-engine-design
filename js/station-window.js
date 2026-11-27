@@ -59,6 +59,7 @@
       [today, activity, queue].forEach(function (item) {
         item.setAttribute('aria-selected', item === button ? 'true' : 'false');
       });
+      shell.dataset.pane = button.textContent.toLowerCase();
       show(shell, pred);
     }
     today.addEventListener('click', function () {

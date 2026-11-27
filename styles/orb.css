@@ -91,7 +91,9 @@
   height: 40px;
 }
 
-.veta-pillar-shell > [hidden] {
+.veta-pillar-shell > [hidden],
+#panel-life .veta-pillar-shell:not([data-pane="activity"]) > .veta-graphs-row,
+#panel-life .veta-pillar-shell:not([data-pane="queue"]) > .veta-pillar-grid {
   display: none;
 }
 
