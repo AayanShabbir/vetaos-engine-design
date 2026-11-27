@@ -11,7 +11,7 @@
 
   function show(shell, pred) {
     [...shell.children].forEach(function (child) {
-      if (child.classList.contains('veta-pillar-header') || child.querySelector('.veta-pillar-title, h2')) {
+      if (child.classList.contains('veta-pillar-header')) {
         child.hidden = false;
         return;
       }
