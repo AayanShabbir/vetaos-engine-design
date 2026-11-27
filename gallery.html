@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="styles/layout.css">
 <link rel="stylesheet" href="vendor/gridstack/gridstack.min.css">
 <link rel="stylesheet" href="vendor/uplot/uPlot.min.css">
+<link rel="stylesheet" href="styles/orb.css">
 <style>
   body {
     margin: 0;
@@ -299,9 +300,21 @@
   </div>
 </section>
 
+<section id="harness-orbs">
+  <h2>Harness orbs</h2>
+  <p class="states">Idle · Thinking · Error · Reduced motion freezes the arc</p>
+  <ol class="cap">
+    <li>Cyan ring, static when idle</li>
+    <li>Official mark, unmodified, 22px</li>
+    <li>Thinking arc rotates 1.2s; error turns the ring amber</li>
+  </ol>
+  <div id="orb-gallery" class="stack"></div>
+</section>
+
 </main>
 <script src="vendor/uplot/uPlot.iife.min.js"></script>
 <script src="js/charts.js"></script>
+<script src="js/orb.js"></script>
 <script src="vendor/gridstack/gridstack-all.js"></script>
 <script>
   if (window.GridStack) {
@@ -336,6 +349,7 @@
       ]
     });
   }
+  if (window.VetaOrbs) VetaOrbs.mountGallery(document.getElementById('orb-gallery'));
 </script>
 </body>
 </html>

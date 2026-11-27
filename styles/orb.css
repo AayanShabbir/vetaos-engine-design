@@ -1,0 +1,71 @@
+/* Harness orb. Official mark stays unmodified. The ring carries state. */
+
+.harness-orb {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.harness-orb-ring {
+  position: absolute;
+  inset: 0;
+  width: 48px;
+  height: 48px;
+}
+
+.harness-orb-track {
+  fill: none;
+  stroke: rgba(111, 227, 255, 0.28);
+  stroke-width: 1.5;
+}
+
+.harness-orb-arc {
+  fill: none;
+  stroke: #6FE3FF;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.harness-orb.is-idle .harness-orb-arc {
+  stroke-dasharray: none;
+}
+
+.harness-orb.is-thinking .harness-orb-arc {
+  stroke-dasharray: 28 90;
+  transform-origin: 24px 24px;
+  animation: harness-orb-spin 1.2s linear infinite;
+}
+
+.harness-orb.is-error .harness-orb-track,
+.harness-orb.is-error .harness-orb-arc {
+  stroke: #FFC857;
+}
+
+.harness-orb-mark {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+}
+
+.harness-orb-name {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label, rgba(235, 235, 245, 0.6));
+  text-align: center;
+}
+
+@keyframes harness-orb-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harness-orb.is-thinking .harness-orb-arc {
+    animation: none;
+  }
+}
