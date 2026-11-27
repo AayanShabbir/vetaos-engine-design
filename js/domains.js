@@ -78,6 +78,8 @@
   const FITNESS_DAYS = ['All Blocks', 'Strength · Upper', 'Strength · Lower', 'Muay Thai & Wrestling'];
   const MONEY_FILTERS = ['All', 'Long Bias', 'Watchlist'];
 
+  // Demo fitness fixture, not live health data.
+  const DEMO_ACTIVITY = [{label:'Move',value:420,goal:600,unit:'kcal'}, {label:'Exercise',value:24,goal:30,unit:'min'}, {label:'Stand',value:9,goal:12,unit:'h'}];
   const LIFE_WEEK_DAYS = [
     {
       id: 'Mon',
@@ -1482,8 +1484,8 @@
     });
     const activity = widget('Activity', 'activity');
     const rings = el('div', 'life-rings'); activity.appendChild(rings);
-    if (window.VetaCharts) window.VetaCharts.mountRings(rings, {rings: [{label:'Move',value:0,goal:1,unit:'kcal'}, {label:'Exercise',value:0,goal:1,unit:'min'}, {label:'Stand',value:0,goal:1,unit:'h'}]});
-    activity.appendChild(el('div', 'life-muted', 'Activity data unavailable'));
+    if (window.VetaCharts) window.VetaCharts.mountRings(rings, {rings: DEMO_ACTIVITY});
+    activity.appendChild(el('div', 'life-muted', 'Demo activity')); 
     const stocks = widget('Stocks · Papertrade', 'stocks');
     MONEY_POSITIONS.slice(0,4).forEach(item => {
       const row = el('div', 'life-stock-row');
