@@ -91,6 +91,10 @@
   height: 40px;
 }
 
+.harness-orb[data-harness="hermes"] .harness-orb-mark {
+  border-radius: 50%;
+}
+
 .harness-orb-name {
   display: block;
   margin-top: 8px;
