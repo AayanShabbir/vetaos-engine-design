@@ -777,6 +777,13 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
   if (shell) {
     shell.setAttribute('data-domain', domainId);
     shell.setAttribute('data-active-tab', panelId);
+    shell.setAttribute('data-backdrop', domainId === 'engine' ? 'engine' : 'calm');
+  }
+  if (domainId === 'engine') {
+    const sky = root.getAttribute('data-sky');
+    if (!sky || sky === 'studio' || sky === 'aurora') {
+      root.setAttribute('data-sky', 'hubble');
+    }
   }
 
   document.querySelectorAll('#veta-domain-nav [data-veta-domain]').forEach((btn) => {

@@ -756,9 +756,8 @@ test('02_holographic_optics_controls_theme_and_earth_backdrop', () => {
   studio.querySelector('[data-tilt-preset="flat"]').click();
   assert.equal(root.dataset.tilt, 'flat');
 
-  // Sky cycling via System Optics Lab: aurora -> void -> hubble -> studio
-  studio.querySelector('[data-sky-preset="aurora"]').click();
-  assert.equal(root.dataset.sky, 'aurora');
+  // Sky presets no longer include aurora. Remaining: void, hubble, studio.
+  assert.equal(studio.querySelector('[data-sky-preset="aurora"]'), null, 'Aurora sky option must be removed');
   studio.querySelector('[data-sky-preset="void"]').click();
   assert.equal(root.dataset.sky, 'void');
   studio.querySelector('[data-sky-preset="hubble"]').click();

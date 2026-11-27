@@ -108,3 +108,33 @@
   min-height: 40px;
   border-radius: 0;
 }
+
+/* --- S3 backdrop: Hubble and Earth only in Engine ---------------------- */
+#v4-viewport-shell[data-backdrop="calm"] #earth-stage,
+#v4-viewport-shell[data-backdrop="calm"] #tether-svg,
+#v4-viewport-shell[data-backdrop="calm"] .v4-ambient-field {
+  display: none !important;
+}
+
+#v4-viewport-shell[data-backdrop="calm"] #sky-backdrop {
+  background-color: var(--hv-surface);
+  background-image: radial-gradient(ellipse 72% 48% at 50% 0%, color-mix(in srgb, var(--hv-accent) 8%, transparent), transparent 70%);
+  filter: none;
+  opacity: 1;
+}
+
+#v4-viewport-shell[data-backdrop="engine"] #earth-stage,
+#v4-viewport-shell[data-backdrop="engine"] #tether-svg {
+  display: grid;
+}
+
+#v4-viewport-shell[data-backdrop="engine"] #tether-svg {
+  display: block;
+}
+
+#v4-viewport-shell[data-backdrop="engine"] #sky-backdrop {
+  background-image: var(--hv-sky-hubble-overlay), var(--hv-backdrop-image);
+  background-size: cover;
+  background-position: center;
+  filter: none;
+}

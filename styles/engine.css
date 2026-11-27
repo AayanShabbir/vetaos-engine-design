@@ -329,11 +329,6 @@ html[data-sky='studio'] #bg-backdrop::before,
   background-position: center;
 }
 
-:root[data-sky='aurora'] #sky-backdrop,
-:root[data-sky='aurora'] #bg-backdrop {
-  background-image: var(--hv-sky-aurora), var(--hv-backdrop-image);
-}
-
 :root[data-sky='void'] #sky-backdrop,
 :root[data-sky='void'] #bg-backdrop {
   background-image: var(--hv-sky-void);
@@ -346,10 +341,8 @@ html[data-sky='studio'] #bg-backdrop::before,
 }
 
 :root[data-theme='light'][data-sky='hubble'] #sky-backdrop,
-:root[data-theme='light'][data-sky='aurora'] #sky-backdrop,
 :root[data-theme='light'][data-sky='void'] #sky-backdrop,
 :root[data-theme='light'][data-sky='hubble'] #bg-backdrop,
-:root[data-theme='light'][data-sky='aurora'] #bg-backdrop,
 :root[data-theme='light'][data-sky='void'] #bg-backdrop {
   opacity: 0.24;
 }

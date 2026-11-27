@@ -465,11 +465,10 @@ const TILT_META = {
   flat: { label: 'Flat' }
 };
 
-const SKY_CYCLE = ['studio', 'hubble', 'aurora', 'void'];
+const SKY_CYCLE = ['studio', 'hubble', 'void'];
 const SKY_META = {
   studio: { label: 'Studio' },
   hubble: { label: 'Hubble' },
-  aurora: { label: 'Aurora' },
   void: { label: 'Void' }
 };
 
@@ -685,7 +684,8 @@ function cycleTiltMode() {
 }
 
 function applySkyMode(mode) {
-  const next = SKY_CYCLE.includes(mode) ? mode : 'studio';
+  const requested = mode === 'aurora' ? 'hubble' : mode;
+  const next = SKY_CYCLE.includes(requested) ? requested : 'studio';
   state.skyMode = next;
   const meta = SKY_META[next];
   document.documentElement.setAttribute('data-sky', next);

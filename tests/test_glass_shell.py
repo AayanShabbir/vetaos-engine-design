@@ -201,6 +201,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         and sky_backdrop is not None
         and shell in sky_backdrop.ancestors()
         and (orbital_panel is None or orbital_panel not in sky_backdrop.ancestors())
+        and shell.attrs.get("data-backdrop") == "calm"
     )
     sky_css_hubble = bool(
         re.search(r"#sky-backdrop[^{]*\{[^}]*var\(--hv-backdrop-image\)", css_nocomment, re.S)
@@ -209,7 +210,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     sky_css_void = bool(re.search(r'\[data-sky=["\']void["\']\][^{]*#sky-backdrop', css_nocomment))
     record(
         "sky_backdrop_and_variants",
-        sky_dom_ok and sky_css_hubble and sky_css_aurora and sky_css_void,
+        sky_dom_ok and sky_css_hubble and (not sky_css_aurora) and sky_css_void,
         f"dom={sky_dom_ok}, hubble_var={sky_css_hubble}, aurora={sky_css_aurora}, void={sky_css_void}",
     )
 
@@ -492,7 +493,8 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         {"crystal", "frosted", "solid"}.issubset(studio_glass_vals)
         and {"vivid", "subtle", "off"}.issubset(studio_fringe_vals)
         and {"3d", "flat"}.issubset(studio_tilt_vals)
-        and {"studio", "hubble", "aurora", "void"}.issubset(studio_sky_vals)
+        and {"studio", "hubble", "void"}.issubset(studio_sky_vals)
+        and "aurora" not in studio_sky_vals
         and {"dark", "light"}.issubset(studio_theme_vals)
         and len(studio_switches) == 4
     )
