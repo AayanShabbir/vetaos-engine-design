@@ -186,3 +186,7 @@ html[data-space="apple"] .veta-pillar-panel {
   .life-agents { grid-column:span 1; }
   .life-agent-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
 }
+
+@media (min-width:1700px) {
+  .life-grid > .life-class, .life-grid > .life-due, .life-grid > .life-activity, .life-grid > .life-stocks, .life-grid > .life-athena { grid-column:span 2; }
+}
