@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./styles/engine.css">
   <link rel="stylesheet" href="./styles/shell.css">
   <link rel="stylesheet" href="./styles/shell-v2.css">
+  <link rel="stylesheet" href="./styles/liquid-glass.css">
   <link rel="stylesheet" href="./styles/orb.css">
   <script type="importmap">
     {
@@ -1636,7 +1637,7 @@
       <kbd class="engine-back-esc">Esc</kbd>
     </button>
 
-    <nav id="veta-dock" class="veta-dock apple-material-regular" data-shell-chrome role="navigation" aria-label="Stations">
+    <nav id="veta-dock" class="veta-dock liquid-glass apple-material-regular" data-shell-chrome role="navigation" aria-label="Stations">
       <button id="domain-btn-life" class="dock-station" type="button" data-veta-domain="life" data-label="Life" aria-label="Life" aria-current="page" title="Life">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0A84FF"/><path d="M14 26 V34 H22 V28 H26 V34 H34 V26 L24 16 Z" fill="#fff"/></svg>
         <span class="dock-station-dot"></span>
@@ -1667,7 +1668,7 @@
       </button>
     </nav>
 
-    <div id="veta-spotlight" class="veta-spotlight apple-material-thick" data-shell-chrome role="dialog" aria-label="Ask Athena" hidden>
+    <div id="veta-spotlight" class="veta-spotlight liquid-glass apple-material-thick" data-shell-chrome role="dialog" aria-label="Ask Athena" hidden>
       <form id="veta-spotlight-form" class="veta-spotlight-field">
         <svg class="veta-spotlight-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
@@ -1740,6 +1741,10 @@
   </dialog>
 
   <script src="./js/wallpaper.js"></script>
+  <script src="./vendor/liquid-glass/displacement-map.js"></script>
+  <script src="./js/liquid-glass.js"></script>
+  <script src="./js/dock-magnify.js"></script>
+  <script src="./js/station-window.js"></script>
   <script src="./js/nav.js"></script>
   <script type="module" src="./js/shell.js"></script>
   <script type="module" src="./js/earth.js"></script>

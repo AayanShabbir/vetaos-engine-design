@@ -41,6 +41,15 @@ html[data-space="engine"] #earth-stage {
   visibility: visible;
 }
 
+.veta-menubar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 .veta-menubar {
   position: fixed;
   top: 0;
@@ -66,6 +75,8 @@ html[data-space="engine"] #earth-stage {
 
 .veta-menubar-left,
 .veta-menubar-right {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -126,15 +137,17 @@ html[data-space="engine"] #earth-stage {
 .veta-dock {
   position: fixed;
   left: 50%;
-  bottom: 8px;
+  bottom: 0.4rem;
   transform: translateX(-50%);
   z-index: 80;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
-  height: 72px;
-  padding: 8px 12px 8px;
-  border-radius: 16px;
+  gap: 4px;
+  min-height: 5.2rem;
+  height: auto;
+  padding: 0.3rem 0.4rem;
+  border-radius: 1.2rem;
+  overflow: visible;
 }
 
 .dock-station {
