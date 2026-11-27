@@ -15,9 +15,7 @@
   }
 
   function hourFrame(manifest) {
-    var hour = new Date().getHours();
-    if (hour >= 7 && hour < 18) return manifest.day || manifest.frames[0];
-    return manifest.night || manifest.day || manifest.frames[0];
+    return manifest.night || manifest.frames[0];
   }
 
   function load() {
