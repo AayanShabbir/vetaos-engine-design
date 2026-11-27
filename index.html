@@ -297,16 +297,6 @@
               </form>
             </section>
 
-            <nav id="orbital-controls" class="orbital-controls" aria-label="Engine globe controls">
-              <div class="orbital-controls-bar v4-liquid-glass">
-                <button id="btn-orbital-to-pipelines" class="obs-btn obs-btn-pill v4-orbital-handoff-btn" type="button" title="Jump to Pipelines">
-                  <span>Pipelines</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </button>
-              </div>
-            </nav>
           </div>
         </div>
       </section>
@@ -1602,27 +1592,14 @@
 
     </main>
 
-    <!-- Bottom-Center Scoped Engine Sub-Navigation Dock (Visible strictly inside Engine) -->
+    <!-- Persistent Engine navigation rail; existing tab IDs preserve panel and keyboard wiring. -->
     <div id="prism-dock-wrap" class="prism-dock-wrap" hidden>
-      <div id="dock-fan" class="dock-fan" aria-hidden="true"></div>
-      <div id="dock-ruler" class="dock-ruler" aria-hidden="true"></div>
-      <nav id="prism-dock" class="prism-dock v4-liquid-glass" role="tablist" aria-label="VetaOS Engine Sectors" aria-orientation="horizontal">
-        <div id="dock-lens" class="dock-lens" aria-hidden="true"></div>
-        <button id="tab-btn-orbital" class="dock-tab is-active" type="button" role="tab" data-v4-tab="orbital" data-tab="orbital" aria-controls="panel-orbital" aria-selected="true" tabindex="0">
-          <span class="dock-num">01</span><span>Map</span>
-        </button>
-        <button id="tab-btn-pipelines" class="dock-tab" type="button" role="tab" data-v4-tab="pipelines" data-tab="pipelines" aria-controls="panel-pipelines" aria-selected="false" tabindex="-1">
-          <span class="dock-num">02</span><span>Pipelines</span>
-        </button>
-        <button id="tab-btn-fleet" class="dock-tab" type="button" role="tab" data-v4-tab="fleet" data-tab="fleet" aria-controls="panel-fleet" aria-selected="false" tabindex="-1">
-          <span class="dock-num">03</span><span>Fleet</span>
-        </button>
-        <button id="tab-btn-overview" class="dock-tab" type="button" role="tab" data-v4-tab="overview" data-tab="overview" aria-controls="panel-overview" aria-selected="false" tabindex="-1">
-          <span class="dock-num">04</span><span>Overview</span>
-        </button>
-        <button id="tab-btn-system" class="dock-tab" type="button" role="tab" data-v4-tab="system" data-tab="system" aria-controls="panel-system" aria-selected="false" tabindex="-1">
-          <span class="dock-num">05</span><span>System</span>
-        </button>
+      <nav id="prism-dock" class="prism-dock v4-liquid-glass" role="tablist" aria-label="VetaOS Engine Sectors" aria-orientation="vertical">
+        <button id="tab-btn-orbital" class="dock-tab is-active" type="button" role="tab" data-v4-tab="orbital" data-tab="orbital" aria-controls="panel-orbital" aria-selected="true" aria-current="page" aria-label="Map" title="Map" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/></svg><span class="sr-only">Map</span></button>
+        <button id="tab-btn-pipelines" class="dock-tab" type="button" role="tab" data-v4-tab="pipelines" data-tab="pipelines" aria-controls="panel-pipelines" aria-selected="false" aria-label="Pipelines" title="Pipelines" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M5 7v3h14V7M12 10v7"/></svg><span class="sr-only">Pipelines</span></button>
+        <button id="tab-btn-fleet" class="dock-tab" type="button" role="tab" data-v4-tab="fleet" data-tab="fleet" aria-controls="panel-fleet" aria-selected="false" aria-label="Fleet" title="Fleet" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7 20v-2a5 5 0 0 1 10 0v2zM2 19v-2a3 3 0 0 1 3-3M22 19v-2a3 3 0 0 0-3-3"/></svg><span class="sr-only">Fleet</span></button>
+        <button id="tab-btn-overview" class="dock-tab" type="button" role="tab" data-v4-tab="overview" data-tab="overview" aria-controls="panel-overview" aria-selected="false" aria-label="Overview" title="Overview" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6M3 20h18"/></svg><span class="sr-only">Overview</span></button>
+        <button id="tab-btn-system" class="dock-tab" type="button" role="tab" data-v4-tab="system" data-tab="system" aria-controls="panel-system" aria-selected="false" aria-label="System" title="System" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="sr-only">System</span></button>
       </nav>
     </div>
 

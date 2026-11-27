@@ -834,6 +834,8 @@ function syncPrismDockLens(tabName) {
     const isSelected = btn.getAttribute('data-v4-tab') === activeName;
     btn.classList.toggle('is-active', isSelected);
     btn.setAttribute('aria-selected', String(isSelected));
+    if (isSelected) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
     btn.setAttribute('tabindex', isSelected ? '0' : '-1');
   });
 

@@ -814,7 +814,8 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   // Bottom two bars overhaul: no ticker bar, no Reset view button, crisp engine controls
   assert.equal(document.getElementById('orbital-ticker'), null, 'Orbital ticker bar must be removed');
   assert.equal(document.querySelector('[data-viewpoint="reset"]'), null, 'Reset view button must be removed');
-  assert.ok(document.getElementById('orbital-controls'), 'Engine bottom utility controls must remain');
+  assert.equal(document.getElementById('orbital-controls'), null, 'Duplicate bottom navigation must be removed');
+  assert.equal(document.getElementById('prism-dock').getAttribute('aria-orientation'), 'vertical');
 
   // Selecting a harness updates inspector & 12-notch meter
   const geminiBtn = dockList.querySelector('[data-harness-id="gemini"]');
@@ -873,6 +874,9 @@ test('04_prism_dock_aria_keyboard_shortcuts_and_single_fire_inspector', () => {
   const dock = document.getElementById('prism-dock');
   const tabBtns = dock.querySelectorAll('[data-v4-tab]');
   assert.equal(tabBtns.length, 5);
+  assert.equal(dock.getAttribute('aria-orientation'), 'vertical');
+  assert.equal(tabBtns[0].getAttribute('aria-current'), 'page');
+  assert.ok(Array.from(tabBtns).every((button) => button.querySelector('svg') && button.getAttribute('title')));
 
   const observedEvents = [];
   window.addEventListener('veta:tab-change', (e) => {
@@ -1349,7 +1353,7 @@ test('13_v4_portals_edith_connectors_clean_engine_and_ai_control', () => {
   for (const removedId of ['btn-globe-zoom-in', 'btn-globe-zoom-out', 'btn-globe-spin', 'btn-globe-arcs', 'btn-globe-labels', 'btn-focus-unmapped']) {
     assert.equal(document.getElementById(removedId), null, `${removedId} must be removed from Engine bar`);
   }
-  assert.ok(document.getElementById('btn-orbital-to-pipelines'));
+  assert.equal(document.getElementById('btn-orbital-to-pipelines'), null, 'The rail replaces the duplicate Pipelines chip');
 
   // School Brightspace live window + Send to Life Spine
   document.getElementById('domain-btn-school').click();

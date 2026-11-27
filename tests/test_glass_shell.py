@@ -243,29 +243,21 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     )
     record("svg_tether_mount", tether_ok, f"present={tether_svg is not None}, tag={tether_svg.tag if tether_svg else None}")
 
-    # e. Legacy #v4-nav-rail removed; Spatial Prism Dock is single navigation source
+    # e. The Engine rail is the single source of sector navigation.
     legacy_rail_removed = "v4-nav-rail" not in by_id and "v4-nav-rail" not in html_raw
     dock_wrap = by_id.get("prism-dock-wrap")
-    dock_fan = by_id.get("dock-fan")
-    dock_ruler = by_id.get("dock-ruler")
     prism_dock = by_id.get("prism-dock")
-    dock_lens = by_id.get("dock-lens")
 
     dock_structure_ok = (
         shell is not None
         and dock_wrap is not None
         and shell in dock_wrap.ancestors()
-        and dock_fan is not None
-        and dock_wrap in dock_fan.ancestors()
-        and dock_ruler is not None
-        and dock_wrap in dock_ruler.ancestors()
         and prism_dock is not None
         and prism_dock.tag == "nav"
         and dock_wrap in prism_dock.ancestors()
         and prism_dock.attrs.get("role") == "tablist"
-        and prism_dock.attrs.get("aria-orientation") == "horizontal"
-        and dock_lens is not None
-        and prism_dock in dock_lens.ancestors()
+        and prism_dock.attrs.get("aria-orientation") == "vertical"
+        and all(old not in by_id for old in ("dock-fan", "dock-ruler", "dock-lens", "orbital-controls"))
     )
 
     expected_tabs = ["orbital", "pipelines", "fleet", "overview", "system"]
@@ -437,7 +429,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
 
     # i. All 6 tab panel landmarks + tilted wings + Optics Lab controls
     required_panels_and_ids = {
-        "panel-orbital": ["harness-dock", "harness-comm-dock", "harness-comm-stream", "harness-comm-bar", "orbital-controls", "harness-inspector"],
+        "panel-orbital": ["harness-dock", "harness-comm-dock", "harness-comm-stream", "harness-comm-bar", "harness-inspector"],
         "panel-pipelines": ["pipeline-left-nav", "pipeline-flow-canvas", "pipeline-svg", "pipeline-task-inspector"],
         "panel-fleet": ["fleet-roster", "fleet-table-wrap", "fleet-inspector"],
         "panel-overview": ["overview-workstreams", "overview-status-queue", "overview-run-stream", "overview-harness-matrix", "overview-schedule"],
