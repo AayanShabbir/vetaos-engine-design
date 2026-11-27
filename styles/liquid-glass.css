@@ -215,3 +215,18 @@ html[data-space="apple"] #v4-stage-viewport { left:24px; right:24px; overflow:vi
 .life-stock-change.is-up { color:#30d158; background:rgba(48,209,88,.12); }
 .life-stock-change.is-down { color:#ff6961; background:rgba(255,69,58,.12); }
 .life-stock-row .life-row-text { font-variant-numeric:tabular-nums; }
+
+html[data-space="apple"] #v4-stage-viewport { width:auto; }
+.life-section-header { flex-direction:column; align-items:flex-start !important; gap:4px; }
+.life-stock-change { font-size:12px; line-height:normal; padding:0 8px; }
+.life-day { display:flex; flex-direction:column; }
+.life-day-event { flex:1; }
+.life-day-event .life-muted { font-size:13px; }
+.life-goal-list { display:flex; flex-direction:column; }
+.life-goal-item { flex:1; }
+@media (min-width:1700px) {
+  .life-class, .life-due, .life-activity, .life-stocks, .life-athena, .life-calendar { display:flex; flex-direction:column; }
+  .life-due-row, .life-stock-row, .life-calendar-row { flex:1; }
+  .life-agent-grid { flex:1; align-content:space-evenly; }
+  .life-athena p { flex:1; }
+}
