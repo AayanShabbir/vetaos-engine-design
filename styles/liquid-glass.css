@@ -196,3 +196,6 @@ html[data-space="apple"] .veta-pillar-panel {
 .life-section-date { font-size:14px; color:rgba(235,235,245,.72); }
 .life-shell:not([data-pane="today"]) .life-clock { display:none; }
 .life-shell:not([data-pane="today"]) .life-section-header { display:flex; }
+
+.life-day-event { display:flex; align-items:center; min-height:32px; gap:8px; border-bottom:1px solid rgba(255,255,255,.08); overflow:hidden; }
+.life-day-event .life-muted { flex:none; font-size:10px; }

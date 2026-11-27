@@ -1500,7 +1500,7 @@
     grid.dataset.lifePane = 'today'; shell.appendChild(grid);
     const week = el('section', 'life-week'); week.dataset.lifePane = 'week';
     const agenda = el('div', 'life-agenda');
-    LIFE_WEEK_DAYS.forEach(d => { const col = el('article', 'life-widget life-day'); col.append(el('h2', 'life-widget-title', d.label), el('p', '', d.focus)); agenda.appendChild(col); });
+    LIFE_WEEK_DAYS.forEach(d => { const col = el('article', 'life-widget life-day'); col.appendChild(el('h2', 'life-widget-title', d.label)); const schedule = SCHOOL_TIMETABLE.find(day => day.day === d.label); if (schedule) schedule.blocks.forEach(block => { const row = el('div', 'life-day-event'); row.append(el('span', 'life-muted', block.time), el('span', 'life-row-text', block.course + ' · ' + block.kind)); col.appendChild(row); }); d.focus.split(' · ').forEach(text => col.appendChild(el('div', 'life-day-event life-row-text', text))); agenda.appendChild(col); });
     const chartCard = el('section', 'life-widget life-week-chart'); chartCard.appendChild(el('h2', 'life-widget-title', 'Focus hours'));
     const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agenda, chartCard); shell.appendChild(week);
     const goals = el('section', 'life-goals'); goals.dataset.lifePane = 'goals';
@@ -1513,7 +1513,7 @@
     const goalCharts = [];
     goalData.forEach(g => { const card = el('article', 'life-widget life-goal'); card.appendChild(el('h2', 'life-widget-title', g.label)); const host = el('div', 'life-goal-chart'); card.appendChild(host); goals.appendChild(card); goalCharts.push([host,g]); });
     shell.appendChild(goals); panel.replaceChildren(shell); updateClock();
-    if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
+    if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',lifeFocus:true,labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
     if (window.VetaCharts) goalCharts.forEach(([host,g]) => window.VetaCharts.mountBullet(host,g));
     if (window.lifeClockTimer) clearInterval(window.lifeClockTimer);
     if (window.setInterval) window.lifeClockTimer = window.setInterval(updateClock, 1000);

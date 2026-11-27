@@ -191,7 +191,8 @@
       var max = 0;
       values.forEach(function (v) { if (v != null) { min = Math.min(min, v); max = Math.max(max, v); } });
       if (min === max) max = 1;
-      var ticks = yTicks(min, max, 4).map(function (v) { return formatNum(v, 0); });
+      if (spec.lifeFocus) max = Math.max(8, Math.ceil(max / 2) * 2);
+      var ticks = (spec.lifeFocus ? [0,2,4,6,8] : yTicks(min, max, 4)).map(function (v) { return formatNum(v, 0); });
       var ySize = axisSize(ticks.concat([unit || 'min']), 48);
       var box = plotBox(containerWidth, ySize);
       var width = box.width;
@@ -210,7 +211,8 @@
       var plotW = width - padL - padR;
       var plotH = height - padT - padB;
       var gap = 8;
-      var barW = (plotW - gap * (labels.length - 1)) / labels.length;
+      var cellW = plotW / labels.length;
+      var barW = spec.lifeFocus ? Math.min(48, cellW - 8) : (plotW - gap * (labels.length - 1)) / labels.length;
       if (unit) {
         var unitText = svgEl('text', {
           x: 0,
@@ -219,11 +221,11 @@
           'font-size': '12',
           'font-family': 'Geist, system-ui, sans-serif'
         });
-        unitText.textContent = unit;
+        unitText.textContent = spec.lifeFocus ? 'Hours' : unit;
         svg.appendChild(unitText);
       }
       function position(value) { return padT + plotH - ((value - min) / (max - min)) * plotH; }
-      yTicks(min, max, 4).forEach(function (tick) {
+      (spec.lifeFocus ? [0,2,4,6,8] : yTicks(min, max, 4)).forEach(function (tick) {
         var y = position(tick);
         svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
         var tickText = svgEl('text', {
@@ -239,7 +241,7 @@
       });
       labels.forEach(function (label, i) {
         var value = values[i];
-        var x = padL + i * (barW + gap);
+        var x = spec.lifeFocus ? padL + i * cellW + (cellW - barW) / 2 : padL + i * (barW + gap);
         var name = svgEl('text', {
           x: x + barW / 2,
           y: height - 22,
@@ -284,8 +286,10 @@
             width: barW,
             height: h,
             fill: spec.accent || APPLE_BLUE,
-            rx: '4'
+            rx: spec.lifeFocus ? '6' : '4',
+            'fill-opacity': spec.lifeFocus ? '.7' : '1'
           }));
+          if (spec.lifeFocus) { var valueText = svgEl('text', {x:x + barW / 2, y:position(value) - 5, fill:INK, 'text-anchor':'middle', 'font-size':'12'}); valueText.textContent = formatNum(value, 1); svg.appendChild(valueText); }
         }
       });
       frame.appendChild(svg);
