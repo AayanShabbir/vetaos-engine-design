@@ -206,3 +206,147 @@
   clip-path: none;
   border-radius: 50%;
 }
+
+/* --- S5 selection outline and one-shot scan hover ---------------------- */
+.v4-bento-card,
+.veta-spine-card,
+.dense-row,
+.harness-row,
+.harness-row-btn,
+.fleet-row,
+.overview-row,
+.knowledge-row,
+.g-card,
+.g-row {
+  position: relative;
+}
+
+.v4-bento-card::before,
+.veta-spine-card::before,
+.dense-row::before,
+.harness-row::before,
+.harness-row-btn::before,
+.fleet-row::before,
+.overview-row::before,
+.knowledge-row::before,
+.g-card::before,
+.g-row::before {
+  content: "";
+  position: absolute;
+  inset: -50% -70%;
+  background: linear-gradient(115deg, transparent 46%, color-mix(in srgb, var(--hv-accent) 32%, transparent) 50%, transparent 54%);
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.v4-bento-card:hover::before,
+.veta-spine-card:hover::before,
+.dense-row:hover::before,
+.harness-row:hover::before,
+.harness-row-btn:hover::before,
+.fleet-row:hover::before,
+.overview-row:hover::before,
+.knowledge-row:hover::before,
+.g-card:hover::before,
+.g-row:hover::before {
+  opacity: 1;
+  animation: hv-scan 250ms var(--hv-ease-boot) 1;
+}
+
+@keyframes hv-scan {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(130%); }
+}
+
+.v4-bento-card:not(.hv-wing-left):not(.hv-wing-right),
+.veta-spine-card,
+.g-card {
+  transition: transform var(--hv-motion-rise) var(--hv-ease-boot);
+}
+
+.v4-bento-card:not(.hv-wing-left):not(.hv-wing-right):hover,
+.veta-spine-card:hover,
+.g-card:hover {
+  transform: rotate(1.5deg);
+}
+
+.v4-bento-card.is-selected,
+.veta-spine-card.is-selected,
+.dense-row.is-selected,
+.harness-row.is-selected,
+.harness-row-btn.is-selected,
+.fleet-row.is-selected,
+.knowledge-row.is-selected,
+.g-card.is-selected,
+.g-row.is-selected,
+.g-select.is-selected {
+  background-image: none;
+  box-shadow: none;
+}
+
+.v4-bento-card.is-selected::after,
+.veta-spine-card.is-selected::after,
+.dense-row.is-selected::after,
+.harness-row.is-selected::after,
+.harness-row-btn.is-selected::after,
+.fleet-row.is-selected::after,
+.knowledge-row.is-selected::after,
+.g-card.is-selected::after,
+.g-row.is-selected::after,
+.g-select.is-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--hv-edge);
+  z-index: 3;
+  clip-path: polygon(
+    var(--cut, var(--hv-chamfer-sm)) 0,
+    calc(100% - var(--cut, var(--hv-chamfer-sm))) 0,
+    100% var(--cut, var(--hv-chamfer-sm)),
+    100% calc(100% - var(--cut, var(--hv-chamfer-sm))),
+    calc(100% - var(--cut, var(--hv-chamfer-sm))) 100%,
+    var(--cut, var(--hv-chamfer-sm)) 100%,
+    0 calc(100% - var(--cut, var(--hv-chamfer-sm))),
+    0 var(--cut, var(--hv-chamfer-sm)),
+    1px var(--cut, var(--hv-chamfer-sm)),
+    1px calc(100% - var(--cut, var(--hv-chamfer-sm)) - 0.5px),
+    calc(var(--cut, var(--hv-chamfer-sm)) + 0.5px) calc(100% - 1px),
+    calc(100% - var(--cut, var(--hv-chamfer-sm)) - 0.5px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--cut, var(--hv-chamfer-sm)) - 0.5px),
+    calc(100% - 1px) calc(var(--cut, var(--hv-chamfer-sm)) + 0.5px),
+    calc(100% - var(--cut, var(--hv-chamfer-sm)) - 0.5px) 1px,
+    calc(var(--cut, var(--hv-chamfer-sm)) + 0.5px) 1px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v4-bento-card:hover,
+  .veta-spine-card:hover,
+  .g-card:hover { transform: none; }
+  .v4-bento-card:hover::before,
+  .veta-spine-card:hover::before,
+  .dense-row:hover::before,
+  .harness-row:hover::before,
+  .fleet-row:hover::before,
+  .knowledge-row:hover::before,
+  .g-card:hover::before,
+  .g-row:hover::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+:root[data-motion="reduced"] .v4-bento-card:hover,
+:root[data-motion="reduced"] .veta-spine-card:hover,
+:root[data-motion="reduced"] .g-card:hover {
+  transform: none;
+}
+:root[data-motion="reduced"] .v4-bento-card:hover::before,
+:root[data-motion="reduced"] .dense-row:hover::before,
+:root[data-motion="reduced"] .harness-row:hover::before {
+  animation: none;
+  opacity: 0;
+}
