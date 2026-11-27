@@ -516,15 +516,15 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         f"dialog={dialog_ok}, ai_drawer={ai_drawer_ok}, olympus={olympus_window_ok}, clean_engine={cleaned_engine_bar_ok}, scripts={scripts_ok}, savant_leaks={savant_leaks or 'none'}, ext_fonts={ext_fonts or 'none'}",
     )
 
-    # k. 7-harness counts, epistemic gate badge slots, and simulated inspector controls
+    # k. 10-harness counts, epistemic gate badge slots, and simulated inspector controls
     gate_errors: list[str] = []
     fleet_roster_title = find_by_class(by_id["fleet-roster"], "panel-title")[0] if "fleet-roster" in by_id else None
-    if fleet_roster_title is None or "7" not in fleet_roster_title.full_text():
-        gate_errors.append(f"#fleet-roster .panel-title={fleet_roster_title.full_text() if fleet_roster_title else None!r} missing '7'")
-    if by_id.get("dock-count") is None or by_id["dock-count"].full_text() != "7":
-        gate_errors.append(f"#dock-count={by_id['dock-count'].full_text() if 'dock-count' in by_id else None!r} != '7'")
-    if by_id.get("kpi-val-harnesses") is None or by_id["kpi-val-harnesses"].full_text() != "7":
-        gate_errors.append(f"#kpi-val-harnesses={by_id['kpi-val-harnesses'].full_text() if 'kpi-val-harnesses' in by_id else None!r} != '7'")
+    if fleet_roster_title is None or "10" not in fleet_roster_title.full_text():
+        gate_errors.append(f"#fleet-roster .panel-title={fleet_roster_title.full_text() if fleet_roster_title else None!r} missing '10'")
+    if by_id.get("dock-count") is None or by_id["dock-count"].full_text() != "10":
+        gate_errors.append(f"#dock-count={by_id['dock-count'].full_text() if 'dock-count' in by_id else None!r} != '10'")
+    if by_id.get("kpi-val-harnesses") is None or by_id["kpi-val-harnesses"].full_text() != "10":
+        gate_errors.append(f"#kpi-val-harnesses={by_id['kpi-val-harnesses'].full_text() if 'kpi-val-harnesses' in by_id else None!r} != '10'")
 
     cluster_filters = by_id.get("orbital-cluster-filters")
     if cluster_filters is None:
@@ -535,17 +535,17 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
             for n in cluster_filters.descendants()
             if "data-orbital-cluster" in n.attrs
         }
-        if "7" not in cluster_btns.get("all", ""):
-            gate_errors.append(f"cluster all={cluster_btns.get('all')!r} missing '7'")
+        if "10" not in cluster_btns.get("all", ""):
+            gate_errors.append(f"cluster all={cluster_btns.get('all')!r} missing '10'")
         if "6" not in cluster_btns.get("mapped", ""):
             gate_errors.append(f"cluster mapped={cluster_btns.get('mapped')!r} missing '6'")
-        if "1" not in cluster_btns.get("local", ""):
-            gate_errors.append(f"cluster local={cluster_btns.get('local')!r} missing '1'")
+        if "0" not in cluster_btns.get("local", ""):
+            gate_errors.append(f"cluster local={cluster_btns.get('local')!r} missing '0'")
 
     ov_matrix = by_id.get("overview-harness-matrix")
     ov_badges = find_by_class(ov_matrix, "v4-badge") if ov_matrix else []
-    if not ov_badges or "7" not in ov_badges[0].full_text():
-        gate_errors.append(f"#overview-harness-matrix badge={ov_badges[0].full_text() if ov_badges else None!r} missing '7'")
+    if not ov_badges or "10" not in ov_badges[0].full_text():
+        gate_errors.append(f"#overview-harness-matrix badge={ov_badges[0].full_text() if ov_badges else None!r} missing '10'")
 
     for parent_id, gate_id in (
         ("harness-inspector", "inspector-gate-badge"),

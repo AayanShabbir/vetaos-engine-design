@@ -645,7 +645,7 @@ function createBrowserEnv() {
 }
 
 function loadScripts(context) {
-  for (const rel of ['js/shell.js', 'js/domains.js', 'js/batch.js', 'js/assistant.js', 'js/tabs.js', 'js/pipelines.js']) {
+  for (const rel of ['js/orb.js', 'js/shell.js', 'js/domains.js', 'js/batch.js', 'js/assistant.js', 'js/tabs.js', 'js/pipelines.js']) {
     const src = fs.readFileSync(path.join(REPO, rel), 'utf8');
     vm.runInContext(src, context, { filename: rel });
   }
@@ -791,11 +791,11 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
 
   const dockList = document.getElementById('harness-dock-list');
   const rows = dockList.querySelectorAll('.harness-row-btn');
-  assert.equal(rows.length, 7, 'Orbital dock must populate 7 harnesses');
+  assert.equal(rows.length, 10, 'Orbital dock must populate 10 harnesses');
   assert.match(rows[0].textContent, /ms|local|private/i, 'Dock rows must show sample load/latency/region info');
 
   const dockText = dockList.textContent;
-  for (const canonicalName of ['Antigravity', 'Claude Code', 'Codex', 'Hermes', 'Cursor', 'Gemini CLI', 'Local Ollama']) {
+  for (const canonicalName of ['Claude', 'Codex', 'Cursor', 'Perplexity', 'Gemini', 'Antigravity', 'DeepSeek', 'Grok', 'OpenCode', 'Hermes']) {
     assert.ok(dockText.includes(canonicalName), `Orbital dock must include canonical harness ${canonicalName}`);
   }
 
@@ -807,9 +807,9 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   mappedBtn.click();
   assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 6);
   localBtn.click();
-  assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 1);
+  assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 0);
   allBtn.click();
-  assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 7);
+  assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 10);
 
   // Bottom two bars overhaul: no ticker bar, no Reset view button, crisp engine controls
   assert.equal(document.getElementById('orbital-ticker'), null, 'Orbital ticker bar must be removed');
@@ -821,7 +821,7 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   const geminiBtn = dockList.querySelector('[data-harness-id="gemini"]');
   assert.ok(geminiBtn, 'Orbital dock must include gemini row');
   geminiBtn.click();
-  assert.equal(document.getElementById('inspector-name').textContent, 'Gemini CLI');
+  assert.equal(document.getElementById('inspector-name').textContent, 'Gemini');
   assert.equal(document.getElementById('inspector-location').textContent, 'London, UK');
 
   const gateBadge = document.getElementById('inspector-gate-badge');
@@ -849,16 +849,15 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   const commForm = document.getElementById('harness-comm-bar');
   const commInput = document.getElementById('harness-comm-input');
   assert.ok(commDock && commTargetName && commStream && commForm && commInput, 'Orbital must expose harness-aligned comm bar');
-  assert.equal(commTargetName.textContent, 'Gemini CLI', 'Comm bar must align to newly clicked harness');
+  assert.equal(commTargetName.textContent, 'Gemini', 'Comm bar must align to newly clicked harness');
   assert.equal(dockList.querySelectorAll('.harness-active-orb').length, 0, 'Idle harness dock rows must NOT display Thinking Orbs before messaging');
-  assert.ok(dockList.querySelectorAll('.harness-mascot-img').length >= 1, 'Harness dock rows must show animated character mascot sprites');
+  assert.equal(dockList.querySelectorAll('.harness-orb').length, 10, 'Harness rows use shared 32px orbs');
   const initialMsgCount = commStream.querySelectorAll('.harness-comm-line').length;
   assert.ok(initialMsgCount >= 2, 'Comm stream must seed sample harness dialogue');
   commInput.value = 'Verify liquid glass contrast';
   commForm.dispatchEvent(makeEvent('submit', { bubbles: true }));
   assert.ok(commStream.querySelectorAll('.harness-comm-line').length >= initialMsgCount + 2, 'Submitting comm bar must append simulated dialogue');
-  assert.equal(dockList.querySelectorAll('.harness-active-orb').length, 1, 'Thinking Orb must appear ONLY beside the actively messaged harness row');
-  assert.ok(dockList.querySelector('[data-harness-id="gemini"] .harness-active-orb'), 'Active Thinking Orb must align with messaged gemini harness');
+  assert.equal(dockList.querySelectorAll('.harness-active-orb').length, 0, 'Roster keeps shared logo orbs during messaging');
 
   const orbInspMeters = document.getElementById('harness-inspector').querySelectorAll('.hv-notch-meter');
   assert.ok(orbInspMeters.length >= 1, 'Orbital inspector must render a 12-notch context meter');
@@ -1089,10 +1088,10 @@ test('07_fleet_3pane_4cue_status_notch_meters_and_orb_states', () => {
   loadScripts(context);
 
   const rosterRows = document.querySelectorAll('#fleet-roster .fleet-row');
-  assert.equal(rosterRows.length, 7, 'Fleet roster must list 7 harnesses');
+  assert.equal(rosterRows.length, 10, 'Fleet roster must list 10 harnesses');
 
   const tableRows = document.querySelectorAll('#fleet-table-wrap tbody tr');
-  assert.equal(tableRows.length, 7, 'Fleet table must render 7 harness rows');
+  assert.equal(tableRows.length, 10, 'Fleet table must render 10 harness rows');
   const tableText = document.getElementById('fleet-table-wrap').textContent;
   assert.match(tableText, /● Working/);
   assert.match(tableText, /○ Idle/);
@@ -1156,9 +1155,9 @@ test('08_overview_5_bento_panels_notch_meters_and_cross_tab_jump', () => {
   }
 
   const matrixRows = document.querySelectorAll('#overview-harness-matrix .overview-row');
-  assert.equal(matrixRows.length, 7);
+  assert.equal(matrixRows.length, 10);
   const matrixMeters = document.getElementById('overview-harness-matrix').querySelectorAll('.hv-notch-meter');
-  assert.equal(matrixMeters.length, 7, 'Overview harness matrix must render 7 12-notch meters');
+  assert.equal(matrixMeters.length, 10, 'Overview harness matrix must render 10 12-notch meters');
   matrixMeters.forEach((m) => {
     assert.equal(m.querySelectorAll('.hv-notch').length, 12);
   });

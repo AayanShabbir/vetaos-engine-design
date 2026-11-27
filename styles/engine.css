@@ -2109,7 +2109,7 @@ button.v4-badge,
 .harness-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
 }
 
 .harness-row-btn {
@@ -2117,8 +2117,10 @@ button.v4-badge,
   align-items: center;
   gap: var(--space-1);
   width: 100%;
-  min-height: 48px;
-  padding: 6px var(--space-1);
+  height: 52px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 0 var(--space-1);
   border: 0;
   border-bottom: 0;
   border-radius: var(--hv-radius-sharp);
@@ -6821,3 +6823,7 @@ text.veta-body-callout {
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
 }
+
+#harness-dock-list .harness-row-name { font-size: 13px; font-weight: 600; }
+#harness-dock-list .harness-row-role { font-size: 12px; }
+#harness-dock-list .status-glyph { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

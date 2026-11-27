@@ -34,7 +34,7 @@ for (const h of MAPPED_HARNESSES) {
 assert.ok(!engine.markerNodes.has('ollama'), 'local/private ollama marker must remain unmapped');
 const shell=fs.readFileSync(root + '/js/shell.js','utf8');
 const manifest=vm.runInNewContext(shell.match(/const HARNESS_PROVENANCE = \[[\s\S]*?\n\];/)[0]+'\nHARNESS_PROVENANCE');
-assert.equal(manifest.length, 7, 'HARNESS_PROVENANCE must define the 7 locked harnesses');
+assert.equal(manifest.length, 10, 'HARNESS_PROVENANCE must define the 10 harnesses');
 for(const h of MAPPED_HARNESSES) {
  const s=manifest.find(x=>x.id===h.id || x.earthAnchorId===h.id);
  assert.ok(s, `${h.id} must resolve to a harness in HARNESS_PROVENANCE`);
@@ -42,7 +42,7 @@ for(const h of MAPPED_HARNESSES) {
  assert.match(s.coords,/illustrative/i,`${h.id} must disclose anchor precision`);
 }
 const unmapped=manifest.filter(x=>!x.mapped);
-assert.deepEqual(Array.from(unmapped.map(x=>x.id)), ['ollama'], 'only ollama should remain unmapped');
+assert.deepEqual(Array.from(unmapped.map(x=>x.id)), ['cursor', 'antigravity', 'opencode', 'hermes'], 'unknown or private locations remain unmapped');
 for(const h of unmapped) {
  assert.equal(h.lat,null); assert.equal(h.lon,null); assert.equal(h.mapped,false);
  assert.ok(!engine.markerNodes.has(h.id), `${h.id} must not exist in engine.markerNodes`);

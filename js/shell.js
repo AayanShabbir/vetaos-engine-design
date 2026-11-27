@@ -9,59 +9,8 @@
 
 const HARNESS_PROVENANCE = [
   {
-    id: 'antigravity',
-    name: 'Antigravity',
-    shortRole: 'Orchestrator kernel',
-    role: 'Orchestrator & workflow kernel',
-    roleClass: 'root',
-    cluster: 'cloud',
-    earthAnchorId: 'xai',
-    location: 'US Cloud Relay',
-    locationChip: 'US · Relay',
-    coords: 'Illustrative cloud relay anchor; not an office or execution location',
-    lat: 35.1495,
-    lon: -90.049,
-    locationType: 'US Cloud Relay (illustrative orbital anchor; inference region unverified)',
-    precision: 'Illustrative cloud relay anchor; execution host unverified',
-    source: 'Antigravity Orchestrator Kernel',
-    harnessToken: '--hv-harness-antigravity',
-    telemetryState: 'Unavailable',
-    telemetryDetail: 'Unavailable — no live collector wired',
-    tasksDetail: 'Design sample only — no live backend',
-    statusKey: 'green',
-    statusGlyph: '✓',
-    statusLabel: 'Verified',
-    holoStatus: 'working',
-    holoGlyph: '●',
-    holoLabel: 'Working',
-    gateState: 'VERIFIED',
-    workspaceMode: 'inherit',
-    repairCount: '0/3',
-    verifierName: 'Codex',
-    sampleLoadPct: 72,
-    sampleLatency: '11 ms',
-    sampleQueue: 2,
-    sampleContextPct: '38%',
-    sampleHeartbeat: '6s ago',
-    sampleTask: 'phase: Intake & Lock',
-    sampleRoute: 'Orchestrator kernel · run_workflow',
-    sampleQueueSummary: '2 queued · 1 active',
-    sampleTools: 'run_workflow · invoke_subagent · send_message',
-    sampleRules: 'Epistemic gate enforcement · zero Savant APIs',
-    sampleTrace: [
-      '11:04:02 Dispatched parallel Tokens + Shell UI phase',
-      '11:04:18 Verified 7-harness control plane lock',
-      '11:04:36 Awaiting Worker Execution signoff'
-    ],
-    orb: './assets/sprites/orbs/dark-working-64.png',
-    mascot: './assets/sprites/mascots/grokbot-blob-orange.svg',
-    brandSvg: null,
-    modelAsset: './assets/models/engine-core.glb',
-    mapped: true
-  },
-  {
     id: 'claude',
-    name: 'Claude Code',
+    name: 'Claude',
     shortRole: 'Synthesis & core',
     role: 'Synthesis & core engineering harness',
     roleClass: 'engineer',
@@ -162,60 +111,60 @@ const HARNESS_PROVENANCE = [
     mapped: true
   },
   {
-    id: 'hermes',
-    name: 'Hermes',
-    shortRole: 'Autonomous worker',
-    role: 'Autonomous worker & test runner',
-    roleClass: 'verifier',
-    cluster: 'cloud',
-    earthAnchorId: 'deepseek',
-    location: 'APAC Cloud Relay',
-    locationChip: 'APAC · Relay',
-    coords: 'Illustrative cloud relay anchor; not an office or execution location',
-    lat: 30.2741,
-    lon: 120.1551,
-    locationType: 'APAC Cloud Relay (illustrative orbital anchor; inference region unverified)',
-    precision: 'Illustrative cloud relay anchor; execution host unverified',
-    source: 'Hermes Autonomous Worker Relay',
-    harnessToken: '--hv-harness-hermes',
-    telemetryState: 'Unavailable',
-    telemetryDetail: 'Unavailable — no live collector wired',
-    tasksDetail: 'Design sample only — no live backend',
-    statusKey: 'amber',
-    statusGlyph: '▲',
-    statusLabel: 'Blocked',
-    holoStatus: 'attention',
-    holoGlyph: '▲',
-    holoLabel: 'Attention',
-    gateState: 'BLOCKED',
-    workspaceMode: 'branch',
-    repairCount: '2/3',
-    verifierName: 'Codex',
-    sampleLoadPct: 52,
-    sampleLatency: '88 ms',
-    sampleQueue: 1,
-    sampleContextPct: '64%',
-    sampleHeartbeat: '4m ago',
-    sampleTask: 'phase: Red-Green SHA Gate',
-    sampleRoute: 'Worker & test runner · branch isolation',
-    sampleQueueSummary: '1 queued · blocked gate',
-    sampleTools: 'run_command · read_file · test_runner',
-    sampleRules: 'Repair budget capped at 3 attempts · red-green SHA',
-    sampleTrace: [
-      '10:15:02 Executed test_design_system.py & test_engine_ui.cjs',
-      '10:15:48 Gate BLOCKED — awaiting Codex re-verify (2/3)'
-    ],
-    orb: './assets/sprites/orbs/dark-composing-64.png',
-    mascot: './assets/sprites/mascots/grokbot-icon.svg',
-    brandSvg: null,
-    modelAsset: null,
-    mapped: true
-  },
-  {
     id: 'cursor',
     name: 'Cursor',
     shortRole: 'Interactive IDE',
     role: 'Interactive IDE & UI polish harness',
+    roleClass: 'engineer',
+    cluster: 'cloud',
+    earthAnchorId: null,
+    location: 'Location unavailable',
+    locationChip: 'Unmapped',
+    coords: 'Withheld / Unmapped',
+    lat: null,
+    lon: null,
+    locationType: 'Location unavailable',
+    precision: 'Unmapped',
+    source: 'Location unavailable',
+    harnessToken: '--hv-harness-cursor',
+    telemetryState: 'Unavailable',
+    telemetryDetail: 'Unavailable — no live collector wired',
+    tasksDetail: 'Design sample only — no live backend',
+    statusKey: 'neutral',
+    statusGlyph: '○',
+    statusLabel: 'Idle',
+    holoStatus: 'idle',
+    holoGlyph: '○',
+    holoLabel: 'Idle',
+    gateState: 'UNVERIFIED',
+    workspaceMode: 'share',
+    repairCount: '0/3',
+    verifierName: 'Antigravity',
+    sampleLoadPct: 24,
+    sampleLatency: '29 ms',
+    sampleQueue: 0,
+    sampleContextPct: '12%',
+    sampleHeartbeat: '1m ago',
+    sampleTask: 'parallel: UI Polish & Local Lint',
+    sampleRoute: 'Interactive IDE lane · share isolation',
+    sampleQueueSummary: '0 queued · standby',
+    sampleTools: 'edit_file · read_file · lint_check',
+    sampleRules: 'Zero raw hex in engine.css · 1440x900 typography',
+    sampleTrace: [
+      '10:35:11 Aligned Prism Dock & control bar centerlines',
+      '10:35:40 Waiting on Antigravity gate check'
+    ],
+    orb: './assets/sprites/orbs/dark-searching-64.png',
+    mascot: './assets/sprites/mascots/cursor.svg',
+    brandSvg: null,
+    modelAsset: null,
+    mapped: false
+  },
+  {
+    id: 'perplexity',
+    name: 'Perplexity',
+    shortRole: 'Search & research',
+    role: 'Search & research harness',
     roleClass: 'engineer',
     cluster: 'cloud',
     earthAnchorId: 'perplexity',
@@ -263,7 +212,7 @@ const HARNESS_PROVENANCE = [
   },
   {
     id: 'gemini',
-    name: 'Gemini CLI',
+    name: 'Gemini',
     shortRole: 'Multimodal & design',
     role: 'Multimodal design & research harness',
     roleClass: 'designer',
@@ -312,21 +261,173 @@ const HARNESS_PROVENANCE = [
     mapped: true
   },
   {
-    id: 'ollama',
-    name: 'Local Ollama',
-    shortRole: 'Private local',
-    role: 'Private local inference runtime',
-    roleClass: 'engineer',
-    cluster: 'local',
+    id: 'antigravity',
+    name: 'Antigravity',
+    shortRole: 'Orchestrator kernel',
+    role: 'Orchestrator & workflow kernel',
+    roleClass: 'root',
+    cluster: 'cloud',
     earthAnchorId: null,
-    location: 'Local host (private)',
-    locationChip: 'Local · Private',
+    location: 'Location unavailable',
+    locationChip: 'Unmapped',
     coords: 'Withheld / Unmapped',
     lat: null,
     lon: null,
-    locationType: 'Private local host; coordinates intentionally withheld',
+    locationType: 'Location unavailable',
+    precision: 'Unmapped',
+    source: 'Location unavailable',
+    harnessToken: '--hv-harness-antigravity',
+    telemetryState: 'Unavailable',
+    telemetryDetail: 'Unavailable — no live collector wired',
+    tasksDetail: 'Design sample only — no live backend',
+    statusKey: 'green',
+    statusGlyph: '✓',
+    statusLabel: 'Verified',
+    holoStatus: 'working',
+    holoGlyph: '●',
+    holoLabel: 'Working',
+    gateState: 'VERIFIED',
+    workspaceMode: 'inherit',
+    repairCount: '0/3',
+    verifierName: 'Codex',
+    sampleLoadPct: 72,
+    sampleLatency: '11 ms',
+    sampleQueue: 2,
+    sampleContextPct: '38%',
+    sampleHeartbeat: '6s ago',
+    sampleTask: 'phase: Intake & Lock',
+    sampleRoute: 'Orchestrator kernel · run_workflow',
+    sampleQueueSummary: '2 queued · 1 active',
+    sampleTools: 'run_workflow · invoke_subagent · send_message',
+    sampleRules: 'Epistemic gate enforcement · zero Savant APIs',
+    sampleTrace: [
+      '11:04:02 Dispatched parallel Tokens + Shell UI phase',
+      '11:04:18 Verified 7-harness control plane lock',
+      '11:04:36 Awaiting Worker Execution signoff'
+    ],
+    orb: './assets/sprites/orbs/dark-working-64.png',
+    mascot: './assets/sprites/mascots/grokbot-blob-orange.svg',
+    brandSvg: null,
+    modelAsset: './assets/models/engine-core.glb',
+    mapped: false
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    shortRole: 'Reasoning & research',
+    role: 'Reasoning & research harness',
+    roleClass: 'verifier',
+    cluster: 'cloud',
+    earthAnchorId: 'deepseek',
+    location: 'Hangzhou, China',
+    locationChip: 'Hangzhou · Anchor',
+    coords: 'Illustrative cloud relay anchor; not an office or execution location',
+    lat: 30.2741,
+    lon: 120.1551,
+    locationType: 'APAC Cloud Relay (illustrative orbital anchor; inference region unverified)',
+    precision: 'Illustrative cloud relay anchor; execution host unverified',
+    source: 'Illustrative Hangzhou anchor',
+    harnessToken: '--hv-harness-hermes',
+    telemetryState: 'Unavailable',
+    telemetryDetail: 'Unavailable — no live collector wired',
+    tasksDetail: 'Design sample only — no live backend',
+    statusKey: 'amber',
+    statusGlyph: '▲',
+    statusLabel: 'Blocked',
+    holoStatus: 'attention',
+    holoGlyph: '▲',
+    holoLabel: 'Attention',
+    gateState: 'BLOCKED',
+    workspaceMode: 'branch',
+    repairCount: '2/3',
+    verifierName: 'Codex',
+    sampleLoadPct: 52,
+    sampleLatency: '88 ms',
+    sampleQueue: 1,
+    sampleContextPct: '64%',
+    sampleHeartbeat: '4m ago',
+    sampleTask: 'phase: Red-Green SHA Gate',
+    sampleRoute: 'Worker & test runner · branch isolation',
+    sampleQueueSummary: '1 queued · blocked gate',
+    sampleTools: 'run_command · read_file · test_runner',
+    sampleRules: 'Repair budget capped at 3 attempts · red-green SHA',
+    sampleTrace: [
+      '10:15:02 Executed test_design_system.py & test_engine_ui.cjs',
+      '10:15:48 Gate BLOCKED — awaiting Codex re-verify (2/3)'
+    ],
+    orb: './assets/sprites/orbs/dark-composing-64.png',
+    mascot: './assets/sprites/mascots/grokbot-icon.svg',
+    brandSvg: null,
+    modelAsset: null,
+    mapped: true
+  },
+  {
+    id: 'grok',
+    name: 'Grok',
+    shortRole: 'Reasoning & search',
+    role: 'Reasoning & search harness',
+    roleClass: 'root',
+    cluster: 'cloud',
+    earthAnchorId: 'xai',
+    location: 'US Cloud Relay',
+    locationChip: 'US · Relay',
+    coords: 'Illustrative cloud relay anchor; not an office or execution location',
+    lat: 35.1495,
+    lon: -90.049,
+    locationType: 'US Cloud Relay (illustrative orbital anchor; inference region unverified)',
+    precision: 'Illustrative cloud relay anchor; execution host unverified',
+    source: 'Illustrative Memphis anchor',
+    harnessToken: '--hv-harness-antigravity',
+    telemetryState: 'Unavailable',
+    telemetryDetail: 'Unavailable — no live collector wired',
+    tasksDetail: 'Design sample only — no live backend',
+    statusKey: 'green',
+    statusGlyph: '✓',
+    statusLabel: 'Verified',
+    holoStatus: 'working',
+    holoGlyph: '●',
+    holoLabel: 'Working',
+    gateState: 'VERIFIED',
+    workspaceMode: 'inherit',
+    repairCount: '0/3',
+    verifierName: 'Codex',
+    sampleLoadPct: 72,
+    sampleLatency: '11 ms',
+    sampleQueue: 2,
+    sampleContextPct: '38%',
+    sampleHeartbeat: '6s ago',
+    sampleTask: 'phase: Intake & Lock',
+    sampleRoute: 'Orchestrator kernel · run_workflow',
+    sampleQueueSummary: '2 queued · 1 active',
+    sampleTools: 'run_workflow · invoke_subagent · send_message',
+    sampleRules: 'Epistemic gate enforcement · zero Savant APIs',
+    sampleTrace: [
+      '11:04:02 Dispatched parallel Tokens + Shell UI phase',
+      '11:04:18 Verified 7-harness control plane lock',
+      '11:04:36 Awaiting Worker Execution signoff'
+    ],
+    orb: './assets/sprites/orbs/dark-working-64.png',
+    mascot: './assets/sprites/mascots/grokbot-blob-orange.svg',
+    brandSvg: null,
+    modelAsset: './assets/models/engine-core.glb',
+    mapped: true
+  },
+  {
+    id: 'opencode',
+    name: 'OpenCode',
+    shortRole: 'Coding agent',
+    role: 'Coding agent harness',
+    roleClass: 'engineer',
+    cluster: 'cloud',
+    earthAnchorId: null,
+    location: 'Location unavailable',
+    locationChip: 'Unmapped',
+    coords: 'Withheld / Unmapped',
+    lat: null,
+    lon: null,
+    locationType: 'Location unavailable',
     precision: 'Private / Unmapped',
-    source: 'Local Ollama host runtime (coordinates withheld)',
+    source: 'Location unavailable',
     harnessToken: '--hv-harness-ollama',
     telemetryState: 'Unavailable',
     telemetryDetail: 'Unavailable — local runtime offline',
@@ -342,7 +443,7 @@ const HARNESS_PROVENANCE = [
     repairCount: '0/3',
     verifierName: 'Codex',
     sampleLoadPct: 0,
-    sampleLatency: 'Local',
+    sampleLatency: '—',
     sampleQueue: 0,
     sampleContextPct: '0%',
     sampleHeartbeat: '—',
@@ -357,6 +458,56 @@ const HARNESS_PROVENANCE = [
     ],
     orb: './assets/sprites/orbs/dark-breathing-64.png',
     mascot: './assets/sprites/mascots/deepseek.svg',
+    brandSvg: null,
+    modelAsset: null,
+    mapped: false
+  },
+  {
+    id: 'hermes',
+    name: 'Hermes',
+    shortRole: 'Autonomous worker',
+    role: 'Autonomous worker & test runner',
+    roleClass: 'verifier',
+    cluster: 'cloud',
+    earthAnchorId: null,
+    location: 'Location unavailable',
+    locationChip: 'Unmapped',
+    coords: 'Withheld / Unmapped',
+    lat: null,
+    lon: null,
+    locationType: 'Location unavailable',
+    precision: 'Unmapped',
+    source: 'Location unavailable',
+    harnessToken: '--hv-harness-hermes',
+    telemetryState: 'Unavailable',
+    telemetryDetail: 'Unavailable — no live collector wired',
+    tasksDetail: 'Design sample only — no live backend',
+    statusKey: 'amber',
+    statusGlyph: '▲',
+    statusLabel: 'Blocked',
+    holoStatus: 'attention',
+    holoGlyph: '▲',
+    holoLabel: 'Attention',
+    gateState: 'BLOCKED',
+    workspaceMode: 'branch',
+    repairCount: '2/3',
+    verifierName: 'Codex',
+    sampleLoadPct: 52,
+    sampleLatency: '88 ms',
+    sampleQueue: 1,
+    sampleContextPct: '64%',
+    sampleHeartbeat: '4m ago',
+    sampleTask: 'phase: Red-Green SHA Gate',
+    sampleRoute: 'Worker & test runner · branch isolation',
+    sampleQueueSummary: '1 queued · blocked gate',
+    sampleTools: 'run_command · read_file · test_runner',
+    sampleRules: 'Repair budget capped at 3 attempts · red-green SHA',
+    sampleTrace: [
+      '10:15:02 Executed test_design_system.py & test_engine_ui.cjs',
+      '10:15:48 Gate BLOCKED — awaiting Codex re-verify (2/3)'
+    ],
+    orb: './assets/sprites/orbs/dark-composing-64.png',
+    mascot: './assets/sprites/mascots/grokbot-icon.svg',
     brandSvg: null,
     modelAsset: null,
     mapped: false
@@ -1093,7 +1244,7 @@ function syncDockScrollCue() {
 function matchesClusterFilter(harness, cluster) {
   if (!cluster || cluster === 'all') return true;
   if (cluster === 'cloud' || cluster === 'mapped') return Boolean(harness.mapped);
-  if (cluster === 'local') return !harness.mapped;
+  if (cluster === 'local') return harness.cluster === 'local';
   return true;
 }
 
@@ -1244,30 +1395,8 @@ function renderHarnessDock() {
     const isSelected = harness.id === state.selectedHarnessId;
     btn.setAttribute('aria-selected', String(isSelected));
 
-    const orbFrame = document.createElement('span');
-    orbFrame.className = 'harness-orb-frame';
-    orbFrame.setAttribute('data-harness', harness.id);
-    const isMessaged = state.activeMessagedHarnessId === harness.id;
-    const mascotSrc = (isMessaged && harness.mascotActive) ? harness.mascotActive : (harness.mascot || harness.brandSvg);
-    if (mascotSrc) {
-      const mascotImg = document.createElement('img');
-      mascotImg.className = isMessaged ? 'harness-mascot-img is-animated is-active' : 'harness-mascot-img is-animated';
-      mascotImg.src = mascotSrc;
-      mascotImg.alt = `${harness.name} avatar`;
-      mascotImg.width = 24;
-      mascotImg.height = 24;
-      mascotImg.addEventListener('error', () => {
-        mascotImg.remove();
-        renderBrandBadgeContent(harness, orbFrame);
-      });
-      orbFrame.appendChild(mascotImg);
-    } else {
-      const brandBadge = document.createElement('span');
-      brandBadge.className = 'dock-brand-badge';
-      brandBadge.setAttribute('aria-hidden', 'true');
-      renderBrandBadgeContent(harness, brandBadge);
-      orbFrame.appendChild(brandBadge);
-    }
+    const orbSpec = window.VetaOrbs.harnesses.find((item) => item.id === harness.id);
+    const orbFrame = window.VetaOrbs.createOrb(orbSpec, harness.holoStatus === 'attention' ? 'error' : 'idle', 32);
 
     const content = document.createElement('span');
     content.className = 'harness-row-content';
@@ -1282,18 +1411,8 @@ function renderHarnessDock() {
     statusBadge.className = `status-glyph is-${harness.holoStatus || harness.statusKey}`;
     statusBadge.title = `${harness.name}: ${harness.holoLabel || harness.statusLabel}`;
     statusBadge.setAttribute('aria-label', `${harness.holoLabel || harness.statusLabel}`);
-    statusBadge.textContent = `${harness.holoGlyph || harness.statusGlyph} ${harness.sampleLatency}`;
-    if (isMessaged) {
-      const activeOrb = document.createElement('img');
-      activeOrb.className = 'harness-active-orb is-animated';
-      activeOrb.src = harness.orb;
-      activeOrb.alt = `${harness.name} active thinking orb`;
-      activeOrb.width = 16;
-      activeOrb.height = 16;
-      top.append(name, activeOrb, statusBadge);
-    } else {
-      top.append(name, statusBadge);
-    }
+    statusBadge.textContent = `● ${harness.sampleLatency}`;
+    top.append(name, statusBadge);
 
     const role = document.createElement('span');
     role.className = 'harness-row-role';
@@ -1384,7 +1503,7 @@ function renderInspector(harness) {
   if (orbitalNoteEl) {
     orbitalNoteEl.textContent = harness.mapped
       ? 'Illustrative orbital arc (anchor only — no live traffic)'
-      : 'Local / Unmapped — no geographic pin';
+      : 'Unmapped — no geographic pin';
   }
   if (routesEl) routesEl.textContent = harness.sampleRoute;
   if (queueEl) queueEl.textContent = harness.sampleQueueSummary;
@@ -1393,7 +1512,7 @@ function renderInspector(harness) {
   if (disclosureEl) {
     disclosureEl.textContent = harness.mapped
       ? 'Cloud Relay · Connected'
-      : 'Local Runtime · Unmapped';
+      : 'Location · Unmapped';
   }
   if (gateBadgeEl) {
     const g = getGateBadgeMeta(harness.gateState);
@@ -1666,7 +1785,7 @@ function renderHarnessComm(harness) {
 
   if (dock) dock.setAttribute('data-harness', harness.id);
   if (targetName) targetName.textContent = harness.name;
-  if (targetMode) targetMode.textContent = harness.mapped ? 'Direct' : 'Local';
+  if (targetMode) targetMode.textContent = harness.cluster === 'local' ? 'Local' : 'Direct';
   if (targetOrb) {
     targetOrb.src = harness.orb;
     targetOrb.alt = `${harness.name} thinking orb`;
