@@ -26,3 +26,6 @@ evidence/
 .env.*
 *.pem
 *.key
+
+# Private macOS wallpapers. Filled by scripts/import_wallpapers.sh. Never commit.
+assets/wallpapers/local/
