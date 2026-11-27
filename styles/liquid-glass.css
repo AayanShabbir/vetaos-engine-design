@@ -135,3 +135,39 @@ html[data-space="apple"] .veta-pillar-panel {
   background-size: cover;
   background-position: center;
 }
+
+/* Life: a desktop of regular-material widgets, not a dashboard. */
+#panel-life .veta-station-window .life-shell { display:flex; flex-direction:column; gap:16px; padding:0 24px 24px; overflow:auto; font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif; }
+.life-clock { flex:none; }
+.life-clock-time { font-size:clamp(88px,8.33vw,120px); line-height:1; font-weight:200; letter-spacing:-.04em; font-variant-numeric:tabular-nums; color:white; }
+.life-clock-date { font-size:20px; color:rgba(235,235,245,.76); }
+.life-grid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:16px; }
+.life-widget { min-width:0; min-height:0; padding:16px; border-radius:20px; background:rgba(60,60,67,.48); border:1px solid rgba(255,255,255,.14); overflow:hidden; color:#fff; }
+.life-widget-title { margin:0 0 12px; font-size:13px; line-height:16px; font-weight:600; color:rgba(235,235,245,.8); }
+.life-muted { color:rgba(235,235,245,.72); font-size:12px; }
+.life-course { font-size:24px; font-weight:600; }
+.life-class-kind { font-size:14px; margin:8px 0; }
+.life-widget-foot { margin-top:16px; font-size:12px; color:rgba(235,235,245,.72); }
+.life-due { grid-column:span 1; }
+.life-due-row,.life-stock-row,.life-calendar-row { display:flex; align-items:center; gap:8px; min-width:0; min-height:32px; font-size:12px; border-bottom:1px solid rgba(255,255,255,.08); }
+.life-row-text { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.life-course-tag { flex:none; max-width:70px; overflow:hidden; font-size:10px; padding:4px; border-radius:6px; background:rgba(100,142,255,.3); }
+.life-due-date,.life-stock-value { flex:none; font-variant-numeric:tabular-nums; }
+.life-stock-value { font-size:10px; }
+.life-rings .chart-rings { display:flex; align-items:center; gap:8px; }
+.life-rings svg { width:min(50%,140px); height:auto; flex:none; }
+.life-rings .chart-ring-values { font-size:11px; }
+.life-rings .chart-summary { display:none; }
+.life-athena { grid-column:span 1; }
+.life-athena-title { font-size:16px; font-weight:600; }
+.life-athena p { max-width:35ch; line-height:1.5; }
+.life-ask { border:0; border-radius:999px; padding:8px 16px; color:white; background:rgba(255,255,255,.18); cursor:pointer; }
+.life-ask:focus-visible { outline:2px solid white; outline-offset:2px; }
+.life-agents { grid-column:span 2; }
+.life-agent-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+.life-agent { display:flex; align-items:center; gap:4px; min-width:0; flex-direction:column; font-size:11px; }
+.life-agent-name { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.life-agent-status { color:rgba(235,235,245,.7); font-size:10px; }
+.life-calendar-row { justify-content:space-between; }
+@media (min-width:1700px) { .life-grid { grid-template-columns:repeat(6,minmax(0,1fr)); } .life-agents { grid-column:span 2; } }
+@media (max-width:900px) { .life-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; grid-auto-rows:minmax(180px,auto); } }

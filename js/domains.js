@@ -1446,7 +1446,53 @@
   function renderLifePanel() {
     const panel = document.getElementById('panel-life');
     if (!panel) return;
-    panel.replaceChildren(el('div', 'veta-pillar-shell'));
+    const shell = el('div', 'veta-pillar-shell life-shell');
+    const clock = el('div', 'life-clock');
+    const time = el('div', 'life-clock-time');
+    const date = el('div', 'life-clock-date');
+    function updateClock() {
+      if (!time.isConnected) return;
+      const now = new Date();
+      time.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      date.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+    clock.append(time, date); shell.appendChild(clock);
+    const grid = el('div', 'life-grid');
+    function widget(title, name) {
+      const node = el('section', 'life-widget life-' + name);
+      node.appendChild(el('h2', 'life-widget-title', title));
+      grid.appendChild(node); return node;
+    }
+    const day = SCHOOL_TIMETABLE.find(d => d.day === new Date().toLocaleDateString('en-US', {weekday:'short'})) || SCHOOL_TIMETABLE[0];
+    const next = day.blocks[0];
+    const cls = widget('Next class', 'class');
+    cls.append(el('div', 'life-course', next.course), el('div', 'life-class-kind', next.kind), el('div', 'life-muted', next.time + ' · ' + next.room), el('div', 'life-widget-foot', day.day + ' schedule'));
+    const due = widget('Due soon', 'due');
+    state.schoolDueItems.filter(item => !item.done).slice(0,4).forEach(item => {
+      const row = el('div', 'life-due-row');
+      row.append(el('span', 'life-course-tag', item.course), el('span', 'life-row-text', item.text), el('span', 'life-muted life-due-date', 'No date'));
+      due.appendChild(row);
+    });
+    const activity = widget('Activity', 'activity');
+    const rings = el('div', 'life-rings'); activity.appendChild(rings);
+    VetaCharts.mountRings(rings, {rings: [{label:'Move',value:0,goal:1,unit:'kcal'}, {label:'Exercise',value:0,goal:1,unit:'min'}, {label:'Stand',value:0,goal:1,unit:'h'}]});
+    activity.appendChild(el('div', 'life-muted', 'Activity data unavailable'));
+    const stocks = widget('Stocks · Papertrade', 'stocks');
+    MONEY_POSITIONS.slice(0,4).forEach(item => {
+      const row = el('div', 'life-stock-row');
+      row.append(el('strong', '', item.symbol), el('span', 'life-muted life-row-text', item.status), el('span', 'life-stock-value', item.allocation)); stocks.appendChild(row);
+    });
+    const athena = widget('Athena', 'athena');
+    athena.append(el('div', 'life-athena-title', 'Your day at a glance'), el('p', 'life-muted', state.schoolDueItems.filter(item => !item.done).length + ' school items are open. Review your priorities and plan a focus block.' ));
+    const ask = el('button', 'life-ask', 'Ask Athena'); ask.type = 'button'; ask.addEventListener('click', () => { const b = document.querySelector('[aria-label*="Athena"]'); if (b) b.click(); }); athena.appendChild(ask);
+    const agents = widget('Running agents', 'agents');
+    const agentGrid = el('div', 'life-agent-grid');
+    VetaOrbs.harnesses.forEach(harness => { const cell = el('div', 'life-agent'); cell.append(VetaOrbs.createOrb(harness, 'idle', 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', 'Idle')); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
+    const calendar = widget('Today calendar', 'calendar');
+    day.blocks.slice(0,3).forEach(block => { const row = el('div', 'life-calendar-row'); row.append(el('span', 'life-muted', block.time), el('span', '', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room)); calendar.appendChild(row); });
+    shell.appendChild(grid); panel.replaceChildren(shell); updateClock();
+    if (window.lifeClockTimer) clearInterval(window.lifeClockTimer);
+    window.lifeClockTimer = setInterval(updateClock, 1000);
     if (!isRenderingAll) dispatchDomainsRendered('life');
   }
 
