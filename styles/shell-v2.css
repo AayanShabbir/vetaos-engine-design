@@ -1,0 +1,350 @@
+/* Shell v2. Apple chrome. Engine full space hides this layer. */
+
+html, body {
+  height: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+html[data-space="apple"] body,
+html:not([data-space="engine"]) body {
+  font-family: var(--apple-font);
+  color: var(--apple-label);
+  background: #000;
+}
+
+#apple-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #05070c;
+  background-image: var(--apple-wallpaper-fallback);
+  background-size: cover;
+  background-position: center;
+}
+
+html[data-space="engine"] #apple-wallpaper,
+html[data-space="engine"] #sky-backdrop,
+html[data-space="apple"] #sky-backdrop,
+html:not([data-space="engine"]) #sky-backdrop,
+html:not([data-space="engine"]) #earth-stage,
+html:not([data-space="engine"]) .v4-ambient-field,
+html:not([data-space="engine"]) #tether-svg {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html[data-space="engine"] #sky-backdrop,
+html[data-space="engine"] #earth-stage {
+  opacity: 1;
+  visibility: visible;
+}
+
+.veta-menubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  gap: 16px;
+  color: var(--apple-label);
+  font-family: var(--apple-font);
+  font-size: 13px;
+  line-height: 16px;
+  border-radius: 0;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  box-shadow: none;
+}
+
+.veta-menubar-left,
+.veta-menubar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 28px;
+}
+
+.veta-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.veta-brand-mark {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+#veta-station-name {
+  color: var(--apple-secondary-label);
+  font-weight: 500;
+}
+
+.veta-menu-btn,
+.veta-clock,
+.veta-status {
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--apple-label);
+  font: inherit;
+}
+
+.veta-menu-btn:hover,
+.veta-menu-btn:focus-visible {
+  background: var(--apple-fill-tertiary);
+}
+
+.veta-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--apple-system-green);
+}
+
+.veta-clock { font-variant-numeric: tabular-nums; padding-right: 0; }
+
+#veta-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 72px;
+  padding: 8px 12px 8px;
+  border-radius: 16px;
+}
+
+.dock-station {
+  position: relative;
+  width: 48px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--apple-label);
+  cursor: pointer;
+}
+
+.dock-station-icon {
+  width: 48px;
+  height: 48px;
+  display: block;
+  border-radius: 12px;
+  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1), height 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dock-station:hover .dock-station-icon,
+.dock-station:focus-visible .dock-station-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.dock-station-dot {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 4px;
+  background: var(--apple-label);
+  opacity: 0;
+}
+
+.dock-station[aria-current="page"] .dock-station-dot { opacity: 1; }
+
+.dock-station::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--apple-material-opaque);
+  color: var(--apple-label);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dock-station:hover::after,
+.dock-station:focus-visible::after { opacity: 1; }
+
+#v4-stage-viewport {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  bottom: 88px;
+  left: 0;
+  height: auto;
+  overflow: hidden;
+}
+
+.v4-tab-panel.is-active {
+  overflow: auto;
+}
+
+html[data-space="engine"] .veta-menubar,
+html[data-space="engine"] #veta-dock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-space="engine"] #v4-stage-viewport {
+  top: 0;
+  bottom: 0;
+}
+
+html[data-space="engine"] #apple-wallpaper { display: none; }
+
+#engine-back {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 90;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(111, 227, 255, 0.45);
+  background: rgba(10, 20, 28, 0.88);
+  color: #F2F7FA;
+  font-family: "Geist", var(--apple-font);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+html:not([data-space="engine"]) #engine-back { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.is-space-in #v4-viewport-shell {
+    animation: veta-space-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html.is-space-out .veta-menubar,
+  html.is-space-out #veta-dock {
+    transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes veta-space-in {
+  from { transform: scale(0.96); filter: saturate(1.2); }
+  to { transform: scale(1); filter: none; }
+}
+
+#veta-spotlight {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  width: 640px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  border-radius: 16px;
+}
+
+#veta-spotlight[hidden] { display: none; }
+
+#veta-spotlight-input {
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid var(--apple-separator-opaque);
+  background: #1C1C1E;
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  padding: 0 12px;
+}
+
+#veta-spotlight-input:focus-visible,
+.veta-menu-btn:focus-visible,
+.dock-station:focus-visible,
+#engine-back:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+.veta-spotlight-note {
+  margin: 8px 0 0;
+  color: var(--apple-secondary-label);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.veta-spotlight-note.is-error { color: var(--apple-system-red); }
+
+#veta-ai-drawer {
+  top: 28px;
+  right: 0;
+  bottom: 88px;
+  width: 400px;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #1C1C1E;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--apple-label);
+}
+
+#veta-ai-drawer .veta-ai-input,
+#veta-ai-input {
+  background: #2C2C2E;
+  color: var(--apple-label);
+  border: 1px solid var(--apple-separator-opaque);
+}
+
+html[data-space="engine"] #veta-ai-drawer {
+  top: 0;
+  bottom: 0;
+}
+
+#panel-settings .settings-placeholder {
+  max-width: 480px;
+  margin: 24px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--apple-bg-elevated);
+  color: var(--apple-label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-station-icon,
+  html.is-space-in #v4-viewport-shell {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (min-width: 1920px) {
+  #v4-stage-viewport { left: 0; right: 0; }
+}
