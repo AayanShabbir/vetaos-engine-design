@@ -350,3 +350,65 @@
   animation: none;
   opacity: 0;
 }
+
+/* --- S6 Athena drawer --------------------------------------------------- */
+#veta-ai-drawer {
+  --cut: var(--hv-chamfer-panel);
+  background-color: var(--glass-window-fill);
+  border-radius: 0;
+}
+
+#veta-ai-drawer.is-open {
+  transform: perspective(900px) translate3d(0, 0, 6px);
+}
+
+.veta-ai-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.veta-ai-header .panel-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--type-heading-size);
+  font-weight: 600;
+  line-height: var(--type-heading-line);
+}
+
+#veta-ai-context-pill {
+  margin-left: auto;
+  color: var(--hv-text-primary);
+}
+
+#veta-ai-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+#veta-ai-input {
+  flex: 1 1 auto;
+  min-height: 44px;
+  height: 44px;
+  background-color: var(--hv-panel-solid);
+  background-image: none;
+  color: var(--hv-text-primary);
+  border: 1px solid var(--hv-edge-dim-solid);
+  opacity: 1;
+}
+
+#veta-ai-input::placeholder {
+  color: var(--hv-text-secondary);
+}
+
+#veta-ai-send {
+  min-height: 44px;
+  height: 44px;
+  align-self: center;
+}
+
+#veta-ai-messages .veta-thinking-orb-live {
+  width: 16px;
+  height: 16px;
+}

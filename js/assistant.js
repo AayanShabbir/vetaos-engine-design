@@ -75,6 +75,39 @@
     return node;
   }
 
+  function makeLivingSprite(className) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 32 32');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', `veta-sprite ${className || 'is-idle'}`);
+    const rings = [
+      ['sprite-ring sprite-ring-outer', '13', '1.5', 'var(--hv-accent)'],
+      ['sprite-ring sprite-ring-fringe', '8', '1', 'var(--hv-fringe-magenta)']
+    ];
+    rings.forEach(([cls, r, sw, stroke]) => {
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('class', cls);
+      circle.setAttribute('cx', '16');
+      circle.setAttribute('cy', '16');
+      circle.setAttribute('r', r);
+      circle.setAttribute('fill', 'none');
+      circle.setAttribute('stroke', stroke);
+      circle.setAttribute('stroke-width', sw);
+      svg.appendChild(circle);
+    });
+    const core = document.createElementNS(ns, 'circle');
+    core.setAttribute('class', 'sprite-core');
+    core.setAttribute('cx', '16');
+    core.setAttribute('cy', '16');
+    core.setAttribute('r', '2.4');
+    core.setAttribute('fill', 'var(--hv-text-primary)');
+    svg.appendChild(core);
+    return svg;
+  }
+
   function getDomainsApi() {
     return typeof window !== 'undefined' ? window.__vetaDomains || null : null;
   }
@@ -467,15 +500,11 @@
     const item = el('div', `veta-ai-msg is-${role} veta-ai-msg--${role}`);
     const head = el('div', 'veta-ai-msg-head');
     if (role === 'assistant') {
-      const orb = el('img', 'veta-thinking-orb-live is-animated');
-      orb.src = './assets/sprites/orbs/dark-working-64.png';
-      orb.alt = '';
-      orb.width = 16;
-      orb.height = 16;
+      const orb = makeLivingSprite('veta-thinking-orb-live is-thinking');
       head.append(
         orb,
-        el('span', 'v4-badge is-blue', 'Athena'),
-        el('span', 'veta-card-meta', new Date().toISOString().slice(11, 16))
+        el('span', 'g-chip chamfer ch-sm', 'Athena'),
+        el('span', 'veta-card-meta num', new Date().toISOString().slice(11, 16))
       );
     } else {
       head.append(
@@ -513,7 +542,15 @@
     const ctx = readLiveContext();
     const refs = ensureDrawerElements();
     if (refs && refs.contextPill) {
-      refs.contextPill.textContent = ctx.pillText;
+      const names = {
+        life: 'Life',
+        school: 'School',
+        fitness: 'Fitness',
+        money: 'Money',
+        knowledge: 'Knowledge',
+        engine: 'Engine'
+      };
+      refs.contextPill.textContent = names[ctx.domain] || 'Life';
     }
     renderChips(ctx.domain);
     return ctx;

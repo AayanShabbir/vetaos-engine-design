@@ -1640,29 +1640,24 @@
     <div id="veta-toast-region" class="veta-toast-region" role="status" aria-live="polite"></div>
 
     <!-- Slide-Over VetaOS Athena Universal Copilot Drawer + Action Popup -->
-    <aside id="veta-ai-drawer" class="veta-ai-drawer v4-liquid-glass hv-glass-island" role="dialog" aria-label="VetaOS Athena Copilot" data-open="false" aria-hidden="true" hidden>
-      <header class="veta-ai-header panel-header">
-        <div class="veta-ai-brand-lockup">
-          <div id="veta-ai-living-sprite" class="veta-mascot-stage veta-sprite is-idle" aria-hidden="true">
-            <svg class="veta-sprite is-idle" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-              <circle class="sprite-ring sprite-ring-outer" cx="16" cy="16" r="13" fill="none" stroke="var(--hv-accent)" stroke-width="1.5"/>
-              <circle class="sprite-ring sprite-ring-fringe" cx="16" cy="16" r="8" fill="none" stroke="var(--hv-fringe-magenta)" stroke-width="1"/>
-              <circle class="sprite-core" cx="16" cy="16" r="2.4" fill="var(--hv-text-primary)"/>
-            </svg>
-          </div>
-          <div class="panel-heading-group">
-            <p class="veta-pillar-eyebrow">SAVANT ATHENA · UNIVERSAL COPILOT</p>
-            <h2 class="panel-title">VetaOS Athena</h2>
-          </div>
+    <aside id="veta-ai-drawer" class="veta-ai-drawer g-drawer g-window chamfer ch-xl" role="dialog" aria-label="Athena" data-open="false" aria-hidden="true" hidden>
+      <header class="veta-ai-header g-drawer-head">
+        <div id="veta-ai-living-sprite" class="veta-sprite is-idle" aria-hidden="true">
+          <svg class="veta-sprite is-idle" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+            <circle class="sprite-ring sprite-ring-outer" cx="16" cy="16" r="13" fill="none" stroke="var(--hv-accent)" stroke-width="1.5"/>
+            <circle class="sprite-ring sprite-ring-fringe" cx="16" cy="16" r="8" fill="none" stroke="var(--hv-fringe-magenta)" stroke-width="1"/>
+            <circle class="sprite-core" cx="16" cy="16" r="2.4" fill="var(--hv-text-primary)"/>
+          </svg>
         </div>
-        <button id="veta-ai-close-btn" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" data-ai-close="1" aria-label="Close VetaOS Athena drawer">Close</button>
+        <h2 class="panel-title">Athena</h2>
+        <span id="veta-ai-context-pill" class="g-chip chamfer ch-sm veta-ai-context-pill">Life</span>
+        <button id="veta-ai-close-btn" class="g-btn g-btn-ghost chamfer ch-sm" type="button" data-ai-close="1" aria-label="Close Athena">Close</button>
       </header>
-      <div id="veta-ai-context-pill" class="veta-ai-context-bar veta-ai-context-pill v4-badge is-blue">Active: Life</div>
-      <div id="veta-ai-chips" class="veta-ai-chips" role="group" aria-label="Contextual VetaVault prompts"></div>
+      <div id="veta-ai-chips" class="veta-ai-chips" role="group" aria-label="Station prompts"></div>
       <div id="veta-ai-messages" class="veta-ai-messages" role="log" aria-live="polite"></div>
-      <form id="veta-ai-form" class="veta-ai-form veta-ai-input-row" autocomplete="off">
-        <input id="veta-ai-input" class="veta-ai-input dock-search-input" type="text" placeholder="Ask Athena anything or command any VetaOS screen…" aria-label="Message VetaOS Athena">
-        <button id="veta-ai-send" class="obs-btn obs-btn-pill is-primary" type="submit">Send</button>
+      <form id="veta-ai-form" class="veta-ai-form g-chat" autocomplete="off">
+        <input id="veta-ai-input" class="g-input veta-ai-input chamfer ch-sm" type="text" placeholder="Ask about this station" aria-label="Message Athena">
+        <button id="veta-ai-send" class="g-btn g-btn-primary chamfer ch-sm" type="submit">Send</button>
       </form>
     </aside>
 
