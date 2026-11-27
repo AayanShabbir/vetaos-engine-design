@@ -190,3 +190,9 @@ html[data-space="apple"] .veta-pillar-panel {
 @media (min-width:1700px) {
   .life-grid > .life-class, .life-grid > .life-due, .life-grid > .life-activity, .life-grid > .life-stocks, .life-grid > .life-athena { grid-column:span 2; }
 }
+
+.life-section-header { display:none; flex:none; align-items:baseline; gap:16px; }
+.life-section-title { margin:0; font-size:28px; font-weight:600; }
+.life-section-date { font-size:14px; color:rgba(235,235,245,.72); }
+.life-shell:not([data-pane="today"]) .life-clock { display:none; }
+.life-shell:not([data-pane="today"]) .life-section-header { display:flex; }

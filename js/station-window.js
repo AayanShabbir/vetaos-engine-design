@@ -57,6 +57,7 @@
     function select(name, update) {
       buttons.forEach(function (button) { button.setAttribute('aria-selected', button.textContent.toLowerCase() === name ? 'true' : 'false'); });
       shell.dataset.pane = name;
+      var title = shell.querySelector('.life-section-title'); if (title) title.textContent = name === 'week' ? 'This week' : 'Goals';
       shell.querySelectorAll('[data-life-pane]').forEach(function (pane) { pane.hidden = pane.dataset.lifePane !== name; });
       if (update) { var url = new URL(window.location.href); if (name === 'today') url.searchParams.delete('life'); else url.searchParams.set('life', name); history.replaceState(null, '', url); }
     }

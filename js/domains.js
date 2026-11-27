@@ -1457,6 +1457,13 @@
       date.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     }
     clock.append(time, date); shell.appendChild(clock);
+    const sectionHeader = el('header', 'life-section-header');
+    const sectionTitle = el('h1', 'life-section-title');
+    const sectionDate = el('div', 'life-section-date');
+    const today = new Date(); const start = new Date(today); start.setDate(today.getDate() - (today.getDay() + 6) % 7);
+    const end = new Date(start); end.setDate(start.getDate() + 6);
+    sectionDate.textContent = start.toLocaleDateString([], {month:'short', day:'numeric'}) + ' – ' + end.toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'});
+    sectionHeader.append(sectionTitle, sectionDate); shell.appendChild(sectionHeader);
     const grid = el('div', 'life-grid');
     function widget(title, name) {
       const node = el('section', 'life-widget life-' + name);
