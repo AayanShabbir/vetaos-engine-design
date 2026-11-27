@@ -1,6 +1,6 @@
 # Harness logo sources
 
-Official marks are copied unmodified. The cyan ring is drawn around them, never into the file.
+Official marks are copied unmodified. The cyan ring is drawn around them, never into the file. Black or unfilled marks (Claude, Codex, Cursor, DeepSeek, Grok, OpenCode) are shown on a light disc in the orb. That is a ground, not a recolor. Official white variants were not in the repo, so the disc is the fallback.
 
 | File | Harness | Source | Notes |
 | --- | --- | --- | --- |

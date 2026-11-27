@@ -1,19 +1,20 @@
-/* Harness orb. Logo file is unmodified. Ring state is separate. */
+/* Harness orb. Logo file is unmodified. Ring state is separate.
+   Monochrome marks sit on a light disc so the official black stays readable. */
 (function (global) {
   'use strict';
 
   var NS = 'http://www.w3.org/2000/svg';
 
   var HARNESSES = [
-    { id: 'claude', name: 'Claude', src: 'assets/harness-logos/claude.svg' },
-    { id: 'codex', name: 'Codex', src: 'assets/harness-logos/codex.svg' },
-    { id: 'cursor', name: 'Cursor', src: 'assets/harness-logos/cursor.svg' },
+    { id: 'claude', name: 'Claude', src: 'assets/harness-logos/claude.svg', disc: true },
+    { id: 'codex', name: 'Codex', src: 'assets/harness-logos/codex.svg', disc: true },
+    { id: 'cursor', name: 'Cursor', src: 'assets/harness-logos/cursor.svg', disc: true },
     { id: 'perplexity', name: 'Perplexity', src: 'assets/harness-logos/perplexity.svg' },
     { id: 'gemini', name: 'Gemini', src: 'assets/harness-logos/gemini.svg' },
     { id: 'antigravity', name: 'Antigravity', src: 'assets/harness-logos/antigravity.svg', gap: true },
-    { id: 'deepseek', name: 'DeepSeek', src: 'assets/harness-logos/deepseek.svg' },
-    { id: 'grok', name: 'Grok', src: 'assets/harness-logos/grok.svg' },
-    { id: 'opencode', name: 'OpenCode', src: 'assets/harness-logos/opencode.svg' },
+    { id: 'deepseek', name: 'DeepSeek', src: 'assets/harness-logos/deepseek.svg', disc: true },
+    { id: 'grok', name: 'Grok', src: 'assets/harness-logos/grok.svg', disc: true },
+    { id: 'opencode', name: 'OpenCode', src: 'assets/harness-logos/opencode.svg', disc: true },
     { id: 'hermes', name: 'Hermes', src: 'assets/harness-logos/hermes.png' }
   ];
 
@@ -23,31 +24,46 @@
     return node;
   }
 
-  function createOrb(harness, state) {
+  function markPx(size) {
+    return size >= 64 ? 40 : 20;
+  }
+
+  function createOrb(harness, state, size) {
+    var px = size >= 64 ? 64 : 32;
+    var logo = markPx(px);
     var root = document.createElement('span');
-    root.className = 'harness-orb is-' + state;
+    root.className = 'harness-orb is-' + state + (px === 64 ? ' is-64' : ' is-32');
+    if (harness.disc) root.classList.add('has-disc');
     root.dataset.harness = harness.id;
     root.dataset.state = state;
+    root.dataset.size = String(px);
     root.setAttribute('role', 'img');
-    root.setAttribute('aria-label', harness.name + ', ' + state + (harness.gap ? ', monogram gap' : ''));
+    root.setAttribute('aria-label', harness.name + ', ' + state + (harness.gap ? ', monogram gap' : '') + (harness.disc ? ', light disc' : ''));
 
     var ring = svg('svg', { class: 'harness-orb-ring', viewBox: '0 0 48 48', 'aria-hidden': 'true' });
     ring.appendChild(svg('circle', { class: 'harness-orb-track', cx: '24', cy: '24', r: '18' }));
     ring.appendChild(svg('circle', { class: 'harness-orb-arc', cx: '24', cy: '24', r: '18' }));
 
+    var disc = document.createElement('span');
+    disc.className = 'harness-orb-disc';
+    disc.setAttribute('aria-hidden', 'true');
+
     var mark = document.createElement('img');
     mark.className = 'harness-orb-mark';
     mark.src = harness.src;
     mark.alt = '';
-    mark.width = 22;
-    mark.height = 22;
+    mark.width = logo;
+    mark.height = logo;
+    mark.decoding = 'sync';
 
     root.appendChild(ring);
+    root.appendChild(disc);
     root.appendChild(mark);
     return root;
   }
 
-  function mountGallery(host) {
+  function mountGallery(host, size) {
+    var px = size || 64;
     var states = ['idle', 'thinking', 'error'];
     states.forEach(function (state) {
       var row = document.createElement('div');
@@ -56,7 +72,7 @@
       HARNESSES.forEach(function (harness) {
         var cell = document.createElement('div');
         cell.className = 'cell';
-        cell.appendChild(createOrb(harness, state));
+        cell.appendChild(createOrb(harness, state, px));
         var cap = document.createElement('span');
         cap.className = 'harness-orb-name';
         cap.textContent = harness.name;

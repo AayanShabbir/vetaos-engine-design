@@ -1,18 +1,33 @@
-/* Harness orb. Official mark stays unmodified. The ring carries state. */
+/* Harness orb. Official mark stays unmodified. The ring carries state.
+   32px lists, 64px gallery/inspector. Mark is 62.5% of the ring. */
 
 .harness-orb {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 32px;
+  height: 32px;
+}
+
+.harness-orb > * {
+  grid-area: 1 / 1;
+}
+
+.harness-orb.is-64 {
+  width: 64px;
+  height: 64px;
 }
 
 .harness-orb-ring {
   position: absolute;
   inset: 0;
-  width: 48px;
-  height: 48px;
+  width: 32px;
+  height: 32px;
+}
+
+.harness-orb.is-64 .harness-orb-ring {
+  width: 64px;
+  height: 64px;
 }
 
 .harness-orb-track {
@@ -34,7 +49,8 @@
 
 .harness-orb.is-thinking .harness-orb-arc {
   stroke-dasharray: 28 90;
-  transform-origin: 24px 24px;
+  transform-origin: center;
+  transform-box: fill-box;
   animation: harness-orb-spin 1.2s linear infinite;
 }
 
@@ -43,17 +59,41 @@
   stroke: #FFC857;
 }
 
-.harness-orb-mark {
+.harness-orb-disc {
+  display: none;
   width: 22px;
   height: 22px;
+  border-radius: 50%;
+  background: #F5F5F7;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  z-index: 1;
+}
+
+.harness-orb.is-64 .harness-orb-disc {
+  width: 44px;
+  height: 44px;
+}
+
+.harness-orb.has-disc .harness-orb-disc {
+  display: block;
+}
+
+.harness-orb-mark {
+  width: 20px;
+  height: 20px;
   object-fit: contain;
   position: relative;
-  z-index: 1;
+  z-index: 2;
+}
+
+.harness-orb.is-64 .harness-orb-mark {
+  width: 40px;
+  height: 40px;
 }
 
 .harness-orb-name {
   display: block;
-  margin-top: 4px;
+  margin-top: 8px;
   font-size: 11px;
   line-height: 16px;
   color: var(--apple-secondary-label, rgba(235, 235, 245, 0.6));
