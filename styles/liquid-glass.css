@@ -209,3 +209,9 @@ html[data-space="apple"] .veta-pillar-panel {
 html[data-space="apple"] #v4-stage-viewport { left:24px; right:24px; overflow:visible; }
 .veta-station-window.liquid-glass { background:rgba(38,38,42,.72); border:1px solid rgba(255,255,255,.14); box-shadow:0 24px 64px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.16); }
 .life-due-date { margin-left:auto; text-align:right; }
+
+.life-stock-row svg { flex:none; }
+.life-stock-change { flex:none; margin-left:auto; border-radius:999px; padding:4px 8px; font-size:11px; font-variant-numeric:tabular-nums; }
+.life-stock-change.is-up { color:#30d158; background:rgba(48,209,88,.12); }
+.life-stock-change.is-down { color:#ff6961; background:rgba(255,69,58,.12); }
+.life-stock-row .life-row-text { font-variant-numeric:tabular-nums; }

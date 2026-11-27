@@ -1488,9 +1488,14 @@
     if (window.VetaCharts) window.VetaCharts.mountRings(rings, {rings: DEMO_ACTIVITY});
     activity.appendChild(el('div', 'life-muted', 'Demo activity')); 
     const stocks = widget('Stocks · Papertrade', 'stocks');
-    MONEY_POSITIONS.slice(0,4).forEach(item => {
-      const row = el('div', 'life-stock-row');
-      row.append(el('strong', '', item.symbol), el('span', 'life-muted life-row-text', item.status), el('span', 'life-stock-value', item.allocation)); stocks.appendChild(row);
+    // Demo intraday shapes and changes; position allocations above remain fixture data.
+    const demoStockChanges = [[1.2,[14,12,13,9,10,5,6]],[-0.4,[5,7,6,10,8,12,13]],[0.8,[15,13,14,10,8,9,5]],[-0.7,[6,8,7,10,12,11,15]]];
+    stocks.appendChild(el('div', 'life-muted', 'Change and trend: demo'));
+    MONEY_POSITIONS.slice(0,4).forEach((item, index) => {
+      const row = el('div', 'life-stock-row'); const [change, points] = demoStockChanges[index];
+      const spark = svgEl('svg', {width:'64',height:'20',viewBox:'0 0 64 20',role:'img','aria-label':'Demo trend'});
+      spark.appendChild(svgEl('polyline', {points:points.map((y,i) => (i * 10) + ',' + y).join(' '),fill:'none',stroke:change >= 0 ? '#30d158' : '#ff453a','stroke-width':'1.5'}));
+      row.append(el('strong', '', item.symbol), el('span', 'life-muted life-row-text', item.allocation), spark, el('span', 'life-stock-change ' + (change >= 0 ? 'is-up' : 'is-down'), (change > 0 ? '+' : '') + change.toFixed(1) + '%')); stocks.appendChild(row);
     });
     const athena = widget('Athena', 'athena');
     athena.append(el('div', 'life-athena-title', 'Your day at a glance'), el('p', 'life-muted', state.schoolDueItems.filter(item => !item.done).length + ' school items are open. Review your priorities and plan a focus block.' ));
