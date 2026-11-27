@@ -90,7 +90,7 @@ Sentence case everywhere. Every aligned number uses `font-variant-numeric: tabul
 
 ## 4. Spacing
 
-Shared quantum is 4px. Primary rhythm is 8. Padding and gaps land on 8, 12, 16, 24, 32, 48, 64. Data rows are 32px. Interactive rows are 36px. The menu bar is 28px. Engine chamfer sizes stay on the HUD layer.
+Shared quantum is 4px. Primary rhythm is 8. Padding and gaps land on 8, 12, 16, 24, 32, 48, 64. Data rows are 32px. Interactive rows are 36px. The menu bar is 28px. Dock icons are drawn SVG rounded squares. Image-generated icons are a later upgrade. Engine chamfer sizes stay on the HUD layer.
 
 ---
 

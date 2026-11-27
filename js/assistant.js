@@ -14,7 +14,8 @@
     fitness: 'Fitness',
     money: 'Money',
     knowledge: 'Knowledge',
-    engine: 'Engine'
+    engine: 'Engine',
+    settings: 'Settings'
   };
 
   const SAVANT_OLYMPUS_VIEWS = [

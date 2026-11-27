@@ -136,11 +136,6 @@
     document.documentElement.setAttribute('data-space', 'apple');
     tick();
     window.setInterval(tick, 1000);
-    document.getElementById('veta-dock') && document.getElementById('veta-dock').addEventListener('click', function (event) {
-      var btn = event.target.closest('[data-veta-domain]');
-      if (!btn) return;
-      go(btn.getAttribute('data-veta-domain'));
-    });
     var back = document.getElementById('engine-back');
     if (back) back.addEventListener('click', leaveEngine);
     var form = document.getElementById('veta-spotlight-form');
@@ -163,6 +158,8 @@
     document.addEventListener('keydown', onKey);
     window.addEventListener('veta:domain-change', sync);
     if (window.VetaWallpaper) window.VetaWallpaper.load();
+    var params = new URLSearchParams(window.location.search || '');
+    if (params.get('spotlight') === 'open') openSpotlight();
     sync();
   }
 

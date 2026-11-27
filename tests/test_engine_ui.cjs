@@ -698,9 +698,10 @@ test('02_holographic_optics_controls_theme_and_earth_backdrop', () => {
   assert.equal(document.getElementById('topbar-metrics'), null);
   assert.equal(document.getElementById('data-provenance-pill'), null);
 
-  // VetaOS topbar Life Domains navigation (Life is first; Engine dock scoped strictly to Engine)
-  const domainBtns = document.querySelectorAll('#veta-domain-nav [data-veta-domain]');
-  assert.equal(domainBtns.length, 6, 'Topbar must host 6 VetaOS Life OS domains');
+  // Station Dock replaces the old top tab bar. Life is first. Engine's inner dock stays scoped to Engine.
+  const domainBtns = document.querySelectorAll('#veta-dock [data-veta-domain]');
+  assert.equal(domainBtns.length, 7, 'Dock must host 7 stations');
+  assert.equal(document.getElementById('veta-menubar').getAttribute('data-shell-chrome'), '');
   assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'life');
   assert.equal(document.getElementById('prism-dock-wrap').hidden, true, 'Engine Prism Dock must be hidden on Life domain');
 
@@ -917,8 +918,8 @@ test('04_prism_dock_aria_keyboard_shortcuts_and_single_fire_inspector', () => {
   assert.equal(orbInsp.getAttribute('data-collapsed'), 'true', 'In-engine Hide must collapse the inspector');
   inspBtn.click();
   assert.equal(orbInsp.getAttribute('data-collapsed'), 'false', 'Second click must expand the inspector');
-  document.getElementById('btn-topbar-settings').click();
-  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'system', 'Settings opens the System view');
+  document.getElementById('domain-btn-settings').click();
+  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'settings', 'Settings opens its own station');
 });
 
 test('05_earth_to_wing_tethers_svg_lifecycle', () => {
@@ -1341,9 +1342,9 @@ test('13_v4_portals_edith_connectors_clean_engine_and_ai_control', () => {
   assert.ok(ai && domains, '__vetaAI and __vetaDomains must be loaded');
 
   // Topbar logo sprite + clean Engine bar (Spin/Arcs/Labels/1 Local removed)
-  const logoSprite = document.querySelector('#veta-brand-logo svg.veta-logo-sprite');
-  assert.ok(logoSprite, 'Topbar must mount the inline VetaOS mark');
-  assert.ok(logoSprite.querySelector('.sprite-core'), 'Mark must include a bright core');
+  const logoSprite = document.querySelector('#veta-brand-logo svg.veta-brand-mark');
+  assert.ok(logoSprite, 'Menu bar must mount the inline VetaOS mark');
+  assert.ok(logoSprite.querySelector('rect'), 'Mark must include a tile');
   assert.equal(logoSprite.querySelector('img'), null);
   for (const removedId of ['btn-globe-zoom-in', 'btn-globe-zoom-out', 'btn-globe-spin', 'btn-globe-arcs', 'btn-globe-labels', 'btn-focus-unmapped']) {
     assert.equal(document.getElementById(removedId), null, `${removedId} must be removed from Engine bar`);

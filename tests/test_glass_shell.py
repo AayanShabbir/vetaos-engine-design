@@ -304,16 +304,17 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         f"rail_removed={legacy_rail_removed}, structure={dock_structure_ok}, scoped_hidden={dock_scoped_hidden}, pillars={pillar_panels_ok}, tabs={found_tabs}, total_triggers={len(all_tab_triggers)}, aria_errors={tab_aria_errors or 'none'}",
     )
 
-    # f. Top bar holds the mark, 6 stations, Athena, Search, and Settings. No inspector, metrics, or pills.
-    topbar = by_id.get("v4-topbar")
+    # f. Menu bar holds the mark, station name, Athena, Search, status, and clock.
+    # Stations live on the Dock, not a top tab bar.
+    menubar = by_id.get("veta-menubar")
     brand_logo = by_id.get("veta-brand-logo")
-    logo_sprites = find_by_class(topbar, "veta-logo-sprite") if topbar else []
-    domain_nav = by_id.get("veta-domain-nav")
-    domain_btns = find_by_class(domain_nav, "veta-domain-btn") if domain_nav else []
+    station_name = by_id.get("veta-station-name")
+    dock = by_id.get("veta-dock")
+    domain_btns = find_by_class(dock, "dock-station") if dock else []
     domain_ids = [b.attrs.get("data-veta-domain") for b in domain_btns]
     ai_trigger = by_id.get("btn-veta-ai-toggle")
     cmd_trigger = by_id.get("command-palette-trigger")
-    settings_btn = by_id.get("btn-topbar-settings")
+    clock = by_id.get("veta-clock")
     removed_cosmetic_ids = (
         "data-provenance-pill",
         "topbar-metrics",
@@ -323,33 +324,27 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         "btn-sky-mode",
         "btn-theme-toggle",
         "btn-topbar-inspector",
+        "veta-domain-nav",
     )
     no_cosmetic_topbar = all(rid not in by_id for rid in removed_cosmetic_ids)
     wordmark = brand_logo.full_text() if brand_logo else ""
-
-    topbar_ancestors_ok = (
-        topbar is not None
-        and all(
-            el is not None and topbar in el.ancestors()
-            for el in (brand_logo, domain_nav, ai_trigger, cmd_trigger, settings_btn)
-        )
-    )
-    domains_ok = domain_ids == ["life", "school", "fitness", "money", "knowledge", "engine"]
-    topbar_css_ok = bool(
-        re.search(r"(?:#v4-topbar|\.v4-topbar)\s*\{[^}]*(?:min-)?height\s*:\s*(?:var\(--topbar-height\)|clamp\()", css_nocomment, re.S)
+    shell_css = (REPO / "styles/shell-v2.css").read_text(encoding="utf-8")
+    menubar_css_ok = bool(re.search(r"\.veta-menubar\s*\{[^}]*height:\s*28px", shell_css, re.S))
+    domains_ok = domain_ids == ["life", "school", "fitness", "money", "knowledge", "engine", "settings"]
+    menubar_ancestors_ok = (
+        menubar is not None
+        and all(el is not None and menubar in el.ancestors() for el in (brand_logo, station_name, ai_trigger, cmd_trigger, clock))
     )
     record(
         "floating_chamfered_topbar",
-        topbar is not None
-        and topbar_ancestors_ok
-        and len(logo_sprites) >= 1
+        menubar_ancestors_ok
         and domains_ok
         and no_cosmetic_topbar
-        and topbar_css_ok
+        and menubar_css_ok
         and "VetaOS" in wordmark
         and "Athena" in (ai_trigger.full_text() if ai_trigger else "")
         and "Search" in (cmd_trigger.full_text() if cmd_trigger else ""),
-        f"ancestors={topbar_ancestors_ok}, logo_sprites={len(logo_sprites)}, domains={domain_ids}, no_cosmetic={no_cosmetic_topbar}, height_var={topbar_css_ok}",
+        f"ancestors={menubar_ancestors_ok}, domains={domain_ids}, no_cosmetic={no_cosmetic_topbar}, height_28={menubar_css_ok}",
     )
 
     # g. Zero fake macOS chrome and zero v6 pastel/twilight bokeh classes

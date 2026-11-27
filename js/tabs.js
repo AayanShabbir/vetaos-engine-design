@@ -6,7 +6,7 @@
  * textContent / createElementNS rendering.
  */
 
-const VETA_DOMAIN_ORDER = ['life', 'school', 'fitness', 'money', 'knowledge', 'engine'];
+const VETA_DOMAIN_ORDER = ['life', 'school', 'fitness', 'money', 'knowledge', 'engine', 'settings'];
 const ENGINE_TAB_ORDER = ['orbital', 'pipelines', 'fleet', 'overview', 'system'];
 const TAB_ORDER = [...ENGINE_TAB_ORDER];
 const PILLAR_DOMAINS = ['life', 'school', 'fitness', 'money'];
@@ -17,6 +17,7 @@ const TAB_META = {
   school: { label: 'School', shortcut: 'S', provenance: 'Biochem 30', source: 'audit' },
   fitness: { label: 'Fitness', shortcut: 'F', provenance: 'Training', source: 'audit' },
   money: { label: 'Money', shortcut: 'M', provenance: 'Papertrade :8768', source: 'audit' },
+  settings: { label: 'Settings', shortcut: ',', provenance: 'Preferences', source: 'local' },
   vault: { label: 'Knowledge', shortcut: 'K', provenance: 'Savant Knowledge', source: 'preview' },
   engine: { label: 'Engine', shortcut: 'E', provenance: 'Control Plane', source: 'audit' },
   orbital: { label: 'Map', shortcut: '1', provenance: 'Engine Map', source: 'audit' },
@@ -774,6 +775,7 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
   tabsState.activeTab = panelId;
 
   root.setAttribute('data-domain', domainId);
+  root.setAttribute('data-space', domainId === 'engine' ? 'engine' : 'apple');
   if (shell) {
     shell.setAttribute('data-domain', domainId);
     shell.setAttribute('data-active-tab', panelId);
@@ -786,7 +788,7 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
     }
   }
 
-  document.querySelectorAll('#veta-domain-nav [data-veta-domain]').forEach((btn) => {
+  document.querySelectorAll('#veta-dock [data-veta-domain], #veta-domain-nav [data-veta-domain]').forEach((btn) => {
     const active = btn.getAttribute('data-veta-domain') === domainId;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
@@ -866,7 +868,7 @@ function selectVetaDomain(domainId, optionsOrSubTab = {}) {
 }
 
 function setupDomainNav() {
-  document.querySelectorAll('#veta-domain-nav [data-veta-domain]').forEach((btn) => {
+  document.querySelectorAll('#veta-dock [data-veta-domain], #veta-domain-nav [data-veta-domain]').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectVetaDomain(btn.getAttribute('data-veta-domain'));
     });
