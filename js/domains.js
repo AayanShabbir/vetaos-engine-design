@@ -1511,7 +1511,13 @@
       {label:'Nutrition checklist',value:state.primalChecklist.filter(i => i.done).length,target:state.primalChecklist.length,unit:'items'}
     ];
     const goalCharts = [];
-    goalData.forEach(g => { const card = el('article', 'life-widget life-goal'); card.appendChild(el('h2', 'life-widget-title', g.label)); const host = el('div', 'life-goal-chart'); card.appendChild(host); goals.appendChild(card); goalCharts.push([host,g]); });
+    goalData.forEach((g, index) => {
+      const card = el('article', 'life-widget life-goal'); card.appendChild(el('h2', 'life-widget-title', g.label));
+      const items = [state.schoolDueItems, state.lifeTasks, state.routineAnchors, state.primalChecklist][index];
+      if (!items.length) { card.append(el('div', 'life-muted', 'No priorities yet.'), el('div', 'life-muted', 'Add an item in its station.')); }
+      else { const host = el('div', 'life-goal-chart'); card.appendChild(host); goalCharts.push([host,g]); const list = el('div', 'life-goal-list'); items.forEach(item => { const row = el('div', 'life-goal-item'); row.append(el('span', item.done ? 'life-goal-check is-done' : 'life-goal-check', item.done ? '✓' : '○'), el('span', 'life-row-text', item.text)); list.appendChild(row); }); card.appendChild(list); }
+      goals.appendChild(card);
+    });
     shell.appendChild(goals); panel.replaceChildren(shell); updateClock();
     if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',lifeFocus:true,labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
     if (window.VetaCharts) goalCharts.forEach(([host,g]) => window.VetaCharts.mountBullet(host,g));

@@ -199,3 +199,9 @@ html[data-space="apple"] .veta-pillar-panel {
 
 .life-day-event { display:flex; align-items:center; min-height:32px; gap:8px; border-bottom:1px solid rgba(255,255,255,.08); overflow:hidden; }
 .life-day-event .life-muted { flex:none; font-size:10px; }
+
+.life-goal { justify-content:flex-start; }
+.life-goal-list { flex:1; overflow:auto; }
+.life-goal-item { display:flex; align-items:center; gap:8px; min-height:32px; font-size:12px; border-bottom:1px solid rgba(255,255,255,.08); }
+.life-goal-check { color:rgba(235,235,245,.65); }
+.life-goal-check.is-done { color:#30d158; }

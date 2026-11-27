@@ -343,7 +343,7 @@
       var valueLabel = value == null ? 'No data' : formatNum(value, spec.digits) + (unit ? ' ' + unit : '');
       var targetLabel = target == null ? 'No target' : formatNum(target, spec.digits) + (unit ? ' ' + unit : '');
       var left = svgEl('text', { x: '8', y: '16', fill: INK, 'font-size': '12', 'font-family': 'Geist, system-ui, sans-serif' });
-      left.textContent = (spec.label || 'Value') + ' ' + valueLabel;
+      left.textContent = valueLabel + ' / ' + targetLabel + (target ? ' · ' + Math.round(value / target * 100) + '%' : '');
       var right = svgEl('text', {
         x: width - 8,
         y: '64',
@@ -352,7 +352,7 @@
         'font-size': '12',
         'font-family': 'Geist, system-ui, sans-serif'
       });
-      right.textContent = 'Target ' + targetLabel;
+      right.textContent = ''; 
       svg.appendChild(left);
       svg.appendChild(right);
       frame.appendChild(svg);
