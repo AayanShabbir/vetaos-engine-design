@@ -1,0 +1,127 @@
+/* VetaOS Apple layer. Dark mode only. No font files. Stations other than Engine. */
+
+:root,
+[data-space="apple"] {
+  color-scheme: dark;
+
+  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --apple-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --apple-label: rgba(255, 255, 255, 0.92);
+  --apple-secondary-label: rgba(235, 235, 245, 0.60);
+  --apple-tertiary-label: rgba(235, 235, 245, 0.30);
+
+  --apple-system-blue: #0A84FF;
+  --apple-system-green: #30D158;
+  --apple-system-red: #FF453A;
+  --apple-system-orange: #FF9F0A;
+  --apple-system-yellow: #FFD60A;
+  --apple-system-pink: #FF375F;
+  --apple-system-purple: #BF5AF2;
+  --apple-system-teal: #64D2FF;
+
+  --apple-separator: rgba(84, 84, 88, 0.65);
+  --apple-separator-opaque: #38383A;
+
+  --apple-fill: rgba(120, 120, 128, 0.36);
+  --apple-fill-secondary: rgba(120, 120, 128, 0.32);
+  --apple-fill-tertiary: rgba(118, 118, 128, 0.24);
+  --apple-fill-quaternary: rgba(116, 116, 128, 0.18);
+
+  --apple-bg: #000000;
+  --apple-bg-elevated: #1C1C1E;
+  --apple-bg-elevated-2: #2C2C2E;
+
+  --apple-material-thin-fill: rgba(44, 44, 46, 0.55);
+  --apple-material-regular-fill: rgba(28, 28, 30, 0.72);
+  --apple-material-thick-fill: rgba(22, 22, 24, 0.86);
+  --apple-material-thin-blur: 30px;
+  --apple-material-regular-blur: 40px;
+  --apple-material-thick-blur: 50px;
+  --apple-material-opaque: #1C1C1E;
+  --apple-hairline: 1px solid rgba(255, 255, 255, 0.12);
+
+  --apple-radius-6: 6px;
+  --apple-radius-10: 10px;
+  --apple-radius-12: 12px;
+  --apple-radius-16: 16px;
+
+  --apple-space: 4px;
+  --apple-row: 32px;
+  --apple-row-interactive: 36px;
+  --apple-menubar-height: 28px;
+  --apple-dock-icon: 48px;
+  --apple-dock-icon-hover: 64px;
+
+  --apple-type-caption-size: 11px;
+  --apple-type-caption-line: 16px;
+  --apple-type-footnote-size: 12px;
+  --apple-type-footnote-line: 16px;
+  --apple-type-subhead-size: 13px;
+  --apple-type-subhead-line: 16px;
+  --apple-type-body-size: 14px;
+  --apple-type-body-line: 20px;
+  --apple-type-callout-size: 16px;
+  --apple-type-callout-line: 24px;
+  --apple-type-title3-size: 20px;
+  --apple-type-title3-line: 24px;
+  --apple-type-title2-size: 22px;
+  --apple-type-title2-line: 28px;
+  --apple-type-title1-size: 28px;
+  --apple-type-title1-line: 32px;
+  --apple-type-large-size: 32px;
+  --apple-type-large-line: 40px;
+
+  --apple-wallpaper-fallback: radial-gradient(120% 80% at 50% 0%, #1c3a5e 0%, #0b1c30 42%, #05070c 100%);
+}
+
+.tabular-nums,
+.apple-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.apple-material,
+.apple-material-thin,
+.apple-material-regular,
+.apple-material-thick {
+  border: var(--apple-hairline);
+  background-color: var(--apple-material-opaque);
+}
+
+.apple-material-thin {
+  background-color: var(--apple-material-thin-fill);
+  -webkit-backdrop-filter: blur(var(--apple-material-thin-blur)) saturate(180%);
+  backdrop-filter: blur(var(--apple-material-thin-blur)) saturate(180%);
+}
+
+.apple-material-regular,
+.apple-material {
+  background-color: var(--apple-material-regular-fill);
+  -webkit-backdrop-filter: blur(var(--apple-material-regular-blur)) saturate(180%);
+  backdrop-filter: blur(var(--apple-material-regular-blur)) saturate(180%);
+}
+
+.apple-material-thick {
+  background-color: var(--apple-material-thick-fill);
+  -webkit-backdrop-filter: blur(var(--apple-material-thick-blur)) saturate(160%);
+  backdrop-filter: blur(var(--apple-material-thick-blur)) saturate(160%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .apple-material,
+  .apple-material-thin,
+  .apple-material-regular,
+  .apple-material-thick {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--apple-material-opaque);
+  }
+}
+
+.apple-type {
+  font-family: var(--apple-font);
+  font-size: var(--apple-type-body-size);
+  line-height: var(--apple-type-body-line);
+  color: var(--apple-label);
+}

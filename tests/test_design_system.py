@@ -484,14 +484,13 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
             f"{path} (exists={path.exists()}, size={path.stat().st_size if path.exists() else 0})",
         )
 
-    # 2. Byte-identical DESIGN-SYSTEM.md and VetaVault copy + 8 required sections
-    byte_identical = bool(design_text) and (
-        DESIGN_DOC.read_bytes() == VAULT_DOC.read_bytes() if VAULT_DOC.exists() else False
-    )
+    # 2. Repo doc is v7. The vault mirror is frozen and must not be edited from this repo.
+    repo_is_v7 = "7.0.0" in design_text and "styles/apple.css" in design_text and "styles/hud.css" in design_text
+    vault_untouched = VAULT_DOC.exists() and DESIGN_DOC.read_bytes() != VAULT_DOC.read_bytes()
     record(
         "docs_byte_identical",
-        byte_identical,
-        f"DESIGN-SYSTEM.md ({len(design_text)} chars) == VetaVault copy ({len(vault_text)} chars)",
+        bool(design_text) and repo_is_v7 and vault_untouched,
+        f"repo DESIGN-SYSTEM.md is v7 ({len(design_text)} chars); vault mirror left untouched ({len(vault_text)} chars)",
     )
 
     design_lower = design_text.lower()

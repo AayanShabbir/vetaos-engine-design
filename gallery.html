@@ -7,6 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/sprites/vetaos-mark.svg">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/apple.css">
+<link rel="stylesheet" href="styles/hud.css">
 <link rel="stylesheet" href="styles/components.css">
 <style>
   body {
@@ -52,8 +54,25 @@
 
 <header class="g-page">
   <h1>VetaOS components</h1>
-  <p class="lede">The shared parts every station is built from. Corners are cut, not rounded. Cyan marks the one thing you can act on. Status is always a shape, a word and a color together.</p>
+  <p class="lede">Two layers. Apple stations use the system font stack and rounded materials. Engine keeps the Pencil HUD.</p>
 </header>
+
+<section id="layers">
+  <h2>Two layers</h2>
+  <p class="states">Apple dark · Engine HUD · Reduced transparency fallback is opaque</p>
+  <div class="row">
+    <div class="cell apple-type" style="width:280px;padding:16px;border-radius:12px;background:var(--apple-bg-elevated);color:var(--apple-label);border:1px solid var(--apple-separator)">
+      <strong style="font-size:20px;line-height:24px;font-weight:600">Life</strong>
+      <span class="cap" style="color:var(--apple-secondary-label)">Apple dark · 32px row</span>
+      <span class="tabular-nums" style="font-variant-numeric:tabular-nums">08:41</span>
+    </div>
+    <div class="cell" data-space="engine" style="width:280px;padding:16px;background:var(--hv-surface);color:var(--hv-text-primary);border:1px solid var(--hv-edge-dim-solid)">
+      <strong style="color:var(--hv-accent)">Engine</strong>
+      <span class="cap">HUD · cyan means interactive</span>
+      <span class="tabular-nums">08:41</span>
+    </div>
+  </div>
+</section>
 
 <section id="button">
   <h2>Button</h2>
