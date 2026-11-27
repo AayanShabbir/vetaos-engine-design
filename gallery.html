@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="styles/apple.css">
 <link rel="stylesheet" href="styles/hud.css">
 <link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="vendor/gridstack/gridstack.min.css">
 <style>
   body {
     margin: 0;
@@ -267,6 +269,28 @@
   </div>
 </section>
 
+<section id="layout-engine">
+  <h2>Layout engine</h2>
+  <p class="states">CSS Grid dense · Gridstack 14.1.1 · Empty: n/a · Error: n/a</p>
+  <div class="v-dense" style="margin-bottom:16px">
+    <div class="v-dense-tile v-span-8"><strong>Next class</strong><div class="cap">Dense cell, 8 columns</div></div>
+    <div class="v-dense-tile v-span-4"><strong>Rings</strong><div class="cap">4 columns</div></div>
+    <div class="v-dense-tile v-span-4"><strong>Due</strong><div class="cap">Packs into the gap</div></div>
+    <div class="v-dense-tile v-span-8"><strong>Watchlist</strong><div class="cap">Fills the row</div></div>
+  </div>
+  <div class="grid-stack v-gridstack-demo" id="gallery-gridstack">
+    <div class="grid-stack-item" gs-x="0" gs-y="0" gs-w="6" gs-h="2"><div class="grid-stack-item-content">Athena summary</div></div>
+    <div class="grid-stack-item" gs-x="6" gs-y="0" gs-w="3" gs-h="2"><div class="grid-stack-item-content">Clock</div></div>
+    <div class="grid-stack-item" gs-x="9" gs-y="0" gs-w="3" gs-h="2"><div class="grid-stack-item-content">Harnesses</div></div>
+  </div>
+</section>
+
 </main>
+<script src="vendor/gridstack/gridstack-all.js"></script>
+<script>
+  if (window.GridStack) {
+    GridStack.init({ column: 12, cellHeight: 48, margin: 8, float: true, disableResize: true }, '#gallery-gridstack');
+  }
+</script>
 </body>
 </html>
