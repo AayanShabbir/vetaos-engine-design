@@ -1342,9 +1342,10 @@ test('13_v4_portals_edith_connectors_clean_engine_and_ai_control', () => {
   assert.ok(ai && domains, '__vetaAI and __vetaDomains must be loaded');
 
   // Topbar logo sprite + clean Engine bar (Spin/Arcs/Labels/1 Local removed)
-  const logoSprite = document.querySelector('#veta-brand-logo img.veta-logo-sprite');
-  assert.ok(logoSprite, 'Topbar must mount img.veta-logo-sprite emblem');
-  assert.equal(logoSprite.getAttribute('src'), './assets/sprites/vetaos-logo-sprite.png');
+  const logoSprite = document.querySelector('#veta-brand-logo svg.veta-logo-sprite');
+  assert.ok(logoSprite, 'Topbar must mount the inline VetaOS mark');
+  assert.ok(logoSprite.querySelector('.sprite-core'), 'Mark must include a bright core');
+  assert.equal(logoSprite.querySelector('img'), null);
   for (const removedId of ['btn-globe-zoom-in', 'btn-globe-zoom-out', 'btn-globe-spin', 'btn-globe-arcs', 'btn-globe-labels', 'btn-focus-unmapped']) {
     assert.equal(document.getElementById(removedId), null, `${removedId} must be removed from Engine bar`);
   }

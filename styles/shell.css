@@ -93,6 +93,16 @@
   background: var(--hv-fringe-cyan);
 }
 
+#veta-brand-logo .veta-sprite {
+  width: 20px;
+  height: 20px;
+}
+#veta-ai-living-sprite,
+#veta-ai-living-sprite .veta-sprite {
+  width: 24px;
+  height: 24px;
+}
+
 .v4-topbar-right .v4-topbar-btn {
   --cut: var(--hv-chamfer-sm);
   min-height: 40px;

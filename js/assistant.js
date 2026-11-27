@@ -447,12 +447,12 @@
   function setMascotThinking(thinking) {
     if (typeof document === 'undefined') return;
     const stage = document.getElementById('veta-ai-living-sprite');
-    const img = document.getElementById('veta-ai-mascot-img');
-    if (stage) stage.classList.toggle('is-thinking', Boolean(thinking));
-    if (img) {
-      img.src = thinking
-        ? './assets/sprites/mascots/clawd-thinking.png'
-        : './assets/sprites/mascots/clawd-idle.png';
+    if (stage) {
+      stage.classList.toggle('is-thinking', Boolean(thinking));
+      stage.classList.toggle('is-idle', !thinking);
+      const mark = stage.querySelector('.veta-sprite') || stage;
+      mark.classList.toggle('is-thinking', Boolean(thinking));
+      mark.classList.toggle('is-idle', !thinking);
     }
   }
 

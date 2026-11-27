@@ -346,21 +346,47 @@
 }
 .g-chat .g-input { flex: 1; }
 
-/* --- Thinking orb ------------------------------------------------------- */
-.g-orb {
-  width: 48px; height: 48px; border-radius: 50%;
-  background: radial-gradient(circle at 36% 32%, var(--hv-edge), var(--hv-glass-tint) 62%, var(--hv-surface) 100%);
-  box-shadow: inset 0 0 0 1px var(--hv-edge-dim), 0 0 16px var(--hv-fringe-cyan);
-  display: grid; place-items: center;
+/* --- Thinking orb: flat holographic ring, not a glossy ball ----------- */
+.g-orb,
+.veta-sprite {
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
 }
-.g-orb.is-thinking { animation: g-breathe 1.6s var(--hv-ease-boot) infinite; }
-.g-orb.is-error {
-  background: radial-gradient(circle at 36% 32%, var(--hv-status-offline), var(--hv-surface) 70%);
-  box-shadow: inset 0 0 0 1px var(--hv-status-offline);
+.veta-sprite .sprite-ring,
+.veta-sprite .sprite-core { transform-origin: 16px 16px; }
+.veta-sprite.is-idle .sprite-core,
+.g-orb.is-idle .sprite-core {
+  animation: sprite-breathe 4s var(--hv-ease-boot) infinite;
 }
-@keyframes g-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); }
+.veta-sprite.is-thinking .sprite-ring,
+.g-orb.is-thinking .sprite-ring {
+  animation: sprite-spin 1.2s linear infinite;
+}
+.veta-sprite.is-alert .sprite-ring-outer,
+.g-orb.is-error .sprite-ring-outer,
+.g-orb.is-alert .sprite-ring-outer {
+  stroke: var(--hv-status-attention);
+  animation: sprite-pulse 1.2s var(--hv-ease-boot) 1;
+}
+@keyframes sprite-breathe {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+@keyframes sprite-spin { to { transform: rotate(360deg); } }
+@keyframes sprite-pulse {
+  0% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veta-sprite .sprite-core,
+  .veta-sprite .sprite-ring,
+  .g-orb .sprite-core,
+  .g-orb .sprite-ring { animation: none; }
 }
 
 /* --- Skeleton / empty / error helpers ----------------------------------- */
@@ -377,6 +403,8 @@
 /* --- Reduced motion ----------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .g-orb.is-thinking,
+  .g-orb .sprite-core,
+  .g-orb .sprite-ring,
   .g-skeleton { animation: none; }
   .g-btn, .g-tab, .g-row { transition: none; }
 }
