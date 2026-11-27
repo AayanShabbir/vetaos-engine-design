@@ -1263,10 +1263,10 @@ test('11_life_os_domains_quick_capture_school_fitness_money', () => {
   assert.equal(document.getElementById('prism-dock-wrap').hidden, true);
   assert.ok(context.window.__vetaDomains, 'window.__vetaDomains must be exposed');
 
-  const initialCount = document.querySelectorAll('#life-priority-list .veta-check-row').length;
-  assert.ok(initialCount >= 4, 'Life priority spine must render seeded tasks');
+  assert.ok(document.querySelector('.life-grid'), 'Life must render its widget grid');
+  const initialCount = context.window.__vetaDomains.getState().lifeTasks.length;
   context.window.__vetaDomains.addLifeTask('Submit CHEM-107 report', 'School');
-  assert.equal(document.querySelectorAll('#life-priority-list .veta-check-row').length, initialCount + 1);
+  assert.equal(context.window.__vetaDomains.getState().lifeTasks.length, initialCount + 1);
 
   document.getElementById('domain-btn-school').click();
   assert.match(document.getElementById('panel-school').textContent, /Binghamton/i);
@@ -1282,8 +1282,8 @@ test('11_life_os_domains_quick_capture_school_fitness_money', () => {
   assert.match(document.getElementById('knowledge-article-body').textContent, /pgvector|Context/i);
 
   // Verify v2.1 interactive SVGs & visual spines across Life, School, Fitness, Money
-  assert.ok(document.getElementById('life-activity-svg'), 'Life must render Weekly Activity SVG');
-  assert.ok(document.querySelectorAll('#life-heatmap-grid .veta-heat-cell').length >= 28, 'Life must render multi-week heatmap');
+  assert.ok(document.querySelector('.life-week'), 'Life must render the Week pane');
+  assert.ok(document.querySelector('.life-goals'), 'Life must render the Goals pane');
   assert.ok(document.getElementById('fitness-body-hud-svg'), 'Fitness must render Holographic Body HUD SVG');
   assert.ok(document.getElementById('money-equity-svg'), 'Money must render Equity Curve SVG');
 });

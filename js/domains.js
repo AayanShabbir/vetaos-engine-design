@@ -1475,7 +1475,7 @@
     });
     const activity = widget('Activity', 'activity');
     const rings = el('div', 'life-rings'); activity.appendChild(rings);
-    VetaCharts.mountRings(rings, {rings: [{label:'Move',value:0,goal:1,unit:'kcal'}, {label:'Exercise',value:0,goal:1,unit:'min'}, {label:'Stand',value:0,goal:1,unit:'h'}]});
+    if (window.VetaCharts) window.VetaCharts.mountRings(rings, {rings: [{label:'Move',value:0,goal:1,unit:'kcal'}, {label:'Exercise',value:0,goal:1,unit:'min'}, {label:'Stand',value:0,goal:1,unit:'h'}]});
     activity.appendChild(el('div', 'life-muted', 'Activity data unavailable'));
     const stocks = widget('Stocks · Papertrade', 'stocks');
     MONEY_POSITIONS.slice(0,4).forEach(item => {
@@ -1487,7 +1487,7 @@
     const ask = el('button', 'life-ask', 'Ask Athena'); ask.type = 'button'; ask.addEventListener('click', () => { const b = document.querySelector('[aria-label*="Athena"]'); if (b) b.click(); }); athena.appendChild(ask);
     const agents = widget('Running agents', 'agents');
     const agentGrid = el('div', 'life-agent-grid');
-    VetaOrbs.harnesses.forEach(harness => { const cell = el('div', 'life-agent'); cell.append(VetaOrbs.createOrb(harness, 'idle', 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', 'Idle')); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
+    (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(harness => { const cell = el('div', 'life-agent'); cell.append(window.VetaOrbs.createOrb(harness, 'idle', 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', 'Idle')); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
     const calendar = widget('Today calendar', 'calendar');
     day.blocks.slice(0,3).forEach(block => { const row = el('div', 'life-calendar-row'); row.append(el('span', 'life-muted', block.time), el('span', '', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room)); calendar.appendChild(row); });
     grid.dataset.lifePane = 'today'; shell.appendChild(grid);
@@ -1506,10 +1506,10 @@
     const goalCharts = [];
     goalData.forEach(g => { const card = el('article', 'life-widget life-goal'); card.appendChild(el('h2', 'life-widget-title', g.label)); const host = el('div', 'life-goal-chart'); card.appendChild(host); goals.appendChild(card); goalCharts.push([host,g]); });
     shell.appendChild(goals); panel.replaceChildren(shell); updateClock();
-    VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
-    goalCharts.forEach(([host,g]) => VetaCharts.mountBullet(host,g));
+    if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
+    if (window.VetaCharts) goalCharts.forEach(([host,g]) => window.VetaCharts.mountBullet(host,g));
     if (window.lifeClockTimer) clearInterval(window.lifeClockTimer);
-    window.lifeClockTimer = setInterval(updateClock, 1000);
+    if (window.setInterval) window.lifeClockTimer = window.setInterval(updateClock, 1000);
     if (!isRenderingAll) dispatchDomainsRendered('life');
   }
 

@@ -180,3 +180,9 @@ html[data-space="apple"] .veta-pillar-panel {
 .life-focus-chart .chart-summary, .life-goal-chart .chart-summary { display:none; }
 .life-goals { flex:1; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:16px; }
 .life-goal { display:flex; flex-direction:column; justify-content:center; }
+.life-course-tag, .life-stock-value { font-size:12px; }
+.life-agent { align-items:flex-start; }
+@media (min-width:1700px) {
+  .life-agents { grid-column:span 1; }
+  .life-agent-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
