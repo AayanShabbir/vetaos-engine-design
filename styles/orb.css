@@ -64,8 +64,11 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #F5F5F7;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  background: rgba(230, 235, 242, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-sizing: border-box;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3);
   z-index: 1;
 }
 
@@ -95,6 +98,18 @@
 #panel-life .veta-pillar-shell:not([data-pane="activity"]) > .veta-graphs-row,
 #panel-life .veta-pillar-shell:not([data-pane="queue"]) > .veta-pillar-grid {
   display: none;
+}
+
+.harness-orb[data-harness="hermes"] .harness-orb-mark,
+.harness-orb[data-harness="opencode"] .harness-orb-mark {
+  width: 15px;
+  height: 15px;
+}
+
+.harness-orb.is-64[data-harness="hermes"] .harness-orb-mark,
+.harness-orb.is-64[data-harness="opencode"] .harness-orb-mark {
+  width: 30px;
+  height: 30px;
 }
 
 .harness-orb[data-harness="hermes"] .harness-orb-mark {
