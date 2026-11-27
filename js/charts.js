@@ -6,8 +6,8 @@
   var INK = 'rgba(255,255,255,0.92)';
   var MUTED = 'rgba(235,235,245,0.60)';
   var GRID = 'rgba(255,255,255,0.12)';
-  var MISSING = 'rgba(235,235,245,0.18)';
-  var RING = ['#FA114F', '#92E82A', '#64D2FF'];
+  var AXIS_FONT = '12px Geist, system-ui, sans-serif';
+  var WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   function el(tag, attrs, text) {
     var node = document.createElement(tag);
@@ -32,6 +32,10 @@
   }
 
   function clear(host) {
+    if (host._chart && typeof host._chart.destroy === 'function') host._chart.destroy();
+    if (host._chartRo) host._chartRo.disconnect();
+    host._chart = null;
+    host._chartRo = null;
     while (host.firstChild) host.removeChild(host.firstChild);
   }
 
@@ -54,163 +58,401 @@
     return out;
   }
 
+  function measure(text) {
+    if (!measure.ctx) {
+      measure.ctx = document.createElement('canvas').getContext('2d');
+    }
+    measure.ctx.font = AXIS_FONT;
+    return Math.ceil(measure.ctx.measureText(String(text)).width);
+  }
+
+  function axisSize(values, floor) {
+    var max = floor || 48;
+    (values || []).forEach(function (value) {
+      var text = Array.isArray(value) ? value.filter(Boolean).join(' ') : String(value == null ? '' : value);
+      max = Math.max(max, measure(text) + 16);
+    });
+    return max;
+  }
+
+  function watch(host, draw) {
+    function run() {
+      var width = host.clientWidth;
+      if (width < 32) return;
+      draw(width);
+    }
+    if (typeof ResizeObserver === 'function') {
+      var ro = new ResizeObserver(run);
+      ro.observe(host);
+      host._chartRo = ro;
+    }
+    run();
+  }
+
+  function plotBox(containerWidth, ySize) {
+    var width = Math.max(containerWidth, 240 + ySize);
+    return { width: width, height: 168, plotW: width - ySize, plotH: 112 };
+  }
+
   function mountLine(host, spec) {
     clear(host);
+    host.classList.add('chart-host');
+    var frame = el('div', { className: 'chart-frame' });
     var plot = el('div', { className: 'chart-plot', role: 'img', 'aria-label': spec.label || 'Time series' });
-    plot.style.minWidth = '240px';
-    plot.style.minHeight = '112px';
-    host.appendChild(plot);
+    frame.appendChild(plot);
+    host.appendChild(frame);
     var ys = spec.values.slice();
     var latest = null;
     var missing = 0;
+    var known = [];
     ys.forEach(function (value) {
       if (value == null) missing += 1;
-      else latest = value;
+      else {
+        latest = value;
+        known.push(value);
+      }
     });
-    if (global.uPlot) {
+    var unit = spec.unit ? ' ' + spec.unit : '';
+    if (!known.length) {
+      plot.appendChild(el('p', { className: 'chart-empty' }, 'No data for ' + (spec.label || 'this series') + '.'));
+    } else if (global.uPlot) {
+      var min = Math.min.apply(null, known);
+      var max = Math.max.apply(null, known);
+      var preview = yTicks(min, max, 4).map(function (v) { return formatNum(v, spec.digits); });
+      var ySize = axisSize(preview, 56);
       var accent = spec.accent || APPLE_BLUE;
-      var opts = {
-        width: Math.max(240, spec.width || 480),
-        height: Math.max(112, spec.height || 160),
-        cursor: { show: true },
-        legend: { show: false },
-        series: [
-          {},
-          {
-            label: spec.label || 'Series',
-            stroke: accent,
-            fill: spec.area ? 'rgba(10,132,255,0.16)' : undefined,
-            width: 1.5,
-            spanGaps: false
-          }
-        ],
-        axes: [
-          { stroke: MUTED, grid: { show: false }, ticks: { show: false } },
-          {
-            stroke: MUTED,
-            grid: { stroke: GRID, width: 1 },
-            size: 56,
-            splits: function (u, idx, min, max) { return yTicks(min, max, 4); },
-            values: function (u, vals) {
-              return vals.map(function (v) { return formatNum(v, spec.digits) + (spec.unit ? ' ' + spec.unit : ''); });
+      watch(frame, function (containerWidth) {
+        var box = plotBox(containerWidth, ySize);
+        var opts = {
+          width: box.width,
+          height: box.height,
+          cursor: { show: true },
+          legend: { show: false },
+          padding: [8, 8, 0, 0],
+          series: [
+            {},
+            {
+              label: spec.label || 'Series',
+              stroke: accent,
+              fill: spec.area ? 'rgba(10,132,255,0.16)' : undefined,
+              width: 1.5,
+              spanGaps: false
             }
-          }
-        ]
-      };
-      new global.uPlot(opts, [spec.times, ys], plot);
+          ],
+          axes: [
+            {
+              stroke: MUTED,
+              font: AXIS_FONT,
+              grid: { show: false },
+              ticks: { show: false },
+              size: function (u, values) { return axisSize(values, 28); }
+            },
+            {
+              stroke: MUTED,
+              font: AXIS_FONT,
+              label: spec.unit || '',
+              labelSize: 28,
+              labelFont: AXIS_FONT,
+              gap: 8,
+              grid: { stroke: GRID, width: 1 },
+              size: function (u, values) { return axisSize(values, ySize); },
+              splits: function (u, idx, lo, hi) { return yTicks(lo, hi, 4); },
+              values: function (u, vals) {
+                return vals.map(function (v) { return formatNum(v, spec.digits); });
+              }
+            }
+          ]
+        };
+        if (host._chart) host._chart.destroy();
+        host._chart = new global.uPlot(opts, [spec.times, ys], plot);
+      });
+    } else {
+      plot.appendChild(el('p', { className: 'chart-empty' }, 'Chart did not load. Reload the page.'));
     }
-    summary(host, (spec.label || 'Series') + ': latest ' + formatNum(latest, spec.digits) + (spec.unit ? ' ' + spec.unit : '') + '. ' + missing + ' missing interval' + (missing === 1 ? '' : 's') + ', shown as gaps.');
+    summary(host, (spec.label || 'Series') + ': latest ' + formatNum(latest, spec.digits) + unit + '. ' + missing + ' missing interval' + (missing === 1 ? '' : 's') + ', shown as gaps.');
     return host;
   }
 
   function mountBar(host, spec) {
     clear(host);
+    host.classList.add('chart-host');
+    var frame = el('div', { className: 'chart-frame' });
+    host.appendChild(frame);
     var labels = spec.labels;
     var values = spec.values;
-    var width = Math.max(240, spec.width || 480);
-    var height = Math.max(112, spec.height || 160);
-    var padL = 36;
-    var padB = 24;
-    var padT = 8;
-    var padR = 8;
-    var max = 0;
-    values.forEach(function (v) { if (v != null && v > max) max = v; });
-    if (max === 0) max = 1;
-    var svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + height, width: String(width), height: String(height), role: 'img', 'aria-label': spec.label || 'Bar chart' });
-    var plotW = width - padL - padR;
-    var plotH = height - padT - padB;
-    var gap = 8;
-    var barW = (plotW - gap * (labels.length - 1)) / labels.length;
-    yTicks(0, max, 4).forEach(function (tick) {
-      var y = padT + plotH - (tick / max) * plotH;
-      svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
-      var tickText = svgEl('text', { x: padL - 6, y: y + 4, fill: MUTED, 'text-anchor': 'end', 'font-size': '11' });
-      tickText.textContent = formatNum(tick, 0);
-      svg.appendChild(tickText);
-    });
-    labels.forEach(function (label, i) {
-      var value = values[i];
-      var x = padL + i * (barW + gap);
-      if (value == null) {
-        svg.appendChild(svgEl('rect', { x: x, y: padT, width: barW, height: plotH, fill: MISSING }));
-      } else {
-        var h = (value / max) * plotH;
-        svg.appendChild(svgEl('rect', { x: x, y: padT + plotH - h, width: barW, height: h, fill: spec.accent || APPLE_BLUE, rx: '4' }));
+    var unit = spec.unit || '';
+
+    function draw(containerWidth) {
+      while (frame.firstChild) frame.removeChild(frame.firstChild);
+      var max = 0;
+      values.forEach(function (v) { if (v != null && v > max) max = v; });
+      if (max === 0) max = 1;
+      var ticks = yTicks(0, max, 4).map(function (v) { return formatNum(v, 0); });
+      var ySize = axisSize(ticks.concat([unit || 'min']), 48);
+      var box = plotBox(containerWidth, ySize);
+      var width = box.width;
+      var height = box.height;
+      var padL = ySize;
+      var padB = 40;
+      var padT = 20;
+      var padR = 8;
+      var svg = svgEl('svg', {
+        viewBox: '0 0 ' + width + ' ' + height,
+        width: '100%',
+        height: String(height),
+        role: 'img',
+        'aria-label': (spec.label || 'Bar chart') + (unit ? ', ' + unit : '')
+      });
+      var plotW = width - padL - padR;
+      var plotH = height - padT - padB;
+      var gap = 8;
+      var barW = (plotW - gap * (labels.length - 1)) / labels.length;
+      if (unit) {
+        var unitText = svgEl('text', {
+          x: 0,
+          y: 12,
+          fill: MUTED,
+          'font-size': '12',
+          'font-family': 'Geist, system-ui, sans-serif'
+        });
+        unitText.textContent = unit;
+        svg.appendChild(unitText);
       }
-      var name = svgEl('text', { x: x + barW / 2, y: height - 6, fill: MUTED, 'text-anchor': 'middle', 'font-size': '11' });
-      name.textContent = label;
-      svg.appendChild(name);
-    });
-    host.appendChild(svg);
+      yTicks(0, max, 4).forEach(function (tick) {
+        var y = padT + plotH - (tick / max) * plotH;
+        svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
+        var tickText = svgEl('text', {
+          x: padL - 8,
+          y: y + 4,
+          fill: MUTED,
+          'text-anchor': 'end',
+          'font-size': '12',
+          'font-family': 'Geist, system-ui, sans-serif'
+        });
+        tickText.textContent = formatNum(tick, 0);
+        svg.appendChild(tickText);
+      });
+      labels.forEach(function (label, i) {
+        var value = values[i];
+        var x = padL + i * (barW + gap);
+        var name = svgEl('text', {
+          x: x + barW / 2,
+          y: height - 22,
+          fill: MUTED,
+          'text-anchor': 'middle',
+          'font-size': '12',
+          'font-family': 'Geist, system-ui, sans-serif'
+        });
+        name.textContent = label;
+        svg.appendChild(name);
+        if (value == null) {
+          svg.appendChild(svgEl('line', {
+            x1: x + 4,
+            x2: x + barW - 4,
+            y1: padT + plotH,
+            y2: padT + plotH,
+            stroke: MUTED,
+            'stroke-width': '1'
+          }));
+          var missing = svgEl('text', {
+            x: x + barW / 2,
+            y: height - 6,
+            fill: MUTED,
+            'text-anchor': 'middle',
+            'font-size': '10',
+            'font-family': 'Geist, system-ui, sans-serif'
+          });
+          missing.textContent = 'no data';
+          svg.appendChild(missing);
+        } else {
+          var h = Math.max(value === 0 ? 2 : 0, (value / max) * plotH);
+          svg.appendChild(svgEl('rect', {
+            x: x,
+            y: padT + plotH - h,
+            width: barW,
+            height: h,
+            fill: spec.accent || APPLE_BLUE,
+            rx: '4'
+          }));
+        }
+      });
+      frame.appendChild(svg);
+    }
+
+    watch(frame, draw);
     var parts = labels.map(function (label, i) {
-      return label + ' ' + (values[i] == null ? 'No data' : formatNum(values[i], 0) + (spec.unit ? ' ' + spec.unit : ''));
+      return label + ' ' + (values[i] == null ? 'No data' : formatNum(values[i], 0) + (unit ? ' ' + unit : ''));
     });
-    summary(host, (spec.label || 'Bars') + ', zero baseline. ' + parts.join('; ') + '.');
+    summary(host, (spec.label || 'Bars') + (unit ? ' (' + unit + ')' : '') + ', zero baseline. ' + parts.join('; ') + '.');
     return host;
   }
 
   function mountBullet(host, spec) {
     clear(host);
+    host.classList.add('chart-host');
+    var frame = el('div', { className: 'chart-frame' });
+    host.appendChild(frame);
     var value = spec.value;
     var target = spec.target;
-    var width = Math.max(240, spec.width || 360);
-    var height = 48;
-    var svg = svgEl('svg', { viewBox: '0 0 ' + width + ' 48', width: String(width), height: '48', role: 'img', 'aria-label': spec.label || 'Bullet' });
-    var max = Math.max(target || 0, value || 0, 1);
-    var track = width - 16;
-    svg.appendChild(svgEl('rect', { x: '8', y: '16', width: track, height: '12', rx: '6', fill: 'rgba(120,120,128,0.36)' }));
-    if (value != null) {
-      svg.appendChild(svgEl('rect', { x: '8', y: '16', width: String((value / max) * track), height: '12', rx: '6', fill: spec.accent || APPLE_BLUE }));
+    var unit = spec.unit || '';
+
+    function draw(containerWidth) {
+      while (frame.firstChild) frame.removeChild(frame.firstChild);
+      var width = Math.max(containerWidth, 240);
+      var height = 72;
+      var svg = svgEl('svg', {
+        viewBox: '0 0 ' + width + ' 72',
+        width: '100%',
+        height: '72',
+        role: 'img',
+        'aria-label': spec.label || 'Bullet'
+      });
+      var max = Math.max(target || 0, value || 0, 1);
+      var track = width - 16;
+      svg.appendChild(svgEl('rect', { x: '8', y: '28', width: track, height: '12', rx: '6', fill: 'rgba(120,120,128,0.36)' }));
+      if (value != null) {
+        svg.appendChild(svgEl('rect', {
+          x: '8',
+          y: '28',
+          width: String(Math.max(4, (value / max) * track)),
+          height: '12',
+          rx: '6',
+          fill: spec.accent || APPLE_BLUE
+        }));
+      }
+      if (target != null) {
+        var tx = 8 + (target / max) * track;
+        svg.appendChild(svgEl('line', { x1: tx, x2: tx, y1: '20', y2: '48', stroke: INK, 'stroke-width': '2' }));
+      }
+      var valueLabel = value == null ? 'No data' : formatNum(value, spec.digits) + (unit ? ' ' + unit : '');
+      var targetLabel = target == null ? 'No target' : formatNum(target, spec.digits) + (unit ? ' ' + unit : '');
+      var left = svgEl('text', { x: '8', y: '16', fill: INK, 'font-size': '12', 'font-family': 'Geist, system-ui, sans-serif' });
+      left.textContent = (spec.label || 'Value') + ' ' + valueLabel;
+      var right = svgEl('text', {
+        x: width - 8,
+        y: '64',
+        fill: MUTED,
+        'text-anchor': 'end',
+        'font-size': '12',
+        'font-family': 'Geist, system-ui, sans-serif'
+      });
+      right.textContent = 'Target ' + targetLabel;
+      svg.appendChild(left);
+      svg.appendChild(right);
+      frame.appendChild(svg);
     }
-    if (target != null) {
-      var tx = 8 + (target / max) * track;
-      svg.appendChild(svgEl('line', { x1: tx, x2: tx, y1: '10', y2: '34', stroke: INK, 'stroke-width': '2' }));
-    }
-    host.appendChild(svg);
-    var valueText = value == null ? 'No data' : formatNum(value, spec.digits) + (spec.unit ? ' ' + spec.unit : '');
-    var targetText = target == null ? '—' : formatNum(target, spec.digits) + (spec.unit ? ' ' + spec.unit : '');
+
+    watch(frame, draw);
+    var valueText = value == null ? 'No data' : formatNum(value, spec.digits) + (unit ? ' ' + unit : '');
+    var targetText = target == null ? '—' : formatNum(target, spec.digits) + (unit ? ' ' + unit : '');
     summary(host, (spec.label || 'Bullet') + ': ' + valueText + ' of ' + targetText + '.');
     return host;
   }
 
+  function dateLabel(index, spec) {
+    if (spec.colLabels && spec.colLabels[index]) return spec.colLabels[index];
+    var start = spec.start ? new Date(spec.start) : new Date(2026, 10, 23);
+    var day = new Date(start.getTime());
+    day.setDate(start.getDate() + index);
+    return (day.getMonth() + 1) + '/' + day.getDate();
+  }
+
   function mountHeatmap(host, spec) {
     clear(host);
+    host.classList.add('chart-host');
+    var frame = el('div', { className: 'chart-frame chart-heat' });
+    host.appendChild(frame);
     var rows = spec.rows || 5;
     var cols = spec.cols || 7;
     var values = spec.values || [];
-    var cell = 28;
-    var width = cols * cell + 8;
-    var height = rows * cell + 8;
-    var svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + height, width: String(width), height: String(height), role: 'img', 'aria-label': spec.label || 'Heatmap' });
-    var known = values.filter(function (v) { return v != null; });
-    var max = known.length ? Math.max.apply(null, known) : 1;
-    var i;
-    for (i = 0; i < rows * cols; i += 1) {
-      var value = values[i];
-      var x = (i % cols) * cell + 4;
-      var y = Math.floor(i / cols) * cell + 4;
-      var fill = MISSING;
-      if (value != null) {
-        var t = value / max;
-        fill = 'rgba(10,132,255,' + (0.18 + t * 0.72).toFixed(2) + ')';
+    var rowLabels = spec.rowLabels || WEEKDAYS.slice(0, rows);
+
+    function draw(containerWidth) {
+      while (frame.firstChild) frame.removeChild(frame.firstChild);
+      var labelW = 40;
+      var width = Math.max(containerWidth, 240);
+      var cell = Math.max(24, Math.floor((width - labelW - 8) / cols));
+      var height = 20 + rows * (cell + 4) + 8;
+      var svg = svgEl('svg', {
+        viewBox: '0 0 ' + width + ' ' + height,
+        width: '100%',
+        height: String(height),
+        role: 'img',
+        'aria-label': spec.label || 'Heatmap'
+      });
+      var i;
+      for (i = 0; i < cols; i += 1) {
+        var col = svgEl('text', {
+          x: labelW + i * cell + cell / 2,
+          y: 12,
+          fill: MUTED,
+          'text-anchor': 'middle',
+          'font-size': '11',
+          'font-family': 'Geist, system-ui, sans-serif'
+        });
+        col.textContent = dateLabel(i, spec);
+        svg.appendChild(col);
       }
-      var rect = svgEl('rect', { x: x, y: y, width: cell - 4, height: cell - 4, rx: '4', fill: fill });
-      var title = svgEl('title');
-      title.textContent = (spec.colLabels ? spec.colLabels[i % cols] + ' ' : '') + (value == null ? 'No data' : formatNum(value, 0));
-      rect.appendChild(title);
-      svg.appendChild(rect);
+      var known = values.filter(function (v) { return v != null; });
+      var max = known.length ? Math.max.apply(null, known) : 1;
+      for (i = 0; i < rows; i += 1) {
+        var row = svgEl('text', {
+          x: 0,
+          y: 20 + i * cell + cell / 2,
+          fill: MUTED,
+          'font-size': '11',
+          'font-family': 'Geist, system-ui, sans-serif'
+        });
+        row.textContent = rowLabels[i] || '';
+        svg.appendChild(row);
+      }
+      for (i = 0; i < rows * cols; i += 1) {
+        var value = values[i];
+        var x = labelW + (i % cols) * cell;
+        var y = 20 + Math.floor(i / cols) * cell;
+        var fill = 'rgba(235,235,245,0.12)';
+        if (value != null) {
+          var t = max ? value / max : 0;
+          fill = 'rgba(10,132,255,' + (0.18 + t * 0.72).toFixed(2) + ')';
+        }
+        var rect = svgEl('rect', { x: x, y: y, width: cell - 4, height: cell - 4, rx: '4', fill: fill });
+        var title = svgEl('title');
+        title.textContent = (rowLabels[Math.floor(i / cols)] || '') + ' ' + dateLabel(i % cols, spec) + ': ' + (value == null ? 'No data' : formatNum(value, 0));
+        rect.appendChild(title);
+        svg.appendChild(rect);
+      }
+      frame.appendChild(svg);
+      var legend = el('div', { className: 'chart-legend' });
+      [
+        ['rgba(235,235,245,0.12)', 'No data'],
+        ['rgba(10,132,255,0.28)', 'Low'],
+        ['rgba(10,132,255,0.90)', 'High']
+      ].forEach(function (item) {
+        var swatch = el('span', { className: 'chart-swatch' });
+        swatch.style.background = item[0];
+        var row = el('span', { className: 'chart-legend-item' });
+        row.appendChild(swatch);
+        row.appendChild(document.createTextNode(item[1]));
+        legend.appendChild(row);
+      });
+      frame.appendChild(legend);
     }
-    host.appendChild(svg);
+
+    watch(frame, draw);
+    var knownCount = values.filter(function (v) { return v != null; }).length;
     var missing = values.filter(function (v) { return v == null; }).length;
-    summary(host, (spec.label || 'Heatmap') + ': ' + known.length + ' filled cells, ' + missing + ' missing. Darker blue is higher. Missing cells stay hatched-neutral.');
+    summary(host, (spec.label || 'Heatmap') + ': ' + knownCount + ' filled cells, ' + missing + ' missing. Darker blue is higher. Weekdays label the rows. Dates label the columns.');
     return host;
   }
 
   function mountRings(host, spec) {
     clear(host);
+    host.classList.add('chart-host');
+    var frame = el('div', { className: 'chart-frame chart-rings' });
+    host.appendChild(frame);
     var rings = spec.rings || [];
-    var size = 160;
     var svg = svgEl('svg', { viewBox: '0 0 160 160', width: '160', height: '160', role: 'img', 'aria-label': 'Activity rings' });
+    var colors = ['#FA114F', '#92E82A', '#64D2FF'];
     rings.slice(0, 3).forEach(function (ring, index) {
       var r = 64 - index * 16;
       var c = 2 * Math.PI * r;
@@ -218,14 +460,26 @@
       svg.appendChild(svgEl('circle', { cx: '80', cy: '80', r: r, fill: 'none', stroke: 'rgba(255,255,255,0.12)', 'stroke-width': '12' }));
       svg.appendChild(svgEl('circle', {
         cx: '80', cy: '80', r: r, fill: 'none',
-        stroke: RING[index], 'stroke-width': '12', 'stroke-linecap': 'round',
+        stroke: colors[index], 'stroke-width': '12', 'stroke-linecap': 'round',
         'stroke-dasharray': (c * ratio) + ' ' + c,
         transform: 'rotate(-90 80 80)'
       }));
     });
-    host.appendChild(svg);
-    var lines = rings.map(function (ring, index) {
-      return (ring.label || RING[index]) + ' ' + formatNum(ring.value, 0) + ' of ' + formatNum(ring.goal, 0) + (ring.unit ? ' ' + ring.unit : '');
+    frame.appendChild(svg);
+    var list = el('ul', { className: 'chart-ring-values' });
+    rings.forEach(function (ring, index) {
+      var item = el('li');
+      var swatch = el('span', { className: 'chart-swatch' });
+      swatch.style.background = colors[index] || APPLE_BLUE;
+      item.appendChild(swatch);
+      item.appendChild(document.createTextNode(
+        (ring.label || 'Ring') + ' ' + formatNum(ring.value, 0) + ' / ' + formatNum(ring.goal, 0) + (ring.unit ? ' ' + ring.unit : '')
+      ));
+      list.appendChild(item);
+    });
+    frame.appendChild(list);
+    var lines = rings.map(function (ring) {
+      return (ring.label || 'Ring') + ' ' + formatNum(ring.value, 0) + ' of ' + formatNum(ring.goal, 0) + (ring.unit ? ' ' + ring.unit : '');
     });
     summary(host, lines.join('. ') + '.');
     return host;

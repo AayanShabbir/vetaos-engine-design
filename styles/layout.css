@@ -30,7 +30,70 @@
   font-size: 12px;
   line-height: 16px;
 }
-.chart-host { min-width: 240px; }
+.chart-host,
+.chart-frame {
+  width: 100%;
+  min-width: 240px;
+}
+
+.chart-plot {
+  width: 100%;
+  min-width: 240px;
+  min-height: 112px;
+}
+
+.chart-host .uplot {
+  max-width: 100%;
+}
+
+.chart-empty {
+  margin: 16px 0;
+  color: var(--apple-secondary-label, rgba(235, 235, 245, 0.6));
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.chart-rings {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 160px;
+}
+
+.chart-ring-values {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--apple-label, #fff);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.chart-ring-values li,
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  color: var(--apple-secondary-label, rgba(235, 235, 245, 0.6));
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.chart-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
 
 .v-gridstack-demo .grid-stack-item-content {
   background: var(--apple-bg-elevated-2, #2C2C2E);
