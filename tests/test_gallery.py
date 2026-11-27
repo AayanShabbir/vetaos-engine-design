@@ -14,8 +14,9 @@ TOKENS_CSS = REPO / "styles" / "tokens.css"
 
 SECTIONS = [
     "button",
-    "topbar",
-    "station-tab",
+    "menubar",
+    "dock",
+    "spotlight",
     "glass-window",
     "card",
     "list-row",
