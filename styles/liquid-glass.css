@@ -102,6 +102,11 @@ html.has-liquid-filter .liquid-glass > .glass-warp {
   padding: 16px 24px 32px;
 }
 
+#panel-life .veta-pillar-shell:not([data-pane="activity"]) > .veta-graphs-row,
+#panel-life .veta-pillar-shell:not([data-pane="queue"]) > .veta-pillar-grid {
+  display: none;
+}
+
 html[data-space="apple"] #v4-stage-viewport {
   top: calc(28px + 24px);
   bottom: calc(0.4rem + 5.2rem + 24px);
