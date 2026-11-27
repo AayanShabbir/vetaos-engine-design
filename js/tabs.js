@@ -783,6 +783,8 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
     const active = btn.getAttribute('data-veta-domain') === domainId;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
+    btn.setAttribute('aria-selected', String(active));
+    btn.setAttribute('tabindex', active ? '0' : '-1');
     if (active) {
       btn.setAttribute('aria-current', 'page');
     } else {
@@ -877,6 +879,13 @@ function setupDomainNav() {
       if (window.__vetaAI && typeof window.__vetaAI.toggle === 'function') {
         window.__vetaAI.toggle();
       }
+    });
+  }
+
+  const settingsBtn = document.getElementById('btn-topbar-settings');
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', () => {
+      selectTab('system');
     });
   }
 

@@ -187,30 +187,35 @@
 .g-tab:hover { color: var(--hv-text-primary); }
 .g-tab[aria-selected="true"] {
   color: var(--hv-text-primary);
-  background:
-    linear-gradient(180deg, #5FD8F24D 0%, #5FD8F200 70%),
-    var(--hv-surface);
+  background-color: var(--hv-surface);
+  background-image: linear-gradient(180deg, var(--hv-edge-inner) 0%, transparent 70%);
 }
-/* layer 2 + 3: chromatic fringe, offset 1.5px either side */
+/* Fringe is a 1.5px edge. Magenta is never a fill. */
 .g-tab[aria-selected="true"]::before {
   content: "";
   position: absolute;
-  inset: 0 -1.5px 0 1.5px;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1.5px;
   background: var(--hv-fringe-magenta);
-  clip-path: inherit;
-  z-index: -1;
+  pointer-events: none;
+  z-index: 2;
 }
 .g-tab[aria-selected="true"] .g-tab-fringe {
   position: absolute;
-  inset: 0 1.5px 0 -1.5px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1.5px;
   background: var(--hv-fringe-cyan);
-  clip-path: inherit;
-  z-index: -1;
+  pointer-events: none;
+  z-index: 2;
 }
-/* layer 4 + 5: bright edge and the underline that runs into the panel */
+/* Bright outer edge. The underline is .g-tab-underline. */
 .g-tab[aria-selected="true"]::after {
   background: var(--hv-edge);
-  filter: drop-shadow(0 0 6px #5FD8F299);
+  filter: none;
 }
 .g-tab-underline {
   position: absolute;

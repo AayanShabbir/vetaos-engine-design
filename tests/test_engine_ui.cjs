@@ -909,16 +909,17 @@ test('04_prism_dock_aria_keyboard_shortcuts_and_single_fire_inspector', () => {
   assert.equal(document.getElementById('v4-active-tab-name').textContent, 'Map');
   assert.ok(observedEvents.includes('pipelines') && observedEvents.includes('fleet'));
 
-  // Single-fire #btn-topbar-inspector toggle (must NOT double-fire!)
+  // Engine inspector stays inside Engine. The top bar no longer hosts it.
   const orbInsp = document.getElementById('harness-inspector');
-  const topInspBtn = document.getElementById('btn-topbar-inspector');
+  assert.equal(document.getElementById('btn-topbar-inspector'), null, 'Top bar must not host an Inspector button');
+  const inspBtn = document.getElementById('btn-toggle-inspector');
   assert.equal(orbInsp.getAttribute('data-collapsed'), 'false');
-  topInspBtn.click();
-  assert.equal(orbInsp.getAttribute('data-collapsed'), 'true', 'First click must collapse inspector (single-fire)');
-  assert.equal(topInspBtn.getAttribute('aria-pressed'), 'false');
-  topInspBtn.click();
-  assert.equal(orbInsp.getAttribute('data-collapsed'), 'false', 'Second click must expand inspector');
-  assert.equal(topInspBtn.getAttribute('aria-pressed'), 'true');
+  inspBtn.click();
+  assert.equal(orbInsp.getAttribute('data-collapsed'), 'true', 'In-engine Hide must collapse the inspector');
+  inspBtn.click();
+  assert.equal(orbInsp.getAttribute('data-collapsed'), 'false', 'Second click must expand the inspector');
+  document.getElementById('btn-topbar-settings').click();
+  assert.equal(document.getElementById('v4-viewport-shell').getAttribute('data-active-tab'), 'system', 'Settings opens the System view');
 });
 
 test('05_earth_to_wing_tethers_svg_lifecycle', () => {

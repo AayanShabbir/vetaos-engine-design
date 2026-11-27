@@ -1,0 +1,100 @@
+/* VetaOS shell · P2 S1–S6. Values come from tokens.css. No raw colors. */
+
+/* --- S1 top bar: stations only ------------------------------------------ */
+#v4-topbar {
+  --cut: var(--hv-chamfer-panel);
+  height: 56px;
+  padding: 0 var(--space-2);
+  gap: var(--space-2);
+  background-color: var(--glass-window-fill);
+  background-image: none;
+  backdrop-filter: blur(var(--glass-window-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-window-blur)) saturate(160%);
+  border-radius: 0;
+  box-shadow: var(--glass-specular-line);
+}
+
+.veta-brand-text {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: var(--type-heading-size);
+  line-height: var(--type-heading-line);
+  letter-spacing: -0.01em;
+  color: var(--hv-text-primary);
+}
+
+.veta-brand-sub { font-weight: 600; color: inherit; }
+
+#veta-domain-nav {
+  justify-content: flex-start;
+  align-items: flex-end;
+  height: 100%;
+  gap: var(--space-hairline);
+}
+
+#veta-domain-nav .veta-domain-btn {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+  color: var(--hv-text-secondary);
+  font-weight: var(--type-label-weight);
+  transition: color var(--hv-motion-intent) var(--hv-ease-boot);
+}
+
+#veta-domain-nav .veta-domain-btn:hover {
+  background-color: transparent;
+  background-image: none;
+  color: var(--hv-text-primary);
+}
+
+/* Cyan Pencil stack. Magenta is a 1.5px fringe only, never the fill. */
+#veta-domain-nav .veta-domain-btn.is-active,
+#veta-domain-nav .veta-domain-btn[aria-selected="true"] {
+  color: var(--hv-text-primary);
+  font-weight: 600;
+  background-color: var(--hv-surface);
+  background-image: linear-gradient(180deg, var(--hv-edge-inner) 0%, transparent 70%);
+  border-color: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+#veta-domain-nav .veta-domain-btn.is-active::before,
+#veta-domain-nav .veta-domain-btn[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1.5px;
+  background: var(--hv-fringe-magenta);
+  pointer-events: none;
+  z-index: 2;
+}
+
+#veta-domain-nav .g-tab-fringe {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: transparent;
+  pointer-events: none;
+}
+
+#veta-domain-nav .veta-domain-btn.is-active .g-tab-fringe,
+#veta-domain-nav .veta-domain-btn[aria-selected="true"] .g-tab-fringe {
+  background: var(--hv-fringe-cyan);
+}
+
+.v4-topbar-right .v4-topbar-btn {
+  --cut: var(--hv-chamfer-sm);
+  min-height: 40px;
+  border-radius: 0;
+}

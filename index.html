@@ -8,7 +8,9 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2713%27%20fill%3D%27%2305070c%27%20stroke%3D%27%236FE3FF%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23FF5CD8%27%20stroke-width%3D%271.5%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%272.5%27%20fill%3D%27%23F2F7FA%27%2F%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/components.css">
   <link rel="stylesheet" href="./styles/engine.css">
+  <link rel="stylesheet" href="./styles/shell.css">
   <script type="importmap">
     {
       "imports": {
@@ -71,45 +73,43 @@
     <svg id="tether-svg" class="tether-svg" aria-hidden="true"></svg>
 
     <!-- Minimal Floating Chamfered Topbar: Geometric Emblem + Life OS Domains + Global Controls -->
-    <header id="v4-topbar" class="v4-topbar v4-liquid-glass" aria-label="VetaOS Global Navigation Bar">
+    <header id="v4-topbar" class="v4-topbar g-topbar chamfer ch-xl" aria-label="VetaOS">
       <div class="v4-topbar-left">
-        <a id="veta-brand-logo" class="hv-brand-mark" href="#life" aria-label="VetaOS Life Home">
-          <img class="veta-logo-sprite" src="./assets/sprites/vetaos-logo-sprite.png" alt="VetaOS emblem" width="24" height="24">
-          <span class="veta-brand-text">VETA <span class="veta-brand-sub">OS</span></span>
-          <span class="veta-logo-live-pip" aria-hidden="true"></span>
+        <a id="veta-brand-logo" class="hv-brand-mark" href="#life" aria-label="VetaOS">
+          <svg class="veta-logo-sprite veta-sprite is-idle" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
+            <circle class="sprite-ring sprite-ring-outer" cx="16" cy="16" r="13" fill="none" stroke="var(--hv-accent)" stroke-width="1.5"/>
+            <circle class="sprite-ring sprite-ring-fringe" cx="16" cy="16" r="8" fill="none" stroke="var(--hv-fringe-magenta)" stroke-width="1"/>
+            <circle class="sprite-core" cx="16" cy="16" r="2.4" fill="var(--hv-text-primary)"/>
+          </svg>
+          <span class="veta-brand-text">VetaOS</span>
         </a>
         <span id="v4-active-tab-name" class="sr-only">Life</span>
       </div>
 
-      <nav id="veta-domain-nav" class="veta-domain-nav" aria-label="VetaOS Life Domains">
-        <button id="domain-btn-life" class="veta-domain-btn is-active" type="button" data-veta-domain="life" aria-pressed="true" aria-current="page">Life</button>
-        <button id="domain-btn-school" class="veta-domain-btn" type="button" data-veta-domain="school" aria-pressed="false">School</button>
-        <button id="domain-btn-fitness" class="veta-domain-btn" type="button" data-veta-domain="fitness" aria-pressed="false">Fitness</button>
-        <button id="domain-btn-money" class="veta-domain-btn" type="button" data-veta-domain="money" aria-pressed="false">Money</button>
-        <button id="domain-btn-knowledge" class="veta-domain-btn" type="button" data-veta-domain="knowledge" aria-pressed="false">Knowledge</button>
-        <button id="domain-btn-engine" class="veta-domain-btn" type="button" data-veta-domain="engine" aria-pressed="false">Engine</button>
+      <nav id="veta-domain-nav" class="veta-domain-nav g-stations" role="tablist" aria-label="Stations">
+        <button id="domain-btn-life" class="veta-domain-btn g-tab chamfer is-active" type="button" role="tab" data-veta-domain="life" aria-selected="true" aria-controls="panel-life" aria-pressed="true" aria-current="page">Life<span class="g-tab-fringe"></span><span class="g-tab-underline"></span></button>
+        <button id="domain-btn-school" class="veta-domain-btn g-tab chamfer" type="button" role="tab" data-veta-domain="school" aria-selected="false" aria-controls="panel-school" aria-pressed="false" tabindex="-1">School<span class="g-tab-fringe"></span><span class="g-tab-underline"></span></button>
+        <button id="domain-btn-fitness" class="veta-domain-btn g-tab chamfer" type="button" role="tab" data-veta-domain="fitness" aria-selected="false" aria-controls="panel-fitness" aria-pressed="false" tabindex="-1">Fitness<span class="g-tab-fringe"></span><span class="g-tab-underline"></span></button>
+        <button id="domain-btn-money" class="veta-domain-btn g-tab chamfer" type="button" role="tab" data-veta-domain="money" aria-selected="false" aria-controls="panel-money" aria-pressed="false" tabindex="-1">Money<span class="g-tab-fringe"></span><span class="g-tab-underline"></span></button>
+        <button id="domain-btn-knowledge" class="veta-domain-btn g-tab chamfer" type="button" role="tab" data-veta-domain="knowledge" aria-selected="false" aria-controls="panel-knowledge" aria-pressed="false" tabindex="-1">Knowledge<span class="g-tab-fringe"></span><span class="g-tab-underline"></span></button>
+        <button id="domain-btn-engine" class="veta-domain-btn g-tab chamfer" type="button" role="tab" data-veta-domain="engine" aria-selected="false" aria-controls="panel-orbital" aria-pressed="false" tabindex="-1">Engine<span class="g-tab-fringe"></span><span class="g-tab-underline"></span></button>
       </nav>
 
-      <div class="v4-topbar-right">
-        <button id="btn-veta-ai-toggle" class="v4-topbar-btn" type="button" aria-expanded="false" aria-controls="veta-ai-drawer" title="Toggle VetaOS AI Screen Controller (⌘J)">
-          <span>VetaOS AI</span>
-          <kbd class="v4-kbd">⌘J</kbd>
+      <div class="v4-topbar-right g-topbar-side">
+        <button id="btn-veta-ai-toggle" class="v4-topbar-btn g-btn g-btn-ghost chamfer ch-sm" type="button" aria-expanded="false" aria-controls="veta-ai-drawer" title="Open Athena">
+          <span>Athena</span>
         </button>
 
-        <button id="command-palette-trigger" class="v4-topbar-btn" type="button" aria-haspopup="dialog" aria-controls="command-palette" title="Open command palette (⌘K)">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/>
-            <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
+        <button id="command-palette-trigger" class="v4-topbar-btn g-btn g-btn-ghost chamfer ch-sm" type="button" aria-haspopup="dialog" aria-controls="command-palette" aria-label="Search" title="Search">
+          <span>Search</span>
           <kbd class="v4-kbd">⌘K</kbd>
         </button>
 
-        <button id="btn-topbar-inspector" class="v4-topbar-btn is-active" type="button" aria-pressed="true" aria-label="Toggle right inspector" title="Toggle inspector" hidden>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M10 2.5V13.5" stroke="currentColor" stroke-width="1.4"/>
+        <button id="btn-topbar-settings" class="v4-topbar-btn g-btn g-btn-ghost chamfer ch-sm" type="button" aria-label="Settings" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.25" stroke="currentColor"/>
+            <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4" stroke="currentColor"/>
           </svg>
-          <span>Inspector</span>
         </button>
       </div>
     </header>

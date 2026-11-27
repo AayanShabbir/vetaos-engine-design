@@ -303,7 +303,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         f"rail_removed={legacy_rail_removed}, structure={dock_structure_ok}, scoped_hidden={dock_scoped_hidden}, pillars={pillar_panels_ok}, tabs={found_tabs}, total_triggers={len(all_tab_triggers)}, aria_errors={tab_aria_errors or 'none'}",
     )
 
-    # f. Clean Life OS Topbar (#v4-topbar): VetaOS logo sprite emblem, 6 Life OS domains, VetaOS AI + ⌘K + Inspector (zero cosmetic toggles)
+    # f. Top bar holds the mark, 6 stations, Athena, Search, and Settings. No inspector, metrics, or pills.
     topbar = by_id.get("v4-topbar")
     brand_logo = by_id.get("veta-brand-logo")
     logo_sprites = find_by_class(topbar, "veta-logo-sprite") if topbar else []
@@ -312,15 +312,25 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     domain_ids = [b.attrs.get("data-veta-domain") for b in domain_btns]
     ai_trigger = by_id.get("btn-veta-ai-toggle")
     cmd_trigger = by_id.get("command-palette-trigger")
-    insp_toggle = by_id.get("btn-topbar-inspector")
-    removed_cosmetic_ids = ("data-provenance-pill", "topbar-metrics", "btn-glass-mode", "btn-fringe-mode", "btn-tilt-mode", "btn-sky-mode", "btn-theme-toggle")
+    settings_btn = by_id.get("btn-topbar-settings")
+    removed_cosmetic_ids = (
+        "data-provenance-pill",
+        "topbar-metrics",
+        "btn-glass-mode",
+        "btn-fringe-mode",
+        "btn-tilt-mode",
+        "btn-sky-mode",
+        "btn-theme-toggle",
+        "btn-topbar-inspector",
+    )
     no_cosmetic_topbar = all(rid not in by_id for rid in removed_cosmetic_ids)
+    wordmark = brand_logo.full_text() if brand_logo else ""
 
     topbar_ancestors_ok = (
         topbar is not None
         and all(
             el is not None and topbar in el.ancestors()
-            for el in (brand_logo, domain_nav, ai_trigger, cmd_trigger, insp_toggle)
+            for el in (brand_logo, domain_nav, ai_trigger, cmd_trigger, settings_btn)
         )
     )
     domains_ok = domain_ids == ["life", "school", "fitness", "money", "knowledge", "engine"]
@@ -330,12 +340,14 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     record(
         "floating_chamfered_topbar",
         topbar is not None
-        and "v4-liquid-glass" in topbar.classes
         and topbar_ancestors_ok
         and len(logo_sprites) >= 1
         and domains_ok
         and no_cosmetic_topbar
-        and topbar_css_ok,
+        and topbar_css_ok
+        and "VetaOS" in wordmark
+        and "Athena" in (ai_trigger.full_text() if ai_trigger else "")
+        and "Search" in (cmd_trigger.full_text() if cmd_trigger else ""),
         f"ancestors={topbar_ancestors_ok}, logo_sprites={len(logo_sprites)}, domains={domain_ids}, no_cosmetic={no_cosmetic_topbar}, height_var={topbar_css_ok}",
     )
 
