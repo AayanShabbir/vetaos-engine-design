@@ -33,8 +33,10 @@ Recorded during Phase 0 preflight on branch `v3-orbital-earth` (base commit `1c1
   - Copied from Pencil `research-assets/brand-icons/` (Simple Icons).
   - License: CC0 1.0 Universal (`assets/sprites/brands/LICENSE-simple-icons-CC0.md`; third-party trademarks remain property of their respective owners).
   - Files: `anthropic.svg`, `googlegemini.svg`, `perplexity.svg`, `x.svg`.
-- **Withheld Assets (NOT Copied)**:
-  - `research-assets/clawd/` animated GIFs were **withheld** because `Vetaos.pen` frame `SeOu2` notes: *"Anthropic trademark and character rights are separate and unverified... Not yet integrated or cleared for product use."* Per plan safeguards, uncleared third-party character sprites are not copied.
+- **Living Companion & Harness Mascot Sprites (`assets/sprites/mascots/`)**:
+  - Copied from Pencil `research-assets/clawd/` and `research-assets/sprites/` for local prototype preview per owner request.
+  - License notice preserved at `assets/sprites/mascots/LICENSE-clawd.txt`; third-party character/trademark clearance remains required before external/product distribution.
+  - Files: `clawd-idle.png`, `clawd-thinking.png`, `clawd-typing.png`, `clawd-error.png`, `grokbot-blob-orange.svg`, `grokbot-icon.svg`, `claude.svg`, `deepseek.svg`, `cursor.svg`, `lh-codex.svg`, `openai.svg`, `opencode.svg`.
 
 - **Rights boundary:** the cited local CC0 text does not establish that the four local SVG bytes match any specific Simple Icons release, and is not permission to use a third party's trademarks or imply endorsement. Origin, any modifications, and trademark clearance for the intended product use remain unverified. Obtain source/version evidence and owner authorization or other appropriate clearance before relying on the marks.
 

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-glass="crystal" data-fringe="vivid" data-tilt="3d" data-sky="hubble" data-earth-backdrop="on">
+<html lang="en" data-theme="dark" data-glass="crystal" data-fringe="subtle" data-tilt="flat" data-sky="studio" data-domain="life" data-earth-backdrop="on">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VetaOS Engine · Spatial Earth + Holographic Liquid-Glass HUD</title>
+  <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2713%27%20fill%3D%27%2305070c%27%20stroke%3D%27%236FE3FF%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23FF5CD8%27%20stroke-width%3D%271.5%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%272.5%27%20fill%3D%27%23F2F7FA%27%2F%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <link rel="stylesheet" href="./styles/tokens.css">
@@ -26,7 +27,7 @@
     </defs>
   </svg>
 
-  <div id="v4-viewport-shell" class="v4-viewport-shell" data-active-tab="orbital">
+  <div id="v4-viewport-shell" class="v4-viewport-shell" data-active-tab="life" data-domain="life">
     <!-- Deep-Space Hubble AM 0644-741 / Aurora / Void Backdrop -->
     <div id="sky-backdrop" class="sky-backdrop" aria-hidden="true"></div>
 
@@ -69,65 +70,30 @@
     <!-- Living Earth-to-Wing SVG Energy Tether Mount -->
     <svg id="tether-svg" class="tether-svg" aria-hidden="true"></svg>
 
-    <!-- Minimal Floating Chamfered Top Telemetry Hairline -->
-    <header id="v4-topbar" class="v4-topbar v4-liquid-glass" aria-label="VetaOS telemetry hairline">
+    <!-- Minimal Floating Chamfered Topbar: Geometric Emblem + Life OS Domains + Global Controls -->
+    <header id="v4-topbar" class="v4-topbar v4-liquid-glass" aria-label="VetaOS Global Navigation Bar">
       <div class="v4-topbar-left">
-        <span class="hv-brand-mark"><span class="hv-brand-dot" aria-hidden="true"></span>VETA // OS</span>
-        <span class="hv-hairline-sep" aria-hidden="true">|</span>
-        <span id="v4-active-tab-name" class="v4-active-tab-name">Orbital</span>
-        <div id="data-provenance-pill" class="v4-truth-pill" data-source="sample" role="status" aria-live="polite">
-          <span class="provenance-dot" aria-hidden="true"></span>
-          <span id="v4-provenance-label" class="v4-provenance-label">Design Sample</span>
-        </div>
+        <a id="veta-brand-logo" class="hv-brand-mark" href="#life" aria-label="VetaOS Life Home">
+          <img class="veta-logo-sprite" src="./assets/sprites/vetaos-logo-sprite.png" alt="VetaOS emblem" width="24" height="24">
+          <span class="veta-brand-text">VETA <span class="veta-brand-sub">OS</span></span>
+          <span class="veta-logo-live-pip" aria-hidden="true"></span>
+        </a>
+        <span id="v4-active-tab-name" class="sr-only">Life</span>
       </div>
 
-      <div id="topbar-metrics" class="topbar-metrics" aria-label="Cockpit telemetry summary">
-        <div class="topbar-metric">
-          <span class="topbar-metric-label">Harnesses</span>
-          <span class="topbar-metric-value" id="tm-harnesses">8</span>
-          <span class="topbar-metric-sub">6 mapped</span>
-        </div>
-        <div class="topbar-metric">
-          <span class="topbar-metric-label">Workspaces</span>
-          <span class="topbar-metric-value" id="tm-workspaces">4</span>
-          <span class="topbar-metric-sub">3 open</span>
-        </div>
-        <div class="topbar-metric">
-          <span class="topbar-metric-label">Tasks</span>
-          <span class="topbar-metric-value" id="tm-tasks">12</span>
-          <span class="topbar-metric-sub">2 active</span>
-        </div>
-        <div class="topbar-metric">
-          <span class="topbar-metric-label">Glass</span>
-          <span class="topbar-metric-value" id="tm-glass">Crystal</span>
-          <span class="topbar-metric-sub">16%</span>
-        </div>
-        <div class="topbar-metric">
-          <span class="topbar-metric-label">Backdrop</span>
-          <span class="topbar-metric-value" id="tm-earth">Hubble</span>
-          <span class="topbar-metric-sub">Dark</span>
-        </div>
-      </div>
+      <nav id="veta-domain-nav" class="veta-domain-nav" aria-label="VetaOS Life Domains">
+        <button id="domain-btn-life" class="veta-domain-btn is-active" type="button" data-veta-domain="life" aria-pressed="true" aria-current="page">Life</button>
+        <button id="domain-btn-school" class="veta-domain-btn" type="button" data-veta-domain="school" aria-pressed="false">School</button>
+        <button id="domain-btn-fitness" class="veta-domain-btn" type="button" data-veta-domain="fitness" aria-pressed="false">Fitness</button>
+        <button id="domain-btn-money" class="veta-domain-btn" type="button" data-veta-domain="money" aria-pressed="false">Money</button>
+        <button id="domain-btn-knowledge" class="veta-domain-btn" type="button" data-veta-domain="knowledge" aria-pressed="false">Knowledge</button>
+        <button id="domain-btn-engine" class="veta-domain-btn" type="button" data-veta-domain="engine" aria-pressed="false">Engine</button>
+      </nav>
 
       <div class="v4-topbar-right">
-        <button id="btn-glass-mode" class="v4-topbar-btn hv-mini-toggle" type="button" data-glass-mode="crystal" aria-label="Cycle glass clarity: Crystal, Frosted, Solid" title="Cycle glass preset (Crystal / Frosted / Solid)">
-          <span id="topbar-glass-label">Glass: Crystal</span>
-        </button>
-
-        <button id="btn-fringe-mode" class="v4-topbar-btn hv-mini-toggle" type="button" data-fringe-mode="vivid" aria-label="Cycle chromatic fringe: Vivid, Subtle, Off" title="Cycle chromatic fringe (Vivid / Subtle / Off)">
-          <span id="topbar-fringe-label">Fringe: Vivid</span>
-        </button>
-
-        <button id="btn-tilt-mode" class="v4-topbar-btn hv-mini-toggle" type="button" data-tilt-mode="3d" aria-label="Toggle 3D wing tilt or flat" title="Toggle wing tilt (3D / Flat)">
-          <span id="topbar-tilt-label">Tilt: 3D</span>
-        </button>
-
-        <button id="btn-sky-mode" class="v4-topbar-btn hv-mini-toggle" type="button" data-sky-mode="hubble" aria-label="Cycle deep-space sky: Hubble, Aurora, Void" title="Cycle backdrop sky (Hubble / Aurora / Void)">
-          <span id="topbar-sky-label">Sky: Hubble</span>
-        </button>
-
-        <button id="btn-theme-toggle" class="v4-topbar-btn hv-mini-toggle" type="button" aria-pressed="false" aria-label="Toggle Dark or Light theme" title="Toggle Dark / Light theme">
-          <span id="topbar-theme-label">Dark</span>
+        <button id="btn-veta-ai-toggle" class="v4-topbar-btn" type="button" aria-expanded="false" aria-controls="veta-ai-drawer" title="Toggle VetaOS AI Screen Controller (⌘J)">
+          <span>VetaOS AI</span>
+          <kbd class="v4-kbd">⌘J</kbd>
         </button>
 
         <button id="command-palette-trigger" class="v4-topbar-btn" type="button" aria-haspopup="dialog" aria-controls="command-palette" title="Open command palette (⌘K)">
@@ -138,7 +104,7 @@
           <kbd class="v4-kbd">⌘K</kbd>
         </button>
 
-        <button id="btn-topbar-inspector" class="v4-topbar-btn is-active" type="button" aria-pressed="true" aria-label="Toggle right inspector" title="Toggle inspector">
+        <button id="btn-topbar-inspector" class="v4-topbar-btn is-active" type="button" aria-pressed="true" aria-label="Toggle right inspector" title="Toggle inspector" hidden>
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/>
             <path d="M10 2.5V13.5" stroke="currentColor" stroke-width="1.4"/>
@@ -148,20 +114,28 @@
       </div>
     </header>
 
-    <!-- Primary 6-Tab Open Spatial Viewport -->
+    <!-- Primary Spatial Viewport: Life OS Domains + Scoped Engine Workspace -->
     <main id="v4-stage-viewport" class="v4-stage-viewport">
 
       <!-- ================================================================
-           TAB 1: ORBITAL — 3D Earth & Harness Observatory
+           LIFE OS PILLARS (Default Landing: Life -> School -> Fitness -> Money)
            ================================================================ -->
-      <section id="panel-orbital" class="v4-tab-panel is-active" data-v4-panel="orbital" role="tabpanel" aria-labelledby="tab-btn-orbital">
+      <section id="panel-life" class="v4-tab-panel veta-pillar-panel v4-scroll-panel is-active" data-v4-panel="life" data-veta-pillar="life" role="tabpanel" aria-labelledby="domain-btn-life" aria-hidden="false"></section>
+      <section id="panel-school" class="v4-tab-panel veta-pillar-panel v4-scroll-panel" data-v4-panel="school" data-veta-pillar="school" role="tabpanel" aria-labelledby="domain-btn-school" aria-hidden="true" inert></section>
+      <section id="panel-fitness" class="v4-tab-panel veta-pillar-panel v4-scroll-panel" data-v4-panel="fitness" data-veta-pillar="fitness" role="tabpanel" aria-labelledby="domain-btn-fitness" aria-hidden="true" inert></section>
+      <section id="panel-money" class="v4-tab-panel veta-pillar-panel v4-scroll-panel" data-v4-panel="money" data-veta-pillar="money" role="tabpanel" aria-labelledby="domain-btn-money" aria-hidden="true" inert></section>
+
+      <!-- ================================================================
+           ENGINE TAB 1: ORBITAL — 3D Earth & Harness Observatory
+           ================================================================ -->
+      <section id="panel-orbital" class="v4-tab-panel" data-v4-panel="orbital" role="tabpanel" aria-labelledby="tab-btn-orbital" aria-hidden="true" inert>
         <div class="orbital-overlay-layer">
           <!-- Left Tilted Crystal Glass Wing (248px) -->
           <aside id="harness-dock" class="harness-dock v4-liquid-glass hv-glass-island hv-wing-left" data-collapsed="false" aria-label="Agent harnesses roster">
             <header class="panel-header">
               <div class="panel-heading-group">
-                <h2 class="panel-title">Harnesses · <span id="dock-count">8</span></h2>
-                <p class="panel-meta">6 mapped · 2 local</p>
+                <h2 class="panel-title">Harnesses · <span id="dock-count">7</span></h2>
+                <p class="panel-meta">6 mapped · 1 local</p>
               </div>
               <button id="btn-toggle-dock" class="obs-btn obs-btn-ghost panel-toggle-btn panel-toggle-dock" type="button" aria-expanded="true" aria-controls="harness-dock-body" aria-label="Collapse harness roster" title="Collapse roster">
                 Hide
@@ -170,9 +144,9 @@
 
             <div id="harness-dock-body" class="panel-body">
               <div id="orbital-cluster-filters" class="orbital-cluster-filters" role="group" aria-label="Filter harness cluster">
-                <button class="obs-btn obs-btn-pill is-active" type="button" data-orbital-cluster="all" aria-pressed="true">All · 8</button>
+                <button class="obs-btn obs-btn-pill is-active" type="button" data-orbital-cluster="all" aria-pressed="true">All · 7</button>
                 <button class="obs-btn obs-btn-pill" type="button" data-orbital-cluster="mapped" aria-pressed="false">Mapped · 6</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-orbital-cluster="local" aria-pressed="false">Local · 2</button>
+                <button class="obs-btn obs-btn-pill" type="button" data-orbital-cluster="local" aria-pressed="false">Local · 1</button>
               </div>
 
               <div class="dock-search-wrap">
@@ -203,7 +177,7 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Harness inspector</h2>
-                <p class="panel-meta" id="inspector-subtitle">Design sample · Provenance</p>
+                <p class="panel-meta" id="inspector-subtitle">Harness telemetry · Routing</p>
               </div>
               <button id="btn-toggle-inspector" class="obs-btn obs-btn-ghost panel-toggle-btn" type="button" aria-expanded="true" aria-controls="harness-inspector-body" aria-label="Collapse harness inspector" title="Collapse inspector">
                 Hide
@@ -217,41 +191,54 @@
                 <section class="inspector-well" aria-label="Selected harness identity">
                   <div class="inspector-identity">
                     <div class="inspector-orb-lg" id="inspector-orb-wrap">
-                      <img id="inspector-orb-img" src="./assets/sprites/orbs/dark-shaping-64.png" alt="Claude thinking orb">
+                      <img id="inspector-orb-img" src="./assets/sprites/orbs/dark-working-64.png" alt="Antigravity thinking orb">
                     </div>
                     <div class="inspector-identity-text">
                       <div class="inspector-name-row">
-                        <span class="inspector-brand-icon" id="inspector-brand-wrap" aria-hidden="true">
-                          <img id="inspector-brand-img" src="./assets/sprites/brands/anthropic.svg" alt="">
-                        </span>
-                        <h3 class="inspector-name" id="inspector-name">Claude</h3>
+                        <span class="inspector-brand-icon" id="inspector-brand-wrap" aria-hidden="true"></span>
+                        <h3 class="inspector-name" id="inspector-name">Antigravity</h3>
                       </div>
-                      <p class="inspector-role" id="inspector-role">Primary synthesis &amp; engineering harness</p>
+                      <p class="inspector-role" id="inspector-role">Orchestrator &amp; workflow kernel</p>
                     </div>
                   </div>
-                  <span class="v4-badge is-amber" id="inspector-disclosure-badge">Design Sample · Illustrative anchor</span>
+                  <div class="inspector-badge-row">
+                    <span class="v4-badge is-blue" id="inspector-disclosure-badge">Cloud Relay · Connected</span>
+                    <span class="status-pill is-green" id="inspector-gate-badge">✓ VERIFIED</span>
+                  </div>
                 </section>
 
                 <section class="inspector-well" aria-label="Geographic provenance">
-                  <h3 class="inspector-section-label">Geographic provenance</h3>
-                  <dl class="inspector-dl">
+                  <h3 class="inspector-section-label">Provenance &amp; routing</h3>
+                  <dl class="inspector-dl inspector-dl-grid">
                     <div class="inspector-dl-row">
                       <dt class="inspector-dt">Display location</dt>
-                      <dd class="inspector-dd" id="inspector-location">San Francisco, CA</dd>
+                      <dd class="inspector-dd" id="inspector-location">US Cloud Relay</dd>
                     </div>
                     <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Coordinates</dt>
-                      <dd class="inspector-dd" id="inspector-coords">Illustrative city anchor</dd>
+                      <dt class="inspector-dt">Workspace isolation</dt>
+                      <dd class="inspector-dd" id="inspector-workspace-mode">inherit</dd>
                     </div>
                     <div class="inspector-dl-row">
+                      <dt class="inspector-dt">Repair budget</dt>
+                      <dd class="inspector-dd" id="inspector-repair-count">0/3</dd>
+                    </div>
+                    <div class="inspector-dl-row">
+                      <dt class="inspector-dt">Independent verifier</dt>
+                      <dd class="inspector-dd" id="inspector-verifier">Codex</dd>
+                    </div>
+                    <div class="inspector-dl-row is-wide">
+                      <dt class="inspector-dt">Coordinates &amp; anchor</dt>
+                      <dd class="inspector-dd" id="inspector-coords">Illustrative cloud relay anchor; not an office or execution location</dd>
+                    </div>
+                    <div class="inspector-dl-row is-wide">
                       <dt class="inspector-dt">Location type</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-loc-type">Public corporate HQ (inference region unverified)</dd>
+                      <dd class="inspector-dd is-prose" id="inspector-loc-type">US Cloud Relay (illustrative orbital anchor; inference region unverified)</dd>
                     </div>
-                    <div class="inspector-dl-row">
+                    <div class="inspector-dl-row is-wide">
                       <dt class="inspector-dt">Precision &amp; source</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-source">Illustrative city anchor · Anthropic public HQ</dd>
+                      <dd class="inspector-dd is-prose" id="inspector-source">Illustrative cloud relay anchor · Antigravity Orchestrator Kernel</dd>
                     </div>
-                    <div class="inspector-dl-row" id="inspector-orbital-row">
+                    <div class="inspector-dl-row is-wide" id="inspector-orbital-row">
                       <dt class="inspector-dt">Orbital overlay</dt>
                       <dd class="inspector-dd is-prose" id="inspector-orbital-note">Illustrative orbital arc (anchor only — no live traffic)</dd>
                     </div>
@@ -260,22 +247,22 @@
 
                 <section class="inspector-well" aria-label="Active routes and queue summary">
                   <h3 class="inspector-section-label">Routes &amp; queue summary</h3>
-                  <dl class="inspector-dl">
-                    <div class="inspector-dl-row">
+                  <dl class="inspector-dl inspector-dl-grid">
+                    <div class="inspector-dl-row is-wide">
                       <dt class="inspector-dt">Sample route assignment</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-routes">Synthesis lane · h2-spatial-shell</dd>
+                      <dd class="inspector-dd is-prose" id="inspector-routes">Orchestrator kernel · run_workflow</dd>
                     </div>
                     <div class="inspector-dl-row">
                       <dt class="inspector-dt">Queue summary</dt>
-                      <dd class="inspector-dd" id="inspector-queue-summary">2 queued · 1 active (Design Sample)</dd>
+                      <dd class="inspector-dd" id="inspector-queue-summary">2 queued · 1 active</dd>
                     </div>
                     <div class="inspector-dl-row">
                       <dt class="inspector-dt">Telemetry collector</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-telemetry">Unavailable — no live collector wired</dd>
+                      <dd class="inspector-dd is-prose" id="inspector-telemetry">Local control plane</dd>
                     </div>
-                    <div class="inspector-dl-row">
+                    <div class="inspector-dl-row is-wide">
                       <dt class="inspector-dt">Active tasks</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-tasks">Design sample only — no live backend</dd>
+                      <dd class="inspector-dd is-prose" id="inspector-tasks">VetaOS 7-Harness Orchestration</dd>
                     </div>
                   </dl>
                 </section>
@@ -292,61 +279,37 @@
                 </div>
 
                 <footer class="inspector-well inspector-footer">
-                  <div class="inspector-action-row">
-                    <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only design surface">
-                      <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
-                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-                      </svg>
-                      <span>Dispatch</span>
-                    </button>
-                    <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only design surface">
-                      <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
-                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-                      </svg>
-                      <span>Approve</span>
-                    </button>
+                  <div class="inspector-action-row inspector-action-grid">
+                    <button id="btn-orbital-approve" class="obs-btn obs-btn-pill" type="button" data-sim-action="approve" title="Approve epistemic gate">Approve</button>
+                    <button id="btn-orbital-reject" class="obs-btn obs-btn-pill" type="button" data-sim-action="reject" title="Block epistemic gate">Reject</button>
+                    <button id="btn-orbital-pause" class="obs-btn obs-btn-pill" type="button" data-sim-action="pause" title="Pause harness">Pause</button>
+                    <button id="btn-orbital-dispatch" class="obs-btn obs-btn-pill is-primary" type="button" data-sim-action="dispatch" title="Dispatch workflow">Dispatch</button>
                   </div>
-                  <p class="inspector-truth-note">Design Sample · read-only cockpit</p>
+                  <p class="inspector-truth-note">Engine controls · Syncs Fleet &amp; Overview</p>
                 </footer>
               </div>
             </div>
           </aside>
 
-          <!-- Floating Glass Activity Ticker & Earth Camera Controls (Above Prism Dock) -->
+          <!-- Floating Harness Comm Bar (Earth-Tapering Transcript) + Sleek Engine Utility Bar -->
           <div class="orbital-bottom-cluster">
-            <div id="orbital-ticker" class="orbital-ticker v4-liquid-glass" role="status" aria-live="polite" aria-label="Sample orbital activity ticker">
-              <span class="v4-badge is-amber">Design Sample</span>
-              <span class="orbital-ticker-item"><span class="status-glyph is-blue" aria-hidden="true">●</span> Claude · 68% · 14 ms</span>
-              <span class="orbital-divider" aria-hidden="true"></span>
-              <span class="orbital-ticker-item"><span class="status-glyph is-green" aria-hidden="true">✓</span> Codex · 44% · 22 ms</span>
-              <span class="orbital-divider" aria-hidden="true"></span>
-              <span class="orbital-ticker-item"><span class="status-glyph is-blue" aria-hidden="true">●</span> Gemini · 76% · 18 ms</span>
-            </div>
+            <section id="harness-comm-dock" class="harness-comm-dock" data-harness="antigravity" aria-label="Active harness communication channel">
+              <div id="harness-comm-stream" class="harness-comm-stream" role="log" aria-live="polite" aria-label="Active harness transcript"></div>
+              <form id="harness-comm-bar" class="harness-comm-bar v4-liquid-glass" autocomplete="off">
+                <span id="harness-comm-target" class="harness-comm-target">
+                  <img id="harness-comm-orb" class="harness-active-orb is-animated" src="./assets/sprites/orbs/dark-working-64.png" alt="" width="16" height="16">
+                  <span id="harness-comm-target-name">Antigravity</span>
+                  <span id="harness-comm-target-mode" class="harness-comm-target-mode">Direct</span>
+                </span>
+                <label class="sr-only" for="harness-comm-input">Message active harness</label>
+                <input id="harness-comm-input" class="harness-comm-input" type="text" placeholder="Message Antigravity…" autocomplete="off">
+                <button id="btn-harness-comm-send" class="obs-btn obs-btn-pill is-primary harness-comm-send" type="submit">Send</button>
+              </form>
+            </section>
 
-            <nav id="orbital-controls" class="orbital-controls" aria-label="Orbital camera viewpoints">
+            <nav id="orbital-controls" class="orbital-controls" aria-label="Engine globe controls">
               <div class="orbital-controls-bar v4-liquid-glass">
-                <div class="orbital-preset-group" role="group" aria-label="Hemisphere viewpoint presets">
-                  <button class="obs-btn obs-btn-pill is-active" type="button" data-viewpoint="americas" data-globe-preset="americas" aria-pressed="true">Americas</button>
-                  <button class="obs-btn obs-btn-pill" type="button" data-viewpoint="europe" data-globe-preset="europe" aria-pressed="false">Europe</button>
-                  <button class="obs-btn obs-btn-pill" type="button" data-viewpoint="asia" data-globe-preset="asia" aria-pressed="false">Asia</button>
-                  <button class="obs-btn obs-btn-pill" type="button" data-viewpoint="reset" data-globe-preset="reset" aria-pressed="false">Reset</button>
-                </div>
-                <span class="orbital-divider" aria-hidden="true"></span>
-                <div class="orbital-zoom-group" role="group" aria-label="Globe zoom controls">
-                  <button id="btn-globe-zoom-out" class="obs-btn obs-btn-pill obs-btn-icon" type="button" aria-label="Zoom out globe">−</button>
-                  <button id="btn-globe-zoom-in" class="obs-btn obs-btn-pill obs-btn-icon" type="button" aria-label="Zoom in globe">+</button>
-                </div>
-                <span class="orbital-divider" aria-hidden="true"></span>
-                <div class="orbital-layer-group" role="group" aria-label="Orbital display toggles">
-                  <button id="btn-globe-spin" class="obs-btn obs-btn-pill is-active" type="button" aria-pressed="true">Spin</button>
-                  <button id="btn-globe-arcs" class="obs-btn obs-btn-pill is-active" type="button" aria-pressed="true">Arcs</button>
-                  <button id="btn-globe-labels" class="obs-btn obs-btn-pill is-active" type="button" aria-pressed="true">Labels</button>
-                </div>
-                <span class="orbital-divider" aria-hidden="true"></span>
-                <button id="btn-focus-unmapped" class="obs-btn obs-btn-pill" type="button">2 Local</button>
-                <button id="btn-orbital-to-pipelines" class="obs-btn obs-btn-pill v4-orbital-handoff-btn" type="button" title="Jump to Spatial Pipelines">
+                <button id="btn-orbital-to-pipelines" class="obs-btn obs-btn-pill v4-orbital-handoff-btn" type="button" title="Jump to Pipelines">
                   <span>Pipelines</span>
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -384,7 +347,7 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Workspaces · <span id="pipeline-ws-count">4</span></h2>
-                <p id="pipeline-workspace-subtitle" class="panel-meta">Design sample · Topology</p>
+                <p id="pipeline-workspace-subtitle" class="panel-meta">7-harness workflow</p>
               </div>
               <button id="btn-pipeline-refresh" class="v4-ornament-icon-btn" type="button" aria-label="Refresh pipeline view" title="Refresh view">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -433,7 +396,7 @@
                 <li role="presentation">
                   <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-observatory" aria-selected="true">
                     <span class="pipeline-ws-top">
-                      <span class="pipeline-ws-name">Orion Production Pipeline</span>
+                      <span class="pipeline-ws-name">VetaOS 7-Harness Orchestration</span>
                       <span class="pipeline-ws-status is-demo">Sample</span>
                     </span>
                     <span class="pipeline-ws-meta"><span>7 tasks</span><span>10 edges</span></span>
@@ -462,7 +425,7 @@
           <div id="pipeline-top-capsule" class="pipeline-top-capsule v4-liquid-glass">
             <button id="btn-workspace-picker" class="pipeline-ws-trigger" type="button" aria-expanded="false" aria-controls="pipeline-workspace-popover">
               <span class="pipeline-ws-trigger-dot" aria-hidden="true"></span>
-              <span id="pipeline-active-ws-name" class="pipeline-ws-trigger-name">Orion Production Pipeline</span>
+              <span id="pipeline-active-ws-name" class="pipeline-ws-trigger-name">VetaOS 7-Harness Orchestration</span>
               <span id="pipeline-active-ws-counts" class="pipeline-ws-trigger-counts">7 tasks · 10 edges</span>
             </button>
 
@@ -470,12 +433,12 @@
 
             <div class="mode-switch-group" role="tablist" aria-label="Pipeline data source mode">
               <button id="btn-mode-live" class="obs-btn obs-btn-pill" type="button" role="tab" aria-selected="false" data-pipeline-mode="live">Snapshot</button>
-              <button id="btn-mode-demo" class="obs-btn obs-btn-pill is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="demo">Design Sample</button>
+              <button id="btn-mode-demo" class="obs-btn obs-btn-pill is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="demo">Active</button>
             </div>
 
-            <div id="pipeline-status-indicator" class="v4-badge is-amber" data-source="demo" role="status" aria-live="polite">
+            <div id="pipeline-status-indicator" class="v4-badge is-blue" data-source="demo" role="status" aria-live="polite">
               <span class="provenance-dot" aria-hidden="true"></span>
-              <span>Design Sample</span>
+              <span>Active Flow</span>
             </div>
           </div>
 
@@ -501,14 +464,14 @@
           </div>
 
           <div id="pipeline-utility-bar" class="pipeline-utility-bar v4-liquid-glass" role="toolbar" aria-label="Pipeline canvas controls">
-            <button class="obs-btn obs-btn-pill obs-btn-ghost" type="button" data-graph-action="fit" aria-label="Fit dependency graph to view">
-              Fit <kbd class="v4-kbd">0</kbd>
+            <button id="btn-pipeline-fit" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" data-graph-action="fit" aria-label="Center and auto-frame workflow graph" title="Center graph (0)">
+              Center graph
             </button>
             <button class="obs-btn obs-btn-pill obs-btn-icon obs-btn-ghost" type="button" data-graph-action="zoom-out" aria-label="Zoom out graph">−</button>
             <span id="pipeline-zoom-readout" class="pipeline-zoom-readout" aria-live="polite">100%</span>
             <button class="obs-btn obs-btn-pill obs-btn-icon obs-btn-ghost" type="button" data-graph-action="zoom-in" aria-label="Zoom in graph">+</button>
             <button id="btn-pipeline-scope" class="obs-btn obs-btn-pill" type="button" hidden>Show all</button>
-            <span class="pipeline-utility-legend" id="pipeline-stage-legend" title="Arrow keys pan · +/- zoom · 0 fit · Tab/Enter inspect">
+            <span class="pipeline-utility-legend" id="pipeline-stage-legend" title="Drag tasks to reposition · Arrow keys pan · +/- zoom · 0 center">
               <span class="legend-dot is-amber" aria-hidden="true"></span> Critical
               <span class="legend-dot is-blue" aria-hidden="true"></span> Ready
               <span class="legend-dot is-green" aria-hidden="true"></span> Done
@@ -520,89 +483,90 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Task inspector</h2>
-                <p id="pipeline-inspector-subtitle" class="panel-meta">Design sample · Stage breakdown</p>
+                <p id="pipeline-inspector-subtitle" class="panel-meta">Stage breakdown · Interactive</p>
               </div>
               <button id="btn-toggle-pipeline-inspector" class="obs-btn obs-btn-ghost panel-toggle-btn" type="button" aria-expanded="true" aria-controls="pipeline-inspector-body" aria-label="Collapse task inspector" title="Collapse inspector">
                 Hide
               </button>
             </header>
 
-            <div id="pipeline-inspector-body" class="panel-body v4-inspector-scroll">
-              <div id="pipeline-inspector-empty" class="pipeline-list-state" hidden>
-                <p>Select a task node on the spatial topology canvas to inspect its metadata and upstream dependencies.</p>
-              </div>
+            <div id="pipeline-inspector-body" class="panel-body">
+              <div class="v4-inspector-scroll">
+                <div id="pipeline-inspector-empty" class="pipeline-list-state" hidden>
+                  <p>Select a task node on the spatial topology canvas to inspect its metadata and upstream dependencies.</p>
+                </div>
 
-              <div id="pipeline-inspector-content" class="v4-inspector-sections">
-                <section class="inspector-well" aria-label="Task summary">
-                  <h3 id="pipeline-task-title" class="pipeline-task-title">Build Topological Canvas Core</h3>
-                  <div class="pipeline-task-badges">
-                    <span id="pipeline-task-status" class="pipeline-status-badge is-active">● Active</span>
-                    <span id="pipeline-task-priority" class="pipeline-status-badge">Priority: Critical</span>
-                    <span id="pipeline-task-depth" class="pipeline-status-badge">Depth 1</span>
-                  </div>
-                </section>
+                <div id="pipeline-inspector-content" class="v4-inspector-sections">
+                  <section class="inspector-well" aria-label="Task summary">
+                    <h3 id="pipeline-task-title" class="pipeline-task-title">pipeline: Worker Execution (Core)</h3>
+                    <div class="pipeline-task-badges">
+                      <span id="pipeline-task-status" class="pipeline-status-badge is-active">● In Progress</span>
+                      <span id="pipeline-task-priority" class="pipeline-status-badge">Priority: Critical</span>
+                      <span id="pipeline-task-depth" class="pipeline-status-badge">Depth 1</span>
+                      <span id="pipeline-task-gate" class="status-pill is-amber">◆ AWAITING APPROVAL</span>
+                    </div>
+                  </section>
 
-                <section class="inspector-well" aria-label="Task metadata">
-                  <h4 class="inspector-section-label">Stage &amp; timing breakdown</h4>
-                  <dl class="inspector-dl">
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Task ID</dt>
-                      <dd id="pipeline-task-id" class="inspector-dd">demo-t03</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Workspace</dt>
-                      <dd id="pipeline-task-workspace" class="inspector-dd is-prose">Orion Production Pipeline (Design Sample)</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Pipeline stage</dt>
-                      <dd id="pipeline-task-stage" class="inspector-dd">Active</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Harness assignment</dt>
-                      <dd id="pipeline-task-harness-note" class="inspector-dd is-prose">Design sample — no live backend</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Timing breakdown</dt>
-                      <dd id="pipeline-task-timestamps" class="inspector-dd">Elapsed 14m 20s · Budget 30m (Sample)</dd>
-                    </div>
-                  </dl>
-                </section>
+                  <section class="inspector-well" aria-label="Task metadata">
+                    <h4 class="inspector-section-label">Stage &amp; timing breakdown</h4>
+                    <dl class="inspector-dl inspector-dl-grid">
+                      <div class="inspector-dl-row">
+                        <dt class="inspector-dt">Task ID</dt>
+                        <dd id="pipeline-task-id" class="inspector-dd">demo-t03</dd>
+                      </div>
+                      <div class="inspector-dl-row">
+                        <dt class="inspector-dt">Pipeline stage</dt>
+                        <dd id="pipeline-task-stage" class="inspector-dd">Active</dd>
+                      </div>
+                      <div class="inspector-dl-row">
+                        <dt class="inspector-dt">Harness assignment</dt>
+                        <dd id="pipeline-task-harness-note" class="inspector-dd is-prose">Claude Code</dd>
+                      </div>
+                      <div class="inspector-dl-row">
+                        <dt class="inspector-dt">Isolation &amp; verifier</dt>
+                        <dd id="pipeline-task-isolation" class="inspector-dd">branch · Verifier: Codex</dd>
+                      </div>
+                      <div class="inspector-dl-row is-wide">
+                        <dt class="inspector-dt">Workspace</dt>
+                        <dd id="pipeline-task-workspace" class="inspector-dd is-prose">VetaOS 7-Harness Orchestration</dd>
+                      </div>
+                      <div class="inspector-dl-row is-wide">
+                        <dt class="inspector-dt">Timing breakdown</dt>
+                        <dd id="pipeline-task-timestamps" class="inspector-dd">Elapsed 14m 20s · Budget 30m</dd>
+                      </div>
+                    </dl>
+                  </section>
 
-                <section class="inspector-well" aria-label="Task dependencies">
-                  <h4 class="inspector-section-label">Upstream dependencies</h4>
-                  <div id="pipeline-task-deps" class="pipeline-dep-list"></div>
-                </section>
+                  <section class="inspector-well" aria-label="Task dependencies">
+                    <h4 class="inspector-section-label">Waits for</h4>
+                    <div id="pipeline-task-deps" class="pipeline-dep-list"></div>
+                  </section>
 
-                <section class="inspector-well" aria-label="Downstream dependents">
-                  <h4 class="inspector-section-label">Downstream dependents</h4>
-                  <div id="pipeline-task-dependents" class="pipeline-dep-list"></div>
-                </section>
+                  <section class="inspector-well" aria-label="Unlocks next">
+                    <h4 class="inspector-section-label">Unlocks next</h4>
+                    <div id="pipeline-task-dependents" class="pipeline-dep-list"></div>
+                  </section>
 
-                <section class="inspector-well" aria-label="Run log preview">
-                  <h4 class="inspector-section-label">Run log preview (Design Sample)</h4>
-                  <pre class="pipeline-log-preview" id="pipeline-run-log">11:02:14 [depth=1] Verified Kahn DAG sort
+                  <section class="inspector-well" aria-label="Run log">
+                    <h4 class="inspector-section-label">Run log</h4>
+                    <pre class="pipeline-log-preview" id="pipeline-run-log">11:02:14 [depth=1] Verified Kahn DAG sort
 11:02:19 [edge] Routed 10 Bezier conduits
 11:02:24 [state] Awaiting security gate</pre>
-                </section>
+                  </section>
+                </div>
+              </div>
 
+              <div class="v4-inspector-bottom">
                 <footer class="inspector-well inspector-footer">
                   <div class="inspector-action-row">
-                    <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only design surface">
-                      <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
-                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-                      </svg>
+                    <button id="btn-pipeline-approve" class="obs-btn obs-btn-pill is-primary" type="button" title="Approve or unblock selected task">
                       <span>Approve / Unblock</span>
                     </button>
-                    <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only design surface">
-                      <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
-                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-                      </svg>
+                    <button id="btn-pipeline-reassign" class="obs-btn obs-btn-pill" type="button" title="Reassign task to next harness">
                       <span>Reassign</span>
                     </button>
                   </div>
-                  <p class="inspector-truth-note">Design Sample · read-only cockpit</p>
+                  <p class="inspector-truth-note">Task controls · Syncs Fleet &amp; Overview</p>
                 </footer>
               </div>
             </div>
@@ -614,26 +578,99 @@
            TAB 3: FLEET — 3-Pane Harnesses & Agent Roles Workbench
            ================================================================ -->
       <section id="panel-fleet" class="v4-tab-panel" data-v4-panel="fleet" role="tabpanel" aria-labelledby="tab-btn-fleet" aria-hidden="true" inert>
-        <div class="v4-fleet-layout">
-          <!-- Left Wing (252px): Harness Roster & 5-State Orb Switcher -->
+        <div class="v4-fleet-layout" data-fleet-view="table">
+          <!-- Left Wing (252px): Harness Roster -->
           <aside id="fleet-roster" class="fleet-roster v4-liquid-glass hv-glass-island hv-wing-left" aria-label="Fleet harness roster">
             <header class="panel-header">
               <div class="panel-heading-group">
-                <h2 class="panel-title">Roster · 8</h2>
-                <p class="panel-meta">8 harnesses · Roles</p>
+                <h2 class="panel-title">Roster · 7</h2>
+                <p class="panel-meta">6 mapped · 1 local</p>
               </div>
-              <span class="v4-badge is-amber">Sample</span>
+              <span class="v4-badge is-blue">Active</span>
             </header>
 
             <div id="fleet-filter-group" class="v4-segmented-pills" role="group" aria-label="Filter fleet harnesses">
-              <button class="obs-btn obs-btn-pill is-active" type="button" data-fleet-filter="all" aria-pressed="true">All · 8</button>
+              <button class="obs-btn obs-btn-pill is-active" type="button" data-fleet-filter="all" aria-pressed="true">All · 7</button>
               <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="mapped" aria-pressed="false">Mapped · 6</button>
-              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="local" aria-pressed="false">Local · 2</button>
-              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="brand" aria-pressed="false">Brand · 4</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="local" aria-pressed="false">Local · 1</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="brand" aria-pressed="false">Brand · 2</button>
             </div>
 
-            <div class="fleet-sim-group" role="group" aria-label="5-state orb preview">
-              <span class="filter-group-label">Orb state preview</span>
+            <div class="fleet-roster-scroll">
+              <ul class="fleet-roster-list" role="listbox" aria-label="Agent harnesses">
+                <li><button class="dense-row fleet-row" type="button" aria-selected="true"><span class="status-glyph is-working">●</span><span>Antigravity</span><span class="dense-meta">Kernel</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-working">●</span><span>Claude Code</span><span class="dense-meta">Synthesis</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-working">●</span><span>Codex</span><span class="dense-meta">Verify</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-attention">▲</span><span>Hermes</span><span class="dense-meta">Worker</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-idle">○</span><span>Cursor</span><span class="dense-meta">IDE</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-working">●</span><span>Gemini CLI</span><span class="dense-meta">Design</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-offline">⊘</span><span>Local Ollama</span><span class="dense-meta">Local</span></button></li>
+              </ul>
+            </div>
+          </aside>
+
+          <!-- Center Pane: Posture Strip + Single Clean Table / Cards View -->
+          <div class="fleet-center v4-liquid-glass hv-glass-island">
+            <header class="v4-tab-masthead">
+              <div class="v4-tab-masthead-copy">
+                <h1 class="v4-tab-masthead-title">Agent fleet</h1>
+                <p class="v4-tab-masthead-subtitle">7-harness engine control plane and epistemic verification posture.</p>
+              </div>
+              <div class="v4-tab-masthead-meta">
+                <div class="mode-switch-group" role="group" aria-label="Fleet layout view">
+                  <button id="btn-fleet-view-table" class="obs-btn obs-btn-pill is-active" type="button" data-fleet-view="table" aria-pressed="true">Table</button>
+                  <button id="btn-fleet-view-cards" class="obs-btn obs-btn-pill" type="button" data-fleet-view="cards" aria-pressed="false">Cards</button>
+                </div>
+                <span class="v4-badge is-blue">7 Harnesses · Control Plane</span>
+              </div>
+            </header>
+
+            <div id="fleet-posture-strip" class="fleet-posture-strip" aria-label="Fleet posture summary">
+              <div class="fleet-posture-cell">
+                <span class="v4-kpi-label">Working</span>
+                <span class="fleet-posture-val is-working" id="fleet-posture-working">4</span>
+              </div>
+              <div class="fleet-posture-cell">
+                <span class="v4-kpi-label">Verified</span>
+                <span class="fleet-posture-val is-verified" id="fleet-posture-verified">3</span>
+              </div>
+              <div class="fleet-posture-cell">
+                <span class="v4-kpi-label">Awaiting</span>
+                <span class="fleet-posture-val is-awaiting" id="fleet-posture-awaiting">1</span>
+              </div>
+              <div class="fleet-posture-cell">
+                <span class="v4-kpi-label">Blocked</span>
+                <span class="fleet-posture-val is-blocked" id="fleet-posture-blocked">1</span>
+              </div>
+            </div>
+
+            <div id="fleet-table-wrap" class="fleet-table-wrap">
+              <table class="dense-table" aria-label="Harness capability and active task table">
+                <thead>
+                  <tr>
+                    <th scope="col">Harness</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Gate</th>
+                    <th scope="col">Active task</th>
+                    <th scope="col" class="num-col">Context</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="dense-row fleet-row is-selected">
+                    <td>Antigravity</td>
+                    <td>Orchestrator kernel</td>
+                    <td><span class="status-pill is-working">● Working</span></td>
+                    <td><span class="status-pill is-green">✓ VERIFIED</span></td>
+                    <td>phase: Intake &amp; Lock</td>
+                    <td class="num-col">38%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="fleet-cards-controls" class="fleet-cards-controls" role="group" aria-label="Orb state preview" hidden>
+              <span class="filter-group-label">Orb preview</span>
               <div class="v4-fleet-state-pills">
                 <button class="obs-btn obs-btn-pill is-active" type="button" data-fleet-sim-state="idle" aria-pressed="true">Idle</button>
                 <button class="obs-btn obs-btn-pill" type="button" data-fleet-sim-state="listening" aria-pressed="false">Listening</button>
@@ -643,123 +680,7 @@
               </div>
             </div>
 
-            <div class="fleet-roster-scroll">
-              <ul class="fleet-roster-list" role="listbox" aria-label="Agent harnesses">
-                <li><button class="dense-row fleet-row" type="button" aria-selected="true"><span class="status-glyph is-blue">●</span><span>Claude</span><span class="dense-meta">Synthesis</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-green">✓</span><span>Codex</span><span class="dense-meta">Architecture</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-blue">●</span><span>Gemini</span><span class="dense-meta">Multimodal</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-green">✓</span><span>xAI</span><span class="dense-meta">Cluster</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-green">✓</span><span>Perplexity</span><span class="dense-meta">Grounding</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-amber">▲</span><span>DeepSeek</span><span class="dense-meta">Reasoning</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-neutral">○</span><span>OpenCode</span><span class="dense-meta">Local code</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-neutral">○</span><span>GrokBot</span><span class="dense-meta">Local ops</span></button></li>
-              </ul>
-            </div>
-          </aside>
-
-          <!-- Center Pane: Compact Multi-Column Capacity & Status Table + Orb Cards -->
-          <div class="fleet-center v4-liquid-glass hv-glass-island">
-            <header class="v4-tab-masthead">
-              <div class="v4-tab-masthead-copy">
-                <h1 class="v4-tab-masthead-title">Agent fleet</h1>
-                <p class="v4-tab-masthead-subtitle">Harness capability matrix, active task queue, and 5-state orb preview.</p>
-              </div>
-              <div class="v4-tab-masthead-meta">
-                <span class="v4-badge is-amber">Design Sample · 8 harnesses</span>
-              </div>
-            </header>
-
-            <div id="fleet-table-wrap" class="fleet-table-wrap">
-              <table class="dense-table" aria-label="Harness capability and active task table">
-                <thead>
-                  <tr>
-                    <th scope="col">Harness</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Current sample task</th>
-                    <th scope="col" class="num-col">Queue</th>
-                    <th scope="col" class="num-col">Context</th>
-                    <th scope="col" class="num-col">Heartbeat</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="dense-row fleet-row is-selected">
-                    <td>Claude</td>
-                    <td>Synthesis &amp; engineering</td>
-                    <td><span class="status-pill is-blue">● Active</span></td>
-                    <td>h2-spatial-shell review</td>
-                    <td class="num-col">2</td>
-                    <td class="num-col">42%</td>
-                    <td class="num-col">14s ago</td>
-                  </tr>
-                  <tr class="dense-row fleet-row">
-                    <td>Codex</td>
-                    <td>Architecture &amp; execution</td>
-                    <td><span class="status-pill is-green">✓ Healthy</span></td>
-                    <td>Token contract check</td>
-                    <td class="num-col">1</td>
-                    <td class="num-col">28%</td>
-                    <td class="num-col">22s ago</td>
-                  </tr>
-                  <tr class="dense-row fleet-row">
-                    <td>Gemini</td>
-                    <td>Multimodal design</td>
-                    <td><span class="status-pill is-blue">● Running</span></td>
-                    <td>Liquid Glass shell CSS</td>
-                    <td class="num-col">3</td>
-                    <td class="num-col">56%</td>
-                    <td class="num-col">8s ago</td>
-                  </tr>
-                  <tr class="dense-row fleet-row">
-                    <td>xAI</td>
-                    <td>Cluster verify</td>
-                    <td><span class="status-pill is-green">✓ Connected</span></td>
-                    <td>Rig capture queue</td>
-                    <td class="num-col">0</td>
-                    <td class="num-col">18%</td>
-                    <td class="num-col">41s ago</td>
-                  </tr>
-                  <tr class="dense-row fleet-row">
-                    <td>Perplexity</td>
-                    <td>Web grounding</td>
-                    <td><span class="status-pill is-green">✓ Healthy</span></td>
-                    <td>HIG reference sync</td>
-                    <td class="num-col">0</td>
-                    <td class="num-col">12%</td>
-                    <td class="num-col">1m ago</td>
-                  </tr>
-                  <tr class="dense-row fleet-row">
-                    <td>DeepSeek</td>
-                    <td>Code analysis</td>
-                    <td><span class="status-pill is-amber">▲ Stale · 4m</span></td>
-                    <td>Shader pass audit</td>
-                    <td class="num-col">1</td>
-                    <td class="num-col">64%</td>
-                    <td class="num-col">4m ago</td>
-                  </tr>
-                  <tr class="dense-row fleet-row">
-                    <td>OpenCode</td>
-                    <td>Local open-source</td>
-                    <td><span class="status-pill is-neutral">○ Queued</span></td>
-                    <td>Local lint runner</td>
-                    <td class="num-col">0</td>
-                    <td class="num-col">0%</td>
-                    <td class="num-col">—</td>
-                  </tr>
-                  <tr class="dense-row fleet-row">
-                    <td>GrokBot</td>
-                    <td>Private operator</td>
-                    <td><span class="status-pill is-neutral">○ Unavailable</span></td>
-                    <td>Withheld local lane</td>
-                    <td class="num-col">0</td>
-                    <td class="num-col">0%</td>
-                    <td class="num-col">—</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div id="fleet-grid" class="v4-fleet-grid" role="listbox" aria-label="Harness fleet cards"></div>
+            <div id="fleet-grid" class="v4-fleet-grid" role="listbox" aria-label="Harness fleet cards" hidden></div>
           </div>
 
           <!-- Right Wing (340px): Harness / Agent Inspector -->
@@ -767,7 +688,7 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Harness detail</h2>
-                <p class="panel-meta">Design sample · Capabilities</p>
+                <p class="panel-meta">Capabilities &amp; isolation</p>
               </div>
               <button id="btn-toggle-fleet-inspector" class="obs-btn obs-btn-ghost panel-toggle-btn" type="button" aria-expanded="true" aria-controls="fleet-inspector-body" aria-label="Collapse fleet inspector" title="Collapse inspector">
                 Hide
@@ -780,58 +701,73 @@
                   <section class="inspector-well">
                     <div class="inspector-identity">
                       <div class="inspector-orb-lg" id="fleet-insp-orb-wrap">
-                        <img id="fleet-insp-orb-img" src="./assets/sprites/orbs/dark-shaping-64.png" alt="Selected harness orb">
+                        <img id="fleet-insp-orb-img" src="./assets/sprites/orbs/dark-working-64.png" alt="Selected harness orb">
                       </div>
                       <div class="inspector-identity-text">
                         <div class="inspector-name-row">
                           <span class="inspector-brand-icon" id="fleet-insp-brand-wrap" aria-hidden="true"></span>
-                          <h3 class="inspector-name" id="fleet-insp-name">Claude</h3>
+                          <h3 class="inspector-name" id="fleet-insp-name">Antigravity</h3>
                         </div>
-                        <p class="inspector-role" id="fleet-insp-role">Primary synthesis &amp; engineering harness</p>
+                        <p class="inspector-role" id="fleet-insp-role">Orchestrator &amp; workflow kernel</p>
                       </div>
+                    </div>
+                    <div class="inspector-badge-row">
+                      <span class="status-pill is-green" id="fleet-insp-gate-badge">✓ VERIFIED</span>
                     </div>
                   </section>
 
                   <section class="inspector-well">
-                    <h4 class="inspector-section-label">Manifest provenance</h4>
-                    <dl class="inspector-dl">
+                    <h4 class="inspector-section-label">Manifest &amp; gate provenance</h4>
+                    <dl class="inspector-dl inspector-dl-grid">
                       <div class="inspector-dl-row">
                         <dt class="inspector-dt">Display location</dt>
-                        <dd class="inspector-dd" id="fleet-insp-location">San Francisco, CA</dd>
+                        <dd class="inspector-dd" id="fleet-insp-location">US Cloud Relay</dd>
                       </div>
                       <div class="inspector-dl-row">
-                        <dt class="inspector-dt">Coordinates</dt>
-                        <dd class="inspector-dd" id="fleet-insp-coords">Illustrative city anchor</dd>
+                        <dt class="inspector-dt">Workspace isolation</dt>
+                        <dd class="inspector-dd" id="fleet-insp-workspace-mode">inherit</dd>
                       </div>
                       <div class="inspector-dl-row">
+                        <dt class="inspector-dt">Repair budget</dt>
+                        <dd class="inspector-dd" id="fleet-insp-repair-count">0/3</dd>
+                      </div>
+                      <div class="inspector-dl-row">
+                        <dt class="inspector-dt">Independent verifier</dt>
+                        <dd class="inspector-dd" id="fleet-insp-verifier">Codex</dd>
+                      </div>
+                      <div class="inspector-dl-row is-wide">
+                        <dt class="inspector-dt">Coordinates &amp; anchor</dt>
+                        <dd class="inspector-dd" id="fleet-insp-coords">Illustrative cloud relay anchor</dd>
+                      </div>
+                      <div class="inspector-dl-row is-wide">
                         <dt class="inspector-dt">Precision &amp; source</dt>
-                        <dd class="inspector-dd is-prose" id="fleet-insp-source">Illustrative city anchor · Anthropic public HQ</dd>
+                        <dd class="inspector-dd is-prose" id="fleet-insp-source">Illustrative cloud relay anchor · Antigravity Orchestrator Kernel</dd>
                       </div>
-                      <div class="inspector-dl-row">
+                      <div class="inspector-dl-row is-wide">
                         <dt class="inspector-dt">Visual contract preview</dt>
-                        <dd class="inspector-dd" id="fleet-insp-sim-state">Idle (Design Sample)</dd>
+                        <dd class="inspector-dd" id="fleet-insp-sim-state">Idle (Local)</dd>
                       </div>
                     </dl>
                   </section>
 
                   <section class="inspector-well">
                     <h4 class="inspector-section-label">Active tools &amp; rules summary</h4>
-                    <dl class="inspector-dl">
-                      <div class="inspector-dl-row">
+                    <dl class="inspector-dl inspector-dl-grid">
+                      <div class="inspector-dl-row is-wide">
                         <dt class="inspector-dt">Active tools</dt>
-                        <dd class="inspector-dd" id="fleet-insp-tools">read_file · write_file · terminal (Sample)</dd>
+                        <dd class="inspector-dd" id="fleet-insp-tools">run_workflow · invoke_subagent · send_message</dd>
                       </div>
                       <div class="inspector-dl-row">
                         <dt class="inspector-dt">3D Mesh asset</dt>
-                        <dd class="inspector-dd" id="fleet-insp-model-path">./assets/models/claude.glb</dd>
+                        <dd class="inspector-dd" id="fleet-insp-model-path">./assets/models/engine-core.glb</dd>
                       </div>
                       <div class="inspector-dl-row">
-                        <dt class="inspector-dt">Thinking orb sprite</dt>
-                        <dd class="inspector-dd" id="fleet-insp-orb-path">./assets/sprites/orbs/dark-shaping-64.png</dd>
+                        <dt class="inspector-dt">Orb sprite</dt>
+                        <dd class="inspector-dd" id="fleet-insp-orb-path">./assets/sprites/orbs/dark-working-64.png</dd>
                       </div>
-                      <div class="inspector-dl-row">
+                      <div class="inspector-dl-row is-wide">
                         <dt class="inspector-dt">Telemetry collector</dt>
-                        <dd class="inspector-dd is-prose" id="fleet-insp-telemetry">Unavailable — no live collector wired</dd>
+                        <dd class="inspector-dd is-prose" id="fleet-insp-telemetry">Local control plane</dd>
                       </div>
                     </dl>
                   </section>
@@ -841,7 +777,7 @@
               <div class="v4-inspector-bottom">
                 <div class="v4-inspector-cta-slot">
                   <button id="btn-fleet-to-orbital" class="obs-btn obs-btn-pill v4-cross-link-btn" type="button">
-                    <span>Locate on Orbital Earth</span>
+                    <span>Locate on Engine Globe</span>
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -849,23 +785,13 @@
                 </div>
 
                 <footer class="inspector-well inspector-footer">
-                  <div class="inspector-action-row">
-                    <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only design surface">
-                      <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
-                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-                      </svg>
-                      <span>Dispatch</span>
-                    </button>
-                    <button class="obs-btn obs-btn-disabled-note" type="button" disabled title="Read-only design surface">
-                      <svg class="btn-lock-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
-                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-                      </svg>
-                      <span>Approve</span>
-                    </button>
+                  <div class="inspector-action-row inspector-action-grid">
+                    <button id="btn-fleet-approve" class="obs-btn obs-btn-pill" type="button" data-sim-action="approve" title="Approve epistemic gate">Approve</button>
+                    <button id="btn-fleet-reject" class="obs-btn obs-btn-pill" type="button" data-sim-action="reject" title="Block epistemic gate">Reject</button>
+                    <button id="btn-fleet-pause" class="obs-btn obs-btn-pill" type="button" data-sim-action="pause" title="Pause harness">Pause</button>
+                    <button id="btn-fleet-dispatch" class="obs-btn obs-btn-pill is-primary" type="button" data-sim-action="dispatch" title="Dispatch workflow">Dispatch</button>
                   </div>
-                  <p class="inspector-truth-note">Design Sample · read-only cockpit</p>
+                  <p class="inspector-truth-note">Engine controls · Syncs Fleet &amp; Overview</p>
                 </footer>
               </div>
             </div>
@@ -884,11 +810,11 @@
               <p class="v4-tab-masthead-subtitle">High-density operational bento unifying active workstreams, queues, runs, and harnesses.</p>
             </div>
             <div class="v4-tab-masthead-meta">
-              <div id="overview-bridge-pill" class="v4-badge is-amber" role="status" aria-live="polite">
+              <div id="overview-bridge-pill" class="v4-badge is-blue" role="status" aria-live="polite">
                 <span class="provenance-dot" aria-hidden="true"></span>
-                <span id="overview-bridge-text">Design Sample · Spatial Cockpit</span>
+                <span id="overview-bridge-text">Control Plane · Active</span>
               </div>
-              <button id="btn-overview-orbital" class="obs-btn obs-btn-pill is-primary" type="button">Orbital</button>
+              <button id="btn-overview-orbital" class="obs-btn obs-btn-pill is-primary" type="button">Engine</button>
               <button id="btn-overview-pipelines" class="obs-btn obs-btn-pill" type="button">Pipelines</button>
               <button id="btn-overview-cmd" class="obs-btn obs-btn-pill obs-btn-ghost" type="button">Command ⌘K</button>
             </div>
@@ -903,7 +829,7 @@
                   <p class="panel-meta" id="overview-topology-meta">Click a workstream to inspect its dependency graph</p>
                 </div>
                 <div class="v4-topology-actions">
-                  <span id="overview-topology-badge" class="v4-badge is-amber">Design Sample</span>
+                  <span id="overview-topology-badge" class="v4-badge is-blue">Synced</span>
                   <button id="btn-overview-retry" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" hidden>Retry</button>
                 </div>
               </header>
@@ -919,7 +845,7 @@
                   </thead>
                   <tbody>
                     <tr class="dense-row overview-row">
-                      <td>Orion Production Pipeline</td>
+                      <td>VetaOS 7-Harness Orchestration</td>
                       <td><span class="status-pill is-blue">● Active</span></td>
                       <td class="num-col">7</td>
                       <td class="num-col">10</td>
@@ -931,15 +857,15 @@
                       <td class="num-col">2</td>
                     </tr>
                     <tr class="dense-row overview-row">
-                      <td>Liquid Glass Shell Pass</td>
-                      <td><span class="status-pill is-amber">▲ Attention</span></td>
-                      <td class="num-col">5</td>
-                      <td class="num-col">4</td>
+                      <td>Unlinked Inventory Sample</td>
+                      <td><span class="status-pill is-neutral">○ Closed</span></td>
+                      <td class="num-col">2</td>
+                      <td class="num-col">0</td>
                     </tr>
                     <tr class="dense-row overview-row">
-                      <td>Unlinked Inventory Sample</td>
-                      <td><span class="status-pill is-neutral">○ Queued</span></td>
-                      <td class="num-col">2</td>
+                      <td>Empty Sandbox Workspace</td>
+                      <td><span class="status-pill is-amber">▲ Empty</span></td>
+                      <td class="num-col">0</td>
                       <td class="num-col">0</td>
                     </tr>
                   </tbody>
@@ -953,31 +879,31 @@
             <section id="overview-status-queue" class="v4-bento-card v4-liquid-glass hv-glass-island hv-wing-right" aria-label="Task status and blocked queue">
               <header class="v4-system-card-head">
                 <h2 class="panel-title">Status &amp; attention queue</h2>
-                <span class="v4-badge is-amber">Design Sample</span>
+                <span class="v4-badge is-blue">Active</span>
               </header>
               <div class="overview-kpi-strip">
                 <div class="overview-kpi-cell">
                   <span class="v4-kpi-label">Workspaces</span>
                   <span class="v4-kpi-value" id="kpi-val-workspaces">4</span>
                   <span class="v4-kpi-sub" id="kpi-sub-workspaces">3 open</span>
-                  <span id="kpi-badge-workspaces" class="sr-only">Design Sample</span>
+                  <span id="kpi-badge-workspaces" class="sr-only">Active</span>
                 </div>
                 <div class="overview-kpi-cell">
                   <span class="v4-kpi-label">Tasks</span>
                   <span class="v4-kpi-value" id="kpi-val-tasks">12</span>
-                  <span class="v4-kpi-sub" id="kpi-sub-tasks">2 active</span>
-                  <span id="kpi-badge-tasks" class="sr-only">Design Sample</span>
+                  <span class="v4-kpi-sub" id="kpi-sub-tasks">3 active</span>
+                  <span id="kpi-badge-tasks" class="sr-only">Active</span>
                 </div>
                 <div class="overview-kpi-cell">
                   <span class="v4-kpi-label">Edges</span>
-                  <span class="v4-kpi-value" id="kpi-val-edges">10</span>
+                  <span class="v4-kpi-value" id="kpi-val-edges">12</span>
                   <span class="v4-kpi-sub" id="kpi-sub-edges">DAG links</span>
-                  <span id="kpi-badge-edges" class="sr-only">Design Sample</span>
+                  <span id="kpi-badge-edges" class="sr-only">Active</span>
                 </div>
                 <div class="overview-kpi-cell">
                   <span class="v4-kpi-label">Harnesses</span>
-                  <span class="v4-kpi-value" id="kpi-val-harnesses">8</span>
-                  <span class="v4-kpi-sub">6 mapped</span>
+                  <span class="v4-kpi-value" id="kpi-val-harnesses">7</span>
+                  <span class="v4-kpi-sub">6 mapped · 1 local</span>
                 </div>
               </div>
               <div class="overview-priority-strip" aria-label="Task priority breakdown">
@@ -996,29 +922,29 @@
               </div>
               <ul class="bento-queue-list">
                 <li class="dense-row overview-row">
-                  <span class="status-pill is-amber">▲ Blocked</span>
-                  <span class="queue-title">Bridge Security Gate</span>
-                  <span class="dense-meta">Awaiting DAG Core</span>
+                  <span class="status-pill is-red">▲ BLOCKED</span>
+                  <span class="queue-title">phase: Independent Verify</span>
+                  <span class="dense-meta">Codex · share</span>
                 </li>
                 <li class="dense-row overview-row">
-                  <span class="status-pill is-red">✕ Failed</span>
-                  <span class="queue-title">Legacy V3 Contrast Check</span>
-                  <span class="dense-meta">Superseded by h1 tokens</span>
+                  <span class="status-pill is-amber">◆ AWAITING</span>
+                  <span class="queue-title">pipeline: Worker Execution</span>
+                  <span class="dense-meta">Claude Code · 1/3</span>
                 </li>
                 <li class="dense-row overview-row">
-                  <span class="status-pill is-amber">▲ Stale · 4m</span>
-                  <span class="queue-title">Shader Pass Audit</span>
-                  <span class="dense-meta">DeepSeek heartbeat stale</span>
+                  <span class="status-pill is-amber">▲ Attention</span>
+                  <span class="queue-title">phase: Red-Green SHA Gate</span>
+                  <span class="dense-meta">Hermes · 2/3</span>
                 </li>
                 <li class="dense-row overview-row">
-                  <span class="status-pill is-blue">● Watch</span>
-                  <span class="queue-title">Hit-Target 28px Sweep</span>
-                  <span class="dense-meta">h4-verify gate</span>
+                  <span class="status-pill is-neutral">○ UNVERIFIED</span>
+                  <span class="queue-title">parallel: UI Polish &amp; Local Lint</span>
+                  <span class="dense-meta">Cursor · share</span>
                 </li>
                 <li class="dense-row overview-row">
-                  <span class="status-pill is-neutral">○ Queued</span>
-                  <span class="queue-title">Vetaos.pen SHA-256 Gate</span>
-                  <span class="dense-meta">10/10 baseline locked</span>
+                  <span class="status-pill is-green">✓ VERIFIED</span>
+                  <span class="queue-title">phase: Intake &amp; Lock</span>
+                  <span class="dense-meta">Antigravity · inherit</span>
                 </li>
               </ul>
             </section>
@@ -1032,66 +958,52 @@
               <ul class="bento-stream-list">
                 <li class="dense-row overview-row">
                   <span class="dense-mono">11:04</span>
-                  <span>Claude</span>
-                  <span class="queue-title">Spatial Earth &amp; Prism Dock shell</span>
-                  <span class="dense-meta">140ms</span>
-                  <span class="status-glyph is-blue">●</span>
+                  <span>Antigravity</span>
+                  <span class="queue-title">run_workflow phase: Intake &amp; Lock</span>
+                  <span class="dense-meta">11ms</span>
+                  <span class="status-glyph is-working">●</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">10:58</span>
-                  <span>Codex</span>
-                  <span class="queue-title">WCAG contrast matrix check</span>
-                  <span class="dense-meta">0.4s</span>
-                  <span class="status-glyph is-green">✓</span>
+                  <span>Claude Code</span>
+                  <span class="queue-title">pipeline: Worker Execution (Core)</span>
+                  <span class="dense-meta">14ms</span>
+                  <span class="status-glyph is-working">●</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">10:42</span>
-                  <span>Gemini</span>
-                  <span class="queue-title">1:1 DTCG token sync audit</span>
-                  <span class="dense-meta">0.8s</span>
-                  <span class="status-glyph is-green">✓</span>
+                  <span>Codex</span>
+                  <span class="queue-title">phase: Independent Verify</span>
+                  <span class="dense-meta">22ms</span>
+                  <span class="status-glyph is-working">●</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">10:28</span>
-                  <span>Perplexity</span>
-                  <span class="queue-title">HIG liquid glass citation sync</span>
-                  <span class="dense-meta">1.1s</span>
-                  <span class="status-glyph is-green">✓</span>
+                  <span>Hermes</span>
+                  <span class="queue-title">phase: Red-Green SHA Gate</span>
+                  <span class="dense-meta">88ms</span>
+                  <span class="status-glyph is-attention">▲</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">10:15</span>
-                  <span>DeepSeek</span>
-                  <span class="queue-title">Dead shader reference scan</span>
-                  <span class="dense-meta">4m ago</span>
-                  <span class="status-glyph is-amber">▲</span>
+                  <span>Cursor</span>
+                  <span class="queue-title">parallel: UI Polish &amp; Local Lint</span>
+                  <span class="dense-meta">29ms</span>
+                  <span class="status-glyph is-idle">○</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">09:50</span>
-                  <span>xAI</span>
-                  <span class="queue-title">Rig baseline screenshot check</span>
-                  <span class="dense-meta">1.9s</span>
-                  <span class="status-glyph is-green">✓</span>
+                  <span>Gemini CLI</span>
+                  <span class="queue-title">parallel: Tokens + Shell UI</span>
+                  <span class="dense-meta">18ms</span>
+                  <span class="status-glyph is-working">●</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">09:34</span>
-                  <span>Claude</span>
-                  <span class="queue-title">Kahn DAG topological layout</span>
-                  <span class="dense-meta">0.6s</span>
-                  <span class="status-glyph is-green">✓</span>
-                </li>
-                <li class="dense-row overview-row">
-                  <span class="dense-mono">09:18</span>
-                  <span>Codex</span>
-                  <span class="queue-title">Loopback host header gate</span>
-                  <span class="dense-meta">0.3s</span>
-                  <span class="status-glyph is-green">✓</span>
-                </li>
-                <li class="dense-row overview-row">
-                  <span class="dense-mono">09:02</span>
-                  <span>Gemini</span>
-                  <span class="queue-title">Chamfered wings &amp; top hairline</span>
-                  <span class="dense-meta">0.5s</span>
-                  <span class="status-glyph is-green">✓</span>
+                  <span>Local Ollama</span>
+                  <span class="queue-title">phase: Release Signoff (offline)</span>
+                  <span class="dense-meta">Local</span>
+                  <span class="status-glyph is-offline">⊘</span>
                 </li>
               </ul>
             </section>
@@ -1100,17 +1012,16 @@
             <section id="overview-harness-matrix" class="v4-bento-card v4-liquid-glass hv-glass-island" aria-label="Harness utilization matrix">
               <header class="v4-system-card-head">
                 <h2 class="panel-title">Harness matrix</h2>
-                <span class="v4-badge is-neutral">8 configured</span>
+                <span class="v4-badge is-neutral">7 configured</span>
               </header>
               <ul class="bento-matrix-list">
-                <li class="dense-row overview-row"><span class="status-glyph is-blue">●</span><span>Claude</span><span class="dense-meta">San Francisco</span><span class="meter-track"><span class="meter-fill is-w-68"></span></span><span class="dense-mono">68%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-green">✓</span><span>Codex</span><span class="dense-meta">San Francisco</span><span class="meter-track"><span class="meter-fill is-w-44"></span></span><span class="dense-mono">44%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-blue">●</span><span>Gemini</span><span class="dense-meta">London</span><span class="meter-track"><span class="meter-fill is-w-76"></span></span><span class="dense-mono">76%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-green">✓</span><span>xAI</span><span class="dense-meta">Memphis</span><span class="meter-track"><span class="meter-fill is-w-32"></span></span><span class="dense-mono">32%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-green">✓</span><span>Perplexity</span><span class="dense-meta">San Francisco</span><span class="meter-track"><span class="meter-fill is-w-24"></span></span><span class="dense-mono">24%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-amber">▲</span><span>DeepSeek</span><span class="dense-meta">Hangzhou</span><span class="meter-track"><span class="meter-fill is-w-52"></span></span><span class="dense-mono">52%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-neutral">○</span><span>OpenCode</span><span class="dense-meta">Local</span><span class="meter-track"><span class="meter-fill is-w-0"></span></span><span class="dense-mono">0%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-neutral">○</span><span>GrokBot</span><span class="dense-meta">Local</span><span class="meter-track"><span class="meter-fill is-w-0"></span></span><span class="dense-mono">0%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Antigravity</span><span class="dense-meta">US · Relay</span><span class="meter-track"><span class="meter-fill is-w-76"></span></span><span class="dense-mono">72%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Claude Code</span><span class="dense-meta">SF · HQ</span><span class="meter-track"><span class="meter-fill is-w-68"></span></span><span class="dense-mono">68%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Codex</span><span class="dense-meta">SF · HQ</span><span class="meter-track"><span class="meter-fill is-w-44"></span></span><span class="dense-mono">44%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-attention">▲</span><span>Hermes</span><span class="dense-meta">APAC · Relay</span><span class="meter-track"><span class="meter-fill is-w-52"></span></span><span class="dense-mono">52%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-idle">○</span><span>Cursor</span><span class="dense-meta">SF · HQ</span><span class="meter-track"><span class="meter-fill is-w-24"></span></span><span class="dense-mono">24%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Gemini CLI</span><span class="dense-meta">London · HQ</span><span class="meter-track"><span class="meter-fill is-w-76"></span></span><span class="dense-mono">76%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-offline">⊘</span><span>Local Ollama</span><span class="dense-meta">Local · Private</span><span class="meter-track"><span class="meter-fill is-w-0"></span></span><span class="dense-mono">0%</span></li>
               </ul>
             </section>
 
@@ -1123,33 +1034,33 @@
               <ul class="bento-schedule-list">
                 <li class="dense-row overview-row">
                   <span class="status-pill is-green">✓ Done</span>
-                  <span class="queue-title">h1-tokens-and-hubble · hv-* tokens &amp; Hubble</span>
-                  <span class="dense-mono">14/14</span>
+                  <span class="queue-title">phase: Intake &amp; Lock · Antigravity</span>
+                  <span class="dense-mono">VERIFIED</span>
+                </li>
+                <li class="dense-row overview-row">
+                  <span class="status-pill is-green">✓ Done</span>
+                  <span class="queue-title">parallel: Tokens + Shell UI · Gemini CLI</span>
+                  <span class="dense-mono">VERIFIED</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="status-pill is-blue">● Active</span>
-                  <span class="queue-title">h2-spatial-shell-and-dock · Prism Dock &amp; wings</span>
-                  <span class="dense-mono">10/10</span>
+                  <span class="queue-title">pipeline: Worker Execution · Claude Code</span>
+                  <span class="dense-mono">1/3</span>
+                </li>
+                <li class="dense-row overview-row">
+                  <span class="status-pill is-amber">▲ Gate</span>
+                  <span class="queue-title">phase: Red-Green SHA Gate · Hermes</span>
+                  <span class="dense-mono">2/3</span>
+                </li>
+                <li class="dense-row overview-row">
+                  <span class="status-pill is-red">▲ Blocked</span>
+                  <span class="queue-title">phase: Independent Verify · Codex</span>
+                  <span class="dense-mono">BLOCKED</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="status-pill is-neutral">○ Queued</span>
-                  <span class="queue-title">h3-living-tabs-and-tethers · Living tabs &amp; tethers</span>
-                  <span class="dense-mono">Phase 3</span>
-                </li>
-                <li class="dense-row overview-row">
-                  <span class="status-pill is-neutral">○ Queued</span>
-                  <span class="queue-title">h4-verify-and-vault-sync · Full audit &amp; sync</span>
-                  <span class="dense-mono">Phase 4</span>
-                </li>
-                <li class="dense-row overview-row">
-                  <span class="status-pill is-neutral">○ Queued</span>
-                  <span class="queue-title">WCAG AA · Light &amp; Dark plate check</span>
-                  <span class="dense-mono">&gt;= 4.5:1</span>
-                </li>
-                <li class="dense-row overview-row">
-                  <span class="status-pill is-neutral">○ Queued</span>
-                  <span class="queue-title">Baseline SHA · Vetaos.pen hash gate</span>
-                  <span class="dense-mono">10/10</span>
+                  <span class="queue-title">phase: Release Signoff · Local Ollama</span>
+                  <span class="dense-mono">0/3</span>
                 </li>
               </ul>
             </section>
@@ -1167,7 +1078,7 @@
             <header class="panel-header knowledge-sidebar-header">
               <div class="knowledge-header-top">
                 <h2 class="panel-title">Knowledge</h2>
-                <span id="knowledge-snapshot-badge" class="v4-badge is-amber">Design Sample</span>
+                <span id="knowledge-snapshot-badge" class="v4-badge is-neutral">10 entities</span>
               </div>
               <p class="panel-meta">Savant Knowledge Sector</p>
             </header>
@@ -1222,7 +1133,7 @@
               </div>
 
               <footer class="knowledge-sector-footer">
-                <span class="knowledge-sector-footer-title">Savant Knowledge Sector · Unwired</span>
+                <span class="knowledge-sector-footer-title">Savant Sector · Unwired</span>
                 <span class="knowledge-sector-footer-sub">10 sample entities · Read-only</span>
               </footer>
             </section>
@@ -1232,15 +1143,57 @@
           <div class="knowledge-center v4-liquid-glass hv-glass-island">
             <header class="v4-tab-masthead">
               <div class="v4-tab-masthead-copy">
-                <h1 class="v4-tab-masthead-title">Knowledge sector</h1>
-                <p class="v4-tab-masthead-subtitle">Design Sample · Savant Knowledge Sector concept — ranked notes and structural link graph.</p>
+                <p class="veta-pillar-eyebrow">05 / KNOWLEDGE · SAVANT</p>
+                <h1 class="v4-tab-masthead-title">Knowledge · Savant</h1>
+                <p class="v4-tab-masthead-subtitle">Savant Knowledge Sector (:8094), MCP bridges (:8091–8095), and VetaVault notes.</p>
               </div>
               <div class="v4-tab-masthead-meta">
-                <span class="v4-badge is-amber">Design Sample · Savant Knowledge Sector</span>
+                <button id="knowledge-macro-cluster" class="veta-link-btn" type="button">Cluster Savant Graph</button>
+                <span class="v4-badge is-blue">Savant Knowledge Sector · :8094</span>
               </div>
             </header>
 
-            <div id="knowledge-doc-tabs" class="v4-segmented-pills" role="tablist" aria-label="Knowledge documents"></div>
+            <div id="knowledge-savant-strip" class="veta-savant-strip" role="group" aria-label="Savant runtime services">
+              <button class="veta-savant-card is-active" type="button" data-savant-doc="savant-knowledge-dep-surface" aria-pressed="true">
+                <span class="veta-card-title">Savant KG · :8094</span>
+                <span class="veta-card-meta">Graph nodes, neighbors &amp; Quorum</span>
+              </button>
+              <button class="veta-savant-card" type="button" data-savant-doc="savant-researcher-audit" aria-pressed="false">
+                <span class="veta-card-title">Savant Server · :8090</span>
+                <span class="veta-card-meta">pgvector + AST + CodeGraph</span>
+              </button>
+              <button class="veta-savant-card" type="button" data-savant-doc="savant-checker-audit" aria-pressed="false">
+                <span class="veta-card-title">MCP Bridges · 8091–95</span>
+                <span class="veta-card-meta">Workspace, Abilities, Context, KG</span>
+              </button>
+              <button class="veta-savant-card" type="button" data-savant-doc="savant-abilities-completion" aria-pressed="false">
+                <span class="veta-card-title">Abilities Resolver</span>
+                <span class="veta-card-meta">Lazy repo bind · -54% prompt tokens</span>
+              </button>
+            </div>
+
+            <section id="knowledge-olympus-window" class="veta-portal-frame" aria-label="Savant Olympus Direct Console Window">
+              <div class="veta-portal-bar">
+                <div class="veta-portal-tabs" role="tablist" aria-label="Savant Olympus Console Views">
+                  <button class="veta-portal-tab is-active" type="button" role="tab" data-olympus-view="graph" data-savant-doc="savant-knowledge-dep-surface" aria-selected="true">Knowledge Graph :8094</button>
+                  <button class="veta-portal-tab" type="button" role="tab" data-olympus-view="console" data-savant-doc="savant-checker-audit" aria-selected="false">Olympus Console</button>
+                  <button class="veta-portal-tab" type="button" role="tab" data-olympus-view="abilities" data-savant-doc="savant-abilities-completion" aria-selected="false">Abilities :8092</button>
+                  <button class="veta-portal-tab" type="button" role="tab" data-olympus-view="ast" data-savant-doc="savant-researcher-audit" aria-selected="false">Context AST :8093</button>
+                </div>
+                <span class="veta-portal-slot-badge">savant-olympus · Native / WebView Slot</span>
+              </div>
+              <div id="knowledge-olympus-stage" class="veta-portal-body">
+                <div class="veta-portal-stage-copy">
+                  <p id="olympus-stage-title" class="veta-card-title">Knowledge Graph :8094 · pgvector + CodeGraph Surface</p>
+                  <p id="olympus-stage-meta" class="veta-card-meta">16 ctx_repos · 4,016 ctx_files · 4,341 ctx_chunks · Lazy Abilities (-54% prompt tokens) · Read-only prototype portal slot</p>
+                </div>
+                <div class="veta-portal-rail">
+                  <button id="btn-olympus-sync-vault" class="obs-btn obs-btn-pill" type="button" data-olympus-view="graph" data-savant-doc="savant-knowledge-dep-surface">Focus Savant KG</button>
+                </div>
+              </div>
+            </section>
+
+            <div id="knowledge-doc-tabs" class="v4-segmented-pills" role="tablist" aria-label="Knowledge documents" hidden></div>
 
             <div id="knowledge-list" class="knowledge-list" role="list" aria-label="Ranked knowledge entries">
               <button class="dense-row knowledge-row is-selected" type="button">
@@ -1266,7 +1219,7 @@
             </div>
 
             <div id="knowledge-graph-canvas" class="knowledge-graph-canvas" role="region" aria-label="Sample Savant concept link graph">
-              <svg class="knowledge-graph-svg" viewBox="0 0 640 240" role="img" aria-label="Sample node-link graph">
+              <svg class="knowledge-graph-svg" viewBox="0 0 680 260" role="img" aria-label="Sample node-link graph">
                 <line class="kg-edge" x1="320" y1="120" x2="150" y2="68"/>
                 <line class="kg-edge" x1="320" y1="120" x2="495" y2="64"/>
                 <line class="kg-edge" x1="320" y1="120" x2="175" y2="184"/>
@@ -1301,7 +1254,7 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Note reader</h2>
-                <p class="panel-meta">Design Sample · Read-only</p>
+                <p class="panel-meta">Structured · Read-only</p>
               </div>
               <span class="v4-badge is-blue">Spec</span>
             </header>
@@ -1335,11 +1288,11 @@
                   </div>
                   <div class="inspector-dl-row">
                     <dt class="inspector-dt">Scope</dt>
-                    <dd class="inspector-dd is-prose" id="knowledge-meta-scope">Design Sample · Savant Knowledge Sector</dd>
+                    <dd class="inspector-dd is-prose" id="knowledge-meta-scope">Savant Knowledge Sector</dd>
                   </div>
                   <div class="inspector-dl-row">
                     <dt class="inspector-dt">Sync status</dt>
-                    <dd class="inspector-dd" id="knowledge-meta-sync">Design Sample · Local static preview</dd>
+                    <dd class="inspector-dd" id="knowledge-meta-sync">Local Vault · Ready</dd>
                   </div>
                 </dl>
               </section>
@@ -1359,8 +1312,8 @@
               <p class="v4-tab-masthead-subtitle">Holographic Optics Lab, live token verification, runtime posture, and asset provenance.</p>
             </div>
             <div class="v4-tab-masthead-meta">
-              <span id="system-tier-badge" class="v4-badge is-blue">Crystal · 16% Glass</span>
-              <span id="system-health-badge" class="v4-badge is-amber">Design Sample · Static</span>
+              <span id="system-tier-badge" class="v4-badge is-blue">Crystal · 24% Glass</span>
+              <span id="system-health-badge" class="v4-badge is-blue">Local Loopback · Ready</span>
             </div>
           </header>
 
@@ -1384,8 +1337,8 @@
               <div class="optics-control-group">
                 <span class="filter-group-label">Chromatic fringe</span>
                 <div class="v4-segmented-pills" role="group" aria-label="Chromatic fringe preset">
-                  <button class="obs-btn obs-btn-pill is-active" type="button" data-fringe-preset="vivid" aria-pressed="true">Vivid</button>
-                  <button class="obs-btn obs-btn-pill" type="button" data-fringe-preset="subtle" aria-pressed="false">Subtle</button>
+                  <button class="obs-btn obs-btn-pill" type="button" data-fringe-preset="vivid" aria-pressed="false">Vivid</button>
+                  <button class="obs-btn obs-btn-pill is-active" type="button" data-fringe-preset="subtle" aria-pressed="true">Subtle</button>
                   <button class="obs-btn obs-btn-pill" type="button" data-fringe-preset="off" aria-pressed="false">Off</button>
                 </div>
               </div>
@@ -1393,15 +1346,16 @@
               <div class="optics-control-group">
                 <span class="filter-group-label">Wing tilt</span>
                 <div class="v4-segmented-pills" role="group" aria-label="Wing tilt preset">
-                  <button class="obs-btn obs-btn-pill is-active" type="button" data-tilt-preset="3d" aria-pressed="true">3D ±2.5°</button>
-                  <button class="obs-btn obs-btn-pill" type="button" data-tilt-preset="flat" aria-pressed="false">Flat 0°</button>
+                  <button class="obs-btn obs-btn-pill" type="button" data-tilt-preset="3d" aria-pressed="false">3D ±2.5°</button>
+                  <button class="obs-btn obs-btn-pill is-active" type="button" data-tilt-preset="flat" aria-pressed="true">Flat 0°</button>
                 </div>
               </div>
 
               <div class="optics-control-group">
                 <span class="filter-group-label">Backdrop sky</span>
                 <div class="v4-segmented-pills" role="group" aria-label="Backdrop sky preset">
-                  <button class="obs-btn obs-btn-pill is-active" type="button" data-sky-preset="hubble" aria-pressed="true">Hubble</button>
+                  <button class="obs-btn obs-btn-pill is-active" type="button" data-sky-preset="studio" aria-pressed="true">Studio</button>
+                  <button class="obs-btn obs-btn-pill" type="button" data-sky-preset="hubble" aria-pressed="false">Hubble</button>
                   <button class="obs-btn obs-btn-pill" type="button" data-sky-preset="aurora" aria-pressed="false">Aurora</button>
                   <button class="obs-btn obs-btn-pill" type="button" data-sky-preset="void" aria-pressed="false">Void</button>
                 </div>
@@ -1488,38 +1442,56 @@
                   <span class="token-swatch-chip is-glass-swatch"></span>
                   <div>
                     <div class="token-swatch-name">--hv-glass-active-bg</div>
-                    <div class="token-swatch-val" id="token-val-glass-bg">rgba(11, 42, 56, 0.16)</div>
+                    <div class="token-swatch-val" id="token-val-glass-bg">rgba(18, 24, 34, 0.24)</div>
                   </div>
                 </div>
                 <div class="token-swatch-card">
                   <span class="token-swatch-chip is-void-swatch"></span>
                   <div>
                     <div class="token-swatch-name">--hv-surface</div>
-                    <div class="token-swatch-val" id="token-val-bg-void">#0A141C</div>
+                    <div class="token-swatch-val" id="token-val-bg-void">#0B0F16</div>
                   </div>
                 </div>
                 <div class="token-swatch-card">
                   <span class="token-swatch-chip is-blue-swatch"></span>
                   <div>
                     <div class="token-swatch-name">--hv-accent / --hv-edge</div>
-                    <div class="token-swatch-val" id="token-val-accents">#6FE3FF / #9FEBFF</div>
+                    <div class="token-swatch-val" id="token-val-accents">#C9D6E4 / #E2EAF4</div>
                   </div>
+                </div>
+              </div>
+
+              <div class="inspector-well">
+                <h3 class="inspector-section-label">7-harness spectral accents (--hv-harness-*)</h3>
+                <div class="harness-token-strip" aria-label="7-harness spectral token swatches">
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-antigravity" aria-hidden="true"></span><span>Antigravity</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-claude" aria-hidden="true"></span><span>Claude Code</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-codex" aria-hidden="true"></span><span>Codex</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-hermes" aria-hidden="true"></span><span>Hermes</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-cursor" aria-hidden="true"></span><span>Cursor</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-gemini" aria-hidden="true"></span><span>Gemini CLI</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-ollama" aria-hidden="true"></span><span>Local Ollama</span></span>
                 </div>
               </div>
 
               <div class="inspector-well">
                 <h3 class="inspector-section-label">Colorblind-safe status glyphs (Shape + Label)</h3>
                 <div class="status-shape-matrix">
-                  <span class="status-pill is-green">● Working</span>
-                  <span class="status-pill is-blue">○ Idle</span>
-                  <span class="status-pill is-amber">▲ Attention</span>
-                  <span class="status-pill is-red">⊘ Offline</span>
+                  <span class="status-pill is-working">● Working</span>
+                  <span class="status-pill is-idle">○ Idle</span>
+                  <span class="status-pill is-attention">▲ Attention</span>
+                  <span class="status-pill is-offline">⊘ Offline</span>
                 </div>
               </div>
 
               <div class="inspector-well">
-                <h3 class="inspector-section-label">Spatial &amp; typography scale</h3>
-                <p class="inspector-dd">Geist 24/16/13/11 cockpit · 45° chamfer 6/8/12/14px · 0 raw hex in engine.css</p>
+                <h3 class="inspector-section-label">Geometry, fringe &amp; motion contract</h3>
+                <div class="system-spec-pills">
+                  <span class="harness-token-chip">45° Chamfers: 6 / 8 / 12 / 14px</span>
+                  <span class="harness-token-chip">Fringes: Silver + Graphite</span>
+                  <span class="harness-token-chip">Boot: 80 / 140 / 180 / 250ms</span>
+                  <span class="harness-token-chip">SF Pro / IBM Plex 24/16/13/11 · 0 raw hex</span>
+                </div>
               </div>
             </section>
 
@@ -1527,14 +1499,13 @@
             <section id="system-security-posture" class="v4-bento-card v4-liquid-glass v4-system-card hv-glass-island" aria-label="Runtime and security posture">
               <div class="v4-system-card-head">
                 <h2 class="panel-title">Security &amp; runtime posture</h2>
-                <button id="btn-recheck-health" class="obs-btn obs-btn-pill obs-btn-ghost" type="button">Check runtime</button>
+                <div class="v4-topology-actions">
+                  <span id="health-measured-badge" class="v4-badge is-blue">Runtime Ready</span>
+                  <button id="btn-recheck-health" class="obs-btn obs-btn-pill obs-btn-ghost" type="button">Check runtime</button>
+                </div>
               </div>
 
               <div class="inspector-well">
-                <div class="v4-system-subhead">
-                  <h3 class="inspector-section-label">Local runtime checks</h3>
-                  <span id="health-measured-badge" class="v4-badge is-amber">Design Sample</span>
-                </div>
                 <dl class="inspector-dl">
                   <div class="inspector-dl-row">
                     <dt class="inspector-dt">Loopback bind policy</dt>
@@ -1625,9 +1596,9 @@
                       <td>Not execution locations</td>
                     </tr>
                     <tr class="dense-row">
-                      <td>Design Sample fixtures</td>
-                      <td>Synthetic only</td>
-                      <td>Zero live Savant telemetry</td>
+                      <td>Local fixtures</td>
+                      <td>Local static data</td>
+                      <td>Zero external telemetry</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Vetaos.pen baseline</td>
@@ -1644,14 +1615,14 @@
 
     </main>
 
-    <!-- Bottom-Center Sculpted Spatial Prism Dock (Single Navigation Authority) -->
-    <div id="prism-dock-wrap" class="prism-dock-wrap">
+    <!-- Bottom-Center Scoped Engine Sub-Navigation Dock (Visible strictly inside Engine) -->
+    <div id="prism-dock-wrap" class="prism-dock-wrap" hidden>
       <div id="dock-fan" class="dock-fan" aria-hidden="true"></div>
       <div id="dock-ruler" class="dock-ruler" aria-hidden="true"></div>
-      <nav id="prism-dock" class="prism-dock v4-liquid-glass" role="tablist" aria-label="VetaOS Spatial Sectors" aria-orientation="horizontal">
+      <nav id="prism-dock" class="prism-dock v4-liquid-glass" role="tablist" aria-label="VetaOS Engine Sectors" aria-orientation="horizontal">
         <div id="dock-lens" class="dock-lens" aria-hidden="true"></div>
         <button id="tab-btn-orbital" class="dock-tab is-active" type="button" role="tab" data-v4-tab="orbital" data-tab="orbital" aria-controls="panel-orbital" aria-selected="true" tabindex="0">
-          <span class="dock-num">01</span><span>Orbital</span>
+          <span class="dock-num">01</span><span>Map</span>
         </button>
         <button id="tab-btn-pipelines" class="dock-tab" type="button" role="tab" data-v4-tab="pipelines" data-tab="pipelines" aria-controls="panel-pipelines" aria-selected="false" tabindex="-1">
           <span class="dock-num">02</span><span>Pipelines</span>
@@ -1662,13 +1633,45 @@
         <button id="tab-btn-overview" class="dock-tab" type="button" role="tab" data-v4-tab="overview" data-tab="overview" aria-controls="panel-overview" aria-selected="false" tabindex="-1">
           <span class="dock-num">04</span><span>Overview</span>
         </button>
-        <button id="tab-btn-knowledge" class="dock-tab" type="button" role="tab" data-v4-tab="knowledge" data-tab="knowledge" aria-controls="panel-knowledge" aria-selected="false" tabindex="-1">
-          <span class="dock-num">05</span><span>Knowledge</span>
-        </button>
         <button id="tab-btn-system" class="dock-tab" type="button" role="tab" data-v4-tab="system" data-tab="system" aria-controls="panel-system" aria-selected="false" tabindex="-1">
-          <span class="dock-num">06</span><span>System</span>
+          <span class="dock-num">05</span><span>System</span>
         </button>
       </nav>
+    </div>
+
+    <div id="veta-bulk-bar" class="veta-bulk-bar v4-liquid-glass" role="region" aria-label="Bulk selection actions" hidden></div>
+    <div id="veta-toast-region" class="veta-toast-region" role="status" aria-live="polite"></div>
+
+    <!-- Slide-Over VetaOS Athena Universal Copilot Drawer + Action Popup -->
+    <aside id="veta-ai-drawer" class="veta-ai-drawer v4-liquid-glass hv-glass-island" role="dialog" aria-label="VetaOS Athena Copilot" data-open="false" aria-hidden="true" hidden>
+      <header class="veta-ai-header panel-header">
+        <div class="veta-ai-brand-lockup">
+          <div id="veta-ai-living-sprite" class="veta-mascot-stage" aria-hidden="true">
+            <img id="veta-ai-mascot-img" class="veta-living-mascot-img is-animated" src="./assets/sprites/mascots/clawd-idle.png" alt="" width="34" height="34">
+          </div>
+          <div class="panel-heading-group">
+            <p class="veta-pillar-eyebrow">SAVANT ATHENA · UNIVERSAL COPILOT</p>
+            <h2 class="panel-title">VetaOS Athena</h2>
+          </div>
+        </div>
+        <button id="veta-ai-close-btn" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" data-ai-close="1" aria-label="Close VetaOS Athena drawer">Close</button>
+      </header>
+      <div id="veta-ai-context-pill" class="veta-ai-context-bar veta-ai-context-pill v4-badge is-blue">Active: Life</div>
+      <div id="veta-ai-chips" class="veta-ai-chips" role="group" aria-label="Contextual VetaVault prompts"></div>
+      <div id="veta-ai-messages" class="veta-ai-messages" role="log" aria-live="polite"></div>
+      <form id="veta-ai-form" class="veta-ai-form veta-ai-input-row" autocomplete="off">
+        <input id="veta-ai-input" class="veta-ai-input dock-search-input" type="text" placeholder="Ask Athena anything or command any VetaOS screen…" aria-label="Message VetaOS Athena">
+        <button id="veta-ai-send" class="obs-btn obs-btn-pill is-primary" type="submit">Send</button>
+      </form>
+    </aside>
+
+    <div id="veta-ai-popup" class="veta-ai-action-popup v4-liquid-glass" role="status" aria-live="polite" data-visible="false" hidden>
+      <span class="v4-badge is-blue">AI Action</span>
+      <span id="veta-ai-popup-summary" class="veta-ai-popup-summary"></span>
+      <div class="veta-ai-popup-actions">
+        <button id="veta-ai-undo-btn" class="obs-btn obs-btn-pill is-primary" type="button">Undo</button>
+        <button id="veta-ai-popup-dismiss" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" aria-label="Dismiss action notification">×</button>
+      </div>
     </div>
   </div>
 
@@ -1685,6 +1688,7 @@
     </div>
 
     <div class="v4-cmd-body">
+      <div id="cmd-scope-banner" class="v4-cmd-scope-banner" hidden></div>
       <ul id="command-palette-results" class="v4-cmd-results" role="listbox" aria-label="Command results"></ul>
       <div id="command-palette-empty" class="v4-cmd-empty" hidden>
         <p>No matching sectors, harnesses, or controls.</p>
@@ -1700,6 +1704,9 @@
 
   <script type="module" src="./js/shell.js"></script>
   <script type="module" src="./js/earth.js"></script>
+  <script type="module" src="./js/domains.js"></script>
+  <script type="module" src="./js/batch.js"></script>
+  <script type="module" src="./js/assistant.js"></script>
   <script type="module" src="./js/tabs.js"></script>
   <script type="module" src="./js/pipelines.js"></script>
 </body>

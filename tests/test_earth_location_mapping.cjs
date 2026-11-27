@@ -31,13 +31,20 @@ for (const h of MAPPED_HARNESSES) {
   const lon=Math.atan2(-p.z,p.x)*180/Math.PI;
   assert.ok(Math.abs(lat-h.lat)<1e-8 && Math.abs(lon-h.lon)<1e-8, `${h.id} rendered marker differs from its anchor: ${lat}, ${lon} vs ${h.lat}, ${h.lon}`);
 }
-assert.ok(!engine.markerNodes.has('opencode') && !engine.markerNodes.has('grokbot'), 'unknown/private markers must remain unmapped');
+assert.ok(!engine.markerNodes.has('ollama'), 'local/private ollama marker must remain unmapped');
 const shell=fs.readFileSync(root + '/js/shell.js','utf8');
 const manifest=vm.runInNewContext(shell.match(/const HARNESS_PROVENANCE = \[[\s\S]*?\n\];/)[0]+'\nHARNESS_PROVENANCE');
+assert.equal(manifest.length, 7, 'HARNESS_PROVENANCE must define the 7 locked harnesses');
 for(const h of MAPPED_HARNESSES) {
- const s=manifest.find(x=>x.id===h.id);
+ const s=manifest.find(x=>x.id===h.id || x.earthAnchorId===h.id);
+ assert.ok(s, `${h.id} must resolve to a harness in HARNESS_PROVENANCE`);
  assert.equal(s.lat,h.lat); assert.equal(s.lon,h.lon);
  assert.match(s.coords,/illustrative/i,`${h.id} must disclose anchor precision`);
 }
-for(const id of ['opencode','grokbot']) {const h=manifest.find(x=>x.id===id);assert.equal(h.lat,null);assert.equal(h.lon,null);assert.equal(h.mapped,false);}
+const unmapped=manifest.filter(x=>!x.mapped);
+assert.deepEqual(Array.from(unmapped.map(x=>x.id)), ['ollama'], 'only ollama should remain unmapped');
+for(const h of unmapped) {
+ assert.equal(h.lat,null); assert.equal(h.lon,null); assert.equal(h.mapped,false);
+ assert.ok(!engine.markerNodes.has(h.id), `${h.id} must not exist in engine.markerNodes`);
+}
 console.log('PASS rendered globe marker positions match displayed illustrative anchors; unknown locations remain unmapped');

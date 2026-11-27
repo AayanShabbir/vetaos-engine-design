@@ -9,20 +9,73 @@
 
 const HARNESS_PROVENANCE = [
   {
-    id: 'claude',
-    name: 'Claude',
-    shortRole: 'Synthesis & engineering',
-    role: 'Primary synthesis & engineering harness',
+    id: 'antigravity',
+    name: 'Antigravity',
+    shortRole: 'Orchestrator kernel',
+    role: 'Orchestrator & workflow kernel',
     roleClass: 'root',
     cluster: 'cloud',
+    earthAnchorId: 'xai',
+    location: 'US Cloud Relay',
+    locationChip: 'US · Relay',
+    coords: 'Illustrative cloud relay anchor; not an office or execution location',
+    lat: 35.1495,
+    lon: -90.049,
+    locationType: 'US Cloud Relay (illustrative orbital anchor; inference region unverified)',
+    precision: 'Illustrative cloud relay anchor; execution host unverified',
+    source: 'Antigravity Orchestrator Kernel',
+    harnessToken: '--hv-harness-antigravity',
+    telemetryState: 'Unavailable',
+    telemetryDetail: 'Unavailable — no live collector wired',
+    tasksDetail: 'Design sample only — no live backend',
+    statusKey: 'green',
+    statusGlyph: '✓',
+    statusLabel: 'Verified',
+    holoStatus: 'working',
+    holoGlyph: '●',
+    holoLabel: 'Working',
+    gateState: 'VERIFIED',
+    workspaceMode: 'inherit',
+    repairCount: '0/3',
+    verifierName: 'Codex',
+    sampleLoadPct: 72,
+    sampleLatency: '11 ms',
+    sampleQueue: 2,
+    sampleContextPct: '38%',
+    sampleHeartbeat: '6s ago',
+    sampleTask: 'phase: Intake & Lock',
+    sampleRoute: 'Orchestrator kernel · run_workflow',
+    sampleQueueSummary: '2 queued · 1 active',
+    sampleTools: 'run_workflow · invoke_subagent · send_message',
+    sampleRules: 'Epistemic gate enforcement · zero Savant APIs',
+    sampleTrace: [
+      '11:04:02 Dispatched parallel Tokens + Shell UI phase',
+      '11:04:18 Verified 7-harness control plane lock',
+      '11:04:36 Awaiting Worker Execution signoff'
+    ],
+    orb: './assets/sprites/orbs/dark-working-64.png',
+    mascot: './assets/sprites/mascots/grokbot-blob-orange.svg',
+    brandSvg: null,
+    modelAsset: './assets/models/engine-core.glb',
+    mapped: true
+  },
+  {
+    id: 'claude',
+    name: 'Claude Code',
+    shortRole: 'Synthesis & core',
+    role: 'Synthesis & core engineering harness',
+    roleClass: 'engineer',
+    cluster: 'cloud',
+    earthAnchorId: 'claude',
     location: 'San Francisco, CA',
-    locationChip: 'San Francisco · HQ',
+    locationChip: 'SF · HQ',
     coords: 'Illustrative city anchor; not an office or execution location',
     lat: 37.7749,
     lon: -122.4194,
     locationType: 'Public corporate HQ (inference region unverified)',
     precision: 'Illustrative city anchor; office and execution locations unverified',
     source: 'Anthropic public HQ',
+    harnessToken: '--hv-harness-claude',
     telemetryState: 'Unavailable',
     telemetryDetail: 'Unavailable — no live collector wired',
     tasksDetail: 'Design sample only — no live backend',
@@ -32,22 +85,28 @@ const HARNESS_PROVENANCE = [
     holoStatus: 'working',
     holoGlyph: '●',
     holoLabel: 'Working',
+    gateState: 'AWAITING APPROVAL',
+    workspaceMode: 'branch',
+    repairCount: '1/3',
+    verifierName: 'Codex',
     sampleLoadPct: 68,
     sampleLatency: '14 ms',
     sampleQueue: 2,
     sampleContextPct: '42%',
     sampleHeartbeat: '14s ago',
-    sampleTask: 'h2-spatial-shell implementation',
-    sampleRoute: 'Synthesis lane · h2-spatial-shell',
-    sampleQueueSummary: '2 queued · 1 active (Design Sample)',
-    sampleTools: 'read_file · write_file · patch · terminal',
-    sampleRules: 'Strict TDD · safe textContent DOM · zero Savant APIs',
+    sampleTask: 'pipeline: Worker Execution (Core)',
+    sampleRoute: 'Core engineering lane · branch isolation',
+    sampleQueueSummary: '2 queued · 1 active',
+    sampleTools: 'read_file · write_file · edit_file · run_command',
+    sampleRules: 'Branch isolation · safe textContent DOM · zero Savant APIs',
     sampleTrace: [
       '11:04:12 Verified tokens.json 1:1 sync',
       '11:04:28 Wired 6-tab pure-design handlers',
-      '11:04:41 Running shell verification suite'
+      '11:04:41 Awaiting Codex independent gate approval'
     ],
     orb: './assets/sprites/orbs/dark-shaping-64.png',
+    mascot: './assets/sprites/mascots/clawd-idle.png',
+    mascotActive: './assets/sprites/mascots/clawd-typing.png',
     brandSvg: './assets/sprites/brands/anthropic.svg',
     modelAsset: './assets/models/claude.glb',
     mapped: true
@@ -55,53 +114,161 @@ const HARNESS_PROVENANCE = [
   {
     id: 'codex',
     name: 'Codex',
-    shortRole: 'Architecture & execution',
-    role: 'Architect & deterministic execution harness',
+    shortRole: 'Architecture & verify',
+    role: 'Architecture & independent verification',
     roleClass: 'architect',
     cluster: 'cloud',
+    earthAnchorId: 'codex',
     location: 'San Francisco, CA',
-    locationChip: 'San Francisco · HQ',
+    locationChip: 'SF · HQ',
     coords: 'Illustrative city anchor; not an office or execution location',
     lat: 37.764,
     lon: -122.411,
     locationType: 'Public corporate HQ (compute region unverified)',
     precision: 'Illustrative city anchor; office and execution locations unverified',
     source: 'OpenAI public HQ',
+    harnessToken: '--hv-harness-codex',
     telemetryState: 'Unavailable',
     telemetryDetail: 'Unavailable — no live collector wired',
     tasksDetail: 'Design sample only — no live backend',
     statusKey: 'green',
     statusGlyph: '✓',
-    statusLabel: 'Healthy',
+    statusLabel: 'Verified',
     holoStatus: 'working',
     holoGlyph: '●',
     holoLabel: 'Working',
+    gateState: 'VERIFIED',
+    workspaceMode: 'share',
+    repairCount: '0/3',
+    verifierName: 'Gemini CLI',
     sampleLoadPct: 44,
     sampleLatency: '22 ms',
     sampleQueue: 1,
     sampleContextPct: '28%',
     sampleHeartbeat: '22s ago',
-    sampleTask: 'Token contract check',
-    sampleRoute: 'Architecture lane · contract-verify',
-    sampleQueueSummary: '1 queued · 0 active (Design Sample)',
-    sampleTools: 'search_files · read_file · terminal',
-    sampleRules: 'Contract-first · preserve pointer-capture guard',
+    sampleTask: 'phase: Independent Verify',
+    sampleRoute: 'Architecture & verify lane · share isolation',
+    sampleQueueSummary: '1 queued · 0 active',
+    sampleTools: 'read_file · run_command · verify_gate',
+    sampleRules: 'Independent verification · preserve js/earth.js',
     sampleTrace: [
-      '10:58:04 Checked HARNESS_PROVENANCE mapping',
+      '10:58:04 Checked HARNESS_PROVENANCE 7-harness contract',
       '10:58:19 Verified WCAG AA contrast pairs'
     ],
     orb: './assets/sprites/orbs/dark-solving-64.png',
+    mascot: './assets/sprites/mascots/lh-codex.svg',
     brandSvg: null,
     modelAsset: './assets/models/codex.glb',
     mapped: true
   },
   {
+    id: 'hermes',
+    name: 'Hermes',
+    shortRole: 'Autonomous worker',
+    role: 'Autonomous worker & test runner',
+    roleClass: 'verifier',
+    cluster: 'cloud',
+    earthAnchorId: 'deepseek',
+    location: 'APAC Cloud Relay',
+    locationChip: 'APAC · Relay',
+    coords: 'Illustrative cloud relay anchor; not an office or execution location',
+    lat: 30.2741,
+    lon: 120.1551,
+    locationType: 'APAC Cloud Relay (illustrative orbital anchor; inference region unverified)',
+    precision: 'Illustrative cloud relay anchor; execution host unverified',
+    source: 'Hermes Autonomous Worker Relay',
+    harnessToken: '--hv-harness-hermes',
+    telemetryState: 'Unavailable',
+    telemetryDetail: 'Unavailable — no live collector wired',
+    tasksDetail: 'Design sample only — no live backend',
+    statusKey: 'amber',
+    statusGlyph: '▲',
+    statusLabel: 'Blocked',
+    holoStatus: 'attention',
+    holoGlyph: '▲',
+    holoLabel: 'Attention',
+    gateState: 'BLOCKED',
+    workspaceMode: 'branch',
+    repairCount: '2/3',
+    verifierName: 'Codex',
+    sampleLoadPct: 52,
+    sampleLatency: '88 ms',
+    sampleQueue: 1,
+    sampleContextPct: '64%',
+    sampleHeartbeat: '4m ago',
+    sampleTask: 'phase: Red-Green SHA Gate',
+    sampleRoute: 'Worker & test runner · branch isolation',
+    sampleQueueSummary: '1 queued · blocked gate',
+    sampleTools: 'run_command · read_file · test_runner',
+    sampleRules: 'Repair budget capped at 3 attempts · red-green SHA',
+    sampleTrace: [
+      '10:15:02 Executed test_design_system.py & test_engine_ui.cjs',
+      '10:15:48 Gate BLOCKED — awaiting Codex re-verify (2/3)'
+    ],
+    orb: './assets/sprites/orbs/dark-composing-64.png',
+    mascot: './assets/sprites/mascots/grokbot-icon.svg',
+    brandSvg: null,
+    modelAsset: null,
+    mapped: true
+  },
+  {
+    id: 'cursor',
+    name: 'Cursor',
+    shortRole: 'Interactive IDE',
+    role: 'Interactive IDE & UI polish harness',
+    roleClass: 'engineer',
+    cluster: 'cloud',
+    earthAnchorId: 'perplexity',
+    location: 'San Francisco, CA',
+    locationChip: 'SF · HQ',
+    coords: 'Illustrative city anchor; not an office or execution location',
+    lat: 37.791,
+    lon: -122.402,
+    locationType: 'Public corporate HQ (inference region unverified)',
+    precision: 'Illustrative city anchor; office and execution locations unverified',
+    source: 'Cursor IDE Public HQ',
+    harnessToken: '--hv-harness-cursor',
+    telemetryState: 'Unavailable',
+    telemetryDetail: 'Unavailable — no live collector wired',
+    tasksDetail: 'Design sample only — no live backend',
+    statusKey: 'neutral',
+    statusGlyph: '○',
+    statusLabel: 'Idle',
+    holoStatus: 'idle',
+    holoGlyph: '○',
+    holoLabel: 'Idle',
+    gateState: 'UNVERIFIED',
+    workspaceMode: 'share',
+    repairCount: '0/3',
+    verifierName: 'Antigravity',
+    sampleLoadPct: 24,
+    sampleLatency: '29 ms',
+    sampleQueue: 0,
+    sampleContextPct: '12%',
+    sampleHeartbeat: '1m ago',
+    sampleTask: 'parallel: UI Polish & Local Lint',
+    sampleRoute: 'Interactive IDE lane · share isolation',
+    sampleQueueSummary: '0 queued · standby',
+    sampleTools: 'edit_file · read_file · lint_check',
+    sampleRules: 'Zero raw hex in engine.css · 1440x900 typography',
+    sampleTrace: [
+      '10:35:11 Aligned Prism Dock & control bar centerlines',
+      '10:35:40 Waiting on Antigravity gate check'
+    ],
+    orb: './assets/sprites/orbs/dark-searching-64.png',
+    mascot: './assets/sprites/mascots/cursor.svg',
+    brandSvg: null,
+    modelAsset: null,
+    mapped: true
+  },
+  {
     id: 'gemini',
-    name: 'Gemini',
-    shortRole: 'Multimodal design & research',
+    name: 'Gemini CLI',
+    shortRole: 'Multimodal & design',
     role: 'Multimodal design & research harness',
     roleClass: 'designer',
     cluster: 'cloud',
+    earthAnchorId: 'gemini',
     location: 'London, UK',
     locationChip: 'London · HQ',
     coords: 'Illustrative city anchor; not an office or execution location',
@@ -110,213 +277,48 @@ const HARNESS_PROVENANCE = [
     locationType: 'Public research HQ (inference region unverified)',
     precision: 'Illustrative city anchor; office and execution locations unverified',
     source: 'Google DeepMind HQ in London',
+    harnessToken: '--hv-harness-gemini',
     telemetryState: 'Unavailable',
     telemetryDetail: 'Unavailable — no live collector wired',
     tasksDetail: 'Design sample only — no live backend',
-    statusKey: 'blue',
-    statusGlyph: '●',
-    statusLabel: 'Running',
+    statusKey: 'green',
+    statusGlyph: '✓',
+    statusLabel: 'Verified',
     holoStatus: 'working',
     holoGlyph: '●',
     holoLabel: 'Working',
+    gateState: 'VERIFIED',
+    workspaceMode: 'inherit',
+    repairCount: '0/3',
+    verifierName: 'Claude Code',
     sampleLoadPct: 76,
     sampleLatency: '18 ms',
     sampleQueue: 3,
     sampleContextPct: '56%',
     sampleHeartbeat: '8s ago',
-    sampleTask: 'Crystal Liquid Glass shell CSS',
-    sampleRoute: 'Design lane · glass-optics',
-    sampleQueueSummary: '3 queued · 1 active (Design Sample)',
+    sampleTask: 'parallel: Tokens + Shell UI',
+    sampleRoute: 'Design & research lane · inherit workspace',
+    sampleQueueSummary: '3 queued · 1 active',
     sampleTools: 'read_file · write_file · vision_analyze',
     sampleRules: 'Zero raw hex in engine.css · 45-deg chamfers',
     sampleTrace: [
-      '11:02:09 Synced Crystal/Frosted/Solid optical tokens',
+      '11:02:09 Synced 7 --hv-harness-* spectral tokens',
       '11:02:44 Validated Prism Dock lens & tilted wings'
     ],
     orb: './assets/sprites/orbs/dark-weaving-64.png',
+    mascot: './assets/sprites/brands/googlegemini.svg',
     brandSvg: './assets/sprites/brands/googlegemini.svg',
     modelAsset: './assets/models/gemini.glb',
     mapped: true
   },
   {
-    id: 'xai',
-    name: 'xAI',
-    shortRole: 'Cluster inference & verify',
-    role: 'Cluster inference & verification harness',
-    roleClass: 'verifier',
-    cluster: 'cloud',
-    location: 'Memphis, TN',
-    locationChip: 'Memphis · Facility',
-    coords: 'Illustrative city anchor; not an office or execution location',
-    lat: 35.1495,
-    lon: -90.049,
-    locationType: 'Publicly announced data center (Colossus); active inference routing unverified',
-    precision: 'Illustrative city anchor; facility and execution locations unverified',
-    source: 'Public Colossus cluster',
-    telemetryState: 'Unavailable',
-    telemetryDetail: 'Unavailable — no live collector wired',
-    tasksDetail: 'Design sample only — no live backend',
-    statusKey: 'green',
-    statusGlyph: '✓',
-    statusLabel: 'Connected',
-    holoStatus: 'working',
-    holoGlyph: '●',
-    holoLabel: 'Working',
-    sampleLoadPct: 32,
-    sampleLatency: '41 ms',
-    sampleQueue: 0,
-    sampleContextPct: '18%',
-    sampleHeartbeat: '41s ago',
-    sampleTask: 'Rig capture queue',
-    sampleRoute: 'Verification lane · rig-capture',
-    sampleQueueSummary: '0 queued · ready (Design Sample)',
-    sampleTools: 'terminal · read_file',
-    sampleRules: 'Read-only evidence capture · zero console errors',
-    sampleTrace: [
-      '10:49:30 Prepared 1440x900 & 1280x800 audit matrix',
-      '10:49:52 Verified Vetaos.pen preservation SHA-256'
-    ],
-    orb: './assets/sprites/orbs/dark-working-64.png',
-    brandSvg: './assets/sprites/brands/x.svg',
-    modelAsset: './assets/models/xai.glb',
-    mapped: true
-  },
-  {
-    id: 'perplexity',
-    name: 'Perplexity',
-    shortRole: 'Web grounding & citations',
-    role: 'Web grounding & citation harness',
-    roleClass: 'designer',
-    cluster: 'cloud',
-    location: 'San Francisco, CA',
-    locationChip: 'San Francisco · HQ',
-    coords: 'Illustrative city anchor; not an office or execution location',
-    lat: 37.791,
-    lon: -122.402,
-    locationType: 'Public corporate HQ (inference region unverified)',
-    precision: 'Illustrative city anchor; office and execution locations unverified',
-    source: 'Perplexity AI HQ',
-    telemetryState: 'Unavailable',
-    telemetryDetail: 'Unavailable — no live collector wired',
-    tasksDetail: 'Design sample only — no live backend',
-    statusKey: 'green',
-    statusGlyph: '✓',
-    statusLabel: 'Healthy',
-    holoStatus: 'idle',
-    holoGlyph: '○',
-    holoLabel: 'Idle',
-    sampleLoadPct: 24,
-    sampleLatency: '29 ms',
-    sampleQueue: 0,
-    sampleContextPct: '12%',
-    sampleHeartbeat: '1m ago',
-    sampleTask: 'HIG reference sync',
-    sampleRoute: 'Research lane · hig-grounding',
-    sampleQueueSummary: '0 queued · standby (Design Sample)',
-    sampleTools: 'web_search · web_extract · read_file',
-    sampleRules: 'Cite primary sources · zero unverified claims',
-    sampleTrace: [
-      '10:35:11 Indexed Apple HIG Tahoe / Golden Gate notes',
-      '10:35:40 Synced Machado-2009 colorblind matrix'
-    ],
-    orb: './assets/sprites/orbs/dark-searching-64.png',
-    brandSvg: './assets/sprites/brands/perplexity.svg',
-    modelAsset: './assets/models/perplexity.glb',
-    mapped: true
-  },
-  {
-    id: 'deepseek',
-    name: 'DeepSeek',
-    shortRole: 'Reasoning & code analysis',
-    role: 'Reasoning & code analysis harness',
-    roleClass: 'verifier',
-    cluster: 'cloud',
-    location: 'Hangzhou, China',
-    locationChip: 'Hangzhou · HQ',
-    coords: 'Illustrative city anchor; not an office or execution location',
-    lat: 30.2741,
-    lon: 120.1551,
-    locationType: 'Public corporate HQ (inference region unverified)',
-    precision: 'Illustrative city anchor; office and execution locations unverified',
-    source: 'Hangzhou DeepSeek AI Research Co.',
-    telemetryState: 'Unavailable',
-    telemetryDetail: 'Unavailable — no live collector wired',
-    tasksDetail: 'Design sample only — no live backend',
-    statusKey: 'amber',
-    statusGlyph: '▲',
-    statusLabel: 'Stale · 4m',
-    holoStatus: 'attention',
-    holoGlyph: '▲',
-    holoLabel: 'Attention',
-    sampleLoadPct: 52,
-    sampleLatency: '88 ms',
-    sampleQueue: 1,
-    sampleContextPct: '64%',
-    sampleHeartbeat: '4m ago',
-    sampleTask: 'Shader pass audit',
-    sampleRoute: 'Analysis lane · dead-code-audit',
-    sampleQueueSummary: '1 queued · stale heartbeat (Design Sample)',
-    sampleTools: 'search_files · read_file',
-    sampleRules: 'Prove zero live refs before cleanup',
-    sampleTrace: [
-      '10:15:02 Scanned legacy GLSL shader references',
-      '10:15:48 Awaiting h4-verify capture signoff'
-    ],
-    orb: './assets/sprites/orbs/dark-composing-64.png',
-    brandSvg: null,
-    modelAsset: './assets/models/deepseek.glb',
-    mapped: true
-  },
-  {
-    id: 'opencode',
-    name: 'OpenCode',
-    shortRole: 'Local open-source coding',
-    role: 'Local open-source coding agent',
+    id: 'ollama',
+    name: 'Local Ollama',
+    shortRole: 'Private local',
+    role: 'Private local inference runtime',
     roleClass: 'engineer',
     cluster: 'local',
-    location: 'Local runtime (unmapped)',
-    locationChip: 'Local · Unmapped',
-    coords: 'None (unmapped)',
-    lat: null,
-    lon: null,
-    locationType: 'Local open-source agent; execution depends on host & user-selected provider',
-    precision: 'Unknown / Local',
-    source: 'github.com/anomalyco/opencode',
-    telemetryState: 'Unavailable',
-    telemetryDetail: 'Unavailable — local runtime not connected',
-    tasksDetail: 'Design sample only — no live backend',
-    statusKey: 'neutral',
-    statusGlyph: '○',
-    statusLabel: 'Queued',
-    holoStatus: 'idle',
-    holoGlyph: '○',
-    holoLabel: 'Idle',
-    sampleLoadPct: 0,
-    sampleLatency: 'Local',
-    sampleQueue: 0,
-    sampleContextPct: '0%',
-    sampleHeartbeat: '—',
-    sampleTask: 'Local lint runner',
-    sampleRoute: 'Local host · unmapped runtime',
-    sampleQueueSummary: '0 queued · idle (Design Sample)',
-    sampleTools: 'terminal · read_file',
-    sampleRules: 'Host-scoped only · never geo-pinned',
-    sampleTrace: [
-      '09:40:00 Registered local open-source operator',
-      '09:40:05 Waiting for user-selected provider'
-    ],
-    orb: './assets/sprites/orbs/dark-connecting-64.png',
-    brandSvg: null,
-    modelAsset: './assets/models/opencode.glb',
-    mapped: false
-  },
-  {
-    id: 'grokbot',
-    name: 'GrokBot',
-    shortRole: 'Private local operator',
-    role: 'Private local operator harness',
-    roleClass: 'engineer',
-    cluster: 'local',
+    earthAnchorId: null,
     location: 'Local host (private)',
     locationChip: 'Local · Private',
     coords: 'Withheld / Unmapped',
@@ -324,32 +326,39 @@ const HARNESS_PROVENANCE = [
     lon: null,
     locationType: 'Private local host; coordinates intentionally withheld',
     precision: 'Private / Unmapped',
-    source: 'Coordinates withheld per safeguard',
+    source: 'Local Ollama host runtime (coordinates withheld)',
+    harnessToken: '--hv-harness-ollama',
     telemetryState: 'Unavailable',
-    telemetryDetail: 'Unavailable — no live collector wired',
+    telemetryDetail: 'Unavailable — local runtime offline',
     tasksDetail: 'Design sample only — no live backend',
     statusKey: 'neutral',
-    statusGlyph: '○',
-    statusLabel: 'Unavailable',
+    statusGlyph: '⊘',
+    statusLabel: 'Offline',
     holoStatus: 'offline',
     holoGlyph: '⊘',
     holoLabel: 'Offline',
+    gateState: 'UNVERIFIED',
+    workspaceMode: 'inherit',
+    repairCount: '0/3',
+    verifierName: 'Codex',
     sampleLoadPct: 0,
-    sampleLatency: 'Private',
+    sampleLatency: 'Local',
     sampleQueue: 0,
     sampleContextPct: '0%',
     sampleHeartbeat: '—',
-    sampleTask: 'Withheld local lane',
+    sampleTask: 'phase: Release Signoff',
     sampleRoute: 'Private local host · coordinates withheld',
-    sampleQueueSummary: '0 queued · offline (Design Sample)',
-    sampleTools: 'Local sandboxed tools only',
-    sampleRules: 'Privacy safeguard · coordinates never plotted',
+    sampleQueueSummary: '0 queued · offline',
+    sampleTools: 'local_infer · read_file',
+    sampleRules: 'Privacy safeguard · coordinates never plotted on Earth',
     sampleTrace: [
-      '09:12:00 Enforced private coordinate safeguard'
+      '09:12:00 Enforced private coordinate safeguard (unmapped)',
+      '09:14:10 Local model runtime standing by'
     ],
     orb: './assets/sprites/orbs/dark-breathing-64.png',
+    mascot: './assets/sprites/mascots/deepseek.svg',
     brandSvg: null,
-    modelAsset: './assets/models/grokbot.glb',
+    modelAsset: null,
     mapped: false
   }
 ];
@@ -368,6 +377,13 @@ function buildSvgNode(spec) {
 }
 
 const MONOGRAM_SPECS = {
+  antigravity: {
+    attrs: { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+    shapes: [
+      { tag: 'polygon', attrs: { points: '8,1.5 14,13 8,10.2 2,13', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linejoin': 'round' } },
+      { tag: 'circle', attrs: { cx: '8', cy: '6.8', r: '1.4', fill: 'currentColor' } }
+    ]
+  },
   codex: {
     attrs: { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
     shapes: [
@@ -375,27 +391,25 @@ const MONOGRAM_SPECS = {
       { tag: 'circle', attrs: { cx: '8', cy: '8', r: '2.2', fill: 'currentColor' } }
     ]
   },
-  deepseek: {
+  hermes: {
     attrs: { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
     shapes: [
       { tag: 'path', attrs: { d: 'M8 1.5L13.5 8L8 14.5L2.5 8L8 1.5Z', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linejoin': 'round' } },
       { tag: 'path', attrs: { d: 'M5.5 8H10.5', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round' } }
     ]
   },
-  opencode: {
+  cursor: {
     attrs: { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
     shapes: [
-      { tag: 'path', attrs: { d: 'M5.5 4.5L2 8L5.5 11.5', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-      { tag: 'path', attrs: { d: 'M10.5 4.5L14 8L10.5 11.5', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-      { tag: 'path', attrs: { d: 'M9 3.5L7 12.5', stroke: 'currentColor', 'stroke-width': '1.4', 'stroke-linecap': 'round' } }
+      { tag: 'path', attrs: { d: 'M3.5 2.5L13 7.5L8.2 9L6.5 13.5L3.5 2.5Z', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linejoin': 'round' } }
     ]
   },
-  grokbot: {
+  ollama: {
     attrs: { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
     shapes: [
-      { tag: 'rect', attrs: { x: '2.5', y: '3', width: '11', height: '10', rx: '2.5', stroke: 'currentColor', 'stroke-width': '1.5' } },
-      { tag: 'path', attrs: { d: 'M5 7L7 8.5L5 10', stroke: 'currentColor', 'stroke-width': '1.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-      { tag: 'path', attrs: { d: 'M8.5 10H11', stroke: 'currentColor', 'stroke-width': '1.4', 'stroke-linecap': 'round' } }
+      { tag: 'rect', attrs: { x: '2.5', y: '3', width: '11', height: '10', rx: '3', stroke: 'currentColor', 'stroke-width': '1.5' } },
+      { tag: 'circle', attrs: { cx: '6', cy: '8', r: '1.1', fill: 'currentColor' } },
+      { tag: 'circle', attrs: { cx: '10', cy: '8', r: '1.1', fill: 'currentColor' } }
     ]
   }
 };
@@ -420,9 +434,9 @@ const STORAGE_MOTION_KEY = 'vetaos.v3.reducedMotion';
 const STORAGE_CONTRAST_KEY = 'vetaos.v3.highContrast';
 const STORAGE_TRANSPARENCY_KEY = 'vetaos.v4.reduceTransparency';
 const STORAGE_GLASS_KEY = 'vetaos.v5.glassMode';
-const STORAGE_FRINGE_KEY = 'vetaos.v5.fringeMode';
-const STORAGE_TILT_KEY = 'vetaos.v5.tiltMode';
-const STORAGE_SKY_KEY = 'vetaos.v5.skyMode';
+const STORAGE_FRINGE_KEY = 'vetaos.h8.fringeMode';
+const STORAGE_TILT_KEY = 'vetaos.h7.tiltMode';
+const STORAGE_SKY_KEY = 'vetaos.h8.skyMode';
 const STORAGE_THEME_KEY = 'vetaos.v4.theme';
 const STORAGE_BACKDROP_KEY = 'vetaos.v4.earthBackdrop';
 
@@ -451,35 +465,37 @@ const TILT_META = {
   flat: { label: 'Flat' }
 };
 
-const SKY_CYCLE = ['hubble', 'aurora', 'void'];
+const SKY_CYCLE = ['studio', 'hubble', 'aurora', 'void'];
 const SKY_META = {
+  studio: { label: 'Studio' },
   hubble: { label: 'Hubble' },
   aurora: { label: 'Aurora' },
   void: { label: 'Void' }
 };
 
 const DOCK_TAB_TITLES = {
-  orbital: 'Orbital',
+  orbital: 'Map',
   pipelines: 'Pipelines',
   fleet: 'Fleet',
   overview: 'Overview',
-  knowledge: 'Knowledge',
+  knowledge: 'Vault',
   system: 'System'
 };
 
 const state = {
-  selectedHarnessId: 'claude',
+  selectedHarnessId: 'antigravity',
+  activeMessagedHarnessId: null,
   filterText: '',
   clusterFilter: 'all',
-  viewpoint: 'americas',
+  viewpoint: 'reset',
   unmappedCycleIndex: 0,
   reducedMotion: false,
   highContrast: false,
   reduceTransparency: false,
   glassMode: 'crystal',
-  fringeMode: 'vivid',
-  tiltMode: '3d',
-  skyMode: 'hubble',
+  fringeMode: 'subtle',
+  tiltMode: 'flat',
+  skyMode: 'studio',
   theme: 'dark',
   earthBackdrop: true,
   globeSpin: true,
@@ -612,7 +628,7 @@ function cycleGlassMode() {
 }
 
 function applyFringeMode(mode) {
-  const next = FRINGE_CYCLE.includes(mode) ? mode : 'vivid';
+  const next = FRINGE_CYCLE.includes(mode) ? mode : 'subtle';
   state.fringeMode = next;
   const meta = FRINGE_META[next];
   document.documentElement.setAttribute('data-fringe', next);
@@ -641,7 +657,7 @@ function cycleFringeMode() {
 
 function applyTiltMode(mode) {
   const normalized = mode === 'cant' ? '3d' : mode;
-  const next = TILT_CYCLE.includes(normalized) ? normalized : '3d';
+  const next = TILT_CYCLE.includes(normalized) ? normalized : 'flat';
   state.tiltMode = next;
   const meta = TILT_META[next];
   document.documentElement.setAttribute('data-tilt', next);
@@ -669,7 +685,7 @@ function cycleTiltMode() {
 }
 
 function applySkyMode(mode) {
-  const next = SKY_CYCLE.includes(mode) ? mode : 'hubble';
+  const next = SKY_CYCLE.includes(mode) ? mode : 'studio';
   state.skyMode = next;
   const meta = SKY_META[next];
   document.documentElement.setAttribute('data-sky', next);
@@ -856,7 +872,7 @@ function activateSpatialTabFallback(tabId) {
   window.dispatchEvent(new CustomEvent('veta:tab-change', { detail: { activeTab: tabId } }));
 }
 
-function createNotchMeterElement(pctInput, holoStatus = 'idle', roleClass = 'root') {
+function createNotchMeterElement(pctInput, holoStatus = 'idle', roleClass = 'root', harnessId = null) {
   const pct = Math.max(0, Math.min(100, parseInt(String(pctInput || '0'), 10) || 0));
   let litCount = Math.round((pct / 100) * 12);
   if (pct > 0 && litCount === 0) litCount = 1;
@@ -865,6 +881,7 @@ function createNotchMeterElement(pctInput, holoStatus = 'idle', roleClass = 'roo
   meter.className = 'hv-notch-meter';
   meter.setAttribute('role', 'img');
   meter.setAttribute('data-role', roleClass || 'root');
+  if (harnessId) meter.setAttribute('data-harness', harnessId);
   meter.setAttribute('data-holo-status', holoStatus || 'idle');
   meter.setAttribute('aria-label', `${litCount} of 12 context notches (${pct}%)`);
 
@@ -891,24 +908,8 @@ function setupPrismDockLensSync() {
   syncPrismDockLens('orbital');
 }
 
-function setupGlassSpotlight() {
-  document.addEventListener(
-    'pointermove',
-    (e) => {
-      if (state.reducedMotion) return;
-      const target = e.target;
-      if (!target || typeof target.closest !== 'function') return;
-      const card = target.closest('.v4-liquid-glass');
-      if (!card || typeof card.getBoundingClientRect !== 'function') return;
-      const rect = card.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const mx = `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`;
-      const my = `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`;
-      card.style.setProperty('--mx', mx);
-      card.style.setProperty('--my', my);
-    },
-    { passive: true }
-  );
+function setupCyberHover() {
+  /* Intentionally disabled: CSS 140ms restrained silver glass hover transitions replace JS character decode animation for 0-glitch performance. */
 }
 
 function setupA11yControls() {
@@ -918,9 +919,9 @@ function setupA11yControls() {
   const reduceTransparency = readBoolPref(STORAGE_TRANSPARENCY_KEY);
 
   const initialGlass = readPref(STORAGE_GLASS_KEY, document.documentElement.getAttribute('data-glass') || 'crystal');
-  const initialFringe = readPref(STORAGE_FRINGE_KEY, document.documentElement.getAttribute('data-fringe') || 'vivid');
-  const initialTilt = readPref(STORAGE_TILT_KEY, document.documentElement.getAttribute('data-tilt') || '3d');
-  const initialSky = readPref(STORAGE_SKY_KEY, document.documentElement.getAttribute('data-sky') || 'hubble');
+  const initialFringe = readPref(STORAGE_FRINGE_KEY, document.documentElement.getAttribute('data-fringe') || 'subtle');
+  const initialTilt = readPref(STORAGE_TILT_KEY, document.documentElement.getAttribute('data-tilt') || 'flat');
+  const initialSky = readPref(STORAGE_SKY_KEY, document.documentElement.getAttribute('data-sky') || 'studio');
   const initialTheme = readPref(STORAGE_THEME_KEY, document.documentElement.getAttribute('data-theme') || 'dark');
   const savedBackdrop = readPref(STORAGE_BACKDROP_KEY, null);
   const initialBackdrop = savedBackdrop === null
@@ -1094,6 +1095,67 @@ function matchesClusterFilter(harness, cluster) {
   return true;
 }
 
+function getGateBadgeMeta(gateState) {
+  const normalized = String(gateState || 'UNVERIFIED').toUpperCase();
+  if (normalized === 'VERIFIED') return { cls: 'is-green', glyph: '✓', label: 'VERIFIED' };
+  if (normalized === 'AWAITING APPROVAL') return { cls: 'is-amber', glyph: '◆', label: 'AWAITING APPROVAL' };
+  if (normalized === 'BLOCKED') return { cls: 'is-red', glyph: '▲', label: 'BLOCKED' };
+  return { cls: 'is-neutral', glyph: '○', label: 'UNVERIFIED' };
+}
+
+function syncEarthMarkerLabels() {
+  const mappedByAnchor = new Map();
+  HARNESS_PROVENANCE.forEach((h) => {
+    if (h.mapped && h.earthAnchorId) mappedByAnchor.set(h.earthAnchorId, h);
+  });
+
+  const markersLayer = document.getElementById('earth-markers-layer');
+  if (markersLayer) {
+    markersLayer.querySelectorAll('.earth-marker-btn[data-marker-id]').forEach((btn) => {
+      const anchorId = btn.getAttribute('data-marker-id');
+      const h = mappedByAnchor.get(anchorId);
+      if (!h) return;
+      btn.setAttribute('data-harness', h.id);
+      btn.setAttribute('aria-label', `${h.name} — ${h.locationChip}, illustrative anchor`);
+      const nameSpan = btn.querySelector('.earth-marker-name');
+      if (nameSpan && nameSpan.textContent !== h.name) nameSpan.textContent = h.name;
+      const citySpan = btn.querySelector('.earth-marker-city');
+      if (citySpan && citySpan.textContent !== h.locationChip) citySpan.textContent = h.locationChip;
+    });
+  }
+
+  const fallbackPins = document.getElementById('earth-fallback-pins');
+  if (fallbackPins) {
+    fallbackPins.querySelectorAll('[data-fallback-pin]').forEach((pinEl) => {
+      const anchorId = pinEl.getAttribute('data-fallback-pin');
+      const h = mappedByAnchor.get(anchorId);
+      if (!h) return;
+      pinEl.setAttribute('aria-label', `Select ${h.name}: illustrative ${h.location} anchor`);
+      const labelEl = pinEl.querySelector('.earth-fallback-pin-label');
+      const nextText = `${h.name} (illustrative)`;
+      if (labelEl && labelEl.textContent !== nextText) labelEl.textContent = nextText;
+    });
+  }
+}
+
+function setupEarthMarkerObserver() {
+  if (typeof MutationObserver !== 'function') return;
+  const markersLayer = document.getElementById('earth-markers-layer');
+  const fallbackPins = document.getElementById('earth-fallback-pins');
+  let scheduled = false;
+  const scheduleSync = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      syncEarthMarkerLabels();
+    });
+  };
+  const obs = new MutationObserver(scheduleSync);
+  if (markersLayer) obs.observe(markersLayer, { childList: true });
+  if (fallbackPins) obs.observe(fallbackPins, { childList: true });
+}
+
 function renderOrbitalTicker() {
   const ticker = document.getElementById('orbital-ticker');
   if (!ticker) return;
@@ -1113,9 +1175,9 @@ function renderOrbitalTicker() {
     item.className = 'orbital-ticker-item';
 
     const glyph = document.createElement('span');
-    glyph.className = `status-glyph is-${h.statusKey}`;
+    glyph.className = `status-glyph is-${h.holoStatus || h.statusKey}`;
     glyph.setAttribute('aria-hidden', 'true');
-    glyph.textContent = h.statusGlyph;
+    glyph.textContent = h.holoGlyph || h.statusGlyph;
 
     const text = document.createElement('span');
     text.textContent = ` ${h.name} · ${h.sampleLoadPct}% · ${h.sampleLatency}`;
@@ -1139,6 +1201,8 @@ function renderHarnessDock() {
   const listEl = document.getElementById('harness-dock-list');
   const emptyEl = document.getElementById('dock-empty');
   const countEl = document.getElementById('dock-count');
+  const tmHarnessesEl = document.getElementById('tm-harnesses');
+  if (tmHarnessesEl) tmHarnessesEl.textContent = String(HARNESS_PROVENANCE.length);
   if (!listEl) return;
 
   const query = state.filterText.trim().toLowerCase();
@@ -1150,7 +1214,8 @@ function renderHarnessDock() {
       h.role.toLowerCase().includes(query) ||
       h.shortRole.toLowerCase().includes(query) ||
       h.location.toLowerCase().includes(query) ||
-      h.locationChip.toLowerCase().includes(query)
+      h.locationChip.toLowerCase().includes(query) ||
+      (h.gateState && h.gateState.toLowerCase().includes(query))
     );
   });
 
@@ -1176,26 +1241,35 @@ function renderHarnessDock() {
     btn.className = 'harness-row-btn';
     btn.setAttribute('role', 'option');
     btn.setAttribute('data-harness-id', harness.id);
+    btn.setAttribute('data-harness', harness.id);
     if (harness.roleClass) btn.setAttribute('data-role', harness.roleClass);
     const isSelected = harness.id === state.selectedHarnessId;
     btn.setAttribute('aria-selected', String(isSelected));
 
     const orbFrame = document.createElement('span');
     orbFrame.className = 'harness-orb-frame';
-    const orbImg = document.createElement('img');
-    orbImg.className = 'harness-orb-img';
-    orbImg.src = harness.orb;
-    orbImg.alt = '';
-    orbImg.width = 32;
-    orbImg.height = 32;
-    attachOrbFallback(orbImg, orbFrame);
-    orbFrame.appendChild(orbImg);
-
-    const brandBadge = document.createElement('span');
-    brandBadge.className = 'dock-brand-badge';
-    brandBadge.setAttribute('aria-hidden', 'true');
-    renderBrandBadgeContent(harness, brandBadge);
-    orbFrame.appendChild(brandBadge);
+    orbFrame.setAttribute('data-harness', harness.id);
+    const isMessaged = state.activeMessagedHarnessId === harness.id;
+    const mascotSrc = (isMessaged && harness.mascotActive) ? harness.mascotActive : (harness.mascot || harness.brandSvg);
+    if (mascotSrc) {
+      const mascotImg = document.createElement('img');
+      mascotImg.className = isMessaged ? 'harness-mascot-img is-animated is-active' : 'harness-mascot-img is-animated';
+      mascotImg.src = mascotSrc;
+      mascotImg.alt = `${harness.name} avatar`;
+      mascotImg.width = 24;
+      mascotImg.height = 24;
+      mascotImg.addEventListener('error', () => {
+        mascotImg.remove();
+        renderBrandBadgeContent(harness, orbFrame);
+      });
+      orbFrame.appendChild(mascotImg);
+    } else {
+      const brandBadge = document.createElement('span');
+      brandBadge.className = 'dock-brand-badge';
+      brandBadge.setAttribute('aria-hidden', 'true');
+      renderBrandBadgeContent(harness, brandBadge);
+      orbFrame.appendChild(brandBadge);
+    }
 
     const content = document.createElement('span');
     content.className = 'harness-row-content';
@@ -1208,10 +1282,20 @@ function renderHarnessDock() {
 
     const statusBadge = document.createElement('span');
     statusBadge.className = `status-glyph is-${harness.holoStatus || harness.statusKey}`;
-    statusBadge.title = `Design Sample: ${harness.holoLabel || harness.statusLabel}`;
-    statusBadge.setAttribute('aria-label', `${harness.holoLabel || harness.statusLabel} (Design Sample)`);
+    statusBadge.title = `${harness.name}: ${harness.holoLabel || harness.statusLabel}`;
+    statusBadge.setAttribute('aria-label', `${harness.holoLabel || harness.statusLabel}`);
     statusBadge.textContent = `${harness.holoGlyph || harness.statusGlyph} ${harness.sampleLatency}`;
-    top.append(name, statusBadge);
+    if (isMessaged) {
+      const activeOrb = document.createElement('img');
+      activeOrb.className = 'harness-active-orb is-animated';
+      activeOrb.src = harness.orb;
+      activeOrb.alt = `${harness.name} active thinking orb`;
+      activeOrb.width = 16;
+      activeOrb.height = 16;
+      top.append(name, activeOrb, statusBadge);
+    } else {
+      top.append(name, statusBadge);
+    }
 
     const role = document.createElement('span');
     role.className = 'harness-row-role';
@@ -1221,13 +1305,8 @@ function renderHarnessDock() {
     locRow.className = 'harness-row-meta-row';
     const loc = document.createElement('span');
     loc.className = 'harness-row-location';
-    if (harness.mapped) {
-      const city = harness.locationChip.split('·')[0].trim();
-      loc.textContent = `${city} · ${harness.sampleLoadPct}%`;
-    } else {
-      loc.textContent = harness.locationChip;
-    }
-    const notchMeter = createNotchMeterElement(harness.sampleContextPct, harness.holoStatus, harness.roleClass);
+    loc.textContent = harness.locationChip;
+    const notchMeter = createNotchMeterElement(harness.sampleContextPct, harness.holoStatus, harness.roleClass, harness.id);
     locRow.append(loc, notchMeter);
 
     content.append(top, role, locRow);
@@ -1289,6 +1368,10 @@ function renderInspector(harness) {
   const telemetryEl = document.getElementById('inspector-telemetry');
   const tasksEl = document.getElementById('inspector-tasks');
   const disclosureEl = document.getElementById('inspector-disclosure-badge');
+  const gateBadgeEl = document.getElementById('inspector-gate-badge');
+  const wsModeEl = document.getElementById('inspector-workspace-mode');
+  const repairEl = document.getElementById('inspector-repair-count');
+  const verifierEl = document.getElementById('inspector-verifier');
   const orbWrap = document.getElementById('inspector-orb-wrap');
   const brandWrap = document.getElementById('inspector-brand-wrap');
 
@@ -1308,14 +1391,23 @@ function renderInspector(harness) {
   if (routesEl) routesEl.textContent = harness.sampleRoute;
   if (queueEl) queueEl.textContent = harness.sampleQueueSummary;
   if (telemetryEl) telemetryEl.textContent = harness.telemetryDetail;
-  if (tasksEl) tasksEl.textContent = `${harness.sampleTask} (Design Sample)`;
+  if (tasksEl) tasksEl.textContent = harness.sampleTask;
   if (disclosureEl) {
     disclosureEl.textContent = harness.mapped
-      ? 'Design Sample · Illustrative anchor'
-      : 'Design Sample · Local unmapped';
+      ? 'Cloud Relay · Connected'
+      : 'Local Runtime · Unmapped';
   }
+  if (gateBadgeEl) {
+    const g = getGateBadgeMeta(harness.gateState);
+    gateBadgeEl.className = `status-pill ${g.cls}`;
+    gateBadgeEl.textContent = `${g.glyph} ${g.label}`;
+  }
+  if (wsModeEl) wsModeEl.textContent = harness.workspaceMode || 'inherit';
+  if (repairEl) repairEl.textContent = harness.repairCount || '0/3';
+  if (verifierEl) verifierEl.textContent = harness.verifierName || 'Codex';
 
   if (orbWrap) {
+    orbWrap.setAttribute('data-harness', harness.id);
     const img = document.createElement('img');
     img.id = 'inspector-orb-img';
     img.src = harness.orb;
@@ -1360,7 +1452,7 @@ function renderInspector(harness) {
     }
     const dd = document.getElementById('inspector-context-meter-dd');
     if (dd) {
-      const meter = createNotchMeterElement(harness.sampleContextPct, harness.holoStatus, harness.roleClass);
+      const meter = createNotchMeterElement(harness.sampleContextPct, harness.holoStatus, harness.roleClass, harness.id);
       const val = document.createElement('span');
       val.className = 'dense-mono';
       val.textContent = harness.sampleContextPct || '0%';
@@ -1369,8 +1461,70 @@ function renderInspector(harness) {
   }
 }
 
+function applyHarnessAction(id, action) {
+  const harness = HARNESS_PROVENANCE.find((h) => h.id === id || h.earthAnchorId === id);
+  if (!harness) return null;
+
+  const normalized = String(action || '').toLowerCase();
+  if (normalized === 'approve') {
+    harness.gateState = 'VERIFIED';
+    harness.holoStatus = 'working';
+    harness.holoGlyph = '●';
+    harness.holoLabel = 'Working';
+    harness.statusKey = 'green';
+    harness.statusGlyph = '✓';
+    harness.statusLabel = 'Verified';
+  } else if (normalized === 'reject') {
+    harness.gateState = 'BLOCKED';
+    harness.holoStatus = 'attention';
+    harness.holoGlyph = '▲';
+    harness.holoLabel = 'Attention';
+    harness.statusKey = 'amber';
+    harness.statusGlyph = '▲';
+    harness.statusLabel = 'Blocked';
+  } else if (normalized === 'pause') {
+    harness.holoStatus = 'idle';
+    harness.holoGlyph = '○';
+    harness.holoLabel = 'Idle';
+    harness.statusKey = 'neutral';
+    harness.statusGlyph = '○';
+    harness.statusLabel = 'Paused';
+  } else if (normalized === 'dispatch') {
+    harness.gateState = 'AWAITING APPROVAL';
+    harness.holoStatus = 'working';
+    harness.holoGlyph = '●';
+    harness.holoLabel = 'Working';
+    harness.statusKey = 'blue';
+    harness.statusGlyph = '●';
+    harness.statusLabel = 'Running';
+  } else {
+    return null;
+  }
+
+  const stamp = new Date().toISOString().slice(11, 19);
+  if (!Array.isArray(harness.sampleTrace)) harness.sampleTrace = [];
+  harness.sampleTrace.push(`${stamp} [sim:${normalized}] ${harness.name} -> ${harness.gateState} (${harness.holoLabel})`);
+  if (harness.sampleTrace.length > 8) {
+    harness.sampleTrace = harness.sampleTrace.slice(-8);
+  }
+  harness.sampleHeartbeat = 'just now';
+
+  renderHarnessDock();
+  if (harness.id === state.selectedHarnessId) {
+    renderInspector(harness);
+  }
+  renderOrbitalTicker();
+
+  window.dispatchEvent(
+    new CustomEvent('veta:harness-update', {
+      detail: { harness: { ...harness }, action: normalized }
+    })
+  );
+  return { ...harness };
+}
+
 function selectHarness(harnessId) {
-  const harness = HARNESS_PROVENANCE.find((h) => h.id === harnessId);
+  const harness = HARNESS_PROVENANCE.find((h) => h.id === harnessId || h.earthAnchorId === harnessId);
   if (!harness) return;
 
   state.selectedHarnessId = harness.id;
@@ -1380,6 +1534,7 @@ function selectHarness(harnessId) {
 
   renderInspector(harness);
   renderOrbitalTicker();
+  renderHarnessComm(harness);
 
   const inspector = document.getElementById('harness-inspector');
   const toggleBtn = document.getElementById('btn-toggle-inspector');
@@ -1393,7 +1548,16 @@ function selectHarness(harnessId) {
     window.dispatchEvent(new CustomEvent('veta:inspector-toggle', { detail: { panelId: 'harness-inspector', collapsed: false } }));
   }
 
-  window.dispatchEvent(new CustomEvent('veta:harness-select', { detail: { harness } }));
+  syncEarthMarkerLabels();
+  window.dispatchEvent(
+    new CustomEvent('veta:harness-select', {
+      detail: {
+        harness: { ...harness, id: harness.earthAnchorId || harness.id },
+        harnessId: harness.id,
+        canonicalHarness: harness
+      }
+    })
+  );
 }
 
 function setupDockSearch() {
@@ -1445,6 +1609,153 @@ function setupDockSearch() {
   if (clearBtn) {
     clearBtn.addEventListener('click', () => clearSearchFilter(true));
   }
+}
+
+const HARNESS_COMM_SEED = {
+  antigravity: [
+    { sender: 'Antigravity', text: 'phase: Intake & Lock verified — 6 mapped cloud harnesses tethered, 1 local runtime standby.', time: '11:02', role: 'harness' },
+    { sender: 'Operator', text: 'Verify builder != verifier pairing across all 7 lanes before release signoff.', time: '11:03', role: 'user' },
+    { sender: 'Antigravity', text: 'Confirmed: Claude Code -> Codex, Hermes -> Codex, Cursor -> Antigravity. Ready for next dispatch.', time: '11:04', role: 'harness' }
+  ],
+  claude: [
+    { sender: 'Claude Code', text: 'branch worktree active for core pipeline execution and DOM safety audit.', time: '10:55', role: 'harness' },
+    { sender: 'Operator', text: 'Hold merge until Codex finishes the independent verification pass.', time: '10:57', role: 'user' },
+    { sender: 'Claude Code', text: 'Acknowledged — gate set to AWAITING APPROVAL with 1/3 repair budget.', time: '10:58', role: 'harness' }
+  ],
+  codex: [
+    { sender: 'Codex', text: '1:1 token contract and WCAG AA luminance matrix verified across Dark and Light.', time: '10:40', role: 'harness' },
+    { sender: 'Codex', text: 'Share worktree idle on standby for independent Red-Green SHA-256 verification.', time: '10:42', role: 'harness' }
+  ],
+  hermes: [
+    { sender: 'Hermes', text: 'Repair loop 2/3 flagged on Red-Green SHA gate — awaiting upstream DAG core lock.', time: '10:24', role: 'harness' },
+    { sender: 'Operator', text: 'Keep branch isolated until verification dependencies resolve.', time: '10:26', role: 'user' },
+    { sender: 'Hermes', text: 'Holding in BLOCKED state; ready to re-run suite on approval.', time: '10:28', role: 'harness' }
+  ],
+  cursor: [
+    { sender: 'Cursor', text: 'Interactive IDE polish complete — chamfered liquid-glass alignment locked at 0px offset.', time: '10:12', role: 'harness' },
+    { sender: 'Cursor', text: 'Standing by in share worktree for follow-up UI deltas.', time: '10:15', role: 'harness' }
+  ],
+  gemini: [
+    { sender: 'Gemini CLI', text: 'Multimodal inspection passed across 1440x900 and 1920x1080 with 0 console errors.', time: '09:48', role: 'harness' },
+    { sender: 'Gemini CLI', text: 'All 7 --hv-harness-* spectral tokens calibrated against #0A141C.', time: '09:50', role: 'harness' }
+  ],
+  ollama: [
+    { sender: 'Local Ollama', text: 'Private local runtime unmapped from Earth overlay per coordinate safeguard.', time: '09:30', role: 'harness' },
+    { sender: 'Local Ollama', text: 'Offline standby — ready for air-gapped local inference when toggled.', time: '09:34', role: 'harness' }
+  ]
+};
+
+const harnessCommLog = new Map();
+
+function getHarnessCommMessages(harnessId) {
+  if (!harnessCommLog.has(harnessId)) {
+    const seed = HARNESS_COMM_SEED[harnessId] || [
+      { sender: harnessId, text: 'Channel ready on local Engine control plane.', time: '11:00', role: 'harness' }
+    ];
+    harnessCommLog.set(harnessId, seed.map((m) => ({ ...m })));
+  }
+  return harnessCommLog.get(harnessId);
+}
+
+function renderHarnessComm(harness) {
+  const dock = document.getElementById('harness-comm-dock');
+  const stream = document.getElementById('harness-comm-stream');
+  const targetName = document.getElementById('harness-comm-target-name');
+  const targetMode = document.getElementById('harness-comm-target-mode');
+  const targetOrb = document.getElementById('harness-comm-orb');
+  const input = document.getElementById('harness-comm-input');
+  if (!harness) return;
+
+  if (dock) dock.setAttribute('data-harness', harness.id);
+  if (targetName) targetName.textContent = harness.name;
+  if (targetMode) targetMode.textContent = harness.mapped ? 'Direct' : 'Local';
+  if (targetOrb) {
+    targetOrb.src = harness.orb;
+    targetOrb.alt = `${harness.name} thinking orb`;
+  }
+  if (input) input.placeholder = `Message ${harness.name}…`;
+
+  if (!stream) return;
+  const msgs = getHarnessCommMessages(harness.id);
+  stream.replaceChildren();
+  const lastHarnessIdx = msgs.reduce((acc, m, idx) => (m.role === 'harness' ? idx : acc), -1);
+  msgs.forEach((msg, idx) => {
+    const row = document.createElement('div');
+    row.className = msg.role === 'user' ? 'harness-comm-line is-user' : 'harness-comm-line is-harness';
+
+    const sender = document.createElement('span');
+    sender.className = 'harness-comm-sender';
+    if (msg.role === 'harness' && idx === lastHarnessIdx) {
+      const replyOrb = document.createElement('img');
+      replyOrb.className = 'harness-active-orb is-animated';
+      replyOrb.src = harness.orb;
+      replyOrb.alt = '';
+      replyOrb.width = 14;
+      replyOrb.height = 14;
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = ` ${msg.sender}`;
+      sender.append(replyOrb, nameSpan);
+    } else {
+      sender.textContent = msg.sender;
+    }
+
+    const text = document.createElement('span');
+    text.className = 'harness-comm-text';
+    text.textContent = msg.text;
+
+    const time = document.createElement('span');
+    time.className = 'harness-comm-time';
+    time.textContent = msg.time;
+
+    row.append(sender, text, time);
+    stream.appendChild(row);
+  });
+  stream.scrollTop = stream.scrollHeight;
+}
+
+function sendHarnessCommMessage(rawText) {
+  const text = String(rawText || '').trim();
+  if (!text) return null;
+  const harness = HARNESS_PROVENANCE.find((h) => h.id === state.selectedHarnessId) || HARNESS_PROVENANCE[0];
+  if (!harness) return null;
+
+  state.activeMessagedHarnessId = harness.id;
+
+  const stamp = new Date().toISOString().slice(11, 16);
+  const msgs = getHarnessCommMessages(harness.id);
+  msgs.push({ sender: 'Operator', text, time: stamp, role: 'user' });
+  msgs.push({
+    sender: harness.name,
+    text: `Queued on ${harness.workspaceMode || 'inherit'} lane (${harness.gateState || 'UNVERIFIED'}): "${text.slice(0, 68)}"`,
+    time: stamp,
+    role: 'harness'
+  });
+  if (msgs.length > 14) {
+    harnessCommLog.set(harness.id, msgs.slice(-14));
+  }
+
+  if (!Array.isArray(harness.sampleTrace)) harness.sampleTrace = [];
+  harness.sampleTrace.push(`${stamp}:00 [comm] Operator -> ${harness.name}: ${text.slice(0, 44)}`);
+  if (harness.sampleTrace.length > 8) harness.sampleTrace = harness.sampleTrace.slice(-8);
+
+  renderHarnessDock();
+  renderHarnessComm(harness);
+  window.dispatchEvent(new CustomEvent('veta:comm-send', { detail: { harnessId: harness.id, text } }));
+  return { harnessId: harness.id, count: getHarnessCommMessages(harness.id).length };
+}
+
+function setupHarnessComm() {
+  const form = document.getElementById('harness-comm-bar');
+  const input = document.getElementById('harness-comm-input');
+  if (!form || !input) return;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = input.value;
+    if (!val.trim()) return;
+    input.value = '';
+    sendHarnessCommMessage(val);
+  });
 }
 
 function syncViewpointButtons(viewpoint) {
@@ -1537,16 +1848,31 @@ function setupOrbitalControls() {
       }
     });
   }
+
+  const orbitalActions = [
+    ['btn-orbital-approve', 'approve'],
+    ['btn-orbital-reject', 'reject'],
+    ['btn-orbital-pause', 'pause'],
+    ['btn-orbital-dispatch', 'dispatch']
+  ];
+  orbitalActions.forEach(([btnId, action]) => {
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      btn.addEventListener('click', () => applyHarnessAction(state.selectedHarnessId, action));
+    }
+  });
 }
 
 function init() {
   setupA11yControls();
   setupPrismDockLensSync();
-  setupGlassSpotlight();
+  setupCyberHover();
   setupCollapsiblePanel('harness-dock', 'btn-toggle-dock', 'Show', 'Hide');
   setupCollapsiblePanel('harness-inspector', 'btn-toggle-inspector', 'Show', 'Hide');
   setupDockSearch();
   setupOrbitalControls();
+  setupHarnessComm();
+  setupEarthMarkerObserver();
 
   const scrollArea = document.getElementById('dock-scroll-area');
   if (scrollArea) {
@@ -1558,12 +1884,32 @@ function init() {
   const initialHarness = HARNESS_PROVENANCE.find((h) => h.id === state.selectedHarnessId);
   renderInspector(initialHarness);
   renderOrbitalTicker();
+  renderHarnessComm(initialHarness);
+  syncEarthMarkerLabels();
+
+  requestAnimationFrame(() => {
+    syncEarthMarkerLabels();
+    if (initialHarness) {
+      window.dispatchEvent(
+        new CustomEvent('veta:harness-select', {
+          detail: {
+            harness: { ...initialHarness, id: initialHarness.earthAnchorId || initialHarness.id },
+            harnessId: initialHarness.id,
+            canonicalHarness: initialHarness
+          }
+        })
+      );
+    }
+  });
 
   window.VetaV3Shell = {
     getHarnesses: () => HARNESS_PROVENANCE.map((h) => ({ ...h })),
     getBrandSvgFallback: (id) => getBrandSvgElement(id),
+    getGateBadgeMeta,
     buildNotchMeter: createNotchMeterElement,
     selectHarness,
+    applyHarnessAction,
+    syncEarthMarkerLabels,
     syncViewpoint: syncViewpointButtons,
     setGlassMode: applyGlassMode,
     cycleGlassMode,

@@ -15,38 +15,48 @@ const STAGES = [
   { key: 'done', label: 'Done' }
 ];
 
-const NODE_W = 240;
-const NODE_H = 88;
-const COL_GAP = 72;
-const CONSTELLATION_COL_GAP = 56;
+const NODE_W = 220;
+const NODE_H = 96;
+const COL_GAP = 52;
+const CONSTELLATION_COL_GAP = 48;
 const ROW_GAP = 20;
 const HEADER_Y = 0;
 const HEADER_H = 34;
 const NODES_TOP_Y = 54;
 const WORLD_PAD = 24;
 
+const WORKFLOW_HARNESS_CYCLE = [
+  'Antigravity',
+  'Claude Code',
+  'Codex',
+  'Hermes',
+  'Cursor',
+  'Gemini CLI',
+  'Local Ollama'
+];
+
 const DEMO_SNAPSHOT = {
   status: 'ok',
   source: 'design_sample',
   metadata_only: true,
   read_only: true,
-  note: 'Design Sample dataset — illustrative topological flow only, zero backend wiring.',
-  fetched_at: '2026-11-24T00:00:00Z',
+  note: 'Design Sample dataset — illustrative Antigravity run_workflow topological flow only, zero backend wiring.',
+  fetched_at: '2026-11-26T00:00:00Z',
   summary: {
     workspaces_total: 4,
     workspaces_open: 3,
     tasks_total: 12,
-    dependency_edges: 10
+    dependency_edges: 12
   },
   workspaces: [
     {
       workspace_id: 'demo-ws-observatory',
-      name: 'Orion Production Pipeline',
+      name: 'VetaOS 7-Harness Orchestration',
       status: 'open',
-      description: 'Illustrative dependency-first topological pipeline.',
+      description: 'Illustrative Antigravity run_workflow topological pipeline across all 7 harnesses.',
       priority: 'high',
       created_at: '2026-11-20T09:00:00Z',
-      updated_at: '2026-11-24T00:00:00Z'
+      updated_at: '2026-11-26T00:00:00Z'
     },
     {
       workspace_id: 'demo-ws-shader',
@@ -55,7 +65,7 @@ const DEMO_SNAPSHOT = {
       description: 'Illustrative sequential calibration chain.',
       priority: 'medium',
       created_at: '2026-11-21T11:30:00Z',
-      updated_at: '2026-11-23T18:15:00Z'
+      updated_at: '2026-11-25T18:15:00Z'
     },
     {
       workspace_id: 'demo-ws-inventory',
@@ -80,130 +90,151 @@ const DEMO_SNAPSHOT = {
     {
       task_id: 'demo-t01',
       workspace_id: 'demo-ws-observatory',
-      title: 'Project Intake & Spec Lock',
+      title: 'phase: Intake & Lock',
       status: 'done',
       priority: 'high',
       depends_on: [],
       seq: 1,
-      harness: 'Codex (Design Sample)',
+      harness: 'Antigravity',
+      gateState: 'VERIFIED',
+      workspaceMode: 'inherit',
+      verifier: 'Codex',
       elapsed: '08m 12s',
       budget: '15m',
       stepLog: [
-        '09:10:02 [intake] Locked 6-tab spatial cockpit contract',
+        '09:10:02 [phase] Locked 7-harness control plane contract',
         '09:14:40 [spec] Verified zero Savant backend endpoints',
         '09:18:14 [done] Published baseline DAG manifest'
       ],
       created_at: '2026-11-20T09:10:00Z',
-      updated_at: '2026-11-21T10:00:00Z'
+      updated_at: '2026-11-25T10:00:00Z'
     },
     {
       task_id: 'demo-t02',
       workspace_id: 'demo-ws-observatory',
-      title: 'Design System Tokens & Glass Rim',
+      title: 'parallel: Tokens + Shell UI',
       status: 'done',
       priority: 'medium',
       depends_on: ['demo-t01'],
       seq: 2,
-      harness: 'Gemini (Design Sample)',
+      harness: 'Gemini CLI',
+      gateState: 'VERIFIED',
+      workspaceMode: 'inherit',
+      verifier: 'Claude Code',
       elapsed: '12m 05s',
       budget: '20m',
       stepLog: [
-        '10:02:11 [tokens] Synced Clear / Liquid / Tinted alpha bounds',
+        '10:02:11 [parallel] Synced 7 --hv-harness-* spectral tokens',
         '10:08:45 [wcag] Verified Dark & Light >= 4.5:1 AA contrast',
         '10:14:16 [done] Exported tokens.json 1:1'
       ],
       created_at: '2026-11-20T09:30:00Z',
-      updated_at: '2026-11-21T15:20:00Z'
+      updated_at: '2026-11-25T15:20:00Z'
     },
     {
       task_id: 'demo-t03',
       workspace_id: 'demo-ws-observatory',
-      title: 'Build Topological Canvas Core',
+      title: 'pipeline: Worker Execution (Core)',
       status: 'in-progress',
       priority: 'critical',
       depends_on: ['demo-t01'],
       seq: 3,
-      harness: 'Claude (Design Sample)',
+      harness: 'Claude Code',
+      gateState: 'AWAITING APPROVAL',
+      workspaceMode: 'branch',
+      verifier: 'Codex',
       elapsed: '14m 20s',
       budget: '30m',
       stepLog: [
         '11:02:14 [depth=1] Verified Kahn topological DAG sort',
         '11:02:19 [edge] Routed 10 fiber-optic Bezier conduits',
-        '11:02:24 [state] Active — wiring OR/AND filter pills'
+        '11:02:24 [state] Awaiting Codex epistemic gate approval'
       ],
       created_at: '2026-11-21T16:00:00Z',
-      updated_at: '2026-11-23T20:10:00Z'
+      updated_at: '2026-11-26T20:10:00Z'
     },
     {
       task_id: 'demo-t04',
       workspace_id: 'demo-ws-observatory',
-      title: 'Content & Provenance Copy Audit',
+      title: 'parallel: UI Polish & Local Lint',
       status: 'ready',
       priority: 'medium',
       depends_on: ['demo-t01'],
       seq: 4,
-      harness: 'Perplexity (Design Sample)',
+      harness: 'Cursor',
+      gateState: 'UNVERIFIED',
+      workspaceMode: 'share',
+      verifier: 'Antigravity',
       elapsed: '04m 48s',
       budget: '15m',
       stepLog: [
-        '11:10:05 [audit] Checked illustrative city anchor disclosure',
-        '11:14:53 [ready] Pending final inspector review'
+        '11:10:05 [parallel] Aligned Prism Dock & control bar centerlines',
+        '11:14:53 [ready] Pending Antigravity gate check'
       ],
       created_at: '2026-11-21T16:15:00Z',
-      updated_at: '2026-11-23T21:00:00Z'
+      updated_at: '2026-11-26T21:00:00Z'
     },
     {
       task_id: 'demo-t05',
       workspace_id: 'demo-ws-observatory',
-      title: 'Design Contrast & APCA Review',
+      title: 'phase: Red-Green SHA Gate',
       status: 'ready',
       priority: 'medium',
-      depends_on: ['demo-t02'],
+      depends_on: ['demo-t02', 'demo-t03'],
       seq: 5,
-      harness: 'Gemini (Design Sample)',
+      harness: 'Hermes',
+      gateState: 'AWAITING APPROVAL',
+      workspaceMode: 'branch',
+      verifier: 'Codex',
       elapsed: '06m 10s',
       budget: '20m',
       stepLog: [
-        '11:18:00 [contrast] Sampled glass plates over sunlit clouds',
-        '11:24:10 [ready] Machado-2009 shape+color audit passed'
+        '11:18:00 [phase] Ran test_design_system.py & test_engine_ui.cjs',
+        '11:24:10 [ready] Red-Green SHA captured (2/3 repairs)'
       ],
       created_at: '2026-11-22T09:00:00Z',
-      updated_at: '2026-11-23T22:00:00Z'
+      updated_at: '2026-11-26T22:00:00Z'
     },
     {
       task_id: 'demo-t06',
       workspace_id: 'demo-ws-observatory',
-      title: 'Validation & Bridge Security Gate',
+      title: 'phase: Independent Verify',
       status: 'blocked',
       priority: 'critical',
-      depends_on: ['demo-t03'],
+      depends_on: ['demo-t03', 'demo-t04'],
       seq: 6,
-      harness: 'xAI (Design Sample)',
+      harness: 'Codex',
+      gateState: 'BLOCKED',
+      workspaceMode: 'share',
+      verifier: 'Gemini CLI',
       elapsed: '02m 15s',
       budget: '15m',
       stepLog: [
         '11:26:01 [gate] Checked Host/Origin loopback allowlist',
-        '11:28:16 [blocked] Waiting on Build Topological Canvas Core'
+        '11:28:16 [blocked] Waiting on Worker Execution & UI Polish'
       ],
       created_at: '2026-11-22T10:00:00Z',
-      updated_at: '2026-11-23T22:30:00Z'
+      updated_at: '2026-11-26T22:30:00Z'
     },
     {
       task_id: 'demo-t07',
       workspace_id: 'demo-ws-observatory',
-      title: 'Release Candidate Packaging',
+      title: 'phase: Release Signoff',
       status: 'todo',
       priority: 'high',
       depends_on: ['demo-t04', 'demo-t05', 'demo-t06'],
       seq: 7,
-      harness: 'Codex (Design Sample)',
+      harness: 'Local Ollama',
+      gateState: 'UNVERIFIED',
+      workspaceMode: 'inherit',
+      verifier: 'Codex',
       elapsed: '00m 00s',
       budget: '25m',
       stepLog: [
-        '11:30:00 [queued] Waiting on 3 upstream dependencies'
+        '11:30:00 [queued] Waiting on 3 upstream verification gates'
       ],
       created_at: '2026-11-23T08:00:00Z',
-      updated_at: '2026-11-24T00:00:00Z'
+      updated_at: '2026-11-26T00:00:00Z'
     },
     {
       task_id: 'demo-s01',
@@ -213,7 +244,10 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: [],
       seq: 1,
-      harness: 'Gemini (Design Sample)',
+      harness: 'Gemini CLI',
+      gateState: 'VERIFIED',
+      workspaceMode: 'inherit',
+      verifier: 'Claude Code',
       elapsed: '09m 30s',
       budget: '15m',
       stepLog: [
@@ -231,7 +265,10 @@ const DEMO_SNAPSHOT = {
       priority: 'high',
       depends_on: ['demo-s01'],
       seq: 2,
-      harness: 'DeepSeek (Design Sample)',
+      harness: 'Hermes',
+      gateState: 'AWAITING APPROVAL',
+      workspaceMode: 'branch',
+      verifier: 'Codex',
       elapsed: '07m 44s',
       budget: '20m',
       stepLog: [
@@ -249,7 +286,10 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: ['demo-s02'],
       seq: 3,
-      harness: 'xAI (Design Sample)',
+      harness: 'Codex',
+      gateState: 'UNVERIFIED',
+      workspaceMode: 'share',
+      verifier: 'Antigravity',
       elapsed: '00m 00s',
       budget: '10m',
       stepLog: [
@@ -266,7 +306,10 @@ const DEMO_SNAPSHOT = {
       priority: 'low',
       depends_on: [],
       seq: 1,
-      harness: 'OpenCode (Design Sample)',
+      harness: 'Cursor',
+      gateState: 'VERIFIED',
+      workspaceMode: 'share',
+      verifier: 'Antigravity',
       elapsed: '05m 12s',
       budget: '10m',
       stepLog: [
@@ -284,11 +327,14 @@ const DEMO_SNAPSHOT = {
       priority: 'low',
       depends_on: [],
       seq: 2,
-      harness: 'GrokBot (Design Sample)',
+      harness: 'Local Ollama',
+      gateState: 'UNVERIFIED',
+      workspaceMode: 'inherit',
+      verifier: 'Codex',
       elapsed: '00m 00s',
       budget: '10m',
       stepLog: [
-        '15:00:00 [queued] Pending cleanup phase p5'
+        '15:00:00 [queued] Pending local host verification'
       ],
       created_at: '2026-11-18T15:00:00Z',
       updated_at: '2026-11-19T16:40:00Z'
@@ -308,6 +354,7 @@ const pipelineState = {
   selectedTaskId: 'demo-t03',
   scope: 'focused',
   unlinkedExpanded: false,
+  customPositions: {},
   viewport: {
     tx: 0,
     ty: 0,
@@ -512,6 +559,22 @@ function wrapTitleLines(title, maxChars = 24) {
    TOPOLOGICAL DEPTH LAYOUT & CRITICAL PATH ENGINE
    ========================================================================== */
 
+function computeEdgePath(src, dst) {
+  const x1 = src.x + src.w;
+  const y1 = src.y + src.h / 2;
+  const x2 = dst.x;
+  const y2 = dst.y + dst.h / 2;
+
+  if (x2 > x1 + 8) {
+    const dx = Math.max(32, (x2 - x1) * 0.48);
+    return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+  }
+  const arcY = Math.min(src.y, dst.y) - 28;
+  const sx = src.x + src.w / 2;
+  const ex = dst.x + dst.w / 2;
+  return `M ${sx} ${src.y} C ${sx} ${arcY}, ${ex} ${arcY}, ${ex} ${dst.y}`;
+}
+
 function buildTopologicalFlowLayout(allWsTasks, includeUnlinked = false) {
   const byId = new Map(allWsTasks.map((t) => [String(t.task_id), t]));
   const inEdges = new Map();
@@ -692,6 +755,15 @@ function buildTopologicalFlowLayout(allWsTasks, includeUnlinked = false) {
     }
   });
 
+  const wsCustomPos = (pipelineState.customPositions && pipelineState.customPositions[pipelineState.selectedWorkspaceId]) || {};
+  nodePositions.forEach((pos, tid) => {
+    const saved = wsCustomPos[tid];
+    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+      pos.x = saved.x;
+      pos.y = saved.y;
+    }
+  });
+
   const colHeaders = columns.map((col, depthIdx) => {
     let label = `Depth ${depthIdx}`;
     if (depthIdx === 0) label = 'Root / Intake';
@@ -713,21 +785,7 @@ function buildTopologicalFlowLayout(allWsTasks, includeUnlinked = false) {
     const dst = nodePositions.get(targetId);
     if (!src || !dst) return null;
 
-    const x1 = src.x + src.w;
-    const y1 = src.y + src.h / 2;
-    const x2 = dst.x;
-    const y2 = dst.y + dst.h / 2;
-
-    let d = '';
-    if (x2 > x1 + 8) {
-      const dx = Math.max(32, (x2 - x1) * 0.48);
-      d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-    } else {
-      const arcY = Math.min(src.y, dst.y) - 28;
-      const sx = src.x + src.w / 2;
-      const ex = dst.x + dst.w / 2;
-      d = `M ${sx} ${src.y} C ${sx} ${arcY}, ${ex} ${arcY}, ${ex} ${dst.y}`;
-    }
+    const d = computeEdgePath(src, dst);
 
     const key = `${sourceId}->${targetId}`;
     let edgeState = 'ready';
@@ -742,8 +800,10 @@ function buildTopologicalFlowLayout(allWsTasks, includeUnlinked = false) {
     return { sourceId, targetId, d, edgeState };
   }).filter(Boolean);
 
-  const totalWidth = WORLD_PAD * 2 + columns.length * NODE_W + Math.max(0, columns.length - 1) * COL_GAP;
-  const totalHeight = NODES_TOP_Y + tallestHeight + WORLD_PAD;
+  const maxNodeRight = nodes.reduce((acc, n) => Math.max(acc, n.x + n.w), 0);
+  const maxNodeBottom = nodes.reduce((acc, n) => Math.max(acc, n.y + n.h), 0);
+  const totalWidth = Math.max(WORLD_PAD * 2 + columns.length * NODE_W + Math.max(0, columns.length - 1) * COL_GAP, maxNodeRight + WORLD_PAD);
+  const totalHeight = Math.max(NODES_TOP_Y + tallestHeight + WORLD_PAD, maxNodeBottom + WORLD_PAD);
 
   return {
     layoutMode: 'dag',
@@ -845,12 +905,12 @@ function getSafeCanvasRect() {
 
   const inspector = document.getElementById('pipeline-task-inspector');
   const inspCollapsed = inspector && inspector.getAttribute('data-collapsed') === 'true';
-  const inspWidth = inspCollapsed ? 32 : ((inspector && inspector.offsetWidth) || 328) + 32;
+  const inspWidth = inspCollapsed ? 32 : ((inspector && inspector.offsetWidth) || 328) + 24;
 
-  const safeLeft = 292;
+  const safeLeft = 276;
   const safeRight = cw - inspWidth;
-  const safeTop = 136;
-  const safeBottom = ch - (pipelineState.layoutCache.unlinkedTasks.length > 0 ? 132 : 112);
+  const safeTop = 114;
+  const safeBottom = ch - (pipelineState.layoutCache.unlinkedTasks.length > 0 ? 118 : 94);
 
   return {
     cw,
@@ -865,9 +925,9 @@ function getSafeCanvasRect() {
 function fitView() {
   const safe = getSafeCanvasRect();
   const { width, height } = pipelineState.worldBounds;
-  const scaleX = (safe.width - 24) / Math.max(1, width);
-  const scaleY = (safe.height - 24) / Math.max(1, height);
-  const scale = Math.max(0.36, Math.min(1.18, Math.min(scaleX, scaleY)));
+  const scaleX = (safe.width - 16) / Math.max(1, width);
+  const scaleY = (safe.height - 16) / Math.max(1, height);
+  const scale = Math.max(0.42, Math.min(1.18, Math.min(scaleX, scaleY)));
   const tx = safe.left + (safe.width - width * scale) / 2;
   const ty = safe.top + Math.max(0, (safe.height - height * scale) / 2);
 
@@ -939,9 +999,9 @@ function renderTruthAndStatus() {
   const label = statusPill.querySelector('span:last-child');
 
   if (pipelineState.mode === 'demo') {
-    statusPill.className = 'v4-badge is-amber';
+    statusPill.className = 'v4-badge is-blue';
     statusPill.setAttribute('data-source', 'demo');
-    if (label) label.textContent = 'Design Sample';
+    if (label) label.textContent = 'Active Flow';
   } else {
     statusPill.className = 'v4-badge is-error';
     statusPill.setAttribute('data-source', 'offline');
@@ -964,7 +1024,7 @@ function renderWorkspaceList() {
 
   if (pipelineState.mode !== 'demo') {
     if (activeNameEl) activeNameEl.textContent = 'Offline State Preview';
-    if (activeCountsEl) activeCountsEl.textContent = 'Design Sample paused';
+    if (activeCountsEl) activeCountsEl.textContent = 'Snapshot paused';
   } else if (filtered.length > 0) {
     if (!filtered.some((w) => w.workspace_id === pipelineState.selectedWorkspaceId)) {
       pipelineState.selectedWorkspaceId = pickDefaultWorkspaceId(filtered);
@@ -987,14 +1047,14 @@ function renderWorkspaceList() {
     const li = document.createElement('li');
     li.className = 'pipeline-list-state';
     const p = document.createElement('p');
-    p.textContent = 'Offline / Snapshot preview active. Switch back to Design Sample to inspect DAG flows.';
+    p.textContent = 'Offline / Snapshot preview active. Switch back to Active to inspect DAG flows.';
     li.appendChild(p);
     listEl.appendChild(li);
     return;
   }
 
   if (countEl) countEl.textContent = String(filtered.length);
-  if (subtitleEl) subtitleEl.textContent = 'Design sample · Topology';
+  if (subtitleEl) subtitleEl.textContent = '7-harness workflow';
 
   if (!filtered.length) {
     if (emptyEl) emptyEl.hidden = false;
@@ -1091,6 +1151,14 @@ function renderUnlinkedRibbon(unlinkedTasks) {
     chip.addEventListener('click', () => selectTask(tid));
     drawer.appendChild(chip);
   });
+}
+
+function gateBadgeInfo(gateState) {
+  const g = String(gateState || 'UNVERIFIED').toUpperCase();
+  if (g === 'VERIFIED') return { cls: 'is-green', glyph: '✓', label: 'VERIFIED', shortLabel: 'VERIFIED' };
+  if (g === 'AWAITING APPROVAL') return { cls: 'is-amber', glyph: '◆', label: 'AWAITING APPROVAL', shortLabel: 'AWAITING' };
+  if (g === 'BLOCKED') return { cls: 'is-red', glyph: '▲', label: 'BLOCKED', shortLabel: 'BLOCKED' };
+  return { cls: 'is-neutral', glyph: '○', label: 'UNVERIFIED', shortLabel: 'UNVERIFIED' };
 }
 
 function renderStageGlyph(stageKey, x, y) {
@@ -1287,14 +1355,16 @@ function renderPipelineGraph() {
   if (utilityBar) utilityBar.hidden = false;
 
   if (noticeEl && noticeText) {
-    noticeEl.hidden = false;
-    noticeEl.className = 'pipeline-canvas-notice v4-liquid-glass is-demo';
     if (ws.edgeCount === 0) {
-      noticeText.textContent = 'Design Sample · Zero dependency edges — grouped by stage';
+      noticeEl.hidden = false;
+      noticeEl.className = 'pipeline-canvas-notice v4-liquid-glass is-demo';
+      noticeText.textContent = 'Unlinked tasks — grouped by stage';
     } else if (filteredTasks.length < allWsTasks.length) {
-      noticeText.textContent = `Design Sample · Filtered ${filteredTasks.length} of ${allWsTasks.length} tasks`;
+      noticeEl.hidden = false;
+      noticeEl.className = 'pipeline-canvas-notice v4-liquid-glass is-demo';
+      noticeText.textContent = `Filtered ${filteredTasks.length} of ${allWsTasks.length} tasks`;
     } else {
-      noticeText.textContent = 'Design Sample · Illustrative topological DAG';
+      noticeEl.hidden = true;
     }
   }
 
@@ -1398,15 +1468,44 @@ function renderPipelineGraph() {
   const nodesLayer = createSvgEl('g', { class: 'pipeline-nodes-layer' });
   const renderedTitles = new Map(filteredTasks.map((task) => {
     const tid = String(task.task_id);
-    return [tid, wrapTitleLines(task.title || tid, 24)];
+    return [tid, wrapTitleLines(task.title || tid, 28)];
   }));
   const hasTitleCollision = new Set([...renderedTitles.values()].map((lines) => lines.join(' '))).size < renderedTitles.size;
   const cardNumbers = new Map([...renderedTitles.keys()].sort().map((tid, index) => [tid, index + 1]));
 
-  layout.nodes.forEach(({ task, stageKey, inCount, outCount, x, y, w, h }) => {
+  const harnessSlugFor = (raw) => {
+    const s = String(raw || '').toLowerCase();
+    if (s.includes('antigravity')) return 'antigravity';
+    if (s.includes('claude')) return 'claude';
+    if (s.includes('codex')) return 'codex';
+    if (s.includes('hermes')) return 'hermes';
+    if (s.includes('cursor')) return 'cursor';
+    if (s.includes('gemini')) return 'gemini';
+    if (s.includes('ollama')) return 'ollama';
+    return 'antigravity';
+  };
+
+  const nodeLayoutById = new Map(layout.nodes.map((n) => [String(n.task.task_id), n]));
+  const refreshConnectedEdgesForNode = (movedId) => {
+    document.querySelectorAll('#pipeline-svg .pipeline-edge-group').forEach((edgeEl) => {
+      const srcId = edgeEl.getAttribute('data-edge-source');
+      const dstId = edgeEl.getAttribute('data-edge-target');
+      if (srcId !== movedId && dstId !== movedId) return;
+      const src = nodeLayoutById.get(srcId);
+      const dst = nodeLayoutById.get(dstId);
+      if (!src || !dst) return;
+      const d = computeEdgePath(src, dst);
+      edgeEl.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
+    });
+  };
+
+  layout.nodes.forEach((nodeLayout) => {
+    const { task, stageKey, inCount, outCount, x, y, w, h } = nodeLayout;
     const tid = String(task.task_id);
     const priority = String(task.priority || 'medium').toLowerCase();
     const cardNumber = hasTitleCollision ? cardNumbers.get(tid) : null;
+    const hSlug = harnessSlugFor(task.harness);
+    const hLabel = String(task.harness || 'Antigravity').replace(/\s*\(Design Sample\)/i, '').trim();
 
     const g = createSvgEl('g', {
       class: 'pipeline-node',
@@ -1414,6 +1513,7 @@ function renderPipelineGraph() {
       'data-task-node': tid,
       'data-stage': stageKey,
       'data-priority': priority,
+      'data-harness': hSlug,
       tabindex: '0',
       role: 'button',
       'aria-pressed': String(tid === pipelineState.selectedTaskId),
@@ -1424,48 +1524,152 @@ function renderPipelineGraph() {
     titleEl.textContent = `${task.title || tid} (${tid})`;
     g.appendChild(titleEl);
 
-    g.appendChild(createSvgEl('rect', { x: 0, y: 0, width: w, height: h, rx: 14, class: 'pipeline-node-box' }));
-    g.appendChild(createSvgEl('line', { x1: 14, y1: 1, x2: w - 14, y2: 1, class: 'pipeline-node-specular' }));
+    const ch = 10;
+    g.appendChild(createSvgEl('polygon', {
+      points: `${ch},0 ${w},0 ${w},${h - ch} ${w - ch},${h} 0,${h} 0,${ch}`,
+      class: 'pipeline-node-box'
+    }));
+    g.appendChild(createSvgEl('line', { x1: ch + 4, y1: 1, x2: w - 6, y2: 1, class: 'pipeline-node-specular' }));
+    g.appendChild(createSvgEl('rect', {
+      x: 0,
+      y: ch + 2,
+      width: 3,
+      height: h - ch - 10,
+      class: `pipeline-node-accent is-harness-${hSlug}`
+    }));
 
-    g.appendChild(renderStageGlyph(stageKey, 12, 11));
-    const stageText = createSvgEl('text', { x: 30, y: 21, class: 'pipeline-node-stage-chip' });
-    stageText.textContent = stageDisplayLabel(stageKey);
-    g.appendChild(stageText);
-    g.appendChild(createSvgEl('circle', { cx: w - 16, cy: 17, r: 3.5, class: 'pipeline-node-priority-dot' }));
+    g.appendChild(renderStageGlyph(stageKey, 12, 10));
+    const harnessText = createSvgEl('text', { x: 29, y: 20, class: 'pipeline-node-harness-chip' });
+    harnessText.textContent = hLabel;
+    g.appendChild(harnessText);
+
+    const wsMode = String(task.workspaceMode || 'inherit');
+    const wsPillW = 50;
+    g.appendChild(
+      createSvgEl('rect', {
+        x: w - wsPillW - 24,
+        y: 8,
+        width: wsPillW,
+        height: 16,
+        rx: 3,
+        class: 'pipeline-node-dep-pill'
+      })
+    );
+    const wsModeText = createSvgEl('text', {
+      x: w - wsPillW / 2 - 24,
+      y: 19,
+      'text-anchor': 'middle',
+      class: 'pipeline-node-mode-chip'
+    });
+    wsModeText.textContent = wsMode;
+    g.appendChild(wsModeText);
+
+    g.appendChild(createSvgEl('circle', { cx: w - 13, cy: 16, r: 3.5, class: 'pipeline-node-priority-dot' }));
 
     const lines = cardNumber
-      ? wrapTitleLines(`#${cardNumber} ${renderedTitles.get(tid).join(' ')}`, 24)
+      ? wrapTitleLines(`#${cardNumber} ${renderedTitles.get(tid).join(' ')}`, 28)
       : renderedTitles.get(tid);
     lines.forEach((line, idx) => {
-      const tEl = createSvgEl('text', { x: 14, y: 42 + idx * 17, class: 'pipeline-node-title' });
+      const tEl = createSvgEl('text', { x: 14, y: 44 + idx * 17, class: 'pipeline-node-title' });
       tEl.textContent = line;
       g.appendChild(tEl);
     });
 
+    const gate = gateBadgeInfo(task.gateState);
+    const gatePillW = 104;
+    const gatePillH = 20;
+    g.appendChild(
+      createSvgEl('rect', {
+        x: 12,
+        y: h - gatePillH - 7,
+        width: gatePillW,
+        height: gatePillH,
+        rx: 3,
+        class: `pipeline-node-gate-pill ${gate.cls}`
+      })
+    );
+    const gateText = createSvgEl('text', {
+      x: 12 + gatePillW / 2,
+      y: h - 13,
+      'text-anchor': 'middle',
+      class: `pipeline-node-gate-text ${gate.cls}`
+    });
+    gateText.textContent = `${gate.glyph} ${gate.shortLabel}`;
+    g.appendChild(gateText);
+
     const ioLabel = `${inCount} in · ${outCount} out`;
-    const pillW = 94;
+    const pillW = 88;
     const pillH = 20;
     g.appendChild(
       createSvgEl('rect', {
         x: w - pillW - 10,
-        y: h - pillH - 6,
+        y: h - pillH - 7,
         width: pillW,
         height: pillH,
-        rx: 10,
+        rx: 3,
         class: 'pipeline-node-dep-pill'
       })
     );
     const ioText = createSvgEl('text', {
       x: w - pillW / 2 - 10,
-      y: h - 12,
+      y: h - 13,
       'text-anchor': 'middle',
       class: 'pipeline-node-dep-text'
     });
     ioText.textContent = ioLabel;
     g.appendChild(ioText);
 
+    let suppressNextClick = false;
+    g.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+      e.stopPropagation();
+      const startClientX = e.clientX;
+      const startClientY = e.clientY;
+      const origX = nodeLayout.x;
+      const origY = nodeLayout.y;
+      const scale = pipelineState.viewport.scale || 1;
+      let didDrag = false;
+
+      const onMove = (moveEvt) => {
+        const dxScreen = moveEvt.clientX - startClientX;
+        const dyScreen = moveEvt.clientY - startClientY;
+        if (!didDrag && Math.hypot(dxScreen, dyScreen) < 4) return;
+        didDrag = true;
+        suppressNextClick = true;
+        g.classList.add('is-dragging');
+        const nextX = Math.round(origX + dxScreen / scale);
+        const nextY = Math.round(origY + dyScreen / scale);
+        nodeLayout.x = nextX;
+        nodeLayout.y = nextY;
+        const wsId = pipelineState.selectedWorkspaceId;
+        if (!pipelineState.customPositions[wsId]) pipelineState.customPositions[wsId] = {};
+        pipelineState.customPositions[wsId][tid] = { x: nextX, y: nextY };
+        g.setAttribute('transform', `translate(${nextX}, ${nextY})`);
+        refreshConnectedEdgesForNode(tid);
+      };
+
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        g.classList.remove('is-dragging');
+        if (didDrag) {
+          selectTask(tid);
+          emitSnapshotSync();
+        }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+
     g.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
       selectTask(tid);
     });
     g.addEventListener('keydown', (e) => {
@@ -1497,10 +1701,12 @@ function renderTaskInspector(ws, task, allWsTasks) {
   const statusEl = document.getElementById('pipeline-task-status');
   const priorityEl = document.getElementById('pipeline-task-priority');
   const depthEl = document.getElementById('pipeline-task-depth');
+  const gateEl = document.getElementById('pipeline-task-gate');
   const idEl = document.getElementById('pipeline-task-id');
   const wsEl = document.getElementById('pipeline-task-workspace');
   const stageEl = document.getElementById('pipeline-task-stage');
   const harnessNoteEl = document.getElementById('pipeline-task-harness-note');
+  const isolationEl = document.getElementById('pipeline-task-isolation');
   const tsEl = document.getElementById('pipeline-task-timestamps');
   const depsEl = document.getElementById('pipeline-task-deps');
   const dependentsEl = document.getElementById('pipeline-task-dependents');
@@ -1508,7 +1714,7 @@ function renderTaskInspector(ws, task, allWsTasks) {
 
   if (subtitleEl) {
     subtitleEl.textContent = pipelineState.mode === 'demo'
-      ? 'Design Sample · Stage breakdown'
+      ? 'Stage breakdown · Interactive'
       : 'Offline preview · Zero network';
   }
 
@@ -1524,6 +1730,8 @@ function renderTaskInspector(ws, task, allWsTasks) {
   const tid = String(task.task_id || '');
   const stageKey = mapTaskStage(task.status);
   const depth = pipelineState.layoutCache.depthMap.get(tid);
+  const gate = gateBadgeInfo(task.gateState);
+  const cleanHarness = String(task.harness || 'Antigravity').replace(/\s*\(Design Sample\)/i, '').trim();
 
   if (titleEl) titleEl.textContent = task.title || tid;
   if (statusEl) {
@@ -1533,21 +1741,51 @@ function renderTaskInspector(ws, task, allWsTasks) {
   }
   if (priorityEl) priorityEl.textContent = `Priority: ${formatPriorityLabel(task.priority)}`;
   if (depthEl) depthEl.textContent = typeof depth === 'number' ? `Depth ${depth}` : 'Unlinked';
+  if (gateEl) {
+    gateEl.className = `status-pill ${gate.cls}`;
+    gateEl.textContent = `${gate.glyph} ${gate.label}`;
+  }
   if (idEl) idEl.textContent = tid || '—';
-  if (wsEl) wsEl.textContent = `${ws.name} (Design Sample)`;
+  if (wsEl) wsEl.textContent = ws.name || ws.workspace_id;
   if (stageEl) stageEl.textContent = stageDisplayLabel(stageKey);
-  if (harnessNoteEl) harnessNoteEl.textContent = task.harness || 'Design Sample — no live backend';
+  if (harnessNoteEl) harnessNoteEl.textContent = cleanHarness;
+  if (isolationEl) isolationEl.textContent = `${task.workspaceMode || 'inherit'} · Verifier: ${task.verifier || 'Codex'}`;
   if (tsEl) {
     tsEl.textContent = `Elapsed ${task.elapsed || '00m 00s'} · Budget ${task.budget || '15m'} · Updated ${formatTimestamp(task.updated_at)}`;
   }
   if (logEl) {
     const lines = Array.isArray(task.stepLog) && task.stepLog.length
       ? task.stepLog
-      : ['00:00:00 [sample] No step log lines recorded'];
+      : [
+          `10:00:00 [init] Queued "${task.title || tid}" on ${cleanHarness}`,
+          `10:04:12 [gate] State ${gate.label} · verifier ${task.verifier || 'Codex'}`,
+          `10:08:30 [run] Elapsed ${task.elapsed || '05m 00s'} (${task.workspaceMode || 'inherit'})`
+        ];
     logEl.textContent = lines.join('\n');
   }
 
   const byId = new Map((allWsTasks || []).map((t) => [String(t.task_id), t]));
+  const buildLinkBtn = (linkedTask, fallbackId) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'obs-btn obs-btn-ghost pipeline-dep-link';
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'pipeline-dep-link-title';
+    titleSpan.textContent = linkedTask ? linkedTask.title : 'External dependency';
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'pipeline-dep-link-id';
+    if (linkedTask) {
+      const owner = String(linkedTask.harness || 'Engine').replace(/\s*\(Design Sample\)/i, '').trim();
+      const lg = gateBadgeInfo(linkedTask.gateState);
+      metaSpan.textContent = `${owner} · ${lg.shortLabel}`;
+      btn.addEventListener('click', () => selectTask(String(linkedTask.task_id)));
+    } else {
+      metaSpan.textContent = String(fallbackId);
+      btn.disabled = true;
+    }
+    btn.append(titleSpan, metaSpan);
+    return btn;
+  };
 
   if (depsEl) {
     depsEl.replaceChildren();
@@ -1555,24 +1793,11 @@ function renderTaskInspector(ws, task, allWsTasks) {
     if (deps.length === 0) {
       const noneP = document.createElement('p');
       noneP.className = 'inspector-dd is-prose';
-      noneP.textContent = 'None (root task)';
+      noneP.textContent = 'Ready immediately (no prerequisites)';
       depsEl.appendChild(noneP);
     } else {
       deps.forEach((depId) => {
-        const target = byId.get(String(depId));
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'obs-btn obs-btn-ghost pipeline-dep-link';
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'pipeline-dep-link-title';
-        titleSpan.textContent = target ? target.title : 'External / unindexed task';
-        const idSpan = document.createElement('span');
-        idSpan.className = 'pipeline-dep-link-id';
-        idSpan.textContent = String(depId);
-        btn.append(titleSpan, idSpan);
-        if (target) btn.addEventListener('click', () => selectTask(String(depId)));
-        else btn.disabled = true;
-        depsEl.appendChild(btn);
+        depsEl.appendChild(buildLinkBtn(byId.get(String(depId)), depId));
       });
     }
   }
@@ -1585,23 +1810,11 @@ function renderTaskInspector(ws, task, allWsTasks) {
     if (downstream.length === 0) {
       const noneP = document.createElement('p');
       noneP.className = 'inspector-dd is-prose';
-      noneP.textContent = 'None (leaf task)';
+      noneP.textContent = 'Final milestone in this chain';
       dependentsEl.appendChild(noneP);
     } else {
       downstream.forEach((child) => {
-        const cid = String(child.task_id);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'obs-btn obs-btn-ghost pipeline-dep-link';
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'pipeline-dep-link-title';
-        titleSpan.textContent = child.title || cid;
-        const idSpan = document.createElement('span');
-        idSpan.className = 'pipeline-dep-link-id';
-        idSpan.textContent = cid;
-        btn.append(titleSpan, idSpan);
-        btn.addEventListener('click', () => selectTask(cid));
-        dependentsEl.appendChild(btn);
+        dependentsEl.appendChild(buildLinkBtn(child, child.task_id));
       });
     }
   }
@@ -1898,6 +2111,16 @@ function setupPipelineControls() {
     });
   }
 
+  const approveBtn = document.getElementById('btn-pipeline-approve');
+  if (approveBtn) {
+    approveBtn.addEventListener('click', () => approveSelectedTask());
+  }
+
+  const reassignBtn = document.getElementById('btn-pipeline-reassign');
+  if (reassignBtn) {
+    reassignBtn.addEventListener('click', () => reassignSelectedTask());
+  }
+
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener(
       'resize',
@@ -1940,6 +2163,58 @@ function getState() {
   };
 }
 
+function approveSelectedTask() {
+  if (pipelineState.mode !== 'demo') return null;
+  const tid = pipelineState.selectedTaskId;
+  const task = DEMO_SNAPSHOT.tasks.find((t) => String(t.task_id) === String(tid));
+  if (!task) return null;
+
+  task.status = 'done';
+  task.gateState = 'VERIFIED';
+  task.updated_at = new Date().toISOString();
+  const stamp = task.updated_at.slice(11, 19);
+  if (!Array.isArray(task.stepLog)) task.stepLog = [];
+  task.stepLog.push(`${stamp} [sim:approve] Verified & marked done by ${task.verifier || 'Codex'}`);
+  if (task.stepLog.length > 8) task.stepLog = task.stepLog.slice(-8);
+
+  renderWorkspaceList();
+  renderPipelineGraph();
+  emitSnapshotSync();
+  return { ...task };
+}
+
+function reassignSelectedTask() {
+  if (pipelineState.mode !== 'demo') return null;
+  const tid = pipelineState.selectedTaskId;
+  const task = DEMO_SNAPSHOT.tasks.find((t) => String(t.task_id) === String(tid));
+  if (!task) return null;
+
+  const curName = String(task.harness || '').replace(/\s*\(Design Sample\)/i, '').trim();
+  const idx = WORKFLOW_HARNESS_CYCLE.indexOf(curName);
+  const nextHarness = WORKFLOW_HARNESS_CYCLE[(idx + 1) % WORKFLOW_HARNESS_CYCLE.length];
+  task.harness = nextHarness;
+  task.updated_at = new Date().toISOString();
+  const stamp = task.updated_at.slice(11, 19);
+  if (!Array.isArray(task.stepLog)) task.stepLog = [];
+  task.stepLog.push(`${stamp} [sim:reassign] Routed to ${nextHarness} (${task.workspaceMode || 'inherit'})`);
+  if (task.stepLog.length > 8) task.stepLog = task.stepLog.slice(-8);
+
+  renderPipelineGraph();
+  emitSnapshotSync();
+  return { ...task };
+}
+
+function setNodePosition(taskId, x, y) {
+  const tid = String(taskId || '');
+  if (!tid || !Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) return null;
+  const wsId = pipelineState.selectedWorkspaceId;
+  if (!pipelineState.customPositions[wsId]) pipelineState.customPositions[wsId] = {};
+  pipelineState.customPositions[wsId][tid] = { x: Math.round(Number(x)), y: Math.round(Number(y)) };
+  renderPipelineGraph();
+  emitSnapshotSync();
+  return { ...pipelineState.customPositions[wsId][tid] };
+}
+
 function initPipelines() {
   setupPipelineControls();
   setupCanvasInteractions();
@@ -1948,6 +2223,9 @@ function initPipelines() {
     setMode,
     selectWorkspace,
     selectTask,
+    approveSelectedTask,
+    reassignSelectedTask,
+    setNodePosition,
     fitView,
     zoomBy,
     panBy,

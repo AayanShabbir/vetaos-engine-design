@@ -162,26 +162,29 @@ REQUIRED_HV_TOKENS: dict[str, str] = {
     "--hv-chamfer-lg": "12px",
     "--hv-chamfer-panel": "14px",
     # Optics / Edges
-    "--hv-accent": "#6FE3FF",
-    "--hv-edge": "#9FEBFF",
-    "--hv-edge-dim": "rgba(127, 227, 255, 0.55)",
-    "--hv-edge-inner": "#5FD8F280",
-    "--hv-focus-ring": "#5FD8F2",
-    "--hv-fringe-magenta": "#FF5CD866",
-    "--hv-fringe-cyan": "#5CF0FF66",
+    "--hv-accent": "#C9D6E4",
+    "--hv-edge": "#E2EAF4",
+    "--hv-edge-dim": "rgba(210, 222, 236, 0.50)",
+    "--hv-edge-inner": "rgba(226, 234, 244, 0.36)",
+    "--hv-focus-ring": "#DCE6F2",
+    "--hv-fringe-magenta": "rgba(164, 178, 198, 0.24)",
+    "--hv-fringe-cyan": "rgba(224, 234, 246, 0.34)",
     "--hv-fringe-strength": "1",
-    "--hv-glass-tint": "#0B2A38",
-    "--hv-glass-crystal": "rgba(11, 42, 56, 0.16)",
-    "--hv-glass-frosted": "rgba(10, 26, 42, 0.48)",
-    "--hv-glass-solid": "rgba(8, 18, 30, 0.86)",
-    "--hv-glass-active-bg": "rgba(11, 42, 56, 0.16)",  # resolves var(--hv-glass-crystal)
+    "--hv-glass-tint": "#121822",
+    "--hv-glass-crystal": "rgba(18, 24, 34, 0.24)",
+    "--hv-glass-frosted": "rgba(16, 21, 30, 0.54)",
+    "--hv-glass-solid": "rgba(13, 17, 24, 0.88)",
+    "--hv-glass-active-bg": "rgba(18, 24, 34, 0.24)",  # resolves var(--hv-glass-crystal)
     "--hv-glass-blur": "14px",
     "--hv-glass-sat": "170%",
     "--hv-glass-filter": "blur(14px) saturate(170%)",
-    "--hv-surface": "#0A141C",
+    "--hv-surface": "#0B0F16",
     "--hv-backdrop-image": "url('../assets/hubble-backdrop.jpg')",
     "--hv-tilt-left": "perspective(1400px) rotateY(2.5deg)",
     "--hv-tilt-right": "perspective(1400px) rotateY(-2.5deg)",
+    "--hv-selection-outline": "rgba(226, 234, 244, 0.72)",
+    "--hv-selection-glow": "0 0 0 1px rgba(226, 234, 244, 0.72), 0 0 14px rgba(214, 226, 240, 0.18)",
+    "--hv-cyber-border-active": "rgba(232, 240, 250, 0.85)",
     # Ink
     "--hv-text-primary": "#F2F7FA",
     "--hv-text-secondary": "#B4C4CD",
@@ -197,6 +200,14 @@ REQUIRED_HV_TOKENS: dict[str, str] = {
     "--hv-role-designer": "#C084FC",
     "--hv-role-engineer": "#5CF2A8",
     "--hv-role-verifier": "#FF9F43",
+    # 7 canonical harness tokens
+    "--hv-harness-antigravity": "#D8E3F0",
+    "--hv-harness-claude": "#FFB370",
+    "--hv-harness-codex": "#5CF2A8",
+    "--hv-harness-hermes": "#FFD166",
+    "--hv-harness-cursor": "#7CC8FF",
+    "--hv-harness-gemini": "#C084FC",
+    "--hv-harness-ollama": "#94E2D5",
     # Boot-up motion
     "--hv-motion-intent": "80ms",
     "--hv-motion-lock": "140ms",
@@ -552,6 +563,16 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     hv_errors: list[str] = []
     if root_vars.get("--hv-glass-active-bg") != "var(--hv-glass-crystal)":
         hv_errors.append(f"--hv-glass-active-bg={root_vars.get('--hv-glass-active-bg')!r} != 'var(--hv-glass-crystal)'")
+    if root_vars.get("--hv-harness-gemini", "").lower() != "var(--hv-role-designer)":
+        hv_errors.append(f"--hv-harness-gemini={root_vars.get('--hv-harness-gemini')!r} != 'var(--hv-role-designer)'")
+    if json_base.get("--hv-harness-gemini") != "{hv.role.designer}":
+        hv_errors.append(f"JSON --hv-harness-gemini={json_base.get('--hv-harness-gemini')!r} != '{{hv.role.designer}}'")
+    hv_harness_group = tokens_data.get("hv", {}).get("harness", {}) if isinstance(tokens_data, dict) else {}
+    for hk in ("antigravity", "claude", "codex", "hermes", "cursor", "gemini", "ollama"):
+        entry = hv_harness_group.get(hk) if isinstance(hv_harness_group, dict) else None
+        css_var_ref = entry.get("$extensions", {}).get("vetaos", {}).get("cssVar") if isinstance(entry, dict) else None
+        if css_var_ref != f"--hv-harness-{hk}":
+            hv_errors.append(f"tokens.json hv.harness.{hk} cssVar={css_var_ref!r} != '--hv-harness-{hk}'")
     for tok, expected in REQUIRED_HV_TOKENS.items():
         if tok not in root_vars:
             hv_errors.append(f"missing {tok} in styles/tokens.css :root")
@@ -693,6 +714,13 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
             "--hv-status-idle",
             "--hv-status-attention",
             "--hv-status-offline",
+            "--hv-harness-antigravity",
+            "--hv-harness-claude",
+            "--hv-harness-codex",
+            "--hv-harness-hermes",
+            "--hv-harness-cursor",
+            "--hv-harness-gemini",
+            "--hv-harness-ollama",
         ):
             raw_fg = resolve_css_var(hv_text_var, root_vars)
             if not raw_fg:
@@ -728,11 +756,11 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     font_ui = root_vars.get("--font-ui", "")
     font_display = root_vars.get("--font-display", "")
     font_mono = root_vars.get("--font-mono", "")
-    if not font_ui.startswith(("'Geist'", '"Geist"', "Geist")) or "IBM Plex Sans" not in font_ui:
+    if "IBM Plex Sans" not in font_ui or "SF Pro Display" not in font_ui:
         shell_errors.append(f"--font-ui invalid: {font_ui!r}")
-    if not font_display.startswith(("'Geist'", '"Geist"', "Geist")) or "Sora" not in font_display:
+    if "IBM Plex Sans" not in font_display or "SF Pro Display" not in font_display or "Sora" in font_display:
         shell_errors.append(f"--font-display invalid: {font_display!r}")
-    if "IBM Plex Mono" not in font_mono:
+    if "JetBrains Mono" not in font_mono:
         shell_errors.append(f"--font-mono invalid: {font_mono!r}")
 
     for fname, txt in [("styles/tokens.css", tokens_css_raw), ("tokens.json", tokens_json_raw), ("DESIGN-SYSTEM.md", design_text)]:
@@ -852,6 +880,30 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
             savant_leaks.append(fname)
     record("zero_savant_backend_urls", len(savant_leaks) == 0, f"leaks={savant_leaks or 'none'}")
 
+    # 13. DESIGN-SYSTEM.md documents all 7 harnesses & 4 epistemic gate states
+    expected_harnesses_doc = [
+        "antigravity",
+        "claude code",
+        "codex",
+        "hermes",
+        "cursor",
+        "gemini cli",
+        "local ollama",
+    ]
+    expected_gates_doc = [
+        "verified",
+        "awaiting approval",
+        "blocked",
+        "unverified",
+    ]
+    missing_harnesses_doc = [h for h in expected_harnesses_doc if h not in design_lower]
+    missing_gates_doc = [g for g in expected_gates_doc if g not in design_lower]
+    record(
+        "docs_7_harnesses_and_epistemic_gates",
+        len(missing_harnesses_doc) == 0 and len(missing_gates_doc) == 0,
+        f"missing_harnesses={missing_harnesses_doc or 'none'}, missing_gates={missing_gates_doc or 'none'}",
+    )
+
     return results
 
 
@@ -911,6 +963,9 @@ class DesignSystemTests(unittest.TestCase):
 
     def test_zero_savant_backend_urls(self) -> None:
         self._assert_check("zero_savant_backend_urls")
+
+    def test_docs_7_harnesses_and_epistemic_gates(self) -> None:
+        self._assert_check("docs_7_harnesses_and_epistemic_gates")
 
 
 def run_checks() -> int:

@@ -6,22 +6,32 @@
  * textContent / createElementNS rendering.
  */
 
-const TAB_ORDER = ['orbital', 'pipelines', 'fleet', 'overview', 'knowledge', 'system'];
+const VETA_DOMAIN_ORDER = ['life', 'school', 'fitness', 'money', 'knowledge', 'engine'];
+const ENGINE_TAB_ORDER = ['orbital', 'pipelines', 'fleet', 'overview', 'system'];
+const TAB_ORDER = [...ENGINE_TAB_ORDER];
+const PILLAR_DOMAINS = ['life', 'school', 'fitness', 'money'];
 const SVG_NS_TABS = 'http://www.w3.org/2000/svg';
 
 const TAB_META = {
-  orbital: { label: 'Orbital', shortcut: '1', provenance: 'Design Sample', source: 'sample' },
-  pipelines: { label: 'Pipelines', shortcut: '2', provenance: 'Design Sample', source: 'demo' },
-  fleet: { label: 'Fleet', shortcut: '3', provenance: 'Design Sample', source: 'sample' },
-  overview: { label: 'Overview', shortcut: '4', provenance: 'Design Sample', source: 'sample' },
-  knowledge: { label: 'Knowledge', shortcut: '5', provenance: 'Design Sample · Savant Knowledge Sector', source: 'preview' },
-  system: { label: 'System', shortcut: '6', provenance: 'Design Sample · Optics & Posture', source: 'sample' }
+  life: { label: 'Life', shortcut: 'L', provenance: 'Life Command', source: 'audit' },
+  school: { label: 'School', shortcut: 'S', provenance: 'Biochem 30', source: 'audit' },
+  fitness: { label: 'Fitness', shortcut: 'F', provenance: 'Training', source: 'audit' },
+  money: { label: 'Money', shortcut: 'M', provenance: 'Papertrade :8768', source: 'audit' },
+  vault: { label: 'Knowledge', shortcut: 'K', provenance: 'Savant Knowledge', source: 'preview' },
+  engine: { label: 'Engine', shortcut: 'E', provenance: 'Control Plane', source: 'audit' },
+  orbital: { label: 'Map', shortcut: '1', provenance: 'Engine Map', source: 'audit' },
+  pipelines: { label: 'Pipelines', shortcut: '2', provenance: 'Active Flow', source: 'demo' },
+  fleet: { label: 'Fleet', shortcut: '3', provenance: 'Control Plane', source: 'audit' },
+  overview: { label: 'Overview', shortcut: '4', provenance: 'Control Plane', source: 'audit' },
+  knowledge: { label: 'Knowledge · Savant', shortcut: 'K', provenance: 'Savant :8094', source: 'preview' },
+  system: { label: 'System', shortcut: '5', provenance: 'Optics & Runtime', source: 'audit' }
 };
 
 const KNOWLEDGE_DOCS = [
   {
     id: 'vetaos-design-system',
     title: 'VetaOS Design System Manual',
+    shortTitle: 'Design System',
     type: 'design-systems',
     typeLabel: 'Design systems',
     tags: ['#liquid-glass', '#wcag-aa', '#optics'],
@@ -45,6 +55,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'liquid-glass-formula',
     title: 'Holographic Liquid Glass Formula',
+    shortTitle: 'Liquid Glass',
     type: 'research',
     typeLabel: 'Research',
     tags: ['#liquid-glass', '#optics'],
@@ -68,6 +79,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'machado-shape-color',
     title: 'Machado-2009 Shape + Color Rule',
+    shortTitle: 'Shape + Color',
     type: 'decisions',
     typeLabel: 'Decisions',
     tags: ['#wcag-aa', '#optics'],
@@ -92,6 +104,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'kahn-dag-ordering',
     title: 'Kahn Topological DAG Ordering',
+    shortTitle: 'Kahn DAG',
     type: 'specs',
     typeLabel: 'Specs',
     tags: ['#dag-topology', '#provenance'],
@@ -115,6 +128,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'loopback-bridge-contract',
     title: 'Loopback Bridge Security Contract',
+    shortTitle: 'Loopback Guard',
     type: 'specs',
     typeLabel: 'Specs',
     tags: ['#security', '#provenance'],
@@ -138,6 +152,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'prism-dock-nav',
     title: 'Spatial Prism Dock Navigation',
+    shortTitle: 'Prism Dock',
     type: 'decisions',
     typeLabel: 'Decisions',
     tags: ['#liquid-glass', '#optics'],
@@ -161,6 +176,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'apple-hig-contrast',
     title: 'Material & Surface Contrast Study',
+    shortTitle: 'WCAG Contrast',
     type: 'research',
     typeLabel: 'Research',
     tags: ['#wcag-aa', '#liquid-glass'],
@@ -184,6 +200,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'orbital-earth-disclosure',
     title: 'Orbital Earth Anchor Disclosure',
+    shortTitle: 'Earth Anchors',
     type: 'notes',
     typeLabel: 'Notes',
     tags: ['#orbital-earth', '#provenance'],
@@ -206,6 +223,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'geist-type-ramp',
     title: 'Geist Dense Cockpit Type Ramp',
+    shortTitle: 'Geist Ramp',
     type: 'design-systems',
     typeLabel: 'Design systems',
     tags: ['#wcag-aa', '#optics'],
@@ -229,6 +247,7 @@ const KNOWLEDGE_DOCS = [
   {
     id: 'zero-row-blur',
     title: '60fps Zero-Row-Blur Budget',
+    shortTitle: 'Zero-Row-Blur',
     type: 'notes',
     typeLabel: 'Notes',
     tags: ['#liquid-glass', '#dag-topology'],
@@ -247,6 +266,99 @@ const KNOWLEDGE_DOCS = [
         ]
       }
     ]
+  },
+  {
+    id: 'savant-knowledge-dep-surface',
+    title: 'Savant Knowledge Graph Dependency Surface',
+    shortTitle: 'Savant Graph :8094',
+    type: 'specs',
+    typeLabel: 'Specs',
+    tags: ['#savant-kg', '#dag-topology'],
+    links: ['savant-abilities-completion', 'savant-researcher-audit', 'savant-checker-audit'],
+    authority: 'Savant/KNOWLEDGE-DEP-SURFACE.md',
+    scope: 'savant-knowledge-mcp (:8094) -> savant-server (:8090) -> PostgreSQL 17 & pgvector',
+    sections: [
+      {
+        heading: 'Live Ecosystem Graph Topology',
+        paragraphs: [
+          'Documents how the Savant Knowledge Graph MCP bridge (:8094) composes Savant Server (:8090), Node.js Gateway (:3100), PostgreSQL 17 + pgvector, Quorum Consensus, and Tiered Hybrid Memory.'
+        ],
+        bullets: [
+          'savant-knowledge-mcp :8094 depends_on savant-server :8090.',
+          'Savant Ecosystem uses Quorum Consensus and Tiered Hybrid Memory.',
+          'Explicit consumption edges track Savant Olympus, Quorum, and Hermes profiles.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'savant-abilities-completion',
+    title: 'Savant Abilities On-Demand Linking',
+    shortTitle: 'Savant Abilities',
+    type: 'decisions',
+    typeLabel: 'Decisions',
+    tags: ['#savant-kg', '#wcag-aa'],
+    links: ['savant-knowledge-dep-surface', 'savant-checker-audit'],
+    authority: 'Savant/savant-abilities-completion.md',
+    scope: 'DRY policy assets & strict on-demand repo binding (~54% prompt token reduction)',
+    sections: [
+      {
+        heading: 'Shared Operational Policies & Lazy Repo Binding',
+        paragraphs: [
+          'Refactored 10 fleet personas onto shared single-source policy assets (reporting, evidence, communications, knowledge, operations) and moved repo constraints to strict on-demand repo_id binding.'
+        ],
+        bullets: [
+          'Mean plain persona prompt reduced from 5,149 tokens to 2,389 tokens (~54% smaller).',
+          'Explicit repo_id still resolves full repo rules (designer+repo.vetaos) only when scoped.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'savant-researcher-audit',
+    title: 'Savant Context & MCP Timeout Audit',
+    shortTitle: 'Context MCP Audit',
+    type: 'research',
+    typeLabel: 'Research',
+    tags: ['#savant-kg', '#provenance'],
+    links: ['savant-knowledge-dep-surface', 'savant-checker-audit'],
+    authority: 'Savant/AUDIT-researcher.md',
+    scope: 'Multi-stage semantic + AST + CodeGraph search fan-out diagnosis',
+    sections: [
+      {
+        heading: 'Cartesian Graph Fan-Out Root Cause',
+        paragraphs: [
+          'Audits /api/context/research across pgvector semantic search, SQLite AST search, memory banks, and /run/savant/codegraph.sock Unix socket worker timeouts.'
+        ],
+        bullets: [
+          'Explicit canonical repo scoping avoids Cartesian ThreadPool fan-out across indexed repos.',
+          'MCP bridges occupy 127.0.0.1:8091–8095 (workspace, abilities, context, knowledge, reminders).'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'savant-checker-audit',
+    title: 'Savant Fleet Verification Audit',
+    shortTitle: 'Checker Audit',
+    type: 'notes',
+    typeLabel: 'Notes',
+    tags: ['#savant-kg', '#provenance'],
+    links: ['savant-knowledge-dep-surface', 'savant-abilities-completion', 'savant-researcher-audit'],
+    authority: 'Savant/AUDIT-checker.md',
+    scope: 'Verified bridges 8091–8095, X-App-Name gate, and ctx_ Postgres counts',
+    sections: [
+      {
+        heading: 'Adversarial Runtime Verification Ledger',
+        paragraphs: [
+          'Independent cross-check of SSE MCP bridges (:8091–:8095), X-App-Name header gating on :8090, and Postgres ctx_repos / ctx_files / ctx_chunks posture.'
+        ],
+        bullets: [
+          'PostgreSQL baseline: 16 ctx_repos, 4,016 ctx_files, 4,341 ctx_chunks, 34 workspaces.',
+          'Zero container shadow conflicts on ports 8091–8095.'
+        ]
+      }
+    ]
   }
 ];
 
@@ -259,49 +371,49 @@ const SIM_STATE_LABELS = {
 };
 
 const OVERVIEW_SAMPLE_RUNS = [
-  { time: '11:04', harness: 'Claude', action: 'Pure-design 6-tab JS interactivity', duration: '140ms', statusKey: 'blue', glyph: '●' },
-  { time: '10:58', harness: 'Codex', action: 'WCAG contrast matrix check', duration: '0.4s', statusKey: 'green', glyph: '✓' },
-  { time: '10:42', harness: 'Gemini', action: '1:1 DTCG token sync audit', duration: '0.8s', statusKey: 'green', glyph: '✓' },
-  { time: '10:28', harness: 'Perplexity', action: 'HIG liquid glass citation sync', duration: '1.1s', statusKey: 'green', glyph: '✓' },
-  { time: '10:15', harness: 'DeepSeek', action: 'Dead shader reference scan', duration: '4m ago', statusKey: 'amber', glyph: '▲' },
-  { time: '09:50', harness: 'xAI', action: 'Rig baseline screenshot check', duration: '1.9s', statusKey: 'green', glyph: '✓' },
-  { time: '09:34', harness: 'Claude', action: 'Kahn DAG topological layout', duration: '0.6s', statusKey: 'green', glyph: '✓' },
-  { time: '09:18', harness: 'Codex', action: 'Loopback host header gate', duration: '0.3s', statusKey: 'green', glyph: '✓' },
-  { time: '09:02', harness: 'Gemini', action: 'Slim 62px rail & 44px topbar', duration: '0.5s', statusKey: 'green', glyph: '✓' }
+  { time: '11:04', harness: 'Antigravity', action: 'phase: Intake & Lock', duration: '11ms', statusKey: 'working', glyph: '●' },
+  { time: '10:58', harness: 'Claude Code', action: 'pipeline: Worker Execution', duration: '14ms', statusKey: 'working', glyph: '●' },
+  { time: '10:42', harness: 'Codex', action: 'phase: Independent Verify', duration: '22ms', statusKey: 'working', glyph: '●' },
+  { time: '10:28', harness: 'Hermes', action: 'phase: Red-Green SHA Gate', duration: '88ms', statusKey: 'attention', glyph: '▲' },
+  { time: '10:15', harness: 'Cursor', action: 'parallel: UI Polish & Lint', duration: '29ms', statusKey: 'idle', glyph: '○' },
+  { time: '09:50', harness: 'Gemini CLI', action: 'parallel: Tokens + Shell UI', duration: '18ms', statusKey: 'working', glyph: '●' },
+  { time: '09:34', harness: 'Local Ollama', action: 'phase: Release Signoff', duration: 'Local', statusKey: 'offline', glyph: '⊘' }
 ];
 
 const OVERVIEW_SAMPLE_SCHEDULE = [
-  { pillClass: 'is-working', pillText: '● Done', title: 'h1-tokens-and-hubble · hv-* tokens & Hubble', phase: '14/14' },
-  { pillClass: 'is-working', pillText: '● Done', title: 'h2-spatial-shell-and-dock · Prism Dock & wings', phase: '10/10' },
-  { pillClass: 'is-working', pillText: '● Active', title: 'h3-living-tabs-and-tethers · Living tabs & tethers', phase: 'Phase 3' },
-  { pillClass: 'is-idle', pillText: '○ Queued', title: 'h4-verify-and-vault-sync · Full audit & sync', phase: 'Phase 4' },
-  { pillClass: 'is-idle', pillText: '○ Queued', title: 'WCAG AA · Light & Dark plate check', phase: '>= 4.5:1' },
-  { pillClass: 'is-idle', pillText: '○ Queued', title: 'Baseline SHA · Vetaos.pen hash gate', phase: '10/10' }
+  { pillClass: 'is-green', pillText: '✓ Done', title: 'phase: Intake & Lock · Antigravity', phase: 'VERIFIED' },
+  { pillClass: 'is-green', pillText: '✓ Done', title: 'parallel: Tokens + Shell UI · Gemini CLI', phase: 'VERIFIED' },
+  { pillClass: 'is-blue', pillText: '● Active', title: 'pipeline: Worker Execution · Claude Code', phase: '1/3' },
+  { pillClass: 'is-amber', pillText: '▲ Gate', title: 'phase: Red-Green SHA Gate · Hermes', phase: '2/3' },
+  { pillClass: 'is-red', pillText: '▲ Blocked', title: 'phase: Independent Verify · Codex', phase: 'BLOCKED' },
+  { pillClass: 'is-neutral', pillText: '○ Queued', title: 'phase: Release Signoff · Local Ollama', phase: '0/3' }
 ];
 
 const FLEET_ROSTER_ROLES = {
+  antigravity: 'Kernel',
   claude: 'Synthesis',
-  codex: 'Architecture',
-  gemini: 'Multimodal',
-  xai: 'Cluster',
-  perplexity: 'Grounding',
-  deepseek: 'Reasoning',
-  opencode: 'Local code',
-  grokbot: 'Local ops'
+  codex: 'Verify',
+  hermes: 'Worker',
+  cursor: 'IDE',
+  gemini: 'Design',
+  ollama: 'Local'
 };
 
 const FALLBACK_WORKSPACES = [
-  { workspace_id: 'demo-ws-observatory', name: 'Orion Production Pipeline', isOpen: true, taskCount: 7, edgeCount: 10 },
+  { workspace_id: 'demo-ws-observatory', name: 'VetaOS 7-Harness Orchestration', isOpen: true, taskCount: 7, edgeCount: 10 },
   { workspace_id: 'demo-ws-shader', name: 'Orbital Shader Calibration', isOpen: true, taskCount: 3, edgeCount: 2 },
   { workspace_id: 'demo-ws-inventory', name: 'Unlinked Inventory Sample', isOpen: false, taskCount: 2, edgeCount: 0 },
   { workspace_id: 'demo-ws-empty', name: 'Empty Sandbox Workspace', isOpen: true, taskCount: 0, edgeCount: 0 }
 ];
 
 const tabsState = {
-  activeTab: 'orbital',
+  activeDomain: 'life',
+  activeEngineTab: 'orbital',
+  activeTab: 'life',
   fleetFilter: 'all',
+  fleetView: 'table',
   fleetSimState: 'idle',
-  selectedFleetHarnessId: 'claude',
+  selectedFleetHarnessId: 'antigravity',
   knowledgeDocId: 'vetaos-design-system',
   knowledgeType: 'all',
   knowledgeTag: null,
@@ -311,7 +423,7 @@ const tabsState = {
   pipelineSnapshot: {
     mode: 'demo',
     status: 'ready',
-    summary: { workspaces_total: 4, workspaces_open: 3, tasks_total: 12, dependency_edges: 10 },
+    summary: { workspaces_total: 4, workspaces_open: 3, tasks_total: 12, dependency_edges: 12 },
     workspaces: FALLBACK_WORKSPACES,
     tasks: [],
     error: null
@@ -410,20 +522,23 @@ function updateTopbarTruthPill() {
   let source = meta.source;
 
   if (tab === 'pipelines' && tabsState.pipelineSnapshot.mode !== 'demo') {
-    text = 'Design Sample · Offline Preview';
+    text = 'Offline Preview';
     source = 'offline';
   } else if (tab === 'fleet' && tabsState.fleetSimState !== 'idle') {
-    text = `Design Sample · ${SIM_STATE_LABELS[tabsState.fleetSimState] || 'Simulated'}`;
-    source = 'sample';
+    text = `Control Plane · ${SIM_STATE_LABELS[tabsState.fleetSimState] || 'Ready'}`;
+    source = 'audit';
   }
 
-  if (pill) pill.setAttribute('data-source', source);
+  if (pill) {
+    pill.setAttribute('data-source', source);
+    pill.setAttribute('title', text);
+  }
   if (labelEl) labelEl.textContent = text;
 }
 
-function makeNotchMeter(pctInput, holoStatus = 'idle', roleClass = 'root') {
+function makeNotchMeter(pctInput, holoStatus = 'idle', roleClass = 'root', harnessId = null) {
   if (window.VetaV3Shell && typeof window.VetaV3Shell.buildNotchMeter === 'function') {
-    return window.VetaV3Shell.buildNotchMeter(pctInput, holoStatus, roleClass);
+    return window.VetaV3Shell.buildNotchMeter(pctInput, holoStatus, roleClass, harnessId);
   }
   const pct = Math.max(0, Math.min(100, parseInt(String(pctInput || '0'), 10) || 0));
   let litCount = Math.round((pct / 100) * 12);
@@ -433,6 +548,7 @@ function makeNotchMeter(pctInput, holoStatus = 'idle', roleClass = 'root') {
   meter.className = 'hv-notch-meter';
   meter.setAttribute('role', 'img');
   meter.setAttribute('data-role', roleClass || 'root');
+  if (harnessId) meter.setAttribute('data-harness', harnessId);
   meter.setAttribute('data-holo-status', holoStatus || 'idle');
   meter.setAttribute('aria-label', `${litCount} of 12 context notches (${pct}%)`);
 
@@ -483,13 +599,14 @@ function renderTethers() {
     (shellState && shellState.reducedMotion) ||
     document.documentElement.getAttribute('data-motion') === 'reduced'
   );
-  const selectedId = (shellState && shellState.selectedHarnessId) || 'claude';
-  const harness = getHarnessesSafe().find((h) => h.id === selectedId) || getHarnessesSafe()[0];
+  const selectedId = (shellState && shellState.selectedHarnessId) || 'antigravity';
+  const harness = getHarnessesSafe().find((h) => h.id === selectedId || h.earthAnchorId === selectedId) || getHarnessesSafe()[0];
   const roleClass = (harness && harness.roleClass) || 'root';
+  const markerLookupId = (harness && harness.earthAnchorId) || selectedId;
 
   const markersLayer = document.getElementById('earth-markers-layer');
   const markerPin = markersLayer
-    ? (markersLayer.querySelector(`[data-marker-id="${selectedId}"]`) || markersLayer.querySelector('.earth-marker-btn.is-selected'))
+    ? (markersLayer.querySelector(`[data-marker-id="${markerLookupId}"]`) || markersLayer.querySelector(`[data-marker-id="${selectedId}"]`) || markersLayer.querySelector('.earth-marker-btn.is-selected'))
     : null;
 
   let bx = vw * 0.5;
@@ -522,7 +639,7 @@ function renderTethers() {
 
     children.push(createTetherSvgEl('path', {
       d: dRight,
-      class: `hv-tether-path is-right is-role-${roleClass}`,
+      class: `hv-tether-path is-right is-role-${roleClass} is-harness-${selectedId}`,
       'data-tether-side': 'right',
       'data-harness-id': selectedId
     }));
@@ -534,7 +651,7 @@ function renderTethers() {
     if (!reducedMotion) {
       const pulse = createTetherSvgEl('circle', {
         r: '3.2',
-        class: `hv-tether-pulse is-role-${roleClass}`
+        class: `hv-tether-pulse is-role-${roleClass} is-harness-${selectedId}`
       });
       pulse.appendChild(createTetherSvgEl('animateMotion', {
         dur: '1.7s',
@@ -559,7 +676,7 @@ function renderTethers() {
 
     children.push(createTetherSvgEl('path', {
       d: dLeft,
-      class: `hv-tether-path is-left is-role-${roleClass}`,
+      class: `hv-tether-path is-left is-role-${roleClass} is-harness-${selectedId}`,
       'data-tether-side': 'left',
       'data-harness-id': selectedId
     }));
@@ -571,12 +688,45 @@ function renderTethers() {
     if (!reducedMotion) {
       const pulse = createTetherSvgEl('circle', {
         r: '2.8',
-        class: `hv-tether-pulse is-role-${roleClass}`
+        class: `hv-tether-pulse is-role-${roleClass} is-harness-${selectedId}`
       });
       pulse.appendChild(createTetherSvgEl('animateMotion', {
         dur: '1.9s',
         repeatCount: 'indefinite',
         path: dLeft
+      }));
+      children.push(pulse);
+    }
+  }
+
+  const commBar = document.getElementById('harness-comm-bar');
+  if (commBar) {
+    const cr = getSafeBox(commBar, { left: vw * 0.5 - 260, top: vh - 210, right: vw * 0.5 + 260, bottom: vh - 170, width: 520, height: 40 });
+    const txComm = cr.left + cr.width * 0.5;
+    const tyComm = cr.top;
+    const cy1 = by + (tyComm - by) * 0.45;
+    const dComm = `M ${bx.toFixed(1)} ${by.toFixed(1)} C ${bx.toFixed(1)} ${cy1.toFixed(1)}, ${txComm.toFixed(1)} ${cy1.toFixed(1)}, ${txComm.toFixed(1)} ${tyComm.toFixed(1)}`;
+
+    children.push(createTetherSvgEl('path', {
+      d: dComm,
+      class: `hv-tether-path is-comm is-role-${roleClass} is-harness-${selectedId}`,
+      'data-tether-side': 'comm',
+      'data-harness-id': selectedId
+    }));
+    children.push(createTetherSvgEl('path', {
+      d: dComm,
+      class: 'hv-tether-fringe is-comm',
+      'data-tether-side': 'comm'
+    }));
+    if (!reducedMotion) {
+      const pulse = createTetherSvgEl('circle', {
+        r: '2.6',
+        class: `hv-tether-pulse is-role-${roleClass} is-harness-${selectedId}`
+      });
+      pulse.appendChild(createTetherSvgEl('animateMotion', {
+        dur: '2.1s',
+        repeatCount: 'indefinite',
+        path: dComm
       }));
       children.push(pulse);
     }
@@ -588,6 +738,7 @@ function renderTethers() {
 
 function setupTetherListeners() {
   window.addEventListener('veta:harness-select', renderTethers);
+  window.addEventListener('veta:comm-send', renderTethers);
   window.addEventListener('veta:optics-change', renderTethers);
   window.addEventListener('veta:motion-change', renderTethers);
   window.addEventListener('veta:viewpoint-change', renderTethers);
@@ -613,26 +764,41 @@ function setupTetherListeners() {
   }
 }
 
-function selectTab(tabId, options = {}) {
-  const next = TAB_ORDER.includes(tabId) ? tabId : 'orbital';
-  tabsState.activeTab = next;
-
+function applyDomainShellChrome(domainId, panelId, updateHash = false) {
+  const root = document.documentElement;
   const shell = document.getElementById('v4-viewport-shell');
-  if (shell) shell.setAttribute('data-active-tab', next);
+  const dockWrap = document.getElementById('prism-dock-wrap');
+  const inspectorBtn = document.getElementById('btn-topbar-inspector');
 
-  document.querySelectorAll('#prism-dock [data-v4-tab]').forEach((btn) => {
-    const active = btn.getAttribute('data-v4-tab') === next;
+  tabsState.activeDomain = domainId;
+  tabsState.activeTab = panelId;
+
+  root.setAttribute('data-domain', domainId);
+  if (shell) {
+    shell.setAttribute('data-domain', domainId);
+    shell.setAttribute('data-active-tab', panelId);
+  }
+
+  document.querySelectorAll('#veta-domain-nav [data-veta-domain]').forEach((btn) => {
+    const active = btn.getAttribute('data-veta-domain') === domainId;
     btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-selected', String(active));
-    btn.setAttribute('tabindex', active ? '0' : '-1');
+    btn.setAttribute('aria-pressed', String(active));
+    if (active) {
+      btn.setAttribute('aria-current', 'page');
+    } else {
+      btn.removeAttribute('aria-current');
+    }
   });
 
-  if (window.VetaV3Shell && typeof window.VetaV3Shell.syncPrismDockLens === 'function') {
-    window.VetaV3Shell.syncPrismDockLens(next);
+  if (dockWrap) {
+    dockWrap.hidden = domainId !== 'engine';
+  }
+  if (inspectorBtn) {
+    inspectorBtn.hidden = domainId !== 'engine' && domainId !== 'vault';
   }
 
   document.querySelectorAll('#v4-stage-viewport [data-v4-panel]').forEach((panel) => {
-    const active = panel.getAttribute('data-v4-panel') === next;
+    const active = panel.getAttribute('data-v4-panel') === panelId;
     panel.classList.toggle('is-active', active);
     panel.setAttribute('aria-hidden', String(!active));
     if (active) {
@@ -642,15 +808,116 @@ function selectTab(tabId, options = {}) {
     }
   });
 
-  if (options.updateHash !== false) {
+  if (updateHash) {
     try {
-      const targetHash = `#${next}`;
+      const targetHash = domainId === 'engine' ? `#${panelId}` : `#${domainId}`;
       if (window.location.hash !== targetHash) {
         window.history.replaceState(null, '', targetHash);
       }
     } catch {
       // Ignore hash restrictions
     }
+  }
+}
+
+function selectVetaDomain(domainId, optionsOrSubTab = {}) {
+  const raw = String(domainId || 'life').toLowerCase();
+  const normalized = raw === 'vault' ? 'knowledge' : raw === 'orbital' ? 'engine' : raw;
+  const domain = VETA_DOMAIN_ORDER.includes(normalized) ? normalized : 'life';
+
+  const opts = typeof optionsOrSubTab === 'string' ? { subTab: optionsOrSubTab } : (optionsOrSubTab || {});
+  const updateHash = opts.updateHash !== false;
+
+  if (domain === 'engine') {
+    const subTab = opts.subTab && ENGINE_TAB_ORDER.includes(opts.subTab)
+      ? opts.subTab
+      : (tabsState.activeEngineTab || 'orbital');
+    return selectTab(subTab, { updateHash, forceEngine: true });
+  }
+
+  if (domain === 'knowledge') {
+    return selectTab('knowledge', { updateHash });
+  }
+
+  applyDomainShellChrome(domain, domain, updateHash);
+  if (window.__vetaDomains && typeof window.__vetaDomains.renderAll === 'function') {
+    window.__vetaDomains.renderAll();
+  }
+  updateTopbarTruthPill();
+  syncTopbarInspectorButton();
+  renderTethers();
+
+  if (window.__vetaAI && typeof window.__vetaAI.refreshContext === 'function') {
+    window.__vetaAI.refreshContext();
+  }
+
+  window.dispatchEvent(new CustomEvent('veta:domain-change', { detail: { domain, activeTab: domain } }));
+  window.dispatchEvent(new CustomEvent('veta:tab-change', { detail: { domain, activeTab: domain } }));
+  return domain;
+}
+
+function setupDomainNav() {
+  document.querySelectorAll('#veta-domain-nav [data-veta-domain]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectVetaDomain(btn.getAttribute('data-veta-domain'));
+    });
+  });
+
+  const brandLogo = document.getElementById('veta-brand-logo');
+  if (brandLogo) {
+    brandLogo.addEventListener('click', (e) => {
+      e.preventDefault();
+      selectVetaDomain('life');
+    });
+  }
+
+  const aiToggleBtn = document.getElementById('btn-veta-ai-toggle');
+  if (aiToggleBtn) {
+    aiToggleBtn.addEventListener('click', () => {
+      if (window.__vetaAI && typeof window.__vetaAI.toggle === 'function') {
+        window.__vetaAI.toggle();
+      }
+    });
+  }
+
+  window.addEventListener('veta:select-domain', (e) => {
+    const d = e && e.detail ? e.detail.domain : null;
+    const sub = e && e.detail ? e.detail.subTarget : null;
+    if (d) selectVetaDomain(d, { subTab: sub });
+  });
+}
+
+function selectTab(tabId, options = {}) {
+  const raw = String(tabId || 'orbital').toLowerCase();
+  if (PILLAR_DOMAINS.includes(raw)) {
+    return selectVetaDomain(raw, options);
+  }
+  if (raw === 'vault') {
+    return selectTab('knowledge', options);
+  }
+  if (raw === 'engine') {
+    return selectVetaDomain('engine', options);
+  }
+
+  const isKnowledge = raw === 'knowledge';
+  const next = isKnowledge ? 'knowledge' : (ENGINE_TAB_ORDER.includes(raw) ? raw : 'orbital');
+  const domain = isKnowledge ? 'knowledge' : 'engine';
+
+  if (!isKnowledge) {
+    tabsState.activeEngineTab = next;
+  }
+
+  applyDomainShellChrome(domain, next, options.updateHash !== false);
+
+  document.querySelectorAll('#prism-dock [data-v4-tab]').forEach((btn) => {
+    const active = domain === 'engine' && btn.getAttribute('data-v4-tab') === next;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+    btn.setAttribute('tabindex', active ? '0' : '-1');
+  });
+
+  if (domain === 'engine' && window.VetaV3Shell && typeof window.VetaV3Shell.syncPrismDockLens === 'function') {
+    window.VetaV3Shell.syncPrismDockLens(next);
   }
 
   updateTopbarTruthPill();
@@ -659,6 +926,9 @@ function selectTab(tabId, options = {}) {
 
   if (next === 'orbital' || next === 'pipelines') {
     requestAnimationFrame(() => {
+      if (domain === 'engine' && window.VetaV3Shell && typeof window.VetaV3Shell.syncPrismDockLens === 'function') {
+        window.VetaV3Shell.syncPrismDockLens(next);
+      }
       window.dispatchEvent(new Event('resize'));
     });
   }
@@ -666,8 +936,15 @@ function selectTab(tabId, options = {}) {
   if (next === 'system') {
     refreshSystemLabReadout();
   }
+  if (isKnowledge) {
+    renderKnowledgeAll();
+  }
+  if (window.__vetaAI && typeof window.__vetaAI.refreshContext === 'function') {
+    window.__vetaAI.refreshContext();
+  }
 
-  window.dispatchEvent(new CustomEvent('veta:tab-change', { detail: { activeTab: next } }));
+  window.dispatchEvent(new CustomEvent('veta:domain-change', { detail: { domain, activeTab: next } }));
+  window.dispatchEvent(new CustomEvent('veta:tab-change', { detail: { domain, activeTab: next } }));
   return next;
 }
 
@@ -718,6 +995,14 @@ function setupPrismDock() {
 
   window.__vetaTabsPrismBound = true;
   window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+      e.preventDefault();
+      if (window.__vetaAI && typeof window.__vetaAI.toggle === 'function') {
+        window.__vetaAI.toggle();
+      }
+      return;
+    }
+
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       const dialog = document.getElementById('command-palette');
@@ -736,11 +1021,35 @@ function setupPrismDock() {
     const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
     if (isTyping) return;
 
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (window.__vetaBatch && typeof window.__vetaBatch.undo === 'function') {
+        e.preventDefault();
+        window.__vetaBatch.undo();
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (window.__vetaAI && typeof window.__vetaAI.isOpen === 'function' && window.__vetaAI.isOpen()) {
+        e.preventDefault();
+        window.__vetaAI.close();
+        return;
+      }
+      if (window.__vetaBatch && typeof window.__vetaBatch.getSelectedCount === 'function' && window.__vetaBatch.getSelectedCount() > 0) {
+        e.preventDefault();
+        window.__vetaBatch.clearSelection();
+      }
+      return;
+    }
+
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       const num = Number(e.key);
-      if (num >= 1 && num <= 6) {
+      if (num >= 1 && num <= ENGINE_TAB_ORDER.length) {
         e.preventDefault();
-        selectTab(TAB_ORDER[num - 1]);
+        selectTab(ENGINE_TAB_ORDER[num - 1]);
+      } else if (num === 6) {
+        e.preventDefault();
+        selectTab('system');
       }
     }
   });
@@ -750,17 +1059,102 @@ function setupPrismDock() {
    COMMAND PALETTE (<dialog id="command-palette">)
    ========================================================================== */
 
+function syncCommandScopeBanner() {
+  const banner = document.getElementById('cmd-scope-banner');
+  if (!banner) return;
+  const batch = window.__vetaBatch;
+  const count = batch && typeof batch.getSelectedCount === 'function' ? batch.getSelectedCount() : 0;
+  if (count <= 0) {
+    banner.hidden = true;
+    banner.replaceChildren();
+    return;
+  }
+  const items = typeof batch.getSelectedItems === 'function' ? batch.getSelectedItems() : [];
+  const domains = [...new Set(items.map((it) => it.domain).filter(Boolean))];
+  const scopeLabel = domains.length ? ` (${domains.join(', ')})` : '';
+  banner.replaceChildren();
+  const left = document.createElement('span');
+  left.textContent = `Batch scope: ${count} selected item${count === 1 ? '' : 's'}${scopeLabel}`;
+  const right = document.createElement('span');
+  right.className = 'v4-cmd-preview';
+  right.textContent = 'Batch-compatible commands prioritized · Esc clears';
+  banner.append(left, right);
+  banner.hidden = false;
+}
+
 function buildCommandItems(query) {
   const q = String(query || '').trim().toLowerCase();
   const items = [];
+  const batch = window.__vetaBatch;
+  const selCount = batch && typeof batch.getSelectedCount === 'function' ? batch.getSelectedCount() : 0;
 
-  TAB_ORDER.forEach((tabId) => {
+  if (selCount > 0 && batch) {
+    items.push(
+      {
+        id: 'batch:complete',
+        title: `Batch: Complete ${selCount} Selected`,
+        subtitle: `Dry-run: Mark ${selCount} selected item${selCount === 1 ? '' : 's'} done (Undoable ⌘Z)`,
+        badge: 'Batch',
+        action: () => batch.executeBulk('complete')
+      },
+      {
+        id: 'batch:promote-life',
+        title: `Batch: Promote ${selCount} Selected → Life Spine`,
+        subtitle: `Dry-run: Copy ${selCount} selected item${selCount === 1 ? '' : 's'} into Today's Priority Spine (Undoable ⌘Z)`,
+        badge: 'Batch',
+        action: () => batch.executeBulk('promote-life')
+      },
+      {
+        id: 'batch:priority-high',
+        title: `Batch: Tag ${selCount} Selected High Priority`,
+        subtitle: `Dry-run: Elevate ${selCount} selected item${selCount === 1 ? '' : 's'} to top priority (Undoable ⌘Z)`,
+        badge: 'Batch',
+        action: () => batch.executeBulk('priority-high')
+      },
+      {
+        id: 'batch:clear',
+        title: `Batch: Clear Selection (${selCount})`,
+        subtitle: 'Reset multi-select scope back to global commands',
+        badge: 'Esc',
+        action: () => batch.clearSelection()
+      }
+    );
+  }
+
+  if (batch && typeof batch.getMacros === 'function') {
+    batch.getMacros().forEach((m) => {
+      const rawPreview = typeof batch.dryRunMacro === 'function' ? batch.dryRunMacro(m.id) : null;
+      const preview = typeof rawPreview === 'string'
+        ? rawPreview
+        : (rawPreview && (rawPreview.summary || (Array.isArray(rawPreview.steps) ? rawPreview.steps.join(' · ') : '') || rawPreview.description)) || m.subtitle || m.description || '';
+      items.push({
+        id: `macro:${m.id}`,
+        title: m.title,
+        subtitle: preview,
+        badge: m.command || 'Macro',
+        action: () => batch.runMacro(m.id)
+      });
+    });
+  }
+
+  VETA_DOMAIN_ORDER.forEach((domId) => {
+    const meta = TAB_META[domId];
+    items.push({
+      id: `domain:${domId}`,
+      title: domId === 'knowledge' ? 'Knowledge · Savant' : meta.label,
+      subtitle: domId === 'engine' ? 'Engine Control Plane (Map · Pipelines · Fleet · Overview · System)' : `Life OS Domain · ${meta.provenance}`,
+      badge: 'Domain',
+      action: () => selectVetaDomain(domId)
+    });
+  });
+
+  ENGINE_TAB_ORDER.forEach((tabId, idx) => {
     const meta = TAB_META[tabId];
     items.push({
       id: `tab:${tabId}`,
-      title: meta.label,
-      subtitle: `Destination · Shortcut ${meta.shortcut}`,
-      badge: `Tab ${meta.shortcut}`,
+      title: `Engine · ${meta.label}`,
+      subtitle: `Engine Sector · Shortcut ${idx + 1}`,
+      badge: `Engine ${idx + 1}`,
       action: () => selectTab(tabId)
     });
   });
@@ -787,7 +1181,7 @@ function buildCommandItems(query) {
     items.push({
       id: `ws:${ws.workspace_id}`,
       title: ws.name || ws.workspace_id,
-      subtitle: `Design Sample workspace · ${ws.taskCount || 0} tasks · ${ws.edgeCount || 0} edges`,
+      subtitle: `Local workflow · ${ws.taskCount || 0} tasks · ${ws.edgeCount || 0} edges`,
       badge: 'Pipelines',
       action: () => {
         selectTab('pipelines');
@@ -854,8 +1248,8 @@ function buildCommandItems(query) {
     },
     {
       id: 'optics:sky',
-      title: 'Cycle Backdrop Sky (Hubble / Aurora / Void)',
-      subtitle: 'Switch deep-space backdrop between Hubble AM 0644-741, Aurora, and Void',
+      title: 'Cycle Backdrop Sky (Studio / Hubble / Aurora / Void)',
+      subtitle: 'Switch backdrop between Calm Studio, Hubble AM 0644-741, Aurora, and Void',
       badge: 'Optics',
       action: () => {
         if (window.VetaV3Shell && typeof window.VetaV3Shell.cycleSkyMode === 'function') {
@@ -921,7 +1315,11 @@ function buildCommandItems(query) {
 
   if (!q) return items.slice(0, 14);
   return items
-    .filter((item) => item.title.toLowerCase().includes(q) || item.subtitle.toLowerCase().includes(q) || item.badge.toLowerCase().includes(q))
+    .filter((item) => (
+      String(item.title || '').toLowerCase().includes(q)
+      || String(item.subtitle || '').toLowerCase().includes(q)
+      || String(item.badge || '').toLowerCase().includes(q)
+    ))
     .slice(0, 18);
 }
 
@@ -931,6 +1329,7 @@ function renderCommandResults() {
   const inputEl = document.getElementById('command-palette-input');
   if (!listEl) return;
 
+  syncCommandScopeBanner();
   const items = buildCommandItems(inputEl ? inputEl.value : '');
   tabsState.cmdItems = items;
   if (tabsState.cmdHighlightedIdx >= items.length) {
@@ -1055,6 +1454,17 @@ function setupCommandPalette() {
    TAB 3: FLEET — 3-PANE ROSTER, DENSE TABLE, 5-STATE ORB PREVIEW & INSPECTOR
    ========================================================================== */
 
+function getGateMeta(gateState) {
+  if (window.VetaV3Shell && typeof window.VetaV3Shell.getGateBadgeMeta === 'function') {
+    return window.VetaV3Shell.getGateBadgeMeta(gateState);
+  }
+  const g = String(gateState || 'UNVERIFIED').toUpperCase();
+  if (g === 'VERIFIED') return { cls: 'is-green', glyph: '✓', label: 'VERIFIED' };
+  if (g === 'AWAITING APPROVAL') return { cls: 'is-amber', glyph: '◆', label: 'AWAITING APPROVAL' };
+  if (g === 'BLOCKED') return { cls: 'is-red', glyph: '▲', label: 'BLOCKED' };
+  return { cls: 'is-neutral', glyph: '○', label: 'UNVERIFIED' };
+}
+
 function getFilteredFleetHarnesses() {
   return getHarnessesSafe().filter((h) => {
     if (tabsState.fleetFilter === 'mapped') return h.mapped;
@@ -1065,9 +1475,11 @@ function getFilteredFleetHarnesses() {
 }
 
 function selectFleetHarness(harnessId) {
-  tabsState.selectedFleetHarnessId = harnessId;
+  const harnesses = getHarnessesSafe();
+  const match = harnesses.find((h) => h.id === harnessId || h.earthAnchorId === harnessId);
+  tabsState.selectedFleetHarnessId = match ? match.id : harnessId;
   if (window.VetaV3Shell && typeof window.VetaV3Shell.selectHarness === 'function') {
-    window.VetaV3Shell.selectHarness(harnessId);
+    window.VetaV3Shell.selectHarness(tabsState.selectedFleetHarnessId);
   }
   renderFleetAll();
 }
@@ -1089,6 +1501,7 @@ function renderFleetRoster(harnesses) {
     btn.className = 'dense-row fleet-row';
     btn.setAttribute('role', 'option');
     btn.setAttribute('data-fleet-harness', h.id);
+    btn.setAttribute('data-harness', h.id);
     if (h.roleClass) btn.setAttribute('data-role', h.roleClass);
     btn.setAttribute('aria-selected', String(h.id === tabsState.selectedFleetHarnessId));
 
@@ -1122,6 +1535,7 @@ function renderFleetTable(harnesses) {
     tr.className = 'dense-row fleet-row';
     if (h.id === tabsState.selectedFleetHarnessId) tr.classList.add('is-selected');
     tr.setAttribute('data-fleet-harness', h.id);
+    tr.setAttribute('data-harness', h.id);
     if (h.roleClass) tr.setAttribute('data-role', h.roleClass);
     tr.setAttribute('tabindex', '0');
 
@@ -1137,12 +1551,15 @@ function renderFleetTable(harnesses) {
     pill.textContent = `${h.holoGlyph || h.statusGlyph || '○'} ${h.holoLabel || h.statusLabel || 'Idle'}`;
     tdStatus.appendChild(pill);
 
+    const tdGate = document.createElement('td');
+    const g = getGateMeta(h.gateState);
+    const gatePill = document.createElement('span');
+    gatePill.className = `status-pill ${g.cls}`;
+    gatePill.textContent = `${g.glyph} ${g.label}`;
+    tdGate.appendChild(gatePill);
+
     const tdTask = document.createElement('td');
     tdTask.textContent = h.sampleTask || '—';
-
-    const tdQueue = document.createElement('td');
-    tdQueue.className = 'num-col';
-    tdQueue.textContent = String(h.sampleQueue ?? 0);
 
     const tdCtx = document.createElement('td');
     tdCtx.className = 'num-col fleet-ctx-cell';
@@ -1152,16 +1569,12 @@ function renderFleetTable(harnesses) {
     ctxVal.className = 'dense-mono';
     ctxVal.textContent = h.sampleContextPct || '0%';
     ctxWrap.append(
-      makeNotchMeter(h.sampleContextPct, h.holoStatus, h.roleClass),
+      makeNotchMeter(h.sampleContextPct, h.holoStatus, h.roleClass, h.id),
       ctxVal
     );
     tdCtx.appendChild(ctxWrap);
 
-    const tdBeat = document.createElement('td');
-    tdBeat.className = 'num-col';
-    tdBeat.textContent = h.sampleHeartbeat || '—';
-
-    tr.append(tdName, tdRole, tdStatus, tdTask, tdQueue, tdCtx, tdBeat);
+    tr.append(tdName, tdRole, tdStatus, tdGate, tdTask, tdCtx);
     tr.addEventListener('click', () => selectFleetHarness(h.id));
     tr.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -1184,6 +1597,7 @@ function renderFleetGrid(harnesses) {
     card.className = 'v4-fleet-card hv-lock-brackets';
     card.setAttribute('role', 'option');
     card.setAttribute('data-fleet-harness', h.id);
+    card.setAttribute('data-harness', h.id);
     if (h.roleClass) card.setAttribute('data-role', h.roleClass);
     card.setAttribute('aria-selected', String(h.id === tabsState.selectedFleetHarnessId));
 
@@ -1202,16 +1616,10 @@ function renderFleetGrid(harnesses) {
 
     const titleWrap = document.createElement('div');
     titleWrap.className = 'v4-fleet-card-title-wrap';
-    const name = document.createElement('div');
-    name.className = 'v4-fleet-card-name';
-    name.textContent = h.name;
-    const precisionText = document.createElement('div');
-    precisionText.className = 'v4-fleet-card-precision';
-    precisionText.textContent = h.precision;
-    titleWrap.append(name, precisionText);
-
+    const nameRow = document.createElement('div');
+    nameRow.className = 'v4-fleet-card-name-row';
     const brand = document.createElement('span');
-    brand.className = 'dock-brand-badge v4-fleet-brand';
+    brand.className = 'v4-fleet-brand-inline';
     brand.setAttribute('aria-hidden', 'true');
     if (h.brandSvg) {
       const icon = document.createElement('img');
@@ -1221,7 +1629,14 @@ function renderFleetGrid(harnesses) {
     } else if (window.VetaV3Shell && typeof window.VetaV3Shell.getBrandSvgFallback === 'function') {
       brand.appendChild(window.VetaV3Shell.getBrandSvgFallback(h.id));
     }
-    orbRing.appendChild(brand);
+    const name = document.createElement('div');
+    name.className = 'v4-fleet-card-name';
+    name.textContent = h.name;
+    nameRow.append(brand, name);
+    const precisionText = document.createElement('div');
+    precisionText.className = 'v4-fleet-card-precision';
+    precisionText.textContent = `${h.workspaceMode || 'inherit'} · ${h.repairCount || '0/3'} · Verifier: ${h.verifierName || 'Codex'}`;
+    titleWrap.append(nameRow, precisionText);
 
     const coordinate = document.createElement('span');
     coordinate.className = 'v4-fleet-coordinate';
@@ -1237,21 +1652,22 @@ function renderFleetGrid(harnesses) {
     const statusPill = document.createElement('span');
     statusPill.className = `status-pill is-${h.holoStatus || h.statusKey || 'idle'}`;
     statusPill.textContent = `${h.holoGlyph || h.statusGlyph || '○'} ${h.holoLabel || h.statusLabel || 'Idle'}`;
-    const notch = makeNotchMeter(h.sampleContextPct, h.holoStatus, h.roleClass);
+    const notch = makeNotchMeter(h.sampleContextPct, h.holoStatus, h.roleClass, h.id);
     meterRow.append(statusPill, notch);
 
     const meta = document.createElement('div');
     meta.className = 'v4-fleet-card-meta';
 
-    const simBadge = document.createElement('span');
-    simBadge.className = 'v4-badge is-amber';
-    simBadge.textContent = SIM_STATE_LABELS[tabsState.fleetSimState] || 'Idle (Simulated)';
+    const g = getGateMeta(h.gateState);
+    const gateBadge = document.createElement('span');
+    gateBadge.className = `status-pill ${g.cls}`;
+    gateBadge.textContent = `${g.glyph} ${g.label}`;
 
     const geoChip = document.createElement('span');
     geoChip.className = 'v4-fleet-geo-chip';
     geoChip.textContent = h.locationChip;
 
-    meta.append(simBadge, geoChip);
+    meta.append(gateBadge, geoChip);
     card.append(head, role, meterRow, meta);
     card.addEventListener('click', () => selectFleetHarness(h.id));
     grid.appendChild(card);
@@ -1273,11 +1689,24 @@ function renderFleetInspector() {
   setTxt('fleet-insp-location', h.location);
   setTxt('fleet-insp-coords', h.coords);
   setTxt('fleet-insp-source', `${h.precision} · ${h.source}`);
+  setTxt('fleet-insp-workspace-mode', h.workspaceMode || 'inherit');
+  setTxt('fleet-insp-repair-count', h.repairCount || '0/3');
+  setTxt('fleet-insp-verifier', h.verifierName || 'Codex');
   setTxt('fleet-insp-sim-state', SIM_STATE_LABELS[tabsState.fleetSimState] || 'Idle (Simulated)');
-  setTxt('fleet-insp-tools', `${h.sampleTools || 'read_file · write_file'} (Design Sample)`);
-  setTxt('fleet-insp-model-path', h.modelAsset || `./assets/models/${h.id}.glb`);
+  setTxt('fleet-insp-tools', h.sampleTools || 'read_file · write_file');
+  setTxt('fleet-insp-model-path', h.modelAsset || 'None (2D monogram / local)');
   setTxt('fleet-insp-orb-path', h.orb);
   setTxt('fleet-insp-telemetry', h.telemetryDetail);
+
+  const gateBadge = document.getElementById('fleet-insp-gate-badge');
+  if (gateBadge) {
+    const g = getGateMeta(h.gateState);
+    gateBadge.className = `status-pill ${g.cls}`;
+    gateBadge.textContent = `${g.glyph} ${g.label}`;
+  }
+
+  const orbWrap = document.getElementById('fleet-insp-orb-wrap');
+  if (orbWrap) orbWrap.setAttribute('data-harness', h.id);
 
   const orbImg = document.getElementById('fleet-insp-orb-img');
   if (orbImg) {
@@ -1309,11 +1738,11 @@ function renderFleetInspector() {
     }
     const label = document.createElement('h4');
     label.className = 'inspector-section-label';
-    label.textContent = 'Context & step trace (Design Sample)';
+    label.textContent = 'Context & step trace';
 
     const meterWrap = document.createElement('div');
     meterWrap.className = 'hv-meter-dd';
-    const meter = makeNotchMeter(h.sampleContextPct, h.holoStatus, h.roleClass);
+    const meter = makeNotchMeter(h.sampleContextPct, h.holoStatus, h.roleClass, h.id);
     const pctSpan = document.createElement('span');
     pctSpan.className = 'dense-mono';
     pctSpan.textContent = `${h.sampleContextPct || '0%'} context`;
@@ -1331,18 +1760,62 @@ function renderFleetInspector() {
   }
 }
 
+function renderFleetPostureStrip(harnesses) {
+  const setVal = (id, count) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(count);
+  };
+  const working = harnesses.filter((h) => h.holoStatus === 'working').length;
+  const verified = harnesses.filter((h) => String(h.gateState || '').toUpperCase() === 'VERIFIED').length;
+  const awaiting = harnesses.filter((h) => String(h.gateState || '').toUpperCase() === 'AWAITING APPROVAL').length;
+  const blocked = harnesses.filter((h) => String(h.gateState || '').toUpperCase() === 'BLOCKED').length;
+  setVal('fleet-posture-working', working);
+  setVal('fleet-posture-verified', verified);
+  setVal('fleet-posture-awaiting', awaiting);
+  setVal('fleet-posture-blocked', blocked);
+}
+
 function renderFleetAll() {
   const harnesses = getFilteredFleetHarnesses();
   if (harnesses.length > 0 && !harnesses.some((h) => h.id === tabsState.selectedFleetHarnessId)) {
     tabsState.selectedFleetHarnessId = harnesses[0].id;
   }
+  renderFleetPostureStrip(getHarnessesSafe());
   renderFleetRoster(harnesses);
   renderFleetTable(harnesses);
   renderFleetGrid(harnesses);
   renderFleetInspector();
 }
 
+function setFleetView(view) {
+  tabsState.fleetView = view === 'cards' ? 'cards' : 'table';
+  const layout = document.querySelector('#panel-fleet .v4-fleet-layout');
+  if (layout) layout.setAttribute('data-fleet-view', tabsState.fleetView);
+
+  const tableWrap = document.getElementById('fleet-table-wrap');
+  const cardsGrid = document.getElementById('fleet-grid');
+  const cardsControls = document.getElementById('fleet-cards-controls');
+  const isCards = tabsState.fleetView === 'cards';
+  if (tableWrap) tableWrap.hidden = isCards;
+  if (cardsGrid) cardsGrid.hidden = !isCards;
+  if (cardsControls) cardsControls.hidden = !isCards;
+
+  document.querySelectorAll('[data-fleet-view]').forEach((btn) => {
+    if (btn.tagName !== 'BUTTON') return;
+    const active = btn.getAttribute('data-fleet-view') === tabsState.fleetView;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
 function setupFleetTab() {
+  document.querySelectorAll('button[data-fleet-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setFleetView(btn.getAttribute('data-fleet-view') || 'table');
+    });
+  });
+  setFleetView(tabsState.fleetView);
+
   document.querySelectorAll('[data-fleet-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       tabsState.fleetFilter = btn.getAttribute('data-fleet-filter') || 'all';
@@ -1395,12 +1868,37 @@ function setupFleetTab() {
     });
   }
 
+  const fleetActions = [
+    ['btn-fleet-approve', 'approve'],
+    ['btn-fleet-reject', 'reject'],
+    ['btn-fleet-pause', 'pause'],
+    ['btn-fleet-dispatch', 'dispatch']
+  ];
+  fleetActions.forEach(([btnId, action]) => {
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (window.VetaV3Shell && typeof window.VetaV3Shell.applyHarnessAction === 'function') {
+          window.VetaV3Shell.applyHarnessAction(tabsState.selectedFleetHarnessId, action);
+        }
+      });
+    }
+  });
+
   window.addEventListener('veta:harness-select', (e) => {
-    const id = e.detail?.harness?.id;
-    if (id && id !== tabsState.selectedFleetHarnessId) {
-      tabsState.selectedFleetHarnessId = id;
+    const id = e.detail?.canonicalHarness?.id || e.detail?.harnessId || e.detail?.harness?.id;
+    const harnesses = getHarnessesSafe();
+    const match = harnesses.find((h) => h.id === id || h.earthAnchorId === id);
+    const canonicalId = match ? match.id : id;
+    if (canonicalId && canonicalId !== tabsState.selectedFleetHarnessId) {
+      tabsState.selectedFleetHarnessId = canonicalId;
       renderFleetAll();
     }
+  });
+
+  window.addEventListener('veta:harness-update', () => {
+    renderFleetAll();
+    renderOverviewFromSnapshot();
   });
 
   renderFleetAll();
@@ -1428,8 +1926,11 @@ function makeTopologySummary(ws) {
       const y = 12 + i * 40 / Math.max(1, lines - 1);
       add('path', { d: `M 25 ${y} C 85 ${y}, 155 ${64 - y}, 215 ${64 - y}`, class: 'v4-mini-edge' });
     }
-  } else {
+  } else if (tasks > 0) {
     add('ellipse', { cx: 120, cy: 32, rx: 88, ry: 23, class: 'v4-mini-orbit' });
+  } else {
+    add('line', { x1: 28, y1: 32, x2: 212, y2: 32, class: 'v4-mini-empty-line' });
+    add('circle', { cx: 120, cy: 32, r: 3.5, class: 'v4-mini-empty-dot' });
   }
   const dots = Math.min(tasks, 18);
   for (let i = 0; i < dots; i += 1) {
@@ -1478,10 +1979,10 @@ function renderOverviewFromSnapshot() {
   setText('kpi-val-workspaces', String(summary.workspaces_total));
   setText('kpi-sub-workspaces', `${summary.workspaces_open} open`);
   setText('kpi-val-tasks', String(summary.tasks_total));
-  setText('kpi-sub-tasks', 'Design Sample');
+  setText('kpi-sub-tasks', 'Tracked tasks');
   setText('kpi-val-edges', String(summary.dependency_edges));
   setText('kpi-sub-edges', 'DAG links');
-  setText('kpi-val-harnesses', String(getHarnessesSafe().length || 8));
+  setText('kpi-val-harnesses', String(getHarnessesSafe().length || 7));
 
   // Panel A: Sortable Workstreams Table + Topology Strip
   const workstreamsSection = document.getElementById('overview-workstreams');
@@ -1562,11 +2063,11 @@ function renderOverviewFromSnapshot() {
   const queueList = document.querySelector('#overview-status-queue .bento-queue-list');
   if (queueList) {
     const queueItems = [
-      { pillClass: 'is-amber', pillText: '▲ Blocked', title: 'Validation & Bridge Security Gate', reason: 'Awaiting DAG Core', wsId: 'demo-ws-observatory', taskId: 'demo-t06' },
-      { pillClass: 'is-red', pillText: '✕ Failed', title: 'Legacy V3 Contrast Check', reason: 'Superseded by p1 tokens', wsId: 'demo-ws-observatory', taskId: 'demo-t02' },
-      { pillClass: 'is-amber', pillText: '▲ Stale · 4m', title: 'Shader Pass Audit', reason: 'DeepSeek heartbeat stale', wsId: 'demo-ws-shader', taskId: 'demo-s02' },
-      { pillClass: 'is-blue', pillText: '● Watch', title: 'Hit-Target 28px Sweep', reason: 'p4-verify gate', wsId: 'demo-ws-observatory', taskId: 'demo-t03' },
-      { pillClass: 'is-neutral', pillText: '○ Queued', title: 'Vetaos.pen SHA-256 Gate', reason: '10/10 baseline locked', wsId: 'demo-ws-shader', taskId: 'demo-s01' }
+      { pillClass: 'is-red', pillText: '▲ BLOCKED', title: 'phase: Independent Verify', reason: 'Codex · share', wsId: 'demo-ws-observatory', taskId: 'demo-t06' },
+      { pillClass: 'is-amber', pillText: '◆ AWAITING', title: 'pipeline: Worker Execution', reason: 'Claude Code · 1/3', wsId: 'demo-ws-observatory', taskId: 'demo-t03' },
+      { pillClass: 'is-amber', pillText: '▲ Attention', title: 'phase: Red-Green SHA Gate', reason: 'Hermes · 2/3', wsId: 'demo-ws-observatory', taskId: 'demo-t05' },
+      { pillClass: 'is-neutral', pillText: '○ UNVERIFIED', title: 'parallel: UI Polish & Local Lint', reason: 'Cursor · share', wsId: 'demo-ws-observatory', taskId: 'demo-t04' },
+      { pillClass: 'is-green', pillText: '✓ VERIFIED', title: 'phase: Intake & Lock', reason: 'Antigravity · inherit', wsId: 'demo-ws-observatory', taskId: 'demo-t01' }
     ];
     queueList.replaceChildren();
     queueItems.forEach((item) => {
@@ -1613,13 +2114,17 @@ function renderOverviewFromSnapshot() {
     });
   }
 
-  // Panel D: 8-Harness Matrix
+  // Panel D: 7-Harness Matrix
   const matrixList = document.querySelector('#overview-harness-matrix .bento-matrix-list');
   if (matrixList) {
+    const countBadge = document.querySelector('#overview-harness-matrix .v4-badge');
+    const harnesses = getHarnessesSafe();
+    if (countBadge) countBadge.textContent = `${harnesses.length} configured`;
     matrixList.replaceChildren();
-    getHarnessesSafe().forEach((h) => {
+    harnesses.forEach((h) => {
       const li = document.createElement('li');
       li.className = 'dense-row overview-row';
+      li.setAttribute('data-harness', h.id);
       if (h.roleClass) li.setAttribute('data-role', h.roleClass);
 
       const glyph = document.createElement('span');
@@ -1631,9 +2136,9 @@ function renderOverviewFromSnapshot() {
 
       const loc = document.createElement('span');
       loc.className = 'dense-meta';
-      loc.textContent = h.locationChip.split('·')[0].trim();
+      loc.textContent = h.locationChip;
 
-      const meter = makeNotchMeter(h.sampleLoadPct || 0, h.holoStatus, h.roleClass);
+      const meter = makeNotchMeter(h.sampleLoadPct || 0, h.holoStatus, h.roleClass, h.id);
 
       const pct = document.createElement('span');
       pct.className = 'dense-mono';
@@ -1754,7 +2259,7 @@ function renderKnowledgeGraph(filteredDocs) {
 
   const svg = document.createElementNS(SVG_NS_TABS, 'svg');
   svg.setAttribute('class', 'knowledge-graph-svg');
-  svg.setAttribute('viewBox', '0 0 640 240');
+  svg.setAttribute('viewBox', '0 0 800 280');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', 'Sample Savant concept node-link graph');
 
@@ -1765,16 +2270,32 @@ function renderKnowledgeGraph(filteredDocs) {
   }
 
   const posMap = new Map();
-  const cx = 320;
-  const cy = 120;
+  const slottedAnchors = [
+    { x: 400, y: 138 },
+    { x: 108, y: 42 },
+    { x: 300, y: 36 },
+    { x: 500, y: 36 },
+    { x: 692, y: 42 },
+    { x: 118, y: 138 },
+    { x: 682, y: 138 },
+    { x: 175, y: 230 },
+    { x: 400, y: 236 },
+    { x: 625, y: 230 }
+  ];
+  const cx = 400;
+  const cy = 138;
   docs.forEach((doc, idx) => {
     let x = cx;
     let y = cy;
-    if (idx > 0) {
+    if (docs.length <= slottedAnchors.length) {
+      const slot = slottedAnchors[idx] || { x: cx, y: cy };
+      x = slot.x;
+      y = slot.y;
+    } else if (idx > 0) {
       const ringCount = Math.max(1, docs.length - 1);
       const angle = ((idx - 1) / ringCount) * Math.PI * 2 - Math.PI / 2;
-      const rx = idx % 2 === 0 ? 225 : 165;
-      const ry = idx % 2 === 0 ? 86 : 68;
+      const rx = idx % 2 === 0 ? 290 : 195;
+      const ry = idx % 2 === 0 ? 96 : 64;
       x = Math.round(cx + rx * Math.cos(angle));
       y = Math.round(cy + ry * Math.sin(angle));
     }
@@ -1792,8 +2313,9 @@ function renderKnowledgeGraph(filteredDocs) {
       if (seenEdges.has(key)) return;
       seenEdges.add(key);
 
+      const isConn = doc.id === tabsState.knowledgeDocId || targetId === tabsState.knowledgeDocId;
       const line = document.createElementNS(SVG_NS_TABS, 'line');
-      line.setAttribute('class', 'kg-edge');
+      line.setAttribute('class', isConn ? 'kg-edge is-connected' : 'kg-edge is-dimmed');
       line.setAttribute('x1', String(src.x));
       line.setAttribute('y1', String(src.y));
       line.setAttribute('x2', String(dst.x));
@@ -1806,7 +2328,7 @@ function renderKnowledgeGraph(filteredDocs) {
     const pos = posMap.get(doc.id);
     if (!pos) return;
     const linkCount = doc.links.length;
-    const radius = Math.min(24, 10 + linkCount * 2);
+    const radius = Math.min(20, 10 + linkCount * 2);
     const isSelected = doc.id === tabsState.knowledgeDocId;
 
     const g = document.createElementNS(SVG_NS_TABS, 'g');
@@ -1819,23 +2341,30 @@ function renderKnowledgeGraph(filteredDocs) {
     g.setAttribute('aria-pressed', String(isSelected));
     g.setAttribute('aria-label', `${doc.title} (${linkCount} ${linkCount === 1 ? 'link' : 'links'})`);
 
+    if (isSelected) {
+      const glow = document.createElementNS(SVG_NS_TABS, 'circle');
+      glow.setAttribute('r', String(radius + 6));
+      glow.setAttribute('class', 'kg-node-glow');
+      g.appendChild(glow);
+    }
+
     const circle = document.createElementNS(SVG_NS_TABS, 'circle');
     circle.setAttribute('r', String(radius));
     circle.setAttribute('class', 'kg-node-circle');
 
-    const shortTitle = doc.title.length > 17 ? `${doc.title.slice(0, 15)}…` : doc.title;
+    const shortTitle = doc.shortTitle || (doc.title.length > 16 ? doc.title.slice(0, 16) : doc.title);
     const labelStr = `${shortTitle} (${linkCount})`;
-    const haloW = Math.max(76, labelStr.length * 6.4 + 12);
+    const haloW = Math.max(82, labelStr.length * 6.4 + 14);
     const halo = document.createElementNS(SVG_NS_TABS, 'rect');
     halo.setAttribute('x', String((-haloW / 2).toFixed(1)));
-    halo.setAttribute('y', String(radius + 3));
+    halo.setAttribute('y', String(radius + 4));
     halo.setAttribute('width', String(haloW.toFixed(1)));
-    halo.setAttribute('height', '15');
+    halo.setAttribute('height', '16');
     halo.setAttribute('rx', '3');
     halo.setAttribute('class', 'kg-node-halo');
 
     const label = document.createElementNS(SVG_NS_TABS, 'text');
-    label.setAttribute('y', String(radius + 14));
+    label.setAttribute('y', String(radius + 15));
     label.setAttribute('text-anchor', 'middle');
     label.setAttribute('class', 'kg-node-label');
     label.textContent = labelStr;
@@ -1887,7 +2416,7 @@ function renderKnowledgeDocs() {
     if (filteredDocs.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'pipeline-list-state';
-      empty.textContent = 'No Savant Design Sample entity matches the active query or filter.';
+      empty.textContent = 'No Savant Knowledge entity matches the active query or filter.';
       listEl.appendChild(empty);
     } else {
       if (!filteredDocs.some((d) => d.id === tabsState.knowledgeDocId)) {
@@ -1937,7 +2466,7 @@ function renderKnowledgeDocs() {
   if (readerBadge) readerBadge.textContent = activeDoc.typeLabel;
   if (authEl) authEl.textContent = activeDoc.authority;
   if (scopeEl) scopeEl.textContent = activeDoc.scope;
-  if (syncEl) syncEl.textContent = `Design Sample · ${activeDoc.tags.join(' ')}`;
+  if (syncEl) syncEl.textContent = `Local Vault · ${activeDoc.tags.join(' ')}`;
 
   const mainTitle = document.createElement('h2');
   mainTitle.textContent = activeDoc.title;
@@ -2056,6 +2585,42 @@ function renderKnowledgeAll() {
   renderKnowledgeTags();
   renderKnowledgeSectorSummary();
   renderKnowledgeDocs();
+  document.querySelectorAll('#knowledge-savant-strip [data-savant-doc]').forEach((card) => {
+    const active = card.getAttribute('data-savant-doc') === tabsState.knowledgeDocId;
+    card.classList.toggle('is-active', active);
+    card.setAttribute('aria-pressed', String(active));
+  });
+  const olympusMetaMap = {
+    'savant-knowledge-dep-surface': {
+      title: 'Knowledge Graph :8094 · pgvector + CodeGraph Surface',
+      meta: '16 ctx_repos · 4,016 ctx_files · 4,341 ctx_chunks · Lazy Abilities (-54% prompt tokens) · Read-only prototype portal slot'
+    },
+    'savant-checker-audit': {
+      title: 'Savant Olympus Console · MCP Bridges 8091–8095',
+      meta: 'Olympus Electron/WebView control console · Workspace, Abilities, Context, KG quorum telemetry'
+    },
+    'savant-abilities-completion': {
+      title: 'Savant Abilities :8092 · Lazy Repo Bindings',
+      meta: '-54% prompt tokens via lazy tool schemas · Zero eager bloat across 7 Engine harnesses'
+    },
+    'savant-researcher-audit': {
+      title: 'Savant Context AST :8093 · Symbol & Vector Index',
+      meta: '4,016 indexed files · AST symbol lookup + semantic pgvector retrieval across VetaVault & repos'
+    }
+  };
+  document.querySelectorAll('#knowledge-olympus-window [data-olympus-view]').forEach((btn) => {
+    const docTarget = btn.getAttribute('data-savant-doc');
+    const active = docTarget === tabsState.knowledgeDocId;
+    btn.classList.toggle('is-active', active);
+    if (btn.getAttribute('role') === 'tab') {
+      btn.setAttribute('aria-selected', String(active));
+    }
+  });
+  const stageMeta = olympusMetaMap[tabsState.knowledgeDocId] || olympusMetaMap['savant-knowledge-dep-surface'];
+  const stageTitleEl = document.getElementById('olympus-stage-title');
+  const stageMetaEl = document.getElementById('olympus-stage-meta');
+  if (stageTitleEl) stageTitleEl.textContent = stageMeta.title;
+  if (stageMetaEl) stageMetaEl.textContent = stageMeta.meta;
 }
 
 function setupKnowledgeTab() {
@@ -2079,6 +2644,40 @@ function setupKnowledgeTab() {
     });
   });
 
+  document.querySelectorAll('#knowledge-savant-strip [data-savant-doc], #knowledge-olympus-window [data-savant-doc]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const targetId = card.getAttribute('data-savant-doc');
+      if (!targetId) return;
+      tabsState.knowledgeType = 'all';
+      tabsState.knowledgeTag = null;
+      tabsState.knowledgeQuery = '';
+      if (input) input.value = '';
+      document.querySelectorAll('[data-knowledge-type]').forEach((other) => {
+        const isAll = other.getAttribute('data-knowledge-type') === 'all';
+        other.classList.toggle('is-active', isAll);
+        other.setAttribute('aria-pressed', String(isAll));
+      });
+      selectKnowledgeDoc(targetId);
+      renderKnowledgeAll();
+    });
+  });
+
+  const clusterBtn = document.getElementById('knowledge-macro-cluster');
+  if (clusterBtn) {
+    clusterBtn.addEventListener('click', () => {
+      if (window.__vetaBatch && typeof window.__vetaBatch.runMacro === 'function') {
+        window.__vetaBatch.runMacro('organize-knowledge');
+      } else {
+        tabsState.knowledgeType = 'all';
+        tabsState.knowledgeTag = null;
+        tabsState.knowledgeQuery = '';
+        if (input) input.value = '';
+        selectKnowledgeDoc('savant-knowledge-dep-surface');
+        renderKnowledgeAll();
+      }
+    });
+  }
+
   renderKnowledgeAll();
 }
 
@@ -2088,14 +2687,14 @@ function setupKnowledgeTab() {
 
 const TOKEN_FALLBACKS = {
   dark: {
-    void: '#0A141C',
-    accent: '#6FE3FF / #9FEBFF',
+    void: '#0B0F16',
+    accent: '#C9D6E4 / #E2EAF4',
     glass: {
-      crystal: 'rgba(11, 42, 56, 0.16)',
-      frosted: 'rgba(10, 26, 42, 0.48)',
-      solid: 'rgba(8, 18, 30, 0.86)'
+      crystal: 'rgba(18, 24, 34, 0.24)',
+      frosted: 'rgba(16, 21, 30, 0.54)',
+      solid: 'rgba(13, 17, 24, 0.88)'
     },
-    pct: { crystal: '16%', frosted: '48%', solid: '86%' },
+    pct: { crystal: '24%', frosted: '54%', solid: '88%' },
     wcag: {
       crystal: '9.72:1 Dark Crystal / 6.45:1 secondary (Pass >= 4.5:1)',
       frosted: '11.40:1 Dark Frosted / 7.80:1 secondary (Pass >= 4.5:1)',
@@ -2192,16 +2791,16 @@ function runLocalRuntimeChecks() {
   if (reachEl) reachEl.textContent = isLoopback ? `${host} (Loopback verified)` : '127.0.0.1 / localhost / ::1 only';
   if (latEl) latEl.textContent = 'GET, HEAD (static read-only · zero backend calls)';
   if (atEl) {
-    atEl.textContent = `Design Sample · Checked ${new Date().toISOString().replace('T', ' ').slice(0, 19)} UTC`;
+    atEl.textContent = `Checked · ${new Date().toISOString().replace('T', ' ').slice(0, 19)} UTC`;
   }
   if (webglEl) {
     const engState = window.__vetaEngine && window.__vetaEngine.getState ? window.__vetaEngine.getState() : null;
     if (engState && engState.mode === 'webgl') {
-      webglEl.textContent = 'WebGL active (3D Orbital Earth)';
+      webglEl.textContent = 'WebGL active (3D Earth)';
     } else if (engState && engState.mode === 'fallback') {
       webglEl.textContent = '2D SVG Fallback active';
     } else {
-      webglEl.textContent = 'Static / Headless shell (Design Sample)';
+      webglEl.textContent = 'Static / Headless shell';
     }
   }
 }
@@ -2225,6 +2824,7 @@ function setupSystemTab() {
 
 function initV4Tabs() {
   setupPrismDock();
+  setupDomainNav();
   setupTetherListeners();
   setupCommandPalette();
   setupFleetTab();
@@ -2244,25 +2844,44 @@ function initV4Tabs() {
       };
       updateTopbarTruthPill();
       renderOverviewFromSnapshot();
+      renderFleetAll();
     }
   });
 
-  const initialHash = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
-  const startTab = TAB_ORDER.includes(initialHash) ? initialHash : 'orbital';
-  selectTab(startTab, { updateHash: false });
+  const initialParams = new URLSearchParams(window.location.search || '');
+  const initialQueryTab = String(initialParams.get('tab') || '').toLowerCase();
+  const rawHash = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
+  const initialRoute = (rawHash && !rawHash.startsWith('figmacapture')) ? rawHash : initialQueryTab;
+  if (ENGINE_TAB_ORDER.includes(initialRoute) || initialRoute === 'knowledge') {
+    selectTab(initialRoute, { updateHash: false });
+  } else if (VETA_DOMAIN_ORDER.includes(initialRoute)) {
+    selectVetaDomain(initialRoute, { updateHash: false });
+  } else {
+    selectVetaDomain('life', { updateHash: false });
+  }
+  if (initialParams.get('ai') === 'open' && window.__vetaAI && typeof window.__vetaAI.open === 'function') {
+    window.__vetaAI.open();
+  }
 
   window.__vetaTabs = {
+    get activeDomain() {
+      return tabsState.activeDomain;
+    },
     get activeTab() {
       return tabsState.activeTab;
     },
     selectTab,
+    selectVetaDomain,
     renderTethers,
     openCommandPalette,
     closeCommandPalette,
     toggleActiveInspector,
     getState: () => ({
+      activeDomain: tabsState.activeDomain,
+      activeEngineTab: tabsState.activeEngineTab,
       activeTab: tabsState.activeTab,
-      tabs: [...TAB_ORDER],
+      domains: [...VETA_DOMAIN_ORDER],
+      tabs: [...ENGINE_TAB_ORDER],
       fleetFilter: tabsState.fleetFilter,
       fleetSimState: tabsState.fleetSimState,
       knowledgeDocId: tabsState.knowledgeDocId

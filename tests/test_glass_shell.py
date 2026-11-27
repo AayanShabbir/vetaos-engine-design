@@ -182,9 +182,10 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     expected_html_attrs = {
         "data-theme": "dark",
         "data-glass": "crystal",
-        "data-fringe": "vivid",
-        "data-tilt": "3d",
-        "data-sky": "hubble",
+        "data-fringe": "subtle",
+        "data-tilt": "flat",
+        "data-sky": "studio",
+        "data-domain": "life",
         "data-earth-backdrop": "on",
     }
     actual_html_attrs = {k: (html_el.attrs.get(k) if html_el else None) for k in expected_html_attrs}
@@ -266,7 +267,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         and prism_dock in dock_lens.ancestors()
     )
 
-    expected_tabs = ["orbital", "pipelines", "fleet", "overview", "knowledge", "system"]
+    expected_tabs = ["orbital", "pipelines", "fleet", "overview", "system"]
     all_tab_triggers = [n for n in parser.root.descendants() if "data-v4-tab" in n.attrs]
     dock_tabs = [n for n in (prism_dock.descendants() if prism_dock else []) if "data-v4-tab" in n.attrs]
     found_tabs = [n.attrs.get("data-v4-tab") for n in dock_tabs]
@@ -287,51 +288,55 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         if btn.attrs.get("tabindex") != expected_tabindex:
             tab_aria_errors.append(f"{tab_name} tabindex={btn.attrs.get('tabindex')!r} != {expected_tabindex!r}")
 
+    dock_scoped_hidden = dock_wrap is not None and "hidden" in dock_wrap.attrs
+    pillar_panels_ok = all(pid in by_id for pid in ("panel-life", "panel-school", "panel-fitness", "panel-money"))
+
     record(
         "prism_dock_single_navigation",
         legacy_rail_removed
         and dock_structure_ok
-        and len(all_tab_triggers) == 6
+        and dock_scoped_hidden
+        and pillar_panels_ok
+        and len(all_tab_triggers) == 5
         and found_tabs == expected_tabs
         and len(tab_aria_errors) == 0,
-        f"rail_removed={legacy_rail_removed}, structure={dock_structure_ok}, tabs={found_tabs}, total_triggers={len(all_tab_triggers)}, aria_errors={tab_aria_errors or 'none'}",
+        f"rail_removed={legacy_rail_removed}, structure={dock_structure_ok}, scoped_hidden={dock_scoped_hidden}, pillars={pillar_panels_ok}, tabs={found_tabs}, total_triggers={len(all_tab_triggers)}, aria_errors={tab_aria_errors or 'none'}",
     )
 
-    # f. Minimal floating chamfered top telemetry hairline (#v4-topbar)
+    # f. Clean Life OS Topbar (#v4-topbar): VetaOS logo sprite emblem, 6 Life OS domains, VetaOS AI + ⌘K + Inspector (zero cosmetic toggles)
     topbar = by_id.get("v4-topbar")
-    tab_title = by_id.get("v4-active-tab-name")
-    prov_pill = by_id.get("data-provenance-pill")
-    metrics_strip = by_id.get("topbar-metrics")
-    metric_items = find_by_class(metrics_strip, "topbar-metric") if metrics_strip else []
+    brand_logo = by_id.get("veta-brand-logo")
+    logo_sprites = find_by_class(topbar, "veta-logo-sprite") if topbar else []
+    domain_nav = by_id.get("veta-domain-nav")
+    domain_btns = find_by_class(domain_nav, "veta-domain-btn") if domain_nav else []
+    domain_ids = [b.attrs.get("data-veta-domain") for b in domain_btns]
+    ai_trigger = by_id.get("btn-veta-ai-toggle")
     cmd_trigger = by_id.get("command-palette-trigger")
     insp_toggle = by_id.get("btn-topbar-inspector")
-    quick_toggle_ids = ("btn-glass-mode", "btn-fringe-mode", "btn-tilt-mode", "btn-sky-mode", "btn-theme-toggle")
-    quick_toggles = [by_id.get(tid) for tid in quick_toggle_ids]
+    removed_cosmetic_ids = ("data-provenance-pill", "topbar-metrics", "btn-glass-mode", "btn-fringe-mode", "btn-tilt-mode", "btn-sky-mode", "btn-theme-toggle")
+    no_cosmetic_topbar = all(rid not in by_id for rid in removed_cosmetic_ids)
 
     topbar_ancestors_ok = (
         topbar is not None
         and all(
             el is not None and topbar in el.ancestors()
-            for el in (tab_title, prov_pill, metrics_strip, cmd_trigger, insp_toggle, *quick_toggles)
+            for el in (brand_logo, domain_nav, ai_trigger, cmd_trigger, insp_toggle)
         )
     )
-    prov_sample_ok = prov_pill is not None and "design sample" in prov_pill.full_text().lower()
+    domains_ok = domain_ids == ["life", "school", "fitness", "money", "knowledge", "engine"]
     topbar_css_ok = bool(
-        re.search(r"(?:#v4-topbar|\.v4-topbar)\s*\{[^}]*(?:min-)?height\s*:\s*var\(--topbar-height\)", css_nocomment, re.S)
-    )
-    tabular_css_ok = bool(
-        re.search(r"\.topbar-metric[^{]*\{[^}]*font-variant-numeric\s*:\s*tabular-nums", css_nocomment, re.S)
+        re.search(r"(?:#v4-topbar|\.v4-topbar)\s*\{[^}]*(?:min-)?height\s*:\s*(?:var\(--topbar-height\)|clamp\()", css_nocomment, re.S)
     )
     record(
         "floating_chamfered_topbar",
         topbar is not None
         and "v4-liquid-glass" in topbar.classes
         and topbar_ancestors_ok
-        and prov_sample_ok
-        and len(metric_items) == 5
-        and topbar_css_ok
-        and tabular_css_ok,
-        f"ancestors={topbar_ancestors_ok}, sample_pill={prov_sample_ok}, metrics={len(metric_items)}, height_var={topbar_css_ok}, tabular={tabular_css_ok}",
+        and len(logo_sprites) >= 1
+        and domains_ok
+        and no_cosmetic_topbar
+        and topbar_css_ok,
+        f"ancestors={topbar_ancestors_ok}, logo_sprites={len(logo_sprites)}, domains={domain_ids}, no_cosmetic={no_cosmetic_topbar}, height_var={topbar_css_ok}",
     )
 
     # g. Zero fake macOS chrome and zero v6 pastel/twilight bokeh classes
@@ -353,11 +358,13 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     blocks = extract_css_blocks(css_raw)
     liquid_glass_blocks = [
         body for sel, body in blocks
-        if ".v4-liquid-glass" in sel and "::" not in sel and "is-refracting" not in sel
+        if any(tok in sel for tok in (".v4-liquid-glass", ".hv-glass-island", "#v4-topbar", "#prism-dock", ".veta-spine-card"))
+        and "::" not in sel
+        and "is-refracting" not in sel
     ]
     has_backdrop = any(
         "backdrop-filter:" in re.sub(r"\s+", " ", b)
-        and ("var(--hv-glass-filter)" in b or "var(--glass-filter-liquid)" in b)
+        and ("var(--hv-glass-filter)" in b or "var(--glass-filter-liquid)" in b or "var(--hv-glass-blur-fast)" in b)
         for b in liquid_glass_blocks
     )
     has_webkit_backdrop = any(
@@ -372,8 +379,8 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     has_wing_left = bool(re.search(r"\.hv-wing-left\s*\{[^}]*var\(--hv-tilt-left\)", css_nocomment, re.S))
     has_wing_right = bool(re.search(r"\.hv-wing-right\s*\{[^}]*var\(--hv-tilt-right\)", css_nocomment, re.S))
     has_wing_flatten = bool(
-        re.search(r"\.hv-wing-left:hover[^}]*rotateY\(0deg\)", css_nocomment, re.S)
-        and re.search(r"\.hv-wing-right:hover[^}]*rotateY\(0deg\)", css_nocomment, re.S)
+        re.search(r":root\[data-tilt=['\"]flat['\"]\]\s*\.hv-wing-left", css_nocomment, re.S)
+        and "hv-cyber-scan" not in css_nocomment
     )
 
     row_blur_violations: list[str] = []
@@ -422,7 +429,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
 
     # i. All 6 tab panel landmarks + tilted wings + Optics Lab controls
     required_panels_and_ids = {
-        "panel-orbital": ["harness-dock", "orbital-ticker", "orbital-controls", "harness-inspector"],
+        "panel-orbital": ["harness-dock", "harness-comm-dock", "harness-comm-stream", "harness-comm-bar", "orbital-controls", "harness-inspector"],
         "panel-pipelines": ["pipeline-left-nav", "pipeline-flow-canvas", "pipeline-svg", "pipeline-task-inspector"],
         "panel-fleet": ["fleet-roster", "fleet-table-wrap", "fleet-inspector"],
         "panel-overview": ["overview-workstreams", "overview-status-queue", "overview-run-stream", "overview-harness-matrix", "overview-schedule"],
@@ -448,7 +455,8 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     knowledge_label_ok = (
         knowledge_panel is not None
         and "savant knowledge sector" in knowledge_panel.full_text().lower()
-        and "design sample" in knowledge_panel.full_text().lower()
+        and "local vault" in knowledge_panel.full_text().lower()
+        and "audit verified" not in parser.root.full_text().lower()
     )
 
     system_studio = by_id.get("system-optics-studio")
@@ -472,7 +480,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         {"crystal", "frosted", "solid"}.issubset(studio_glass_vals)
         and {"vivid", "subtle", "off"}.issubset(studio_fringe_vals)
         and {"3d", "flat"}.issubset(studio_tilt_vals)
-        and {"hubble", "aurora", "void"}.issubset(studio_sky_vals)
+        and {"studio", "hubble", "aurora", "void"}.issubset(studio_sky_vals)
         and {"dark", "light"}.issubset(studio_theme_vals)
         and len(studio_switches) == 4
     )
@@ -488,7 +496,13 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
 
     # j. Dialog, scripts & zero Savant backend URLs or external font URLs
     dialog_ok = "command-palette" in by_id and by_id["command-palette"].tag == "dialog"
-    required_scripts = ["./js/shell.js", "./js/earth.js", "./js/tabs.js", "./js/pipelines.js"]
+    ai_drawer_ok = "veta-ai-drawer" in by_id and "veta-ai-popup" in by_id
+    olympus_window_ok = "knowledge-olympus-window" in by_id
+    cleaned_engine_bar_ok = all(
+        rid not in by_id
+        for rid in ("btn-globe-zoom-in", "btn-globe-zoom-out", "btn-globe-spin", "btn-globe-arcs", "btn-globe-labels", "btn-focus-unmapped")
+    )
+    required_scripts = ["./js/shell.js", "./js/earth.js", "./js/domains.js", "./js/batch.js", "./js/assistant.js", "./js/tabs.js", "./js/pipelines.js"]
     script_srcs = [n.attrs.get("src") for n in parser.root.descendants() if n.tag == "script" and n.attrs.get("src")]
     scripts_ok = all(s in script_srcs for s in required_scripts)
 
@@ -497,8 +511,82 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
 
     record(
         "dialog_scripts_and_zero_savant_urls",
-        dialog_ok and scripts_ok and len(savant_leaks) == 0 and len(ext_fonts) == 0,
-        f"dialog={dialog_ok}, scripts={scripts_ok}, savant_leaks={savant_leaks or 'none'}, ext_fonts={ext_fonts or 'none'}",
+        dialog_ok and ai_drawer_ok and olympus_window_ok and cleaned_engine_bar_ok and scripts_ok and len(savant_leaks) == 0 and len(ext_fonts) == 0,
+        f"dialog={dialog_ok}, ai_drawer={ai_drawer_ok}, olympus={olympus_window_ok}, clean_engine={cleaned_engine_bar_ok}, scripts={scripts_ok}, savant_leaks={savant_leaks or 'none'}, ext_fonts={ext_fonts or 'none'}",
+    )
+
+    # k. 7-harness counts, epistemic gate badge slots, and simulated inspector controls
+    gate_errors: list[str] = []
+    fleet_roster_title = find_by_class(by_id["fleet-roster"], "panel-title")[0] if "fleet-roster" in by_id else None
+    if fleet_roster_title is None or "7" not in fleet_roster_title.full_text():
+        gate_errors.append(f"#fleet-roster .panel-title={fleet_roster_title.full_text() if fleet_roster_title else None!r} missing '7'")
+    if by_id.get("dock-count") is None or by_id["dock-count"].full_text() != "7":
+        gate_errors.append(f"#dock-count={by_id['dock-count'].full_text() if 'dock-count' in by_id else None!r} != '7'")
+    if by_id.get("kpi-val-harnesses") is None or by_id["kpi-val-harnesses"].full_text() != "7":
+        gate_errors.append(f"#kpi-val-harnesses={by_id['kpi-val-harnesses'].full_text() if 'kpi-val-harnesses' in by_id else None!r} != '7'")
+
+    cluster_filters = by_id.get("orbital-cluster-filters")
+    if cluster_filters is None:
+        gate_errors.append("missing #orbital-cluster-filters")
+    else:
+        cluster_btns = {
+            n.attrs.get("data-orbital-cluster"): n.full_text()
+            for n in cluster_filters.descendants()
+            if "data-orbital-cluster" in n.attrs
+        }
+        if "7" not in cluster_btns.get("all", ""):
+            gate_errors.append(f"cluster all={cluster_btns.get('all')!r} missing '7'")
+        if "6" not in cluster_btns.get("mapped", ""):
+            gate_errors.append(f"cluster mapped={cluster_btns.get('mapped')!r} missing '6'")
+        if "1" not in cluster_btns.get("local", ""):
+            gate_errors.append(f"cluster local={cluster_btns.get('local')!r} missing '1'")
+
+    ov_matrix = by_id.get("overview-harness-matrix")
+    ov_badges = find_by_class(ov_matrix, "v4-badge") if ov_matrix else []
+    if not ov_badges or "7" not in ov_badges[0].full_text():
+        gate_errors.append(f"#overview-harness-matrix badge={ov_badges[0].full_text() if ov_badges else None!r} missing '7'")
+
+    for parent_id, gate_id in (
+        ("harness-inspector", "inspector-gate-badge"),
+        ("fleet-inspector", "fleet-insp-gate-badge"),
+        ("pipeline-task-inspector", "pipeline-task-gate"),
+    ):
+        parent_el = by_id.get(parent_id)
+        gate_el = by_id.get(gate_id)
+        if parent_el is None or gate_el is None or parent_el not in gate_el.ancestors():
+            gate_errors.append(f"#{gate_id} missing inside #{parent_id}")
+
+    for parent_id, btn_ids in (
+        ("harness-inspector", ("btn-orbital-approve", "btn-orbital-reject", "btn-orbital-pause", "btn-orbital-dispatch")),
+        ("fleet-inspector", ("btn-fleet-approve", "btn-fleet-reject", "btn-fleet-pause", "btn-fleet-dispatch")),
+        ("pipeline-task-inspector", ("btn-pipeline-approve", "btn-pipeline-reassign")),
+    ):
+        parent_el = by_id.get(parent_id)
+        for bid in btn_ids:
+            btn_el = by_id.get(bid)
+            if parent_el is None or btn_el is None or parent_el not in btn_el.ancestors():
+                gate_errors.append(f"#{bid} missing inside #{parent_id}")
+            elif btn_el.tag != "button" or "disabled" in btn_el.attrs:
+                gate_errors.append(f"#{bid} must be an enabled <button>")
+
+    record(
+        "seven_harnesses_gates_and_inspector_controls",
+        len(gate_errors) == 0,
+        f"errors={gate_errors or 'none'}",
+    )
+
+    # l. Non-orbital Earth markers hidden via display: none in styles/engine.css
+    non_orbital_markers_hidden = bool(
+        re.search(
+            r"\.v4-viewport-shell:not\(\[data-active-tab=['\"]orbital['\"]\]\)\s*\.earth-markers-layer\s*\{[^}]*display\s*:\s*none",
+            css_nocomment,
+            re.S,
+        )
+    )
+    record(
+        "non_orbital_earth_markers_hidden",
+        non_orbital_markers_hidden,
+        f"display_none_rule={non_orbital_markers_hidden}",
     )
 
     return results
@@ -545,6 +633,12 @@ class GlassShellTests(unittest.TestCase):
 
     def test_dialog_scripts_and_zero_savant_urls(self) -> None:
         self._assert_check("dialog_scripts_and_zero_savant_urls")
+
+    def test_seven_harnesses_gates_and_inspector_controls(self) -> None:
+        self._assert_check("seven_harnesses_gates_and_inspector_controls")
+
+    def test_non_orbital_earth_markers_hidden(self) -> None:
+        self._assert_check("non_orbital_earth_markers_hidden")
 
 
 def run_checks() -> int:
