@@ -130,8 +130,8 @@ html[data-space="apple"] .veta-pillar-panel {
   background: linear-gradient(180deg, rgba(2, 8, 18, 0.42) 0%, rgba(0, 0, 0, 0.55) 100%);
 }
 
-#apple-wallpaper[data-loaded="gradient"] {
-  filter: none;
-  transform: none;
-  background-image: linear-gradient(180deg, #07111f 0%, #102033 46%, #1c3a52 52%, #07080c 60%, #05060a 100%);
+#apple-wallpaper {
+  background-image: url('../assets/hubble-backdrop.jpg');
+  background-size: cover;
+  background-position: center;
 }
