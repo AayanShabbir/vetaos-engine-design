@@ -308,7 +308,7 @@
       summary: 'Master Fall 2026 room assignments across Lecture Hall (LH), Science 1/2 (S1/S2), Classroom Wing (CW), Academic Building (AC), and RA 260.',
       bullets: [
         'CHEM-107: MWF 8:30–9:30a (LH 007) · Lab Mon 11:30a–2:30p (S2 103) · Thu 7:15–9:15p (RA 260).',
-        'MATH-224/225: MWF 9:45–11:15a (LH 011) · Differential -> Integral Calculus sequence.',
+        'MATH-224/225: MWF 9:45–11:15a (LH 011) · Differential to integral calculus sequence.',
         'PHYS-131: Tu/Th 3:15–4:45p (LH 002) · Fri 2:45–3:45p (S1 149) · DIS WF 12:15p (CW 110) · ACT Tu 9:45a (S2 G54).',
         'PHIL-150: Tu/Th 5:00–6:30p (AC G014) · Technology, Ethics & Policy.'
       ]
@@ -564,8 +564,8 @@
       { id: 'sch-2', course: 'CHEM-107', text: 'Partial Lab Report 1 & 2 — Methods / Intro', meta: 'CHEM-107 · Lab Writeup', done: false, dueOffset: -1 },
       { id: 'sch-3', course: 'CHEM-107', text: 'Lab-03 Quiz & Periodic Table Video Quiz', meta: 'CHEM-107 · Brightspace D2L', done: false, dueOffset: 1 },
       { id: 'sch-4', course: 'PHYS-131', text: 'Exam 1 Study Sheet · Kinematics & Vectors', meta: 'PHYS-131 · Exam Prep', done: false, dueOffset: 0 },
-      { id: 'sch-5', course: 'PHYS-131', text: 'HW07 KE/Work & HW08 PE Conservation (WebAssign)', meta: 'PHYS-131 · WebAssign', done: false, dueOffset: 2 },
-      { id: 'sch-6', course: 'MATH-224/225', text: 'Differential -> Integral Calculus transition prep', meta: 'MATH-224/225 · Sequence', done: false, dueOffset: 14 },
+      { id: 'sch-5', course: 'PHYS-131', text: 'HW07–08 Energy (WebAssign)', meta: 'PHYS-131 · WebAssign', done: false, dueOffset: 2 },
+      { id: 'sch-6', course: 'MATH-224/225', text: 'Integral calculus prep', meta: 'MATH-224/225 · Sequence', done: false, dueOffset: 14 },
       { id: 'sch-7', course: 'PHIL-150', text: 'Technology, Ethics & Policy reading brief', meta: 'PHIL-150 · Seminar', done: false }
     ],
     schoolQuery: '',
