@@ -1,7 +1,7 @@
 /**
  * VetaOS Engine · Unified 6-Tab Shell & Pure-Design Interactivity Controller
  * Coordinates Orbital, Pipelines, Fleet, Overview, Knowledge (Savant Knowledge Sector
- * Design Sample), and System tabs, bottom Prism Dock, Earth-to-wing SVG tethers,
+ * Design Sample), and System tabs, bottom macOS Dock, Earth-to-wing SVG tethers,
  * 12-notch context meters, topbar inspector toggle, ⌘K Command Palette, and safe
  * textContent / createElementNS rendering.
  */
@@ -55,24 +55,24 @@ const KNOWLEDGE_DOCS = [
   },
   {
     id: 'liquid-glass-formula',
-    title: 'Holographic Liquid Glass Formula',
+    title: 'Apple Liquid Glass and Engine HUD Rim',
     shortTitle: 'Liquid Glass',
     type: 'research',
     typeLabel: 'Research',
     tags: ['#liquid-glass', '#optics'],
     links: ['vetaos-design-system', 'zero-row-blur', 'apple-hig-contrast', 'orbital-earth-disclosure'],
     authority: 'Vetaos.pen Holographic Optics Notes',
-    scope: 'Crystal (16%), Frosted (48%), Solid (86%) + Vivid/Subtle/Off chromatic fringe',
+    scope: 'Apple station vibrancy and Engine HUD glass rim',
     sections: [
       {
-        heading: 'Three-Preset Optical Translucency',
+        heading: 'Materials by Station',
         paragraphs: [
-          'Functional floating wings and the Spatial Prism Dock use 45° chamfered geometry, cyan/magenta chromatic fringe, and directional specular rims over the persistent 3D Earth.'
+          'Apple stations use liquid glass and vibrancy. Engine uses a distinct holographic HUD with a glass rim.'
         ],
         bullets: [
-          'Crystal (0.16 alpha, 14px blur), Frosted (0.48 alpha, 22px blur), Solid (0.86 alpha, 6px blur).',
+          'Apple station surfaces use translucent materials and vibrancy.',
           'Automatic solid fallback under prefers-reduced-transparency: reduce.',
-          'Tier 2 Chromium SVG displacement refraction gated behind accessibility flags.'
+          'Engine panels use a restrained glass rim.'
         ]
       }
     ]
@@ -152,19 +152,19 @@ const KNOWLEDGE_DOCS = [
   },
   {
     id: 'prism-dock-nav',
-    title: 'Spatial Prism Dock Navigation',
-    shortTitle: 'Prism Dock',
+    title: 'macOS Dock Navigation',
+    shortTitle: 'macOS Dock',
     type: 'decisions',
     typeLabel: 'Decisions',
     tags: ['#liquid-glass', '#optics'],
     links: ['vetaos-design-system', 'kahn-dag-ordering', 'geist-type-ramp'],
     authority: 'Shell Layout Decision #16',
-    scope: 'Bottom-center sculpted Spatial Prism Dock with sliding refractive lens',
+    scope: 'Bottom-center macOS-style Dock with magnification',
     sections: [
       {
-        heading: 'One Spatial Navigation Authority',
+        heading: 'Dock Navigation',
         paragraphs: [
-          'Moving navigation to the bottom-center Spatial Prism Dock opens edge-to-edge space around the 3D Orbital Earth while housing a sliding cyan/magenta refractive lens and upward projection fan.'
+          'The bottom-center macOS-style Dock switches stations and magnifies icons near the pointer.'
         ],
         bullets: [
           'Keyboard shortcuts 1–6 switch tabs immediately.',
@@ -200,8 +200,8 @@ const KNOWLEDGE_DOCS = [
   },
   {
     id: 'orbital-earth-disclosure',
-    title: 'Orbital Earth Anchor Disclosure',
-    shortTitle: 'Earth Anchors',
+    title: 'Engine Earth Map Disclosure',
+    shortTitle: 'Engine Earth Map',
     type: 'notes',
     typeLabel: 'Notes',
     tags: ['#orbital-earth', '#provenance'],
@@ -216,7 +216,7 @@ const KNOWLEDGE_DOCS = [
         ],
         bullets: [
           'Arcs carry explicit disclosure: Illustrative orbital arc (anchor only — no live traffic).',
-          'Earth stays live behind all 6 tabs unless toggled off in Optics Lab.'
+          'The Earth map is one view within Engine, not a backdrop for every station.'
         ]
       }
     ]
@@ -247,8 +247,8 @@ const KNOWLEDGE_DOCS = [
   },
   {
     id: 'zero-row-blur',
-    title: '60fps Zero-Row-Blur Budget',
-    shortTitle: 'Zero-Row-Blur',
+    title: 'Glass Material Performance',
+    shortTitle: 'Glass Performance',
     type: 'notes',
     typeLabel: 'Notes',
     tags: ['#liquid-glass', '#dag-topology'],
@@ -257,9 +257,9 @@ const KNOWLEDGE_DOCS = [
     scope: 'Two-tier material separation for WebGL & scroll performance',
     sections: [
       {
-        heading: 'Functional Layer vs Content Layer',
+        heading: 'Materials and Rendering',
         paragraphs: [
-          'Applying backdrop-filter exclusively to Tier 1 floating wings and the Prism Dock while keeping Tier 2 dense rows, DAG nodes, and reading plates on clean plates avoids compositor stall during 3D Earth rotation.'
+          'Apple stations use liquid glass with vibrancy; Engine uses a HUD glass rim. Dense content stays readable on solid surfaces.'
         ],
         bullets: [
           'Zero backdrop-filter on .dense-row, .harness-row, .fleet-row, .overview-row, or .knowledge-row.',
@@ -1524,7 +1524,7 @@ function renderFleetRoster(harnesses) {
     btn.setAttribute('aria-selected', String(h.id === tabsState.selectedFleetHarnessId));
 
     const spec = window.VetaOrbs.harnesses.find((item) => item.id === h.id);
-    const orb = window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 32);
+    const orb = window.VetaOrbs.createOrb(spec, h.holoStatus, 32);
     const content = document.createElement('span');
     content.className = 'harness-row-content';
     const top = document.createElement('span');
@@ -1573,7 +1573,7 @@ function renderFleetTable(harnesses) {
 
     const tdName = document.createElement('td');
     const orbSpec = window.VetaOrbs && window.VetaOrbs.harnesses.find((orb) => orb.id === h.id);
-    if (orbSpec) tdName.appendChild(window.VetaOrbs.createOrb(orbSpec, h.holoStatus === 'attention' ? 'error' : 'idle', 20));
+    if (orbSpec) tdName.appendChild(window.VetaOrbs.createOrb(orbSpec, h.holoStatus, 20));
     const nameText = document.createElement('span');
     nameText.textContent = window.VetaOrbs.canonicalHarnessName(h.name);
     tdName.appendChild(nameText);
@@ -1646,7 +1646,7 @@ function renderFleetGrid(harnesses) {
     const ring = document.createElement('span');
     ring.className = 'v4-fleet-orb-ring';
     ring.setAttribute('data-sim-state', tabsState.fleetSimState);
-    if (spec) ring.appendChild(window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 32));
+    if (spec) ring.appendChild(window.VetaOrbs.createOrb(spec, h.holoStatus, 32));
     head.appendChild(ring);
     const name = document.createElement('span');
     name.className = 'v4-fleet-card-name'; name.textContent = window.VetaOrbs.canonicalHarnessName(h.name);
@@ -2061,7 +2061,7 @@ function renderOverviewFromSnapshot() {
       if (h.roleClass) li.setAttribute('data-role', h.roleClass);
 
       const spec = window.VetaOrbs.harnesses.find((item) => item.id === h.id);
-      const glyph = window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 16);
+      const glyph = window.VetaOrbs.createOrb(spec, h.holoStatus, 16);
 
       const name = document.createElement('span');
       name.textContent = window.VetaOrbs.canonicalHarnessName(h.name);
@@ -2346,7 +2346,7 @@ function renderKnowledgeGraph(filteredDocs) {
 
   const cx = width / 2;
   const cy = height / 2;
-  const ring = Math.max(36, Math.min(width, height) * 0.34);
+  const ring = Math.max(36, (Math.min(width, height) - 110) / 2);
   const pos = new Map();
   nodes.forEach((doc, index) => {
     if (index === 0) {
@@ -2381,8 +2381,7 @@ function renderKnowledgeGraph(filteredDocs) {
     });
   });
 
-  const labeled = new Set([active.id]);
-  // The active label remains legible; other nodes expose their names on hover and focus.
+  const labeled = new Set([active.id, ...nodes.slice(1).sort((a, b) => b.links.length - a.links.length).slice(0, 5).map((doc) => doc.id)]);
 
   nodes.forEach((doc) => {
     const point = pos.get(doc.id);
@@ -2421,21 +2420,51 @@ function renderKnowledgeGraph(filteredDocs) {
   });
   container.appendChild(svg);
 
+  const occupied = [];
+  const nodeBoxes = nodes.map((doc) => {
+    const p = pos.get(doc.id);
+    const r = doc.id === active.id ? 26 : 10 + Math.min(8, doc.links.length);
+    return { left: p.x-r, top: p.y-r, right: p.x+r, bottom: p.y+r };
+  });
+  function clear(box) {
+    return box.left >= 2 && box.top >= 2 && box.right <= width-2 && box.bottom <= height-2 &&
+      !nodeBoxes.concat(occupied).some((other) => box.left < other.right+3 && box.right+3 > other.left && box.top < other.bottom+3 && box.bottom+3 > other.top);
+  }
   labeled.forEach((id) => {
     const doc = nodes.find((item) => item.id === id);
     const point = pos.get(id);
-    if (!doc || !point) return;
+    const isActive = id === active.id;
+    const title = isActive ? doc.title : (doc.shortTitle || doc.title);
+    const labelWidth = Math.min(width - 8, isActive ? 200 : 112, Math.max(55, title.length * 6 + 14));
+    const h = 18;
+    const dx = isActive ? 0 : (point.x-cx)/ring;
+    const dy = isActive ? -1 : (point.y-cy)/ring;
+    let chosen = null;
+    for (let distance = isActive ? 36 : 18; distance < Math.max(width, height); distance += 4) {
+      const x = point.x + dx * distance - labelWidth/2;
+      const y = point.y + dy * distance - h/2;
+      const box = { left:x, top:y, right:x+labelWidth, bottom:y+h };
+      if (clear(box)) { chosen = box; break; }
+    }
+    // Constrained panels may require a nearby free slot instead of the radial ray.
+    if (!chosen) {
+      for (let y = 4; y + h < height && !chosen; y += 4) {
+        for (let x = 4; x + labelWidth < width; x += 4) {
+          const box = {left:x, top:y, right:x+labelWidth, bottom:y+h};
+          if (clear(box)) { chosen = box; break; }
+        }
+      }
+    }
+    if (!chosen) { labeled.delete(id); return; }
+    occupied.push(chosen);
     const label = document.createElement('div');
     label.className = 'kn-graph-label';
-    const text = document.createElement('span');
-    text.textContent = doc.title;
-    label.appendChild(text);
-    const labelWidth = Math.min(width - 8, Math.max(72, doc.title.length * 7 + 16));
     label.style.width = `${labelWidth}px`;
-    const left = Math.max(4, Math.min(width - labelWidth - 4, point.x - labelWidth / 2));
-    const top = Math.max(4, Math.min(height - 22, point.y + 28));
-    label.style.left = `${left}px`;
-    label.style.top = `${top}px`;
+    label.style.left = `${chosen.left}px`;
+    label.style.top = `${chosen.top}px`;
+    const text = document.createElement('span');
+    text.textContent = title;
+    label.appendChild(text);
     container.appendChild(label);
   });
 
@@ -2530,7 +2559,7 @@ function renderKnowledgeNote(doc) {
     `type: ${doc.type}`,
     `source: ${doc.authority}`,
     'links:',
-    ...doc.links.map((id) => `  - ${id}`)
+    ...doc.links.map((id) => `  - ${(KNOWLEDGE_DOCS.find((item) => item.id === id) || { title: id }).title}`)
   ].join('\n');
   pre.appendChild(code);
   body.appendChild(pre);

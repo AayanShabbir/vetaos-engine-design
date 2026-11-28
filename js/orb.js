@@ -36,12 +36,21 @@
     return size >= 64 ? 40 : size <= 20 ? Math.round(size * .625) : 20;
   }
 
-  function createOrb(harness, state, size) {
+  function statusToOrbState(status) {
+    var value = String(status || 'idle').toLowerCase();
+    if (['running', 'working', 'thinking'].includes(value)) return 'thinking';
+    if (['error', 'failed', 'attention'].includes(value)) return 'error';
+    return 'idle';
+  }
+
+  function createOrb(harness, status, size) {
+    var state = statusToOrbState(status);
     var px = size >= 64 ? 64 : size <= 20 ? size : 32;
     var logo = markPx(px);
     var root = document.createElement('span');
     root.className = 'harness-orb is-' + state + (px === 64 ? ' is-64' : px <= 20 ? ' is-small' : ' is-32');
     if (harness.disc) root.classList.add('has-disc');
+    if (String(status).toLowerCase() === 'offline') root.classList.add('is-offline');
     root.style.setProperty('--orb-size', px + 'px');
     root.style.setProperty('--orb-mark-size', logo + 'px');
     root.dataset.harness = harness.id;
@@ -93,5 +102,5 @@
     });
   }
 
-  global.VetaOrbs = { harnesses: HARNESSES, canonicalHarnessName: canonicalHarnessName, createOrb: createOrb, mountGallery: mountGallery };
+  global.VetaOrbs = { harnesses: HARNESSES, canonicalHarnessName: canonicalHarnessName, statusToOrbState: statusToOrbState, createOrb: createOrb, mountGallery: mountGallery };
 }(window));

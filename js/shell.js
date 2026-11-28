@@ -1307,7 +1307,7 @@ function setupEngineGlobeAnnotations() {
   cluster.appendChild(label);
   unmapped.forEach((h) => {
     const spec = window.VetaOrbs.harnesses.find((orb) => orb.id === h.id);
-    const orb = window.VetaOrbs.createOrb(spec, 'idle', 16);
+    const orb = window.VetaOrbs.createOrb(spec, h.holoStatus, 16);
     orb.title = window.VetaOrbs.canonicalHarnessName(h.name);
     cluster.appendChild(orb);
   });
@@ -1460,7 +1460,7 @@ function renderHarnessDock() {
     btn.setAttribute('aria-selected', String(isSelected));
 
     const orbSpec = window.VetaOrbs.harnesses.find((item) => item.id === harness.id);
-    const orbFrame = window.VetaOrbs.createOrb(orbSpec, harness.holoStatus === 'attention' ? 'error' : 'idle', 32);
+    const orbFrame = window.VetaOrbs.createOrb(orbSpec, harness.holoStatus, 32);
 
     const content = document.createElement('span');
     content.className = 'harness-row-content';
@@ -1604,7 +1604,7 @@ function renderInspector(container, harnessId) {
   if (contextFill) contextFill.style.width = `${contextPct}%`;
   if (orbWrap) {
     const spec = window.VetaOrbs.harnesses.find((item) => item.id === harness.id);
-    if (spec) orbWrap.replaceChildren(window.VetaOrbs.createOrb(spec, harness.holoStatus === 'attention' ? 'error' : 'idle', 64));
+    if (spec) orbWrap.replaceChildren(window.VetaOrbs.createOrb(spec, harness.holoStatus, 64));
   }
 }
 

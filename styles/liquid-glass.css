@@ -1674,6 +1674,6 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 #panel-fitness .fitness-callout-left { left: 4%; top: 24%; }
 #panel-fitness .fitness-callout-right { right: 4%; top: 59%; }
 #panel-knowledge .kn-measure { min-height: 100%; }
-#panel-knowledge .kn-graph-label { height: auto; min-height: 20px; padding: 2px 6px; box-sizing: border-box; overflow: visible; white-space: normal; background: #202124; border-radius: 10px; }
+#panel-knowledge .kn-graph-label { height: 18px; min-height: 18px; padding: 2px 6px; box-sizing: border-box; overflow: hidden; white-space: nowrap; background: #202124; border-radius: 10px; }
 
-#panel-knowledge .kn-graph-label > span { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+#panel-knowledge .kn-graph-label > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
