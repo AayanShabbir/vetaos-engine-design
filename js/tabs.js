@@ -2346,14 +2346,16 @@ function renderKnowledgeGraph(filteredDocs) {
 
   const cx = width / 2;
   const cy = height / 2;
-  const ring = Math.max(36, (Math.min(width, height) - 110) / 2);
+  // Leave room for a ~104px label beside side nodes and a label row under the bottom node.
+  const ring = Math.max(56, Math.min((width - 116) / 2, (height - 112) / 2));
   const pos = new Map();
   nodes.forEach((doc, index) => {
     if (index === 0) {
       pos.set(doc.id, { x: cx, y: cy });
       return;
     }
-    const angle = (-Math.PI / 2) + ((index - 1) / Math.max(1, nodes.length - 1)) * Math.PI * 2;
+    // Half-step offset keeps the slot directly under the current node free for its label.
+    const angle = (-Math.PI / 2) + ((index - 0.5) / Math.max(1, nodes.length - 1)) * Math.PI * 2;
     pos.set(doc.id, {
       x: cx + ring * Math.cos(angle),
       y: cy + ring * Math.sin(angle)
@@ -2435,14 +2437,30 @@ function renderKnowledgeGraph(filteredDocs) {
     const point = pos.get(id);
     const isActive = id === active.id;
     const title = isActive ? doc.title : (doc.shortTitle || doc.title);
-    const labelWidth = Math.min(width - 8, isActive ? 200 : 112, Math.max(55, title.length * 6 + 14));
+    const labelWidth = Math.min(width - 8, isActive ? 220 : 128, Math.max(55, title.length * 6.6 + 18));
     const h = 18;
-    const dx = isActive ? 0 : (point.x-cx)/ring;
-    const dy = isActive ? -1 : (point.y-cy)/ring;
+    // Obsidian-style: label sits directly under its node; fall back to above, then the sides.
+    const r = isActive ? 26 : 10 + Math.min(8, doc.links.length);
+    const below = [point.x - labelWidth/2, point.y + r + 4];
+    const above = [point.x - labelWidth/2, point.y - r - 4 - h];
+    const right = [point.x + r + 6, point.y - h/2];
+    const left = [point.x - r - 6 - labelWidth, point.y - h/2];
+    // Prefer the side facing away from the centre so a label reads as belonging to its node.
+    const dyc = point.y - cy;
+    const dxc = point.x - cx;
+    let candidates;
+    if (isActive) candidates = [below, above, right, left];
+    else if (Math.abs(dyc) < ring * 0.3) candidates = dxc > 0 ? [right, below, above, left] : [left, below, above, right];
+    else {
+      // Outward-aligned variants let a label slide away from its neighbour's label.
+      const outX = dxc > 0 ? point.x - 20 : point.x + 20 - labelWidth;
+      const vertical = dyc < 0 ? above : below;
+      const opposite = dyc < 0 ? below : above;
+      candidates = [vertical, [outX, vertical[1]], dxc > 0 ? right : left, opposite, [outX, opposite[1]]];
+    }
     let chosen = null;
-    for (let distance = isActive ? 36 : 18; distance < Math.max(width, height); distance += 4) {
-      const x = point.x + dx * distance - labelWidth/2;
-      const y = point.y + dy * distance - h/2;
+    for (const [rawX, y] of candidates) {
+      const x = Math.max(2, Math.min(width - 2 - labelWidth, rawX));
       const box = { left:x, top:y, right:x+labelWidth, bottom:y+h };
       if (clear(box)) { chosen = box; break; }
     }
