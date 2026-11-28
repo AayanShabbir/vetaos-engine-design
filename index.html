@@ -259,7 +259,7 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Workspaces · <span id="pipeline-ws-count">4</span></h2>
-                <p id="pipeline-workspace-subtitle" class="panel-meta">7-harness workflow</p>
+                <p id="pipeline-workspace-subtitle" class="panel-meta">7-harness workflow</p><span class="pipeline-sample-tag">SAMPLE</span>
               </div>
               <button id="btn-pipeline-refresh" class="v4-ornament-icon-btn" type="button" aria-label="Refresh pipeline view" title="Refresh view">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -326,6 +326,20 @@
                   </button>
                 </li>
               </ul>
+              <!-- Demo data: illustrative recent runs, not recorded history. -->
+              <section class="pipeline-recent-runs" aria-label="Recent sample runs">
+                <h3>Recent runs</h3>
+                <ul>
+                  <li><time>11:04</time><span>VetaOS 7-Harness Orchestration</span><i class="run-dot"></i><time>14m</time></li>
+                  <li><time>10:48</time><span>Orbital Shader Calibration</span><i class="run-dot"></i><time>8m</time></li>
+                  <li><time>10:16</time><span>VetaOS 7-Harness Orchestration</span><i class="run-dot is-amber"></i><time>22m</time></li>
+                  <li><time>09:52</time><span>Orbital Shader Calibration</span><i class="run-dot"></i><time>6m</time></li>
+                  <li><time>09:32</time><span>VetaOS 7-Harness Orchestration</span><i class="run-dot"></i><time>13m</time></li>
+                  <li><time>09:04</time><span>Empty Sandbox Workspace</span><i class="run-dot is-amber"></i><time>1m</time></li>
+                  <li><time>08:40</time><span>Orbital Shader Calibration</span><i class="run-dot"></i><time>9m</time></li>
+                  <li><time>08:12</time><span>VetaOS 7-Harness Orchestration</span><i class="run-dot"></i><time>16m</time></li>
+                </ul>
+              </section>
               <div id="pipeline-ws-empty" class="pipeline-list-state" hidden>
                 <p id="pipeline-ws-empty-text">No workspaces match this filter.</p>
                 <button id="btn-pipeline-ws-reset" class="obs-btn obs-btn-ghost" type="button">Reset filters</button>
@@ -436,7 +450,7 @@
                       </div>
                       <div class="inspector-dl-row">
                         <dt class="inspector-dt">Harness assignment</dt>
-                        <dd id="pipeline-task-harness-note" class="inspector-dd is-prose">Claude Code</dd>
+                        <dd id="pipeline-task-harness-note" class="inspector-dd is-prose">Claude</dd>
                       </div>
                       <div class="inspector-dl-row">
                         <dt class="inspector-dt">Isolation &amp; verifier</dt>
@@ -475,8 +489,8 @@
               <div class="v4-inspector-bottom">
                 <footer class="inspector-well inspector-footer">
                   <div class="inspector-action-row pipeline-run-actions" aria-label="Run actions unavailable in sample mode">
-                    <button class="obs-btn is-primary" type="button" disabled title="Unavailable in read-only sample">Retry</button>
-                    <button class="obs-btn" type="button" disabled title="Unavailable in read-only sample">Cancel</button>
+                    <button class="obs-btn is-primary" type="button" disabled title="Read-only sample">Retry</button>
+                    <button class="obs-btn" type="button" disabled title="Read-only sample">Cancel</button>
                   </div>
                   <div class="inspector-action-row">
                     <button id="btn-pipeline-approve" class="obs-btn obs-btn-pill is-primary" type="button" title="Approve or unblock selected task">
@@ -486,7 +500,6 @@
                       <span>Reassign</span>
                     </button>
                   </div>
-                  <p class="inspector-truth-note">Task controls · Syncs Fleet &amp; Overview</p>
                 </footer>
               </div>
             </div>
@@ -519,12 +532,12 @@
             <div class="fleet-roster-scroll">
               <ul class="fleet-roster-list" role="listbox" aria-label="Agent harnesses">
                 <li><button class="dense-row fleet-row" type="button" aria-selected="true"><span class="status-glyph is-working">●</span><span>Antigravity</span><span class="dense-meta">Kernel</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-working">●</span><span>Claude Code</span><span class="dense-meta">Synthesis</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-working">●</span><span>Claude</span><span class="dense-meta">Synthesis</span></button></li>
                 <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-working">●</span><span>Codex</span><span class="dense-meta">Verify</span></button></li>
                 <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-attention">▲</span><span>Hermes</span><span class="dense-meta">Worker</span></button></li>
                 <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-idle">○</span><span>Cursor</span><span class="dense-meta">IDE</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-working">●</span><span>Gemini CLI</span><span class="dense-meta">Design</span></button></li>
-                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-offline">⊘</span><span>Local Ollama</span><span class="dense-meta">Local</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-working">●</span><span>Gemini</span><span class="dense-meta">Design</span></button></li>
+                <li><button class="dense-row fleet-row" type="button" aria-selected="false"><span class="status-glyph is-offline">⊘</span><span>OpenCode</span><span class="dense-meta">Local</span></button></li>
               </ul>
             </div>
           </aside>
@@ -849,7 +862,7 @@
                 <li class="dense-row overview-row">
                   <span class="status-pill is-amber">◆ AWAITING</span>
                   <span class="queue-title">pipeline: Worker Execution</span>
-                  <span class="dense-meta">Claude Code · 1/3</span>
+                  <span class="dense-meta">Claude · 1/3</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="status-pill is-amber">▲ Attention</span>
@@ -885,7 +898,7 @@
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">10:58</span>
-                  <span>Claude Code</span>
+                  <span>Claude</span>
                   <span class="queue-title">pipeline: Worker Execution (Core)</span>
                   <span class="dense-meta">14ms</span>
                   <span class="status-glyph is-working">●</span>
@@ -913,14 +926,14 @@
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">09:50</span>
-                  <span>Gemini CLI</span>
+                  <span>Gemini</span>
                   <span class="queue-title">parallel: Tokens + Shell UI</span>
                   <span class="dense-meta">18ms</span>
                   <span class="status-glyph is-working">●</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="dense-mono">09:34</span>
-                  <span>Local Ollama</span>
+                  <span>OpenCode</span>
                   <span class="queue-title">phase: Release Signoff (offline)</span>
                   <span class="dense-meta">Local</span>
                   <span class="status-glyph is-offline">⊘</span>
@@ -936,12 +949,12 @@
               </header>
               <ul class="bento-matrix-list">
                 <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Antigravity</span><span class="dense-meta">US · Relay</span><span class="meter-track"><span class="meter-fill is-w-76"></span></span><span class="dense-mono">72%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Claude Code</span><span class="dense-meta">SF · HQ</span><span class="meter-track"><span class="meter-fill is-w-68"></span></span><span class="dense-mono">68%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Claude</span><span class="dense-meta">SF · HQ</span><span class="meter-track"><span class="meter-fill is-w-68"></span></span><span class="dense-mono">68%</span></li>
                 <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Codex</span><span class="dense-meta">SF · HQ</span><span class="meter-track"><span class="meter-fill is-w-44"></span></span><span class="dense-mono">44%</span></li>
                 <li class="dense-row overview-row"><span class="status-glyph is-attention">▲</span><span>Hermes</span><span class="dense-meta">APAC · Relay</span><span class="meter-track"><span class="meter-fill is-w-52"></span></span><span class="dense-mono">52%</span></li>
                 <li class="dense-row overview-row"><span class="status-glyph is-idle">○</span><span>Cursor</span><span class="dense-meta">SF · HQ</span><span class="meter-track"><span class="meter-fill is-w-24"></span></span><span class="dense-mono">24%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Gemini CLI</span><span class="dense-meta">London · HQ</span><span class="meter-track"><span class="meter-fill is-w-76"></span></span><span class="dense-mono">76%</span></li>
-                <li class="dense-row overview-row"><span class="status-glyph is-offline">⊘</span><span>Local Ollama</span><span class="dense-meta">Local · Private</span><span class="meter-track"><span class="meter-fill is-w-0"></span></span><span class="dense-mono">0%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-working">●</span><span>Gemini</span><span class="dense-meta">London · HQ</span><span class="meter-track"><span class="meter-fill is-w-76"></span></span><span class="dense-mono">76%</span></li>
+                <li class="dense-row overview-row"><span class="status-glyph is-offline">⊘</span><span>OpenCode</span><span class="dense-meta">Local · Private</span><span class="meter-track"><span class="meter-fill is-w-0"></span></span><span class="dense-mono">0%</span></li>
               </ul>
             </section>
 
@@ -959,12 +972,12 @@
                 </li>
                 <li class="dense-row overview-row">
                   <span class="status-pill is-green">✓ Done</span>
-                  <span class="queue-title">parallel: Tokens + Shell UI · Gemini CLI</span>
+                  <span class="queue-title">parallel: Tokens + Shell UI · Gemini</span>
                   <span class="dense-mono">VERIFIED</span>
                 </li>
                 <li class="dense-row overview-row">
                   <span class="status-pill is-blue">● Active</span>
-                  <span class="queue-title">pipeline: Worker Execution · Claude Code</span>
+                  <span class="queue-title">pipeline: Worker Execution · Claude</span>
                   <span class="dense-mono">1/3</span>
                 </li>
                 <li class="dense-row overview-row">
@@ -979,7 +992,7 @@
                 </li>
                 <li class="dense-row overview-row">
                   <span class="status-pill is-neutral">○ Queued</span>
-                  <span class="queue-title">phase: Release Signoff · Local Ollama</span>
+                  <span class="queue-title">phase: Release Signoff · OpenCode</span>
                   <span class="dense-mono">0/3</span>
                 </li>
               </ul>
@@ -1384,12 +1397,12 @@
                 <h3 class="inspector-section-label">7-harness spectral accents (--hv-harness-*)</h3>
                 <div class="harness-token-strip" aria-label="7-harness spectral token swatches">
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-antigravity" aria-hidden="true"></span><span>Antigravity</span></span>
-                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-claude" aria-hidden="true"></span><span>Claude Code</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-claude" aria-hidden="true"></span><span>Claude</span></span>
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-codex" aria-hidden="true"></span><span>Codex</span></span>
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-hermes" aria-hidden="true"></span><span>Hermes</span></span>
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-cursor" aria-hidden="true"></span><span>Cursor</span></span>
-                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-gemini" aria-hidden="true"></span><span>Gemini CLI</span></span>
-                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-ollama" aria-hidden="true"></span><span>Local Ollama</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-gemini" aria-hidden="true"></span><span>Gemini</span></span>
+                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-ollama" aria-hidden="true"></span><span>OpenCode</span></span>
                 </div>
               </div>
 

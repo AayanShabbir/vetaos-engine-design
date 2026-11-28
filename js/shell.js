@@ -89,7 +89,7 @@ const HARNESS_PROVENANCE = [
     gateState: 'VERIFIED',
     workspaceMode: 'share',
     repairCount: '0/3',
-    verifierName: 'Gemini CLI',
+    verifierName: 'Gemini',
     sampleLoadPct: 44,
     sampleLatency: '22 ms',
     sampleQueue: 1,
@@ -239,7 +239,7 @@ const HARNESS_PROVENANCE = [
     gateState: 'VERIFIED',
     workspaceMode: 'inherit',
     repairCount: '0/3',
-    verifierName: 'Claude Code',
+    verifierName: 'Claude',
     sampleLoadPct: 76,
     sampleLatency: '18 ms',
     sampleQueue: 3,
@@ -1754,12 +1754,12 @@ const HARNESS_COMM_SEED = {
   antigravity: [
     { sender: 'Antigravity', text: 'phase: Intake & Lock verified — 6 mapped cloud harnesses tethered, 1 local runtime standby.', time: '11:02', role: 'harness' },
     { sender: 'Operator', text: 'Verify builder != verifier pairing across all 7 lanes before release signoff.', time: '11:03', role: 'user' },
-    { sender: 'Antigravity', text: 'Confirmed: Claude Code -> Codex, Hermes -> Codex, Cursor -> Antigravity. Ready for next dispatch.', time: '11:04', role: 'harness' }
+    { sender: 'Antigravity', text: 'Confirmed: Claude -> Codex, Hermes -> Codex, Cursor -> Antigravity. Ready for next dispatch.', time: '11:04', role: 'harness' }
   ],
   claude: [
-    { sender: 'Claude Code', text: 'branch worktree active for core pipeline execution and DOM safety audit.', time: '10:55', role: 'harness' },
+    { sender: 'Claude', text: 'branch worktree active for core pipeline execution and DOM safety audit.', time: '10:55', role: 'harness' },
     { sender: 'Operator', text: 'Hold merge until Codex finishes the independent verification pass.', time: '10:57', role: 'user' },
-    { sender: 'Claude Code', text: 'Acknowledged — gate set to AWAITING APPROVAL with 1/3 repair budget.', time: '10:58', role: 'harness' }
+    { sender: 'Claude', text: 'Acknowledged — gate set to AWAITING APPROVAL with 1/3 repair budget.', time: '10:58', role: 'harness' }
   ],
   codex: [
     { sender: 'Codex', text: '1:1 token contract and WCAG AA luminance matrix verified across Dark and Light.', time: '10:40', role: 'harness' },
@@ -1775,12 +1775,12 @@ const HARNESS_COMM_SEED = {
     { sender: 'Cursor', text: 'Standing by in share worktree for follow-up UI deltas.', time: '10:15', role: 'harness' }
   ],
   gemini: [
-    { sender: 'Gemini CLI', text: 'Multimodal inspection passed across 1440x900 and 1920x1080 with 0 console errors.', time: '09:48', role: 'harness' },
-    { sender: 'Gemini CLI', text: 'All 7 --hv-harness-* spectral tokens calibrated against #0A141C.', time: '09:50', role: 'harness' }
+    { sender: 'Gemini', text: 'Multimodal inspection passed across 1440x900 and 1920x1080 with 0 console errors.', time: '09:48', role: 'harness' },
+    { sender: 'Gemini', text: 'All 7 --hv-harness-* spectral tokens calibrated against #0A141C.', time: '09:50', role: 'harness' }
   ],
   ollama: [
-    { sender: 'Local Ollama', text: 'Private local runtime unmapped from Earth overlay per coordinate safeguard.', time: '09:30', role: 'harness' },
-    { sender: 'Local Ollama', text: 'Offline standby — ready for air-gapped local inference when toggled.', time: '09:34', role: 'harness' }
+    { sender: 'OpenCode', text: 'Private local runtime unmapped from Earth overlay per coordinate safeguard.', time: '09:30', role: 'harness' },
+    { sender: 'OpenCode', text: 'Offline standby — ready for air-gapped local inference when toggled.', time: '09:34', role: 'harness' }
   ]
 };
 

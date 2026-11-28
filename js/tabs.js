@@ -373,21 +373,21 @@ const SIM_STATE_LABELS = {
 
 const OVERVIEW_SAMPLE_RUNS = [
   { time: '11:04', harness: 'Antigravity', action: 'phase: Intake & Lock', duration: '11ms', statusKey: 'working', glyph: '●' },
-  { time: '10:58', harness: 'Claude Code', action: 'pipeline: Worker Execution', duration: '14ms', statusKey: 'working', glyph: '●' },
+  { time: '10:58', harness: 'Claude', action: 'pipeline: Worker Execution', duration: '14ms', statusKey: 'working', glyph: '●' },
   { time: '10:42', harness: 'Codex', action: 'phase: Independent Verify', duration: '22ms', statusKey: 'working', glyph: '●' },
   { time: '10:28', harness: 'Hermes', action: 'phase: Red-Green SHA Gate', duration: '88ms', statusKey: 'attention', glyph: '▲' },
   { time: '10:15', harness: 'Cursor', action: 'parallel: UI Polish & Lint', duration: '29ms', statusKey: 'idle', glyph: '○' },
-  { time: '09:50', harness: 'Gemini CLI', action: 'parallel: Tokens + Shell UI', duration: '18ms', statusKey: 'working', glyph: '●' },
-  { time: '09:34', harness: 'Local Ollama', action: 'phase: Release Signoff', duration: 'Local', statusKey: 'offline', glyph: '⊘' }
+  { time: '09:50', harness: 'Gemini', action: 'parallel: Tokens + Shell UI', duration: '18ms', statusKey: 'working', glyph: '●' },
+  { time: '09:34', harness: 'OpenCode', action: 'phase: Release Signoff', duration: 'Local', statusKey: 'offline', glyph: '⊘' }
 ];
 
 const OVERVIEW_SAMPLE_SCHEDULE = [
   { pillClass: 'is-green', pillText: '✓ Done', title: 'phase: Intake & Lock · Antigravity', phase: 'VERIFIED' },
-  { pillClass: 'is-green', pillText: '✓ Done', title: 'parallel: Tokens + Shell UI · Gemini CLI', phase: 'VERIFIED' },
-  { pillClass: 'is-blue', pillText: '● Active', title: 'pipeline: Worker Execution · Claude Code', phase: '1/3' },
+  { pillClass: 'is-green', pillText: '✓ Done', title: 'parallel: Tokens + Shell UI · Gemini', phase: 'VERIFIED' },
+  { pillClass: 'is-blue', pillText: '● Active', title: 'pipeline: Worker Execution · Claude', phase: '1/3' },
   { pillClass: 'is-amber', pillText: '▲ Gate', title: 'phase: Red-Green SHA Gate · Hermes', phase: '2/3' },
   { pillClass: 'is-red', pillText: '▲ Blocked', title: 'phase: Independent Verify · Codex', phase: 'BLOCKED' },
-  { pillClass: 'is-neutral', pillText: '○ Queued', title: 'phase: Release Signoff · Local Ollama', phase: '0/3' }
+  { pillClass: 'is-neutral', pillText: '○ Queued', title: 'phase: Release Signoff · OpenCode', phase: '0/3' }
 ];
 
 const FLEET_ROSTER_ROLES = {
@@ -2082,7 +2082,7 @@ function renderOverviewFromSnapshot() {
   if (queueList) {
     const queueItems = [
       { pillClass: 'is-red', pillText: '▲ BLOCKED', title: 'phase: Independent Verify', reason: 'Codex · share', wsId: 'demo-ws-observatory', taskId: 'demo-t06' },
-      { pillClass: 'is-amber', pillText: '◆ AWAITING', title: 'pipeline: Worker Execution', reason: 'Claude Code · 1/3', wsId: 'demo-ws-observatory', taskId: 'demo-t03' },
+      { pillClass: 'is-amber', pillText: '◆ AWAITING', title: 'pipeline: Worker Execution', reason: 'Claude · 1/3', wsId: 'demo-ws-observatory', taskId: 'demo-t03' },
       { pillClass: 'is-amber', pillText: '▲ Attention', title: 'phase: Red-Green SHA Gate', reason: 'Hermes · 2/3', wsId: 'demo-ws-observatory', taskId: 'demo-t05' },
       { pillClass: 'is-neutral', pillText: '○ UNVERIFIED', title: 'parallel: UI Polish & Local Lint', reason: 'Cursor · share', wsId: 'demo-ws-observatory', taskId: 'demo-t04' },
       { pillClass: 'is-green', pillText: '✓ VERIFIED', title: 'phase: Intake & Lock', reason: 'Antigravity · inherit', wsId: 'demo-ws-observatory', taskId: 'demo-t01' }

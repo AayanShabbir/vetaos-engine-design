@@ -15,9 +15,9 @@ const STAGES = [
   { key: 'done', label: 'Done' }
 ];
 
-const NODE_W = 220;
+const NODE_W = 152;
 const NODE_H = 96;
-const COL_GAP = 52;
+const COL_GAP = 48;
 const CONSTELLATION_COL_GAP = 48;
 const ROW_GAP = 20;
 const HEADER_Y = 0;
@@ -25,15 +25,8 @@ const HEADER_H = 34;
 const NODES_TOP_Y = 54;
 const WORLD_PAD = 24;
 
-const WORKFLOW_HARNESS_CYCLE = [
-  'Antigravity',
-  'Claude Code',
-  'Codex',
-  'Hermes',
-  'Cursor',
-  'Gemini CLI',
-  'Local Ollama'
-];
+// The Engine roster and pipeline assignments share the same harness registry.
+const WORKFLOW_HARNESS_CYCLE = (window.VetaOrbs?.harnesses || []).map(h => h.name);
 
 const DEMO_SNAPSHOT = {
   status: 'ok',
@@ -117,10 +110,10 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: ['demo-t01'],
       seq: 2,
-      harness: 'Gemini CLI',
+      harness: 'Gemini',
       gateState: 'VERIFIED',
       workspaceMode: 'inherit',
-      verifier: 'Claude Code',
+      verifier: 'Claude',
       elapsed: '12m 05s',
       budget: '20m',
       stepLog: [
@@ -139,7 +132,7 @@ const DEMO_SNAPSHOT = {
       priority: 'critical',
       depends_on: ['demo-t01'],
       seq: 3,
-      harness: 'Claude Code',
+      harness: 'Claude',
       gateState: 'AWAITING APPROVAL',
       workspaceMode: 'branch',
       verifier: 'Codex',
@@ -206,7 +199,7 @@ const DEMO_SNAPSHOT = {
       harness: 'Codex',
       gateState: 'BLOCKED',
       workspaceMode: 'share',
-      verifier: 'Gemini CLI',
+      verifier: 'Gemini',
       elapsed: '02m 15s',
       budget: '15m',
       stepLog: [
@@ -224,7 +217,7 @@ const DEMO_SNAPSHOT = {
       priority: 'high',
       depends_on: ['demo-t04', 'demo-t05', 'demo-t06'],
       seq: 7,
-      harness: 'Local Ollama',
+      harness: 'OpenCode',
       gateState: 'UNVERIFIED',
       workspaceMode: 'inherit',
       verifier: 'Codex',
@@ -244,10 +237,10 @@ const DEMO_SNAPSHOT = {
       priority: 'medium',
       depends_on: [],
       seq: 1,
-      harness: 'Gemini CLI',
+      harness: 'Gemini',
       gateState: 'VERIFIED',
       workspaceMode: 'inherit',
-      verifier: 'Claude Code',
+      verifier: 'Claude',
       elapsed: '09m 30s',
       budget: '15m',
       stepLog: [
@@ -327,7 +320,7 @@ const DEMO_SNAPSHOT = {
       priority: 'low',
       depends_on: [],
       seq: 2,
-      harness: 'Local Ollama',
+      harness: 'OpenCode',
       gateState: 'UNVERIFIED',
       workspaceMode: 'inherit',
       verifier: 'Codex',
@@ -928,9 +921,9 @@ function getSafeCanvasRect() {
 function fitView() {
   const safe = getSafeCanvasRect();
   const { width, height } = pipelineState.worldBounds;
-  const scaleX = (safe.width - 16) / Math.max(1, width);
-  const scaleY = (safe.height - 16) / Math.max(1, height);
-  const scale = Math.max(0.42, Math.min(1.18, Math.min(scaleX, scaleY)));
+  const scaleX = (safe.width - 64) / Math.max(1, width);
+  const scaleY = (safe.height - 64) / Math.max(1, height);
+  const scale = Math.max(0.42, Math.min(1.4, Math.min(scaleX, scaleY)));
   const tx = safe.left + (safe.width - width * scale) / 2;
   const ty = safe.top + Math.max(0, (safe.height - height * scale) / 2);
 
@@ -1086,16 +1079,17 @@ function renderWorkspaceList() {
     nameSpan.textContent = ws.name || ws.workspace_id;
 
     const statusBadge = document.createElement('span');
-    statusBadge.className = 'pipeline-ws-status is-demo';
-    statusBadge.textContent = ws.isOpen ? 'Sample · Open' : 'Sample · Closed';
+    statusBadge.className = 'pipeline-ws-status';
+    statusBadge.textContent = ws.isOpen ? 'Open' : 'Closed';
     top.append(nameSpan, statusBadge);
 
     const meta = document.createElement('span');
     meta.className = 'pipeline-ws-meta';
     const tSpan = document.createElement('span');
-    tSpan.textContent = `${ws.taskCount} tasks`;
+    tSpan.textContent = `${ws.taskCount} tasks ·`;
     const eSpan = document.createElement('span');
-    eSpan.textContent = ws.updated_at ? `Updated ${formatTimestamp(ws.updated_at)}` : 'Last run unavailable';
+    const days = Math.max(0, Math.floor((Date.now() - Date.parse(ws.updated_at)) / 86400000));
+    eSpan.textContent = ws.updated_at && Number.isFinite(days) ? `updated ${days}d ago` : 'Last run unavailable';
     meta.append(tSpan, eSpan);
 
     const prog = document.createElement('span');
@@ -1471,22 +1465,12 @@ function renderPipelineGraph() {
   const nodesLayer = createSvgEl('g', { class: 'pipeline-nodes-layer' });
   const renderedTitles = new Map(filteredTasks.map((task) => {
     const tid = String(task.task_id);
-    return [tid, wrapTitleLines(task.title || tid, 28)];
+    return [tid, wrapTitleLines(task.title || tid, 17)];
   }));
   const hasTitleCollision = new Set([...renderedTitles.values()].map((lines) => lines.join(' '))).size < renderedTitles.size;
   const cardNumbers = new Map([...renderedTitles.keys()].sort().map((tid, index) => [tid, index + 1]));
 
-  const harnessSlugFor = (raw) => {
-    const s = String(raw || '').toLowerCase();
-    if (s.includes('antigravity')) return 'antigravity';
-    if (s.includes('claude')) return 'claude';
-    if (s.includes('codex')) return 'codex';
-    if (s.includes('hermes')) return 'hermes';
-    if (s.includes('cursor')) return 'cursor';
-    if (s.includes('gemini')) return 'gemini';
-    if (s.includes('ollama')) return 'ollama';
-    return 'antigravity';
-  };
+  const harnessSpecFor = (raw) => window.VetaOrbs?.harnesses.find(h => h.name.toLowerCase() === String(raw || '').toLowerCase());
 
   const nodeLayoutById = new Map(layout.nodes.map((n) => [String(n.task.task_id), n]));
   const refreshConnectedEdgesForNode = (movedId) => {
@@ -1507,8 +1491,9 @@ function renderPipelineGraph() {
     const tid = String(task.task_id);
     const priority = String(task.priority || 'medium').toLowerCase();
     const cardNumber = hasTitleCollision ? cardNumbers.get(tid) : null;
-    const hSlug = harnessSlugFor(task.harness);
-    const hLabel = String(task.harness || 'Antigravity').replace(/\s*\(Design Sample\)/i, '').trim();
+    const hSpec = harnessSpecFor(task.harness);
+    const hSlug = hSpec?.id || 'antigravity';
+    const hLabel = hSpec?.name || String(task.harness || 'Antigravity');
 
     const g = createSvgEl('g', {
       class: 'pipeline-node',
@@ -1541,37 +1526,17 @@ function renderPipelineGraph() {
       class: `pipeline-node-accent is-harness-${hSlug}`
     }));
 
-    g.appendChild(createSvgEl('circle', { cx: 19, cy: 17, r: 8, class: `pipeline-harness-orb is-harness-${hSlug}` }));
-    g.appendChild(renderStageGlyph(stageKey, 12, 10));
-    const harnessText = createSvgEl('text', { x: 29, y: 20, class: 'pipeline-node-harness-chip' });
+    g.appendChild(createSvgEl('circle', { cx: 19, cy: 17, r: 12, class: `pipeline-harness-orb is-harness-${hSlug}` }));
+    if (hSpec?.disc) g.appendChild(createSvgEl('circle', { cx: 19, cy: 17, r: 9, class: 'pipeline-orb-disc' }));
+    if (hSpec) g.appendChild(createSvgEl('image', { x: 10, y: 8, width: 18, height: 18, href: hSpec.src }));
+    const harnessText = createSvgEl('text', { x: 35, y: 21, class: 'pipeline-node-harness-chip' });
     harnessText.textContent = hLabel;
     g.appendChild(harnessText);
-
-    const wsMode = String(task.workspaceMode || 'inherit');
-    const wsPillW = 50;
-    g.appendChild(
-      createSvgEl('rect', {
-        x: w - wsPillW - 24,
-        y: 8,
-        width: wsPillW,
-        height: 16,
-        rx: 3,
-        class: 'pipeline-node-dep-pill'
-      })
-    );
-    const wsModeText = createSvgEl('text', {
-      x: w - wsPillW / 2 - 24,
-      y: 19,
-      'text-anchor': 'middle',
-      class: 'pipeline-node-mode-chip'
-    });
-    wsModeText.textContent = wsMode;
-    g.appendChild(wsModeText);
 
     g.appendChild(createSvgEl('circle', { cx: w - 13, cy: 16, r: 3.5, class: 'pipeline-node-priority-dot' }));
 
     const lines = cardNumber
-      ? wrapTitleLines(`#${cardNumber} ${renderedTitles.get(tid).join(' ')}`, 28)
+      ? wrapTitleLines(`#${cardNumber} ${renderedTitles.get(tid).join(' ')}`, 17)
       : renderedTitles.get(tid);
     lines.forEach((line, idx) => {
       const tEl = createSvgEl('text', { x: 14, y: 44 + idx * 17, class: 'pipeline-node-title' });
@@ -1580,7 +1545,7 @@ function renderPipelineGraph() {
     });
 
     const gate = gateBadgeInfo(task.gateState);
-    const gatePillW = 104;
+    const gatePillW = 78;
     const gatePillH = 20;
     g.appendChild(
       createSvgEl('rect', {
@@ -1598,11 +1563,11 @@ function renderPipelineGraph() {
       'text-anchor': 'middle',
       class: `pipeline-node-gate-text ${gate.cls}`
     });
-    gateText.textContent = `${gate.glyph} ${gate.shortLabel}`;
+    gateText.textContent = gate.shortLabel;
     g.appendChild(gateText);
 
     const ioLabel = task.elapsed || '—';
-    const pillW = 88;
+    const pillW = 48;
     const pillH = 20;
     g.appendChild(
       createSvgEl('rect', {
@@ -1771,7 +1736,8 @@ function renderTaskInspector(ws, task, allWsTasks) {
       const seconds = Number((String(t.elapsed).match(/(\d+)s/) || [])[1] || 0);
       return { task: t, duration: minutes * 60 + seconds };
     });
-    const total = stages.reduce((sum, item) => sum + item.duration, 0) || 1;
+    const tickStep = Math.max(300, Math.ceil(stages.reduce((sum, item) => sum + item.duration, 0) / 1200) * 300);
+    const total = tickStep * 4;
     let offset = 0;
     stages.forEach(({task: item, duration}) => {
       const row = document.createElement('div');
@@ -1791,7 +1757,12 @@ function renderTaskInspector(ws, task, allWsTasks) {
       timeline.appendChild(row);
       offset += duration;
     });
-    axis.textContent = `0s                                      ${total}s`;
+    axis.replaceChildren();
+    for (let seconds = 0; seconds <= total; seconds += tickStep) {
+      const tick = document.createElement('span');
+      tick.textContent = seconds === 0 ? '0s' : `${seconds / 60}m`;
+      axis.appendChild(tick);
+    }
   }
 
   const byId = new Map((allWsTasks || []).map((t) => [String(t.task_id), t]));
