@@ -2081,7 +2081,7 @@
       class: 'fitness-scan-svg',
       viewBox: '0 0 320 460',
       role: 'img',
-      'aria-label': 'Body scan. Body fat ' + fitdays.bodyFatPct + ' percent. Lean mass ' + fitdays.smmLbs + ' pounds.'
+      'aria-label': 'Body scan. Body fat ' + fitdays.bodyFatPct + ' percent. Skeletal muscle mass ' + fitdays.smmLbs + ' pounds.'
     });
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     const shift = -30;
