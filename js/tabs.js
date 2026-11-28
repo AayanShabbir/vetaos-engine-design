@@ -2962,16 +2962,25 @@ function runLocalRuntimeChecks() {
 }
 
 function setupSystemTab() {
-  const strip = document.querySelector('#system-token-board .harness-token-strip');
-  if (strip && window.VetaOrbs) {
-    strip.replaceChildren();
-    window.VetaOrbs.harnesses.forEach((harness) => {
-      const chip = document.createElement('span');
-      chip.className = 'harness-token-chip';
-      const name = document.createElement('span');
-      name.textContent = window.VetaOrbs.canonicalHarnessName(harness.name);
-      chip.append(window.VetaOrbs.createOrb(harness, 'idle', 16), name);
-      strip.appendChild(chip);
+  const rows = document.getElementById('system-runtime-rows');
+  const rig = document.getElementById('system-rig-details');
+  const snapshot = document.getElementById('system-snapshot-date');
+  if (snapshot) snapshot.textContent = KNOWLEDGE_SNAPSHOT_DATE;
+  if (rig) {
+    const facts = [['Host', 'thedon'], ['Operating system', 'Unavailable'], ['Uptime', 'Unavailable'], ['Network link', 'Unavailable']];
+    const list = document.createElement('dl'); list.className = 'system-facts';
+    facts.forEach(([label, value]) => { const row = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; row.append(dt, dd); list.appendChild(row); });
+    rig.appendChild(list);
+    ['CPU', 'GPU', 'RAM'].forEach(label => { const row = document.createElement('div'); row.className = 'system-resource'; const title = document.createElement('span'); title.textContent = label; const track = document.createElement('span'); track.className = 'system-resource-track'; track.textContent = 'Usage unavailable'; track.setAttribute('aria-label', label + ' usage unavailable'); const value = document.createElement('span'); value.textContent = 'Unavailable'; row.append(title, track, value); rig.appendChild(row); });
+  }
+  if (rows && window.VetaOrbs) {
+    const fixtures = getHarnessesSafe();
+    window.VetaOrbs.harnesses.forEach(spec => {
+      const h = fixtures.find(item => item.id === spec.id) || {};
+      const tr = document.createElement('tr');
+      const name = document.createElement('td'); name.className = 'system-runtime-name'; name.append(window.VetaOrbs.createOrb(spec, h.holoStatus || 'idle', 20)); const label = document.createElement('span'); label.textContent = spec.name; name.appendChild(label); tr.appendChild(name);
+      [spec.model || 'Unavailable', h.cluster === 'local' ? 'Local' : 'Cloud', h.holoLabel || 'Idle', h.sampleHeartbeat || '—', h.sampleLatency || '—'].forEach(value => { const td = document.createElement('td'); td.textContent = value; tr.appendChild(td); });
+      rows.appendChild(tr);
     });
   }
   const recheckBtn = document.getElementById('btn-recheck-health');

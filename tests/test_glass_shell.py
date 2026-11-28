@@ -434,7 +434,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         "panel-fleet": ["fleet-roster", "fleet-table-wrap", "fleet-inspector"],
         "panel-overview": ["overview-workstreams", "overview-status-queue", "overview-run-stream", "overview-harness-matrix", "overview-schedule"],
         "panel-knowledge": ["knowledge-sidebar", "knowledge-list", "knowledge-graph-canvas", "knowledge-reader"],
-        "panel-system": ["system-optics-studio", "system-token-board", "system-security-posture", "system-provenance-register"],
+        "panel-system": ["system-rig", "system-runtimes", "system-optics-studio", "system-security-posture", "system-storage"],
     }
     missing_landmarks: list[str] = []
     for panel_id, child_ids in required_panels_and_ids.items():
@@ -476,15 +476,8 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         if sw_id in by_id and system_studio is not None and system_studio in by_id[sw_id].ancestors()
     }
 
-    optics_lab_ok = (
-        {"crystal", "frosted", "solid"}.issubset(studio_glass_vals)
-        and {"vivid", "subtle", "off"}.issubset(studio_fringe_vals)
-        and {"3d", "flat"}.issubset(studio_tilt_vals)
-        and {"studio", "hubble", "void"}.issubset(studio_sky_vals)
-        and "aurora" not in studio_sky_vals
-        and {"dark", "light"}.issubset(studio_theme_vals)
-        and len(studio_switches) == 4
-    )
+    optics_lab_ok = len(studio_switches) == 4 and not studio_fringe_vals and not studio_tilt_vals
+
 
     record(
         "six_tab_landmarks_wings_and_optics_lab",

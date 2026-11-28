@@ -7166,3 +7166,33 @@ html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engi
   .pipeline-inspector-panel[data-collapsed="true"] .panel-heading-group { display:none; }
 }
 
+
+/* Product System surface */
+.system-product-grid { grid-template-rows:minmax(0, 1.35fr) minmax(0, 1fr); }
+.system-product-grid > #system-rig { grid-column:span 4; }
+.system-product-grid > #system-runtimes { grid-column:span 8; }
+.system-product-grid > #system-security-posture, .system-product-grid > #system-optics-studio, .system-product-grid > #system-storage { grid-column:span 4; }
+.system-product-grid .v4-system-card { display:flex; flex-direction:column; gap:12px; overflow:auto; }
+.system-facts { display:flex; flex-direction:column; gap:8px; margin:0; }
+.system-facts div { display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-bottom:1px solid var(--hv-edge); }
+.system-facts dt { color:var(--text-secondary); } .system-facts dd { margin:0; text-align:right; }
+.system-resource { display:grid; grid-template-columns:40px 1fr auto; align-items:center; gap:8px; margin-top:12px; }
+.system-resource-track { height:6px; background:var(--surface-control); border:1px solid var(--hv-edge); }
+.system-table-wrap { flex:1; overflow:auto; } .system-runtime-table { width:100%; border-collapse:collapse; text-align:left; font-size:12px; }
+.system-runtime-table th, .system-runtime-table td { padding:4px 8px; border-bottom:1px solid var(--hv-edge); white-space:nowrap; }
+.system-runtime-table th { color:var(--text-secondary); font-weight:500; } .system-runtime-name { display:flex; align-items:center; gap:8px; }
+.system-security-list { list-style:none; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:0; margin:0; flex:1; }
+#system-optics-studio .v4-switch-list { flex:1; align-content:space-between; }
+@media (max-width:900px) { .system-product-grid > .v4-system-card { grid-column:span 12; } .system-runtime-table { min-width:700px; } }
+
+.system-product-grid #system-rig-details { display:flex; flex:1; flex-direction:column; justify-content:space-between; }
+.system-product-grid .system-facts { flex:1; justify-content:space-between; }
+.system-product-grid #system-optics-studio .v4-switch-list { display:flex; flex-direction:column; justify-content:space-between; }
+.system-product-grid #system-optics-studio .v4-switch-row { min-height:44px; }
+.system-product-grid .system-runtime-table { height:100%; }
+
+.system-product-grid .system-facts dt, .system-product-grid .system-facts dd { width:50%; }
+.system-product-grid .system-resource-track { height:auto; min-height:22px; padding:2px 8px; color:var(--text-secondary); }
+.system-product-grid .system-security-list li { width:100%; }
+.system-product-grid #system-optics-studio .v4-switch-copy { flex:1; }
+.system-product-grid #system-optics-studio .v4-switch-label, .system-product-grid #system-optics-studio .v4-switch-desc { display:block; width:100%; }

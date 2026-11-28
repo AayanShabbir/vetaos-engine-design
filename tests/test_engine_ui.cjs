@@ -753,61 +753,9 @@ test('02_holographic_optics_controls_theme_and_earth_backdrop', () => {
   assert.equal(document.getElementById('prism-dock-wrap').hidden, false, 'Engine Prism Dock must be visible inside Engine');
 
   const studio = document.getElementById('system-optics-studio');
-  const wcagReadout = document.getElementById('system-wcag-primary');
-  const tierBadge = document.getElementById('system-tier-badge');
-  const surfaceReadout = document.getElementById('system-glass-surface-readout');
-  const tokenGlassVal = document.getElementById('token-val-glass-bg');
-
-  // System Optics Lab: crystal -> frosted -> solid -> crystal
-  studio.querySelector('[data-glass-preset="frosted"]').click();
-  assert.equal(root.dataset.glass, 'frosted');
-  assert.equal(studio.querySelector('[data-glass-preset="frosted"]').getAttribute('aria-pressed'), 'true');
-  assert.match(tierBadge.textContent, /Frosted · 54%/i);
-  assert.match(surfaceReadout.textContent, /Frosted · 54% · Dark/i);
-  assert.match(tokenGlassVal.textContent, /rgba\(16, 21, 30, 0\.54\)/);
-
-  studio.querySelector('[data-glass-preset="solid"]').click();
-  assert.equal(root.dataset.glass, 'solid');
-  assert.equal(studio.querySelector('[data-glass-preset="solid"]').getAttribute('aria-pressed'), 'true');
-  assert.match(tierBadge.textContent, /Solid · 88%/i);
-  assert.match(surfaceReadout.textContent, /Solid · 88% · Dark/i);
-  assert.match(tokenGlassVal.textContent, /rgba\(13, 17, 24, 0\.88\)/);
-
-  studio.querySelector('[data-glass-preset="crystal"]').click();
-  assert.equal(root.dataset.glass, 'crystal');
-  assert.match(tierBadge.textContent, /Crystal · 24%/i);
-
-  // Fringe cycling via System Optics Lab: subtle -> off -> vivid -> subtle
-  studio.querySelector('[data-fringe-preset="off"]').click();
-  assert.equal(root.dataset.fringe, 'off');
-  studio.querySelector('[data-fringe-preset="vivid"]').click();
-  assert.equal(root.dataset.fringe, 'vivid');
-  studio.querySelector('[data-fringe-preset="subtle"]').click();
-  assert.equal(root.dataset.fringe, 'subtle');
-
-  // Tilt toggle via System Optics Lab: 3d <-> flat
-  studio.querySelector('[data-tilt-preset="3d"]').click();
-  assert.equal(root.dataset.tilt, '3d');
-  studio.querySelector('[data-tilt-preset="flat"]').click();
-  assert.equal(root.dataset.tilt, 'flat');
-
-  // Sky presets no longer include aurora. Remaining: void, hubble, studio.
-  assert.equal(studio.querySelector('[data-sky-preset="aurora"]'), null, 'Aurora sky option must be removed');
-  studio.querySelector('[data-sky-preset="void"]').click();
-  assert.equal(root.dataset.sky, 'void');
-  studio.querySelector('[data-sky-preset="hubble"]').click();
-  assert.equal(root.dataset.sky, 'hubble');
-  studio.querySelector('[data-sky-preset="studio"]').click();
-  assert.equal(root.dataset.sky, 'studio');
-
-  // Dark <-> Light theme toggle via System Optics Lab
-  const beforeWcag = wcagReadout.textContent;
-  studio.querySelector('[data-theme-choice="light"]').click();
-  assert.equal(root.dataset.theme, 'light');
-  assert.equal(studio.querySelector('[data-theme-choice="light"]').getAttribute('aria-pressed'), 'true');
-  assert.notEqual(wcagReadout.textContent, beforeWcag, 'Theme change should update live contrast readout');
-  studio.querySelector('[data-theme-choice="dark"]').click();
-  assert.equal(root.dataset.theme, 'dark');
+  assert.ok(studio, 'Appearance controls remain available');
+  assert.equal(studio.querySelector('[data-fringe-preset]'), null);
+  assert.equal(studio.querySelector('[data-tilt-preset]'), null);
 
   // Earth behind tabs toggle
   const earthSwitch = document.getElementById('sys-switch-earth-backdrop');
@@ -1282,17 +1230,12 @@ test('10_system_panels_token_board_posture_and_command_palette', () => {
   const { window, document, context } = createBrowserEnv();
   loadScripts(context);
 
-  const tokenBoard = document.getElementById('system-token-board');
-  assert.match(tokenBoard.textContent, /● Working/);
-  assert.match(tokenBoard.textContent, /○ Idle/);
-  assert.match(tokenBoard.textContent, /▲ Attention/);
-  assert.match(tokenBoard.textContent, /⊘ Offline/);
-
-  const provRows = document.querySelectorAll('#system-provenance-register tbody tr');
-  assert.ok(provRows.length >= 5);
-
-  document.getElementById('btn-recheck-health').click();
-  assert.notEqual(document.getElementById('health-webgl-status').textContent.trim(), '');
+  const rows = document.querySelectorAll('#system-runtime-rows tr');
+  assert.equal(rows.length, 10, 'All registry harnesses are shown');
+  const security = document.getElementById('system-security-posture').textContent;
+  for (const fact of ['127.0.0.1', 'Read-only HTTP', 'No remote calls', 'Safe DOM rendering', 'same-origin']) assert.ok(security.includes(fact), fact);
+  assert.equal(document.getElementById('system-token-board'), null);
+  assert.equal(document.getElementById('system-provenance-register'), null);
 
   // Open command palette via topbar trigger
   document.getElementById('command-palette-trigger').click();
@@ -1308,7 +1251,7 @@ test('10_system_panels_token_board_posture_and_command_palette', () => {
   assert.match(optResults[0].textContent, /Crystal \/ Frosted \/ Solid/i);
   optResults[0].click();
   assert.equal(document.documentElement.dataset.glass, 'frosted', 'Cycling glass via Command Palette must advance crystal -> frosted');
-  document.querySelector('#system-optics-studio [data-glass-preset="crystal"]').click();
+  window.VetaV3Shell.setGlassMode('crystal');
   assert.equal(document.documentElement.dataset.glass, 'crystal');
 
   // Open via Cmd+K and search Knowledge document
