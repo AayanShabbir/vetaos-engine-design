@@ -1418,15 +1418,8 @@ function renderHarnessDock() {
     role.className = 'harness-row-role';
     role.textContent = harness.shortRole || harness.role;
 
-    const locRow = document.createElement('span');
-    locRow.className = 'harness-row-meta-row';
-    const loc = document.createElement('span');
-    loc.className = 'harness-row-location';
-    loc.textContent = harness.locationChip;
-    const notchMeter = createNotchMeterElement(harness.sampleContextPct, harness.holoStatus, harness.roleClass, harness.id);
-    locRow.append(loc, notchMeter);
-
-    content.append(top, role, locRow);
+    role.textContent = `${harness.shortRole || harness.role} · ${harness.locationChip}`;
+    content.append(top, role);
     btn.append(orbFrame, content);
 
     btn.addEventListener('click', () => selectHarness(harness.id));
@@ -1516,65 +1509,26 @@ function renderInspector(harness) {
   }
   if (gateBadgeEl) {
     const g = getGateBadgeMeta(harness.gateState);
-    gateBadgeEl.className = `status-pill ${g.cls}`;
+    gateBadgeEl.className = `engine-status ${g.cls}`;
     gateBadgeEl.textContent = `${g.glyph} ${g.label}`;
   }
   if (wsModeEl) wsModeEl.textContent = harness.workspaceMode || 'inherit';
   if (repairEl) repairEl.textContent = harness.repairCount || '0/3';
   if (verifierEl) verifierEl.textContent = harness.verifierName || 'Codex';
 
+  const modelEl = document.getElementById('inspector-model');
+  const latencyEl = document.getElementById('inspector-latency');
+  const contextValue = document.getElementById('inspector-context-value');
+  const contextFill = document.getElementById('inspector-context-fill');
+  if (modelEl) modelEl.textContent = harness.model || 'Unavailable';
+  if (latencyEl) latencyEl.textContent = harness.sampleLatency || '—';
+  // Demo limit: fixture provides a sample percentage, not token counts.
+  const contextPct = Math.max(0, Math.min(100, parseInt(harness.sampleContextPct, 10) || 0));
+  if (contextValue) contextValue.textContent = `${contextPct}k / 100k tokens · ${contextPct}%`;
+  if (contextFill) contextFill.style.width = `${contextPct}%`;
   if (orbWrap) {
-    orbWrap.setAttribute('data-harness', harness.id);
-    const img = document.createElement('img');
-    img.id = 'inspector-orb-img';
-    img.src = harness.orb;
-    img.alt = `${harness.name} thinking orb`;
-    orbWrap.replaceChildren(img);
-    attachOrbFallback(img, orbWrap);
-  }
-
-  if (brandWrap) {
-    if (harness.brandSvg) {
-      const img = document.createElement('img');
-      img.id = 'inspector-brand-img';
-      img.src = harness.brandSvg;
-      img.alt = '';
-      img.addEventListener('error', () => {
-        brandWrap.replaceChildren(getBrandSvgElement(harness.id));
-      });
-      brandWrap.replaceChildren(img);
-    } else {
-      brandWrap.replaceChildren(getBrandSvgElement(harness.id));
-    }
-  }
-
-  const routesSection = routesEl ? routesEl.closest('.inspector-well') : null;
-  if (routesSection) {
-    let ctxRow = document.getElementById('inspector-context-row');
-    if (!ctxRow) {
-      const dl = routesSection.querySelector('.inspector-dl');
-      if (dl) {
-        ctxRow = document.createElement('div');
-        ctxRow.id = 'inspector-context-row';
-        ctxRow.className = 'inspector-dl-row';
-        const dt = document.createElement('dt');
-        dt.className = 'inspector-dt';
-        dt.textContent = 'Context window (Sample)';
-        const dd = document.createElement('dd');
-        dd.id = 'inspector-context-meter-dd';
-        dd.className = 'inspector-dd hv-meter-dd';
-        ctxRow.append(dt, dd);
-        dl.appendChild(ctxRow);
-      }
-    }
-    const dd = document.getElementById('inspector-context-meter-dd');
-    if (dd) {
-      const meter = createNotchMeterElement(harness.sampleContextPct, harness.holoStatus, harness.roleClass, harness.id);
-      const val = document.createElement('span');
-      val.className = 'dense-mono';
-      val.textContent = harness.sampleContextPct || '0%';
-      dd.replaceChildren(meter, val);
-    }
+    const spec = window.VetaOrbs.harnesses.find((item) => item.id === harness.id);
+    if (spec) orbWrap.replaceChildren(window.VetaOrbs.createOrb(spec, harness.holoStatus === 'attention' ? 'error' : 'idle', 64));
   }
 }
 

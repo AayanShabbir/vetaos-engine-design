@@ -817,7 +817,7 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   assert.equal(document.getElementById('orbital-controls'), null, 'Duplicate bottom navigation must be removed');
   assert.equal(document.getElementById('prism-dock').getAttribute('aria-orientation'), 'vertical');
 
-  // Selecting a harness updates inspector & 12-notch meter
+  // Selecting a harness updates inspector and the fixture-backed context meter
   const geminiBtn = dockList.querySelector('[data-harness-id="gemini"]');
   assert.ok(geminiBtn, 'Orbital dock must include gemini row');
   geminiBtn.click();
@@ -859,9 +859,12 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   assert.ok(commStream.querySelectorAll('.harness-comm-line').length >= initialMsgCount + 2, 'Submitting comm bar must append simulated dialogue');
   assert.equal(dockList.querySelectorAll('.harness-active-orb').length, 0, 'Roster keeps shared logo orbs during messaging');
 
-  const orbInspMeters = document.getElementById('harness-inspector').querySelectorAll('.hv-notch-meter');
-  assert.ok(orbInspMeters.length >= 1, 'Orbital inspector must render a 12-notch context meter');
-  assert.equal(orbInspMeters[0].querySelectorAll('.hv-notch').length, 12);
+  assert.equal(document.getElementById('inspector-context-value').textContent, '56k / 100k tokens · 56%');
+  assert.equal(document.getElementById('inspector-context-fill').style.width, '56%');
+  assert.equal(dockList.querySelectorAll('.hv-notch-meter').length, 0, 'Roster uses two-line rows, not notch meters');
+  assert.equal(document.querySelectorAll('#harness-inspector .engine-run').length, 5);
+  assert.ok(document.getElementById('inspector-orb-wrap').querySelector('.harness-orb.is-64'));
+
 });
 
 test('04_prism_dock_aria_keyboard_shortcuts_and_single_fire_inspector', () => {

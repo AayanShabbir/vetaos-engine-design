@@ -167,7 +167,7 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Harness inspector</h2>
-                <p class="panel-meta" id="inspector-subtitle">Harness telemetry · Routing</p>
+                <button id="btn-orbital-to-fleet" class="engine-fleet-link" type="button">Open in Fleet →</button>
               </div>
               <button id="btn-toggle-inspector" class="obs-btn obs-btn-ghost panel-toggle-btn" type="button" aria-expanded="true" aria-controls="harness-inspector-body" aria-label="Collapse harness inspector" title="Collapse inspector">
                 Hide
@@ -178,96 +178,29 @@
               <div class="v4-inspector-scroll">
                 <div id="inspector-state-notice" class="state-notice" hidden></div>
 
-                <section class="inspector-well" aria-label="Selected harness identity">
-                  <div class="inspector-identity">
-                    <div class="inspector-orb-lg" id="inspector-orb-wrap">
-                      <img id="inspector-orb-img" src="./assets/sprites/orbs/dark-working-64.png" alt="Antigravity thinking orb">
-                    </div>
-                    <div class="inspector-identity-text">
-                      <div class="inspector-name-row">
-                        <span class="inspector-brand-icon" id="inspector-brand-wrap" aria-hidden="true"></span>
-                        <h3 class="inspector-name" id="inspector-name">Antigravity</h3>
-                      </div>
-                      <p class="inspector-role" id="inspector-role">Orchestrator &amp; workflow kernel</p>
-                    </div>
-                  </div>
-                  <div class="inspector-badge-row">
-                    <span class="v4-badge is-blue" id="inspector-disclosure-badge">Cloud Relay · Connected</span>
-                    <span class="status-pill is-green" id="inspector-gate-badge">✓ VERIFIED</span>
-                  </div>
+                <section class="engine-identity" aria-label="Selected harness identity">
+                  <div id="inspector-orb-wrap"></div>
+                  <div class="engine-identity-text"><h3 id="inspector-name">Antigravity</h3><p id="inspector-role">Orchestrator</p><span id="inspector-gate-badge" class="engine-status">VERIFIED</span></div>
                 </section>
-
-                <section class="inspector-well" aria-label="Geographic provenance">
-                  <h3 class="inspector-section-label">Provenance &amp; routing</h3>
-                  <dl class="inspector-dl inspector-dl-grid">
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Display location</dt>
-                      <dd class="inspector-dd" id="inspector-location">US Cloud Relay</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Workspace isolation</dt>
-                      <dd class="inspector-dd" id="inspector-workspace-mode">inherit</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Repair budget</dt>
-                      <dd class="inspector-dd" id="inspector-repair-count">0/3</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Independent verifier</dt>
-                      <dd class="inspector-dd" id="inspector-verifier">Codex</dd>
-                    </div>
-                    <div class="inspector-dl-row is-wide">
-                      <dt class="inspector-dt">Coordinates &amp; anchor</dt>
-                      <dd class="inspector-dd" id="inspector-coords">Illustrative cloud relay anchor; not an office or execution location</dd>
-                    </div>
-                    <div class="inspector-dl-row is-wide">
-                      <dt class="inspector-dt">Location type</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-loc-type">US Cloud Relay (illustrative orbital anchor; inference region unverified)</dd>
-                    </div>
-                    <div class="inspector-dl-row is-wide">
-                      <dt class="inspector-dt">Precision &amp; source</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-source">Illustrative cloud relay anchor · Antigravity Orchestrator Kernel</dd>
-                    </div>
-                    <div class="inspector-dl-row is-wide" id="inspector-orbital-row">
-                      <dt class="inspector-dt">Orbital overlay</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-orbital-note">Illustrative orbital arc (anchor only — no live traffic)</dd>
-                    </div>
-                  </dl>
+                <dl class="engine-facts">
+                  <div><dt>Model</dt><dd id="inspector-model">Unavailable</dd></div>
+                  <div><dt>Region</dt><dd id="inspector-location">Unavailable</dd></div>
+                  <div><dt>Latency</dt><dd id="inspector-latency">—</dd></div>
+                  <div><dt>Repair budget</dt><dd id="inspector-repair-count">0/3</dd></div>
+                  <div><dt>Verifier</dt><dd id="inspector-verifier">—</dd></div>
+                  <div><dt>Workspace</dt><dd id="inspector-workspace-mode">—</dd></div>
+                </dl>
+                <!-- Demo quota and run records; no live quota or run history is connected. -->
+                <section class="engine-usage" aria-label="Demo usage">
+                  <div class="engine-usage-heading"><span>Quota today <small>DEMO</small></span><span>120k / 200k tokens · 60%</span></div>
+                  <div class="engine-meter"><span style="width:60%"></span></div>
+                  <div class="engine-usage-heading"><span>Context window <small>SAMPLE</small></span><span id="inspector-context-value">—</span></div>
+                  <div class="engine-meter"><span id="inspector-context-fill"></span></div>
                 </section>
-
-                <section class="inspector-well" aria-label="Active routes and queue summary">
-                  <h3 class="inspector-section-label">Routes &amp; queue summary</h3>
-                  <dl class="inspector-dl inspector-dl-grid">
-                    <div class="inspector-dl-row is-wide">
-                      <dt class="inspector-dt">Sample route assignment</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-routes">Orchestrator kernel · run_workflow</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Queue summary</dt>
-                      <dd class="inspector-dd" id="inspector-queue-summary">2 queued · 1 active</dd>
-                    </div>
-                    <div class="inspector-dl-row">
-                      <dt class="inspector-dt">Telemetry collector</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-telemetry">Local control plane</dd>
-                    </div>
-                    <div class="inspector-dl-row is-wide">
-                      <dt class="inspector-dt">Active tasks</dt>
-                      <dd class="inspector-dd is-prose" id="inspector-tasks">VetaOS 7-Harness Orchestration</dd>
-                    </div>
-                  </dl>
-                </section>
+                <section class="engine-runs" aria-label="Demo recent runs"><h3>Recent runs <small>DEMO</small></h3><div class="engine-run"><span>11:04</span><span title="Verify pipeline">Verify pipeline</span><span class="run-result pass" aria-label="pass">●</span><span>24s</span></div><div class="engine-run"><span>10:52</span><span title="Review changes">Review changes</span><span class="run-result pass" aria-label="pass">●</span><span>1m 12s</span></div><div class="engine-run"><span>10:36</span><span title="Run checks">Run checks</span><span class="run-result fail" aria-label="fail">●</span><span>48s</span></div><div class="engine-run"><span>10:18</span><span title="Inspect workspace">Inspect workspace</span><span class="run-result pass" aria-label="pass">●</span><span>32s</span></div><div class="engine-run"><span>09:54</span><span title="Prepare dispatch">Prepare dispatch</span><span class="run-result pass" aria-label="pass">●</span><span>16s</span></div></section>
               </div>
 
               <div class="v4-inspector-bottom">
-                <div class="v4-inspector-cta-slot">
-                  <button id="btn-orbital-to-fleet" class="obs-btn obs-btn-pill v4-cross-link-btn" type="button">
-                    <span>Inspect in Fleet</span>
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </button>
-                </div>
-
                 <footer class="inspector-well inspector-footer">
                   <div class="inspector-action-row inspector-action-grid">
                     <button id="btn-orbital-approve" class="obs-btn obs-btn-pill" type="button" data-sim-action="approve" title="Approve epistemic gate">Approve</button>
@@ -275,7 +208,6 @@
                     <button id="btn-orbital-pause" class="obs-btn obs-btn-pill" type="button" data-sim-action="pause" title="Pause harness">Pause</button>
                     <button id="btn-orbital-dispatch" class="obs-btn obs-btn-pill is-primary" type="button" data-sim-action="dispatch" title="Dispatch workflow">Dispatch</button>
                   </div>
-                  <p class="inspector-truth-note">Engine controls · Syncs Fleet &amp; Overview</p>
                 </footer>
               </div>
             </div>
