@@ -1700,7 +1700,7 @@ function renderFleetAll() {
   renderFleetInspector();
   const line = document.getElementById('fleet-latency-chart');
   const bars = document.getElementById('fleet-gates-chart');
-  if (line && bars && window.VetaCharts) window.VetaCharts.mountFleetHistory(line, bars, Math.max(0, getHarnessesSafe().findIndex((h) => h.id === tabsState.selectedFleetHarnessId)));
+  if (line && bars && window.VetaCharts) window.VetaCharts.mountFleetHistory(line, bars, Math.max(0, getHarnessesSafe().findIndex((h) => h.id === tabsState.selectedFleetHarnessId)), getHarnessesSafe());
 }
 
 function setFleetView(view) {

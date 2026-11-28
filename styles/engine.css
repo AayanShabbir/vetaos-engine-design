@@ -7039,3 +7039,14 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 .fleet-chart-panel header span, .v4-fleet-card-head .status-pill { position:relative; top:1px; }
 
 .v4-fleet-card-head .v4-fleet-orb-ring { width:32px; height:32px; border:0; background:none; align-self:center; }
+
+/* Fixed telemetry columns keep the final header visible; task uses remaining space. */
+#fleet-table-wrap .dense-table { width:100%; min-width:0; table-layout:fixed; }
+#fleet-table-wrap th:nth-child(1) { width:104px; }
+#fleet-table-wrap th:nth-child(2) { width:96px; }
+#fleet-table-wrap th:nth-child(3) { width:80px; }
+#fleet-table-wrap th:nth-child(4) { width:140px; }
+#fleet-table-wrap th:nth-child(6) { width:120px; }
+#fleet-table-wrap th:nth-child(7) { width:64px; }
+#fleet-table-wrap td:nth-child(5) { max-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#fleet-table-wrap td:first-child > .harness-orb { display:inline-grid; }

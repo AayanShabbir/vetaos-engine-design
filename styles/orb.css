@@ -135,3 +135,7 @@
     animation: none;
   }
 }
+
+.harness-orb.is-small, .harness-orb.is-small .harness-orb-ring { width: var(--orb-size); height: var(--orb-size); }
+.harness-orb.is-small .harness-orb-disc { width: calc(var(--orb-size) * .69); height: calc(var(--orb-size) * .69); }
+.harness-orb.is-small .harness-orb-mark { width: var(--orb-mark-size); height: var(--orb-mark-size); }

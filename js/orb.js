@@ -25,15 +25,17 @@
   }
 
   function markPx(size) {
-    return size >= 64 ? 40 : 20;
+    return size >= 64 ? 40 : size <= 20 ? Math.round(size * .625) : 20;
   }
 
   function createOrb(harness, state, size) {
-    var px = size >= 64 ? 64 : 32;
+    var px = size >= 64 ? 64 : size <= 20 ? size : 32;
     var logo = markPx(px);
     var root = document.createElement('span');
-    root.className = 'harness-orb is-' + state + (px === 64 ? ' is-64' : ' is-32');
+    root.className = 'harness-orb is-' + state + (px === 64 ? ' is-64' : px <= 20 ? ' is-small' : ' is-32');
     if (harness.disc) root.classList.add('has-disc');
+    root.style.setProperty('--orb-size', px + 'px');
+    root.style.setProperty('--orb-mark-size', logo + 'px');
     root.dataset.harness = harness.id;
     root.dataset.state = state;
     root.dataset.size = String(px);

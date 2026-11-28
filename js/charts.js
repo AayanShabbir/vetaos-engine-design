@@ -503,12 +503,17 @@
 
   // demo data: no history fixture
   var FLEET_DEMO_HISTORY = {
-    hours: [0, 3, 6, 9, 12, 15, 18, 21, 24],
-    latency: Array.from({length: 10}, function (_, i) { return Array.from({length: 9}, function (_, j) { return 12 + i * 7 + ((i * 13 + j * 7) % 19); }); }),
+    hours: Array.from({length: 48}, function (_, i) { return i * 24 / 47; }),
     outcomes: [[12, 14, 13, 16, 15, 18, 17], [4, 3, 5, 3, 4, 2, 3], [1, 2, 1, 2, 1, 2, 1]]
   };
 
-  function mountFleetHistory(lineHost, barHost, selectedIndex) {
+  function mountFleetHistory(lineHost, barHost, selectedIndex, harnesses) {
+    var latency = (harnesses || []).map(function (h, i) {
+      var base = parseFloat(h.sampleLatency) || 20;
+      return FLEET_DEMO_HISTORY.hours.map(function (_, j) {
+        return Math.max(0, base + Math.sin(j / 6 + i) * 2 + Math.sin(j / 13 + i * 2) * 1.5 + Math.sin(j * .7 + i) * .35);
+      });
+    });
     clear(lineHost); clear(barHost);
     lineHost.setAttribute('role', 'img');
     lineHost.setAttribute('aria-label', 'Demo latency over 24 hours in milliseconds, by harness');
@@ -516,13 +521,13 @@
       if (!global.uPlot) return;
       if (lineHost._chart) lineHost._chart.destroy();
       var height = Math.max(100, lineHost.clientHeight);
-      var series = [{}].concat(FLEET_DEMO_HISTORY.latency.map(function (_, i) {
-        return {stroke: i === selectedIndex ? '#6FE3FF' : 'rgba(190,200,210,.35)', width: i === selectedIndex ? 2 : 1, points: {show: false}};
+      var series = [{}].concat(latency.map(function (_, i) {
+        return {stroke: i === selectedIndex ? '#6FE3FF' : 'rgba(190,200,210,.25)', width: i === selectedIndex ? 2 : 1, points: {show: false}};
       }));
       lineHost._chart = new global.uPlot({width: width, height: height, legend: {show: false}, cursor: {show: false}, scales: {x: {time: false, range: [0,24]}, y: {range: function (u, lo, hi) { return [0, Math.ceil(hi / 20) * 20]; }}}, series: series,
         axes: [{stroke: MUTED, font: '10px Geist Mono, monospace', size: 24, grid: {show:false}, splits: function () { return [0,6,12,18,24]; }, values: function (u, values) { return values.map(function (v) { return String(v).padStart(2, '0'); }); }},
           {stroke: MUTED, font: '10px Geist Mono, monospace', size: 32, grid: {stroke: GRID, width: 1}}]
-      }, [FLEET_DEMO_HISTORY.hours].concat(FLEET_DEMO_HISTORY.latency), lineHost);
+      }, [FLEET_DEMO_HISTORY.hours].concat(latency), lineHost);
     });
     barHost.setAttribute('role', 'img');
     barHost.setAttribute('aria-label', 'Demo gate outcomes by day in runs, stacked from zero');
