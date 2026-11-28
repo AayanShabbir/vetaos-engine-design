@@ -943,7 +943,7 @@
       class: 'veta-sparkline-svg',
       viewBox: `0 0 ${w} ${h}`,
       role: 'img',
-      'aria-label': 'Papertrade equity mini trend toward $156,635.22'
+      'aria-label': 'Papertrade equity mini trend toward $147,350.86'
     });
     svg.append(
       svgEl('polygon', { class: 'veta-sparkline-area', points: areaPts }),
@@ -1403,7 +1403,7 @@
       class: 'veta-chart-svg',
       viewBox: `0 0 ${w} ${h}`,
       role: 'img',
-      'aria-label': 'Papertrade equity curve reaching $156,635.22 against $79,319.64 cash reserve'
+      'aria-label': 'Papertrade equity curve reaching $147,350.86 against $79,319.64 cash reserve'
     });
 
     // Grid lines

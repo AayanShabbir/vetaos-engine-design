@@ -208,7 +208,7 @@
       const nextRoutine = st.hevyState && st.hevyState.nextRoutine ? st.hevyState.nextRoutine : 'Pull B';
       detail = `EDITH ${zoneLabel} (${readiness}) · ${macros.proteinG}g P · Hevy ${nextRoutine}`;
     } else if (domain === 'money' && st) {
-      detail = `Papertrade :8768 ($156,635.22) · ${st.moneyFilter || 'All'} · $1.84/$5 cap`;
+      detail = `Papertrade :8768 ($147,350.86) · ${st.moneyFilter || 'All'} · $1.84/$5 cap`;
     } else if (domain === 'knowledge') {
       detail = `Savant Olympus · ${detectSavantViewLabel()}`;
     } else if (domain === 'engine') {

@@ -62,7 +62,7 @@ const DEMO_SNAPSHOT = {
     },
     {
       workspace_id: 'demo-ws-inventory',
-      name: 'Unlinked Inventory Sample',
+      name: 'Inventory cleanup',
       status: 'closed',
       description: 'Illustrative workspace with zero dependency edges.',
       priority: 'low',

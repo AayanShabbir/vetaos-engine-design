@@ -47,8 +47,7 @@ const KNOWLEDGE_DOCS = [
         ],
         bullets: [
           'Engine uses a dense cockpit layout with a left rail, right context rail and bottom status bar.',
-          'Ten harnesses have official logos inside stateful holographic orb rings.',
-          'Demo data is labeled as simulated.'
+          'Ten harnesses have official logos inside stateful holographic orb rings.'
         ]
       }
     ]
@@ -403,7 +402,7 @@ const FLEET_ROSTER_ROLES = {
 const FALLBACK_WORKSPACES = [
   { workspace_id: 'demo-ws-observatory', name: 'VetaOS Harness Orchestration', isOpen: true, taskCount: 7, edgeCount: 10 },
   { workspace_id: 'demo-ws-shader', name: 'Earth Shader Calibration', isOpen: true, taskCount: 3, edgeCount: 2 },
-  { workspace_id: 'demo-ws-inventory', name: 'Unlinked Inventory Sample', isOpen: false, taskCount: 2, edgeCount: 0 },
+  { workspace_id: 'demo-ws-inventory', name: 'Inventory cleanup', isOpen: false, taskCount: 2, edgeCount: 0 },
   { workspace_id: 'demo-ws-empty', name: 'Empty Sandbox Workspace', isOpen: true, taskCount: 0, edgeCount: 0 }
 ];
 
