@@ -6914,7 +6914,7 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 .pipeline-ws-btn { border-radius:0; gap:1px; padding:4px; min-height:40px; }
 .pipeline-ws-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pipeline-ws-top { align-items:baseline; }
-.pipeline-ws-status { border:0; padding:0; }
+.pipeline-ws-status { border:0; padding:0; font:inherit; font-weight:400; }
 .pipeline-ws-progress-bar { background:var(--hv-accent); }
 .pipeline-ws-btn[aria-selected='true'] { background:color-mix(in srgb, var(--hv-accent) 16%, transparent); }
 .pipeline-node[data-stage='blocked'] .pipeline-node-box { stroke:var(--apple-red); }

@@ -1758,14 +1758,8 @@ function renderTaskInspector(ws, task, allWsTasks) {
     tsEl.textContent = `Elapsed ${task.elapsed || '00m 00s'} · Budget ${task.budget || '15m'} · Updated ${formatTimestamp(task.updated_at)}`;
   }
   if (logEl) {
-    const lines = Array.isArray(task.stepLog) && task.stepLog.length
-      ? task.stepLog
-      : [
-          `10:00:00 [init] Queued "${task.title || tid}" on ${cleanHarness}`,
-          `10:04:12 [gate] State ${gate.label} · verifier ${task.verifier || 'Codex'}`,
-          `10:08:30 [run] Elapsed ${task.elapsed || '05m 00s'} (${task.workspaceMode || 'inherit'})`
-        ];
-    logEl.textContent = lines.join('\n');
+    const lines = (allWsTasks || []).flatMap(item => Array.isArray(item.stepLog) ? item.stepLog : []).slice(-6);
+    logEl.textContent = lines.length ? lines.join('\n') : 'No sample log entries available.';
   }
 
   const timeline = document.getElementById('pipeline-timeline');
