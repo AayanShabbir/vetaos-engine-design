@@ -913,235 +913,113 @@
       </section>
 
       <!-- ================================================================
-           TAB 5: KNOWLEDGE — Design Sample · Savant Knowledge Sector
+           TAB 5: KNOWLEDGE — Apple note station (Obsidian panes)
            ================================================================ -->
       <section id="panel-knowledge" class="v4-tab-panel" data-v4-panel="knowledge" role="tabpanel" aria-labelledby="tab-btn-knowledge" aria-hidden="true" inert>
-        <div class="v4-knowledge-split">
-          <!-- Left Sidebar Wing (236px): Search, Entity Filters, Tags -->
-          <aside id="knowledge-sidebar" class="knowledge-sidebar v4-liquid-glass hv-glass-island hv-wing-left" aria-label="Knowledge index filters">
-            <header class="panel-header knowledge-sidebar-header">
-              <div class="knowledge-header-top">
-                <h2 class="panel-title">Knowledge</h2>
-                <span id="knowledge-snapshot-badge" class="v4-badge is-neutral">10 entities</span>
-              </div>
-              <p class="panel-meta">Savant Knowledge Sector</p>
-            </header>
-
-            <div class="dock-search-field">
-              <svg class="dock-search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
-                <path d="M10.7 10.7L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <div class="veta-station-window liquid-glass kn-window">
+          <div class="kn-shell">
+            <aside id="knowledge-sidebar" class="kn-side" aria-label="Local Vault">
+              <svg class="kn-plate" viewBox="0 0 100 100" preserveAspectRatio="none" role="presentation">
+                <rect width="100" height="100" fill="rgba(255,255,255,0.03)"></rect>
               </svg>
-              <label class="sr-only" for="knowledge-search-input">Filter knowledge notes</label>
-              <input id="knowledge-search-input" class="dock-search-input" type="search" placeholder="Search concepts..." autocomplete="off">
-            </div>
-
-            <div class="knowledge-filter-group" role="group" aria-label="Entity type filters">
-              <span class="filter-group-label">Entity types</span>
-              <div class="knowledge-entity-pills">
-                <button class="obs-btn obs-btn-pill is-active" type="button" data-knowledge-type="all" aria-pressed="true">All</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-knowledge-type="specs" aria-pressed="false">Specs</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-knowledge-type="decisions" aria-pressed="false">Decisions</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-knowledge-type="design-systems" aria-pressed="false">Design systems</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-knowledge-type="research" aria-pressed="false">Research</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-knowledge-type="notes" aria-pressed="false">Notes</button>
-              </div>
-            </div>
-
-            <div class="v4-knowledge-section">
-              <h3 class="inspector-section-label">Concept tags</h3>
-              <div id="knowledge-ws-tags" class="v4-tag-cloud">
-                <button type="button" class="v4-badge is-blue">#liquid-glass</button>
-                <button type="button" class="v4-badge is-neutral">#wcag-aa</button>
-                <button type="button" class="v4-badge is-neutral">#orbital-earth</button>
-                <button type="button" class="v4-badge is-neutral">#dag-topology</button>
-                <button type="button" class="v4-badge is-neutral">#provenance</button>
-              </div>
-            </div>
-
-            <section id="knowledge-sector-summary" class="knowledge-sector-summary" aria-label="Sector index summary">
-              <h3 class="inspector-section-label">Sector index summary</h3>
-              <ul id="knowledge-sector-counts" class="knowledge-sector-counts">
-                <li class="knowledge-sector-count-row"><span>Specs</span><span class="knowledge-sector-count-num">2</span></li>
-                <li class="knowledge-sector-count-row"><span>Decisions</span><span class="knowledge-sector-count-num">2</span></li>
-                <li class="knowledge-sector-count-row"><span>Design Systems</span><span class="knowledge-sector-count-num">2</span></li>
-                <li class="knowledge-sector-count-row"><span>Research</span><span class="knowledge-sector-count-num">2</span></li>
-                <li class="knowledge-sector-count-row"><span>Notes</span><span class="knowledge-sector-count-num">2</span></li>
-              </ul>
-
-              <h4 class="inspector-section-label">Connected hubs</h4>
-              <div id="knowledge-hub-list" class="knowledge-hub-list">
-                <button type="button" class="obs-btn obs-btn-ghost knowledge-hub-btn"><span>● VetaOS Design System Manual</span><span class="dense-meta">5</span></button>
-                <button type="button" class="obs-btn obs-btn-ghost knowledge-hub-btn"><span>✓ Golden Gate Liquid Glass</span><span class="dense-meta">4</span></button>
-                <button type="button" class="obs-btn obs-btn-ghost knowledge-hub-btn"><span>▲ Machado-2009 Shape + Color</span><span class="dense-meta">3</span></button>
-              </div>
-
-              <footer class="knowledge-sector-footer">
-                <span class="knowledge-sector-footer-title">Savant Sector · Unwired</span>
-                <span class="knowledge-sector-footer-sub">10 sample entities · Read-only</span>
-              </footer>
-            </section>
-          </aside>
-
-          <!-- Center Workspace: Ranked Items List + Interactive Node-Link Graph -->
-          <div class="knowledge-center v4-liquid-glass hv-glass-island">
-            <header class="v4-tab-masthead">
-              <div class="v4-tab-masthead-copy">
-                <p class="veta-pillar-eyebrow">05 / KNOWLEDGE · SAVANT</p>
-                <h1 class="v4-tab-masthead-title">Knowledge · Savant</h1>
-                <p class="v4-tab-masthead-subtitle">Savant Knowledge Sector (:8094), MCP bridges (:8091–8095), and VetaVault notes.</p>
-              </div>
-              <div class="v4-tab-masthead-meta">
-                <button id="knowledge-macro-cluster" class="veta-link-btn" type="button">Cluster Savant Graph</button>
-                <span class="v4-badge is-blue">Savant Knowledge Sector · :8094</span>
-              </div>
-            </header>
-
-            <div id="knowledge-savant-strip" class="veta-savant-strip" role="group" aria-label="Savant runtime services">
-              <button class="veta-savant-card is-active" type="button" data-savant-doc="savant-knowledge-dep-surface" aria-pressed="true">
-                <span class="veta-card-title">Savant KG · :8094</span>
-                <span class="veta-card-meta">Graph nodes, neighbors &amp; Quorum</span>
-              </button>
-              <button class="veta-savant-card" type="button" data-savant-doc="savant-researcher-audit" aria-pressed="false">
-                <span class="veta-card-title">Savant Server · :8090</span>
-                <span class="veta-card-meta">pgvector + AST + CodeGraph</span>
-              </button>
-              <button class="veta-savant-card" type="button" data-savant-doc="savant-checker-audit" aria-pressed="false">
-                <span class="veta-card-title">MCP Bridges · 8091–95</span>
-                <span class="veta-card-meta">Workspace, Abilities, Context, KG</span>
-              </button>
-              <button class="veta-savant-card" type="button" data-savant-doc="savant-abilities-completion" aria-pressed="false">
-                <span class="veta-card-title">Abilities Resolver</span>
-                <span class="veta-card-meta">Lazy repo bind · -54% prompt tokens</span>
-              </button>
-            </div>
-
-            <section id="knowledge-olympus-window" class="veta-portal-frame" aria-label="Savant Olympus Direct Console Window">
-              <div class="veta-portal-bar">
-                <div class="veta-portal-tabs" role="tablist" aria-label="Savant Olympus Console Views">
-                  <button class="veta-portal-tab is-active" type="button" role="tab" data-olympus-view="graph" data-savant-doc="savant-knowledge-dep-surface" aria-selected="true">Knowledge Graph :8094</button>
-                  <button class="veta-portal-tab" type="button" role="tab" data-olympus-view="console" data-savant-doc="savant-checker-audit" aria-selected="false">Olympus Console</button>
-                  <button class="veta-portal-tab" type="button" role="tab" data-olympus-view="abilities" data-savant-doc="savant-abilities-completion" aria-selected="false">Abilities :8092</button>
-                  <button class="veta-portal-tab" type="button" role="tab" data-olympus-view="ast" data-savant-doc="savant-researcher-audit" aria-selected="false">Context AST :8093</button>
+              <p class="kn-sector"><span>Savant Knowledge Sector</span></p>
+              <input id="knowledge-search-input" class="kn-search" type="search" placeholder="Search" autocomplete="off" aria-label="Filter knowledge notes">
+              <div id="knowledge-list" class="kn-tree" role="tree" aria-label="Vault Knowledge">
+                <button type="button" class="kn-folder is-active" data-knowledge-type="all" aria-pressed="true" aria-expanded="true">
+                  <span class="kn-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2.5L8 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                  <span class="kn-name"><span>Local Vault</span></span>
+                  <span class="kn-count"><span data-kn-count="all">14</span></span>
+                </button>
+                <div class="kn-branch">
+                  <button type="button" class="kn-folder" data-knowledge-type="specs" aria-pressed="false" aria-expanded="true">
+                    <span class="kn-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2.5L8 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                    <span class="kn-name"><span>Specs</span></span>
+                    <span class="kn-count"><span data-kn-count="specs">2</span></span>
+                  </button>
+                  <div class="kn-files" data-kn-files="specs"></div>
                 </div>
-                <span class="veta-portal-slot-badge">savant-olympus · Native / WebView Slot</span>
-              </div>
-              <div id="knowledge-olympus-stage" class="veta-portal-body">
-                <div class="veta-portal-stage-copy">
-                  <p id="olympus-stage-title" class="veta-card-title">Knowledge Graph :8094 · pgvector + CodeGraph Surface</p>
-                  <p id="olympus-stage-meta" class="veta-card-meta">16 ctx_repos · 4,016 ctx_files · 4,341 ctx_chunks · Lazy Abilities (-54% prompt tokens) · Read-only prototype portal slot</p>
+                <div class="kn-branch">
+                  <button type="button" class="kn-folder" data-knowledge-type="decisions" aria-pressed="false" aria-expanded="true">
+                    <span class="kn-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2.5L8 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                    <span class="kn-name"><span>Decisions</span></span>
+                    <span class="kn-count"><span data-kn-count="decisions">2</span></span>
+                  </button>
+                  <div class="kn-files" data-kn-files="decisions"></div>
                 </div>
-                <div class="veta-portal-rail">
-                  <button id="btn-olympus-sync-vault" class="obs-btn obs-btn-pill" type="button" data-olympus-view="graph" data-savant-doc="savant-knowledge-dep-surface">Focus Savant KG</button>
+                <div class="kn-branch">
+                  <button type="button" class="kn-folder" data-knowledge-type="design-systems" aria-pressed="false" aria-expanded="true">
+                    <span class="kn-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2.5L8 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                    <span class="kn-name"><span>Design systems</span></span>
+                    <span class="kn-count"><span data-kn-count="design-systems">2</span></span>
+                  </button>
+                  <div class="kn-files" data-kn-files="design-systems"></div>
+                </div>
+                <div class="kn-branch">
+                  <button type="button" class="kn-folder" data-knowledge-type="research" aria-pressed="false" aria-expanded="true">
+                    <span class="kn-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2.5L8 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                    <span class="kn-name"><span>Research</span></span>
+                    <span class="kn-count"><span data-kn-count="research">2</span></span>
+                  </button>
+                  <div class="kn-files" data-kn-files="research"></div>
+                </div>
+                <div class="kn-branch">
+                  <button type="button" class="kn-folder" data-knowledge-type="notes" aria-pressed="false" aria-expanded="true">
+                    <span class="kn-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2.5L8 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                    <span class="kn-name"><span>Notes</span></span>
+                    <span class="kn-count"><span data-kn-count="notes">2</span></span>
+                  </button>
+                  <div class="kn-files" data-kn-files="notes"></div>
+                </div>
+                <div class="kn-branch">
+                  <button type="button" class="kn-folder" id="knowledge-savant-toggle" aria-expanded="true">
+                    <span class="kn-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2.5L8 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                    <span class="kn-name"><span>Savant</span></span>
+                    <span class="kn-count"><span data-kn-count="savant">4</span></span>
+                  </button>
+                  <div id="knowledge-savant-strip" class="kn-files" data-kn-files="savant"></div>
                 </div>
               </div>
-            </section>
+            </aside>
 
-            <div id="knowledge-doc-tabs" class="v4-segmented-pills" role="tablist" aria-label="Knowledge documents" hidden></div>
-
-            <div id="knowledge-list" class="knowledge-list" role="list" aria-label="Ranked knowledge entries">
-              <button class="dense-row knowledge-row is-selected" type="button">
-                <span class="status-glyph is-blue">●</span>
-                <span class="queue-title">VetaOS Design System Manual</span>
-                <span class="dense-meta">Design systems · 14 links</span>
-              </button>
-              <button class="dense-row knowledge-row" type="button">
-                <span class="status-glyph is-green">✓</span>
-                <span class="queue-title">Golden Gate Liquid Glass Formula</span>
-                <span class="dense-meta">Research · 11 links</span>
-              </button>
-              <button class="dense-row knowledge-row" type="button">
-                <span class="status-glyph is-amber">▲</span>
-                <span class="queue-title">Machado-2009 Shape + Color Rule</span>
-                <span class="dense-meta">Decisions · 9 links</span>
-              </button>
-              <button class="dense-row knowledge-row" type="button">
-                <span class="status-glyph is-blue">●</span>
-                <span class="queue-title">Kahn Topological DAG Ordering</span>
-                <span class="dense-meta">Specs · 7 links</span>
-              </button>
-            </div>
-
-            <div id="knowledge-graph-canvas" class="knowledge-graph-canvas" role="region" aria-label="Sample Savant concept link graph">
-              <svg class="knowledge-graph-svg" viewBox="0 0 680 260" role="img" aria-label="Sample node-link graph">
-                <line class="kg-edge" x1="320" y1="120" x2="150" y2="68"/>
-                <line class="kg-edge" x1="320" y1="120" x2="495" y2="64"/>
-                <line class="kg-edge" x1="320" y1="120" x2="175" y2="184"/>
-                <line class="kg-edge" x1="320" y1="120" x2="480" y2="182"/>
-                <line class="kg-edge" x1="150" y1="68" x2="495" y2="64"/>
-                <g class="kg-node is-selected" transform="translate(320,120)">
-                  <circle r="22" class="kg-node-circle"/>
-                  <text y="38" text-anchor="middle" class="kg-node-label">Design System (14)</text>
-                </g>
-                <g class="kg-node" transform="translate(150,68)">
-                  <circle r="16" class="kg-node-circle"/>
-                  <text y="30" text-anchor="middle" class="kg-node-label">Liquid Glass (11)</text>
-                </g>
-                <g class="kg-node" transform="translate(495,64)">
-                  <circle r="14" class="kg-node-circle"/>
-                  <text y="28" text-anchor="middle" class="kg-node-label">WCAG &amp; Shape (9)</text>
-                </g>
-                <g class="kg-node" transform="translate(175,184)">
-                  <circle r="13" class="kg-node-circle"/>
-                  <text y="26" text-anchor="middle" class="kg-node-label">Earth Stage (7)</text>
-                </g>
-                <g class="kg-node" transform="translate(480,182)">
-                  <circle r="13" class="kg-node-circle"/>
-                  <text y="26" text-anchor="middle" class="kg-node-label">DAG Flow (7)</text>
-                </g>
+            <article id="knowledge-reader" class="kn-reader" aria-label="Knowledge note">
+              <svg class="kn-plate" viewBox="0 0 100 100" preserveAspectRatio="none" role="presentation">
+                <rect width="100" height="100" fill="rgba(255,255,255,0.02)"></rect>
               </svg>
-            </div>
+              <div class="kn-measure">
+                <p id="knowledge-breadcrumb" class="kn-crumb"><span>Local Vault / Savant Knowledge Sector</span></p>
+                <div id="knowledge-article-body" class="kn-body"></div>
+              </div>
+            </article>
+
+            <aside id="knowledge-olympus-window" class="kn-rail" aria-label="Savant Olympus Direct Console Window">
+              <svg class="kn-plate" viewBox="0 0 100 100" preserveAspectRatio="none" role="presentation">
+                <rect width="100" height="100" fill="rgba(255,255,255,0.03)"></rect>
+              </svg>
+              <div class="kn-pills veta-station-tabs" role="tablist" aria-label="Graph, outline, and properties">
+                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="graph" aria-selected="true"><span>Graph</span></button>
+                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="outline" aria-selected="false"><span>Outline</span></button>
+                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="properties" aria-selected="false"><span>Properties</span></button>
+              </div>
+              <p id="olympus-stage-title" class="kn-stage-title"><span>Knowledge Graph :8094</span></p>
+              <div class="kn-stage">
+                <div class="kn-pane" data-kn-pane="graph">
+                  <div id="knowledge-graph-canvas" class="kn-graph" role="region" aria-label="Savant Knowledge Graph"></div>
+                  <div class="kn-backlinks-wrap">
+                    <p class="kn-back-label"><span>Backlinks</span></p>
+                    <div id="knowledge-backlinks" class="kn-backlinks"></div>
+                  </div>
+                </div>
+                <div class="kn-pane" data-kn-pane="outline" hidden>
+                  <div id="knowledge-outline" class="kn-outline"></div>
+                </div>
+                <div class="kn-pane" data-kn-pane="properties" hidden>
+                  <dl id="knowledge-properties" class="kn-props"></dl>
+                  <button type="button" class="kn-abilities" data-olympus-view="abilities" data-savant-doc="savant-abilities-completion"><span>Abilities :8092</span></button>
+                </div>
+              </div>
+            </aside>
           </div>
-
-          <!-- Right Reader Wing (360px): Structured Note Reader + Backlinks + Metadata -->
-          <aside id="knowledge-reader" class="knowledge-reader v4-liquid-glass hv-glass-island hv-wing-right hv-lock-brackets" aria-label="Knowledge note reader">
-            <header class="panel-header">
-              <div class="panel-heading-group">
-                <h2 class="panel-title">Note reader</h2>
-                <p class="panel-meta">Structured · Read-only</p>
-              </div>
-              <span class="v4-badge is-blue">Spec</span>
-            </header>
-
-            <div class="knowledge-reader-scroll">
-              <div id="knowledge-article-body" class="v4-knowledge-prose">
-                <h2>Liquid Glass material hierarchy</h2>
-                <p>Tier 1 floating glass chrome refracts the live 3D Orbital Earth using Crystal, Frosted, or Solid optical density while Tier 2 frosted reading plates preserve WCAG AA text contrast without stacked row blur.</p>
-                <ul>
-                  <li>Top-weighted specular rim catches simulated overhead illumination.</li>
-                  <li>Iridescent cyan/magenta fringe separates floating shells over deep cosmic fields.</li>
-                  <li>Colorblind-safe shape glyphs always accompany semantic status hues.</li>
-                </ul>
-              </div>
-
-              <section class="inspector-well" aria-label="Backlinks">
-                <h3 class="inspector-section-label">Linked backlinks</h3>
-                <ul id="knowledge-backlinks" class="knowledge-backlinks">
-                  <li class="dense-row knowledge-row"><span class="status-glyph is-blue">●</span><span>DESIGN-SYSTEM.md · Section 1</span></li>
-                  <li class="dense-row knowledge-row"><span class="status-glyph is-green">✓</span><span>styles/tokens.css · hv-* optics</span></li>
-                  <li class="dense-row knowledge-row"><span class="status-glyph is-amber">▲</span><span>pages/07-savant.md · Concept map</span></li>
-                </ul>
-              </section>
-
-              <section class="inspector-well" aria-label="Document metadata">
-                <h3 class="inspector-section-label">Properties</h3>
-                <dl class="inspector-dl">
-                  <div class="inspector-dl-row">
-                    <dt class="inspector-dt">Authority</dt>
-                    <dd class="inspector-dd is-prose" id="knowledge-meta-authority">DESIGN-SYSTEM.md</dd>
-                  </div>
-                  <div class="inspector-dl-row">
-                    <dt class="inspector-dt">Scope</dt>
-                    <dd class="inspector-dd is-prose" id="knowledge-meta-scope">Savant Knowledge Sector</dd>
-                  </div>
-                  <div class="inspector-dl-row">
-                    <dt class="inspector-dt">Sync status</dt>
-                    <dd class="inspector-dd" id="knowledge-meta-sync">Local Vault · Ready</dd>
-                  </div>
-                </dl>
-              </section>
-            </div>
-          </aside>
+          <footer class="kn-status"><span id="knowledge-status-text">14 notes · 0 links · synced snapshot 2026-11-27</span></footer>
         </div>
       </section>
 

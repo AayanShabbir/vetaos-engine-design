@@ -2142,16 +2142,38 @@ function setupOverviewTab() {
 }
 
 /* ==========================================================================
-   TAB 5: KNOWLEDGE — DESIGN SAMPLE · SAVANT KNOWLEDGE SECTOR
+   TAB 5: KNOWLEDGE — Apple note station
+   Static Savant snapshot in KNOWLEDGE_DOCS. No live Savant calls.
    ========================================================================== */
+
+const KNOWLEDGE_SNAPSHOT_DATE = '2026-11-27';
+const KNOWLEDGE_SNAPSHOT_CREATED = '2026-11-01';
+const SAVANT_STRIP_IDS = [
+  'savant-knowledge-dep-surface',
+  'savant-researcher-audit',
+  'savant-checker-audit',
+  'savant-abilities-completion'
+];
+
+function knowledgeEdgeCount() {
+  const ids = new Set(KNOWLEDGE_DOCS.map((doc) => doc.id));
+  const seen = new Set();
+  KNOWLEDGE_DOCS.forEach((doc) => {
+    doc.links.forEach((id) => {
+      if (!ids.has(id) || id === doc.id) return;
+      seen.add([doc.id, id].sort().join('--'));
+    });
+  });
+  return seen.size;
+}
 
 function getFilteredKnowledgeDocs() {
   const q = tabsState.knowledgeQuery.trim().toLowerCase();
-  const list = KNOWLEDGE_DOCS.filter((d) => {
-    if (tabsState.knowledgeType !== 'all' && d.type !== tabsState.knowledgeType) return false;
-    if (tabsState.knowledgeTag && !d.tags.includes(tabsState.knowledgeTag)) return false;
+  const list = KNOWLEDGE_DOCS.filter((doc) => {
+    if (tabsState.knowledgeType !== 'all' && doc.type !== tabsState.knowledgeType) return false;
+    if (tabsState.knowledgeTag && !doc.tags.includes(tabsState.knowledgeTag)) return false;
     if (!q) return true;
-    const blob = `${d.title} ${d.typeLabel} ${d.scope} ${d.tags.join(' ')} ${d.sections.map((s) => `${s.heading} ${s.paragraphs.join(' ')} ${s.bullets.join(' ')}`).join(' ')}`.toLowerCase();
+    const blob = `${doc.title} ${doc.typeLabel} ${doc.scope} ${doc.authority} ${doc.tags.join(' ')} ${doc.sections.map((sec) => `${sec.heading} ${sec.paragraphs.join(' ')} ${(sec.bullets || []).join(' ')}`).join(' ')}`.toLowerCase();
     return blob.includes(q);
   });
   list.sort((a, b) => b.links.length - a.links.length);
@@ -2163,367 +2185,495 @@ function selectKnowledgeDoc(docId) {
   renderKnowledgeAll();
 }
 
-function renderKnowledgeTags() {
-  const cloud = document.getElementById('knowledge-ws-tags');
-  if (!cloud) return;
-  const tagSet = new Set();
-  KNOWLEDGE_DOCS.forEach((d) => d.tags.forEach((t) => tagSet.add(t)));
-  cloud.replaceChildren();
+function knowledgeDocById(id) {
+  return KNOWLEDGE_DOCS.find((doc) => doc.id === id) || null;
+}
 
-  Array.from(tagSet).forEach((tag) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    const active = tabsState.knowledgeTag === tag;
-    btn.className = active ? 'v4-badge is-blue' : 'v4-badge is-neutral';
-    btn.setAttribute('aria-pressed', String(active));
-    btn.setAttribute('data-knowledge-tag', tag);
-    btn.textContent = tag;
-    btn.addEventListener('click', () => {
-      tabsState.knowledgeTag = tabsState.knowledgeTag === tag ? null : tag;
-      renderKnowledgeAll();
+function knowledgeNeighbors(doc, universe) {
+  const ids = new Set(universe.map((item) => item.id));
+  const neighborIds = new Set();
+  doc.links.forEach((id) => {
+    if (ids.has(id)) neighborIds.add(id);
+  });
+  universe.forEach((item) => {
+    if (item.id !== doc.id && item.links.includes(doc.id)) neighborIds.add(item.id);
+  });
+  const nodes = [doc];
+  neighborIds.forEach((id) => {
+    const found = universe.find((item) => item.id === id);
+    if (found) nodes.push(found);
+  });
+  return nodes.slice(0, 30);
+}
+
+function setKnowledgePane(pane, updateUrl) {
+  const next = pane === 'outline' || pane === 'properties' ? pane : 'graph';
+  tabsState.knowledgePane = next;
+  document.querySelectorAll('[data-knowledge-pane]').forEach((btn) => {
+    btn.setAttribute('aria-selected', String(btn.getAttribute('data-knowledge-pane') === next));
+  });
+  document.querySelectorAll('[data-kn-pane]').forEach((node) => {
+    node.hidden = node.getAttribute('data-kn-pane') !== next;
+  });
+  if (updateUrl && window.history && typeof window.history.replaceState === 'function') {
+    const url = new URL(window.location.href);
+    if (next === 'graph') url.searchParams.delete('knowledge');
+    else url.searchParams.set('knowledge', next);
+    window.history.replaceState(null, '', url);
+  }
+  const canvas = document.getElementById('knowledge-graph-canvas');
+  if (canvas) delete canvas.dataset.graphKey;
+}
+
+function fileIcon() {
+  const svg = document.createElementNS(SVG_NS_TABS, 'svg');
+  svg.setAttribute('width', '14');
+  svg.setAttribute('height', '14');
+  svg.setAttribute('viewBox', '0 0 14 14');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG_NS_TABS, 'path');
+  path.setAttribute('d', 'M3.5 1.5h5L11.5 4.5V12.5h-8z');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '1.2');
+  svg.appendChild(path);
+  return svg;
+}
+
+function makeFileRow(doc, extraClass) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `kn-file knowledge-row${extraClass ? ` ${extraClass}` : ''}`;
+  btn.setAttribute('data-knowledge-doc', doc.id);
+  if (SAVANT_STRIP_IDS.includes(doc.id)) btn.setAttribute('data-savant-doc', doc.id);
+  const selected = doc.id === tabsState.knowledgeDocId;
+  btn.classList.toggle('is-selected', selected);
+  btn.classList.toggle('is-active', selected);
+  btn.classList.toggle('veta-savant-card', SAVANT_STRIP_IDS.includes(doc.id));
+  btn.setAttribute('aria-pressed', String(selected));
+  const icon = document.createElement('span');
+  icon.className = 'kn-file-icon';
+  icon.appendChild(fileIcon());
+  const name = document.createElement('span');
+  name.className = 'kn-name';
+  const nameText = document.createElement('span');
+  nameText.textContent = doc.title;
+  name.appendChild(nameText);
+  const count = document.createElement('span');
+  count.className = 'kn-count';
+  const countText = document.createElement('span');
+  countText.textContent = String(doc.links.length);
+  count.appendChild(countText);
+  btn.append(icon, name, count);
+  btn.addEventListener('click', () => selectKnowledgeDoc(doc.id));
+  return btn;
+}
+
+function renderKnowledgeTree(filteredDocs) {
+  const savantIds = new Set(SAVANT_STRIP_IDS);
+  const byType = {
+    specs: [],
+    decisions: [],
+    'design-systems': [],
+    research: [],
+    notes: []
+  };
+  filteredDocs.forEach((doc) => {
+    if (savantIds.has(doc.id)) return;
+    if (byType[doc.type]) byType[doc.type].push(doc);
+  });
+  Object.keys(byType).forEach((type) => {
+    const slot = document.querySelector(`[data-kn-files="${type}"]`);
+    if (!slot) return;
+    slot.replaceChildren();
+    const open = tabsState.knowledgeType === 'all' || tabsState.knowledgeType === type;
+    byType[type].forEach((doc) => slot.appendChild(makeFileRow(doc)));
+    slot.hidden = !open;
+    const folder = document.querySelector(`[data-knowledge-type="${type}"]`);
+    if (folder) folder.setAttribute('aria-expanded', String(open));
+  });
+  const strip = document.getElementById('knowledge-savant-strip');
+  if (strip) {
+    strip.replaceChildren();
+    SAVANT_STRIP_IDS.forEach((id) => {
+      const doc = filteredDocs.find((item) => item.id === id);
+      if (doc) strip.appendChild(makeFileRow(doc, 'veta-savant-card'));
     });
-    cloud.appendChild(btn);
+    const open = tabsState.knowledgeType === 'all' || strip.childElementCount > 0;
+    strip.hidden = tabsState.knowledgeType !== 'all' && strip.childElementCount === 0;
+    const toggle = document.getElementById('knowledge-savant-toggle');
+    if (toggle) toggle.setAttribute('aria-expanded', String(open && !strip.hidden));
+  }
+  const counts = {
+    all: String(KNOWLEDGE_DOCS.length),
+    specs: String(KNOWLEDGE_DOCS.filter((doc) => doc.type === 'specs' && !savantIds.has(doc.id)).length),
+    decisions: String(KNOWLEDGE_DOCS.filter((doc) => doc.type === 'decisions' && !savantIds.has(doc.id)).length),
+    'design-systems': String(KNOWLEDGE_DOCS.filter((doc) => doc.type === 'design-systems' && !savantIds.has(doc.id)).length),
+    research: String(KNOWLEDGE_DOCS.filter((doc) => doc.type === 'research' && !savantIds.has(doc.id)).length),
+    notes: String(KNOWLEDGE_DOCS.filter((doc) => doc.type === 'notes' && !savantIds.has(doc.id)).length),
+    savant: String(SAVANT_STRIP_IDS.length)
+  };
+  document.querySelectorAll('[data-kn-count]').forEach((node) => {
+    const key = node.getAttribute('data-kn-count');
+    if (counts[key] != null) node.textContent = counts[key];
   });
 }
 
 function renderKnowledgeGraph(filteredDocs) {
   const container = document.getElementById('knowledge-graph-canvas');
   if (!container) return;
-  container.replaceChildren();
-
-  const svg = document.createElementNS(SVG_NS_TABS, 'svg');
-  svg.setAttribute('class', 'knowledge-graph-svg');
-  svg.setAttribute('viewBox', '0 0 800 280');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Sample Savant concept node-link graph');
-
-  const docs = filteredDocs.length ? filteredDocs : [];
-  if (docs.length === 0) {
-    container.appendChild(svg);
+  const universe = filteredDocs.length ? filteredDocs : KNOWLEDGE_DOCS;
+  const active = universe.find((doc) => doc.id === tabsState.knowledgeDocId) || universe[0];
+  if (!active) {
+    container.replaceChildren();
     return;
   }
+  const width = Math.max(1, container.clientWidth || 320);
+  const height = Math.max(1, container.clientHeight || 220);
+  const key = `${width}x${height}|${active.id}|${universe.map((doc) => doc.id).join(',')}`;
+  if (container.dataset.graphKey === key && container.querySelector('.kg-node')) return;
+  container.dataset.graphKey = key;
+  container.replaceChildren();
 
-  const posMap = new Map();
-  const slottedAnchors = [
-    { x: 400, y: 138 },
-    { x: 108, y: 42 },
-    { x: 300, y: 36 },
-    { x: 500, y: 36 },
-    { x: 692, y: 42 },
-    { x: 118, y: 138 },
-    { x: 682, y: 138 },
-    { x: 175, y: 230 },
-    { x: 400, y: 236 },
-    { x: 625, y: 230 }
-  ];
-  const cx = 400;
-  const cy = 138;
-  docs.forEach((doc, idx) => {
-    let x = cx;
-    let y = cy;
-    if (docs.length <= slottedAnchors.length) {
-      const slot = slottedAnchors[idx] || { x: cx, y: cy };
-      x = slot.x;
-      y = slot.y;
-    } else if (idx > 0) {
-      const ringCount = Math.max(1, docs.length - 1);
-      const angle = ((idx - 1) / ringCount) * Math.PI * 2 - Math.PI / 2;
-      const rx = idx % 2 === 0 ? 290 : 195;
-      const ry = idx % 2 === 0 ? 96 : 64;
-      x = Math.round(cx + rx * Math.cos(angle));
-      y = Math.round(cy + ry * Math.sin(angle));
+  const nodes = knowledgeNeighbors(active, universe);
+  const svg = document.createElementNS(SVG_NS_TABS, 'svg');
+  svg.setAttribute('class', 'knowledge-graph-svg kn-graph-svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('width', String(width));
+  svg.setAttribute('height', String(height));
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Savant Knowledge Graph');
+
+  const cx = width / 2;
+  const cy = height / 2;
+  const ring = Math.max(36, Math.min(width, height) * 0.34);
+  const pos = new Map();
+  nodes.forEach((doc, index) => {
+    if (index === 0) {
+      pos.set(doc.id, { x: cx, y: cy });
+      return;
     }
-    posMap.set(doc.id, { x, y, doc });
+    const angle = (-Math.PI / 2) + ((index - 1) / Math.max(1, nodes.length - 1)) * Math.PI * 2;
+    pos.set(doc.id, {
+      x: cx + ring * Math.cos(angle),
+      y: cy + ring * Math.sin(angle)
+    });
   });
 
-  const seenEdges = new Set();
-  docs.forEach((doc) => {
-    const src = posMap.get(doc.id);
-    if (!src) return;
-    doc.links.forEach((targetId) => {
-      const dst = posMap.get(targetId);
-      if (!dst) return;
-      const key = [doc.id, targetId].sort().join('--');
-      if (seenEdges.has(key)) return;
-      seenEdges.add(key);
-
-      const isConn = doc.id === tabsState.knowledgeDocId || targetId === tabsState.knowledgeDocId;
+  const seen = new Set();
+  nodes.forEach((doc) => {
+    const src = pos.get(doc.id);
+    doc.links.forEach((id) => {
+      const dst = pos.get(id);
+      if (!src || !dst) return;
+      const edgeKey = [doc.id, id].sort().join('--');
+      if (seen.has(edgeKey)) return;
+      seen.add(edgeKey);
       const line = document.createElementNS(SVG_NS_TABS, 'line');
-      line.setAttribute('class', isConn ? 'kg-edge is-connected' : 'kg-edge is-dimmed');
-      line.setAttribute('x1', String(src.x));
-      line.setAttribute('y1', String(src.y));
-      line.setAttribute('x2', String(dst.x));
-      line.setAttribute('y2', String(dst.y));
+      line.setAttribute('class', 'kg-edge');
+      line.setAttribute('x1', src.x.toFixed(1));
+      line.setAttribute('y1', src.y.toFixed(1));
+      line.setAttribute('x2', dst.x.toFixed(1));
+      line.setAttribute('y2', dst.y.toFixed(1));
+      line.setAttribute('stroke', 'rgba(255,255,255,0.3)');
+      line.setAttribute('stroke-width', '1');
       svg.appendChild(line);
     });
   });
 
-  docs.forEach((doc) => {
-    const pos = posMap.get(doc.id);
-    if (!pos) return;
-    const linkCount = doc.links.length;
-    const radius = Math.min(20, 10 + linkCount * 2);
-    const isSelected = doc.id === tabsState.knowledgeDocId;
+  const labeled = new Set([active.id]);
+  [...nodes].sort((a, b) => b.links.length - a.links.length).slice(0, 5).forEach((doc) => labeled.add(doc.id));
 
+  nodes.forEach((doc) => {
+    const point = pos.get(doc.id);
+    const degree = doc.links.length;
+    const radius = doc.id === active.id ? 18 : 7 + Math.min(8, degree);
     const g = document.createElementNS(SVG_NS_TABS, 'g');
-    g.setAttribute('class', isSelected ? 'kg-node is-selected' : 'kg-node');
-    g.setAttribute('transform', `translate(${pos.x},${pos.y})`);
+    g.setAttribute('class', doc.id === active.id ? 'kg-node is-selected' : 'kg-node');
+    g.setAttribute('transform', `translate(${point.x.toFixed(1)},${point.y.toFixed(1)})`);
     g.setAttribute('data-knowledge-node', doc.id);
     g.setAttribute('data-knowledge-title', doc.title);
     g.setAttribute('tabindex', '0');
     g.setAttribute('role', 'button');
-    g.setAttribute('aria-pressed', String(isSelected));
-    g.setAttribute('aria-label', `${doc.title} (${linkCount} ${linkCount === 1 ? 'link' : 'links'})`);
-
-    if (isSelected) {
-      const glow = document.createElementNS(SVG_NS_TABS, 'circle');
-      glow.setAttribute('r', String(radius + 6));
-      glow.setAttribute('class', 'kg-node-glow');
-      g.appendChild(glow);
+    g.setAttribute('aria-label', doc.title);
+    if (doc.id === active.id) {
+      const ringCircle = document.createElementNS(SVG_NS_TABS, 'circle');
+      ringCircle.setAttribute('r', String(radius + 6));
+      ringCircle.setAttribute('class', 'kg-node-ring');
+      ringCircle.setAttribute('fill', 'none');
+      ringCircle.setAttribute('stroke', '#0A84FF');
+      ringCircle.setAttribute('stroke-width', '2');
+      g.appendChild(ringCircle);
     }
-
     const circle = document.createElementNS(SVG_NS_TABS, 'circle');
     circle.setAttribute('r', String(radius));
     circle.setAttribute('class', 'kg-node-circle');
-
-    const shortTitle = doc.shortTitle || (doc.title.length > 16 ? doc.title.slice(0, 16) : doc.title);
-    const labelStr = `${shortTitle} (${linkCount})`;
-    const haloW = Math.max(82, labelStr.length * 6.4 + 14);
-    const halo = document.createElementNS(SVG_NS_TABS, 'rect');
-    halo.setAttribute('x', String((-haloW / 2).toFixed(1)));
-    halo.setAttribute('y', String(radius + 4));
-    halo.setAttribute('width', String(haloW.toFixed(1)));
-    halo.setAttribute('height', '16');
-    halo.setAttribute('rx', '3');
-    halo.setAttribute('class', 'kg-node-halo');
-
-    const label = document.createElementNS(SVG_NS_TABS, 'text');
-    label.setAttribute('y', String(radius + 15));
-    label.setAttribute('text-anchor', 'middle');
-    label.setAttribute('class', 'kg-node-label');
-    label.textContent = labelStr;
-
-    g.append(circle, halo, label);
+    circle.setAttribute('fill', doc.id === active.id ? '#0A84FF' : 'rgba(255,255,255,0.72)');
+    g.appendChild(circle);
     g.addEventListener('click', () => selectKnowledgeDoc(doc.id));
-    g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
+    g.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
         selectKnowledgeDoc(doc.id);
       }
     });
     svg.appendChild(g);
   });
-
   container.appendChild(svg);
+
+  labeled.forEach((id) => {
+    const doc = nodes.find((item) => item.id === id);
+    const point = pos.get(id);
+    if (!doc || !point) return;
+    const label = document.createElement('div');
+    label.className = 'kn-graph-label';
+    const text = document.createElement('span');
+    text.textContent = doc.shortTitle || doc.title;
+    label.appendChild(text);
+    const left = Math.max(4, Math.min(width - 76, point.x - 36));
+    const top = Math.max(4, Math.min(height - 18, point.y + (id === active.id ? 28 : 18)));
+    label.style.left = `${left}px`;
+    label.style.top = `${top}px`;
+    container.appendChild(label);
+  });
+
+  const hover = document.createElement('div');
+  hover.className = 'kn-graph-label is-hover';
+  hover.hidden = true;
+  const hoverText = document.createElement('span');
+  hover.appendChild(hoverText);
+  container.appendChild(hover);
+  container.querySelectorAll('.kg-node').forEach((node) => {
+    node.addEventListener('mouseenter', () => {
+      const id = node.getAttribute('data-knowledge-node');
+      if (labeled.has(id)) return;
+      const doc = nodes.find((item) => item.id === id);
+      const point = pos.get(id);
+      if (!doc || !point) return;
+      hoverText.textContent = doc.shortTitle || doc.title;
+      hover.style.left = `${Math.max(4, Math.min(width - 76, point.x - 36))}px`;
+      hover.style.top = `${Math.max(4, Math.min(height - 18, point.y + 18))}px`;
+      hover.hidden = false;
+    });
+    node.addEventListener('mouseleave', () => {
+      hover.hidden = true;
+    });
+  });
 }
 
-function renderKnowledgeDocs() {
-  const tabsEl = document.getElementById('knowledge-doc-tabs');
-  const listEl = document.getElementById('knowledge-list');
-  const bodyEl = document.getElementById('knowledge-article-body');
-  const backlinksEl = document.getElementById('knowledge-backlinks');
-  const authEl = document.getElementById('knowledge-meta-authority');
-  const scopeEl = document.getElementById('knowledge-meta-scope');
-  const syncEl = document.getElementById('knowledge-meta-sync');
-  const readerBadge = document.querySelector('#knowledge-reader .panel-header .v4-badge');
+function bindKnowledgeGraphResize() {
+  const container = document.getElementById('knowledge-graph-canvas');
+  if (!container || container.dataset.resizeBound === 'true' || typeof ResizeObserver !== 'function') return;
+  container.dataset.resizeBound = 'true';
+  const observer = new ResizeObserver(() => {
+    if (container.clientWidth < 2 || container.clientHeight < 2) return;
+    delete container.dataset.graphKey;
+    renderKnowledgeGraph(getFilteredKnowledgeDocs());
+  });
+  observer.observe(container);
+}
 
-  const filteredDocs = getFilteredKnowledgeDocs();
-
-  if (tabsEl) {
-    tabsEl.replaceChildren();
-    filteredDocs.slice(0, 5).forEach((doc) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'obs-btn obs-btn-pill';
-      const active = doc.id === tabsState.knowledgeDocId;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', String(active));
-      btn.textContent = doc.title;
-      btn.addEventListener('click', () => selectKnowledgeDoc(doc.id));
-      tabsEl.appendChild(btn);
-    });
+function renderKnowledgeNote(doc) {
+  const crumb = document.getElementById('knowledge-breadcrumb');
+  if (crumb) {
+    crumb.replaceChildren();
+    const text = document.createElement('span');
+    text.textContent = `Local Vault / Savant Knowledge Sector / ${doc.typeLabel} / ${doc.shortTitle || doc.title}`;
+    crumb.appendChild(text);
   }
+  const body = document.getElementById('knowledge-article-body');
+  if (!body) return;
+  body.replaceChildren();
 
-  if (listEl) {
-    listEl.replaceChildren();
-    if (filteredDocs.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'pipeline-list-state';
-      empty.textContent = 'No Savant Knowledge entity matches the active query or filter.';
-      listEl.appendChild(empty);
-    } else {
-      if (!filteredDocs.some((d) => d.id === tabsState.knowledgeDocId)) {
-        tabsState.knowledgeDocId = filteredDocs[0].id;
-      }
-      filteredDocs.forEach((doc) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'dense-row knowledge-row';
-        const active = doc.id === tabsState.knowledgeDocId;
-        if (active) btn.classList.add('is-selected');
-        btn.setAttribute('data-knowledge-doc', doc.id);
-        btn.setAttribute('aria-pressed', String(active));
+  const title = document.createElement('h1');
+  title.className = 'kn-title';
+  title.textContent = doc.title;
+  body.appendChild(title);
 
-        const glyph = document.createElement('span');
-        glyph.className = doc.type === 'decisions' ? 'status-glyph is-amber' : doc.type === 'research' ? 'status-glyph is-green' : 'status-glyph is-blue';
-        glyph.textContent = doc.type === 'decisions' ? '▲' : doc.type === 'research' ? '✓' : '●';
+  const meta = document.createElement('p');
+  meta.className = 'kn-meta';
+  const metaText = document.createElement('span');
+  metaText.textContent = `${doc.typeLabel} · ${doc.authority} · updated ${KNOWLEDGE_SNAPSHOT_DATE}`;
+  meta.appendChild(metaText);
+  body.appendChild(meta);
 
-        const title = document.createElement('span');
-        title.className = 'queue-title';
-        title.textContent = doc.title;
-
-        const meta = document.createElement('span');
-        meta.className = 'dense-meta';
-        meta.textContent = `${doc.typeLabel} · ${doc.links.length} ${doc.links.length === 1 ? 'link' : 'links'}`;
-
-        btn.append(glyph, title, meta);
-        btn.addEventListener('click', () => selectKnowledgeDoc(doc.id));
-        listEl.appendChild(btn);
-      });
-    }
-  }
-
-  renderKnowledgeGraph(filteredDocs);
-
-  if (!bodyEl) return;
-  bodyEl.replaceChildren();
-  if (filteredDocs.length === 0) {
-    const p = document.createElement('p');
-    p.textContent = 'No architectural document matches that query.';
-    bodyEl.appendChild(p);
-    if (backlinksEl) backlinksEl.replaceChildren();
-    return;
-  }
-
-  const activeDoc = filteredDocs.find((d) => d.id === tabsState.knowledgeDocId) || filteredDocs[0];
-  if (readerBadge) readerBadge.textContent = activeDoc.typeLabel;
-  if (authEl) authEl.textContent = activeDoc.authority;
-  if (scopeEl) scopeEl.textContent = activeDoc.scope;
-  if (syncEl) syncEl.textContent = `Local Vault · ${activeDoc.tags.join(' ')}`;
-
-  const mainTitle = document.createElement('h2');
-  mainTitle.textContent = activeDoc.title;
-  bodyEl.appendChild(mainTitle);
-
-  activeDoc.sections.forEach((sec) => {
-    const h3 = document.createElement('h3');
-    h3.className = 'inspector-section-label';
-    h3.textContent = sec.heading;
-    bodyEl.appendChild(h3);
-
+  doc.sections.forEach((sec) => {
+    const h2 = document.createElement('h2');
+    h2.textContent = sec.heading;
+    body.appendChild(h2);
     sec.paragraphs.forEach((para) => {
       const p = document.createElement('p');
       p.textContent = para;
-      bodyEl.appendChild(p);
+      body.appendChild(p);
     });
-
-    if (sec.bullets && sec.bullets.length > 0) {
+    if (sec.bullets && sec.bullets.length) {
+      const h3 = document.createElement('h3');
+      h3.textContent = 'Snapshot checks';
+      body.appendChild(h3);
       const ul = document.createElement('ul');
-      sec.bullets.forEach((b) => {
+      sec.bullets.forEach((item) => {
         const li = document.createElement('li');
-        li.textContent = b;
+        li.textContent = item;
         ul.appendChild(li);
       });
-      bodyEl.appendChild(ul);
+      body.appendChild(ul);
     }
   });
 
-  if (backlinksEl) {
-    backlinksEl.replaceChildren();
-    activeDoc.links.forEach((linkId) => {
-      const target = KNOWLEDGE_DOCS.find((d) => d.id === linkId);
+  const pre = document.createElement('pre');
+  pre.className = 'kn-code';
+  const code = document.createElement('code');
+  code.textContent = [
+    `id: ${doc.id}`,
+    `type: ${doc.type}`,
+    `source: ${doc.authority}`,
+    'links:',
+    ...doc.links.map((id) => `  - ${id}`)
+  ].join('\n');
+  pre.appendChild(code);
+  body.appendChild(pre);
+
+  if (doc.links.length) {
+    const linked = document.createElement('p');
+    linked.className = 'kn-links';
+    const lead = document.createElement('span');
+    lead.textContent = 'Linked notes';
+    linked.appendChild(lead);
+    doc.links.forEach((id) => {
+      const target = knowledgeDocById(id);
       if (!target) return;
-      const li = document.createElement('li');
-      li.className = 'dense-row knowledge-row';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'obs-btn obs-btn-ghost pipeline-dep-link';
-      const left = document.createElement('span');
-      left.textContent = `${target.type === 'decisions' ? '▲' : '●'} ${target.title}`;
-      const right = document.createElement('span');
-      right.className = 'dense-meta';
-      right.textContent = target.typeLabel;
-      btn.append(left, right);
-      btn.addEventListener('click', () => {
+      const wiki = document.createElement('button');
+      wiki.type = 'button';
+      wiki.className = 'kn-wiki';
+      const wikiText = document.createElement('span');
+      wikiText.textContent = `[[${target.shortTitle || target.title}]]`;
+      wiki.appendChild(wikiText);
+      wiki.addEventListener('click', () => {
         tabsState.knowledgeType = 'all';
-        tabsState.knowledgeTag = null;
-        document.querySelectorAll('[data-knowledge-type]').forEach((b) => {
-          const isAll = b.getAttribute('data-knowledge-type') === 'all';
-          b.classList.toggle('is-active', isAll);
-          b.setAttribute('aria-pressed', String(isAll));
-        });
+        tabsState.knowledgeQuery = '';
+        const input = document.getElementById('knowledge-search-input');
+        if (input) input.value = '';
         selectKnowledgeDoc(target.id);
       });
-      li.appendChild(btn);
-      backlinksEl.appendChild(li);
+      linked.appendChild(wiki);
     });
-  }
-}
-
-function renderKnowledgeSectorSummary() {
-  const countsEl = document.getElementById('knowledge-sector-counts');
-  const hubsEl = document.getElementById('knowledge-hub-list');
-  if (countsEl) {
-    const types = [
-      { key: 'specs', label: 'Specs' },
-      { key: 'decisions', label: 'Decisions' },
-      { key: 'design-systems', label: 'Design Systems' },
-      { key: 'research', label: 'Research' },
-      { key: 'notes', label: 'Notes' }
-    ];
-    countsEl.replaceChildren();
-    types.forEach((t) => {
-      const li = document.createElement('li');
-      li.className = 'knowledge-sector-count-row';
-      const lbl = document.createElement('span');
-      lbl.textContent = t.label;
-      const num = document.createElement('span');
-      num.className = 'knowledge-sector-count-num';
-      num.textContent = String(KNOWLEDGE_DOCS.filter((d) => d.type === t.key).length);
-      li.append(lbl, num);
-      countsEl.appendChild(li);
-    });
+    body.appendChild(linked);
   }
 
-  if (hubsEl) {
-    hubsEl.replaceChildren();
-    const hubs = [...KNOWLEDGE_DOCS].sort((a, b) => b.links.length - a.links.length).slice(0, 3);
-    hubs.forEach((doc) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'obs-btn obs-btn-ghost knowledge-hub-btn';
-      btn.setAttribute('data-knowledge-hub', doc.id);
-      const title = document.createElement('span');
-      title.textContent = `${doc.type === 'decisions' ? '▲' : doc.type === 'research' ? '✓' : '●'} ${doc.title}`;
-      const count = document.createElement('span');
-      count.className = 'dense-meta';
-      count.textContent = String(doc.links.length);
-      btn.append(title, count);
-      btn.addEventListener('click', () => {
-        tabsState.knowledgeType = 'all';
-        tabsState.knowledgeTag = null;
-        document.querySelectorAll('[data-knowledge-type]').forEach((b) => {
-          const isAll = b.getAttribute('data-knowledge-type') === 'all';
-          b.classList.toggle('is-active', isAll);
-          b.setAttribute('aria-pressed', String(isAll));
-        });
-        selectKnowledgeDoc(doc.id);
-      });
-      hubsEl.appendChild(btn);
-    });
-  }
-}
-
-function renderKnowledgeAll() {
-  renderKnowledgeTags();
-  renderKnowledgeSectorSummary();
-  renderKnowledgeDocs();
-  document.querySelectorAll('#knowledge-savant-strip [data-savant-doc]').forEach((card) => {
-    const active = card.getAttribute('data-savant-doc') === tabsState.knowledgeDocId;
-    card.classList.toggle('is-active', active);
-    card.setAttribute('aria-pressed', String(active));
+  const tags = document.createElement('div');
+  tags.className = 'kn-tags';
+  doc.tags.forEach((tag) => {
+    const pill = document.createElement('span');
+    pill.className = 'kn-tag';
+    const pillText = document.createElement('span');
+    pillText.textContent = tag;
+    pill.appendChild(pillText);
+    tags.appendChild(pill);
   });
+  body.appendChild(tags);
+}
+
+function renderKnowledgeOutline(doc) {
+  const host = document.getElementById('knowledge-outline');
+  if (!host) return;
+  host.replaceChildren();
+  const add = (label, level) => {
+    const row = document.createElement('div');
+    row.className = 'kn-outline-row';
+    row.style.paddingLeft = `${level * 12}px`;
+    const text = document.createElement('span');
+    text.textContent = label;
+    row.appendChild(text);
+    host.appendChild(row);
+  };
+  add(doc.title, 0);
+  doc.sections.forEach((sec) => {
+    add(sec.heading, 1);
+    if (sec.bullets && sec.bullets.length) add('Snapshot checks', 2);
+    (sec.bullets || []).forEach((item) => add(item, 2));
+  });
+}
+
+function scheduleKnowledgeGraphFit() {
+  const raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+  raf(() => {
+    const canvas = document.getElementById('knowledge-graph-canvas');
+    if (!canvas || canvas.clientWidth < 2 || canvas.clientHeight < 2) return;
+    const drawn = canvas.dataset.graphKey || '';
+    const prefix = `${canvas.clientWidth}x${canvas.clientHeight}|`;
+    if (!drawn.startsWith(prefix)) {
+      delete canvas.dataset.graphKey;
+      renderKnowledgeGraph(getFilteredKnowledgeDocs());
+    }
+  });
+}
+
+function renderKnowledgeProperties(doc) {
+  const host = document.getElementById('knowledge-properties');
+  if (!host) return;
+  host.replaceChildren();
+  const rows = [
+    ['type', doc.type],
+    ['tags', doc.tags.join(' ')],
+    ['created', KNOWLEDGE_SNAPSHOT_CREATED],
+    ['updated', KNOWLEDGE_SNAPSHOT_DATE],
+    ['source', doc.authority || doc.scope]
+  ];
+  rows.forEach(([key, value]) => {
+    const row = document.createElement('div');
+    row.className = 'kn-prop';
+    const dt = document.createElement('span');
+    dt.className = 'kn-prop-key';
+    const dtText = document.createElement('span');
+    dtText.textContent = key;
+    dt.appendChild(dtText);
+    const dd = document.createElement('span');
+    dd.className = 'kn-prop-val';
+    const ddText = document.createElement('span');
+    ddText.textContent = value;
+    dd.appendChild(ddText);
+    row.append(dt, dd);
+    host.appendChild(row);
+  });
+}
+
+function renderKnowledgeBacklinks(doc) {
+  const host = document.getElementById('knowledge-backlinks');
+  if (!host) return;
+  host.replaceChildren();
+  const incoming = KNOWLEDGE_DOCS.filter((item) => item.id !== doc.id && item.links.includes(doc.id));
+  const rows = incoming.length ? incoming : KNOWLEDGE_DOCS.filter((item) => doc.links.includes(item.id));
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.className = 'kn-back-empty';
+    const text = document.createElement('span');
+    text.textContent = 'No backlinks in this snapshot';
+    empty.appendChild(text);
+    host.appendChild(empty);
+    return;
+  }
+  rows.forEach((item) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'kn-back';
+    const title = document.createElement('span');
+    title.className = 'kn-back-title';
+    const titleText = document.createElement('span');
+    titleText.textContent = item.title;
+    title.appendChild(titleText);
+    const snip = document.createElement('span');
+    snip.className = 'kn-back-snip';
+    const snipText = document.createElement('span');
+    const snippet = (item.sections[0] && item.sections[0].paragraphs[0]) || item.scope;
+    snipText.textContent = snippet;
+    snip.appendChild(snipText);
+    btn.append(title, snip);
+    btn.addEventListener('click', () => selectKnowledgeDoc(item.id));
+    host.appendChild(btn);
+  });
+}
+
+function renderKnowledgeOlympus(doc) {
   const olympusMetaMap = {
     'savant-knowledge-dep-surface': {
       title: 'Knowledge Graph :8094 · pgvector + CodeGraph Surface',
@@ -2542,23 +2692,50 @@ function renderKnowledgeAll() {
       meta: '4,016 indexed files · AST symbol lookup + semantic pgvector retrieval across VetaVault & repos'
     }
   };
-  document.querySelectorAll('#knowledge-olympus-window [data-olympus-view]').forEach((btn) => {
-    const docTarget = btn.getAttribute('data-savant-doc');
-    const active = docTarget === tabsState.knowledgeDocId;
-    btn.classList.toggle('is-active', active);
-    if (btn.getAttribute('role') === 'tab') {
-      btn.setAttribute('aria-selected', String(active));
-    }
-  });
-  const stageMeta = olympusMetaMap[tabsState.knowledgeDocId] || olympusMetaMap['savant-knowledge-dep-surface'];
-  const stageTitleEl = document.getElementById('olympus-stage-title');
-  const stageMetaEl = document.getElementById('olympus-stage-meta');
-  if (stageTitleEl) stageTitleEl.textContent = stageMeta.title;
-  if (stageMetaEl) stageMetaEl.textContent = stageMeta.meta;
+  const stage = olympusMetaMap[doc.id] || olympusMetaMap['savant-knowledge-dep-surface'];
+  const titleEl = document.getElementById('olympus-stage-title');
+  if (titleEl) {
+    titleEl.replaceChildren();
+    const text = document.createElement('span');
+    text.textContent = stage.title;
+    titleEl.appendChild(text);
+  }
+  const metaEl = document.getElementById('olympus-stage-meta');
+  if (metaEl) metaEl.textContent = stage.meta;
+}
+
+function renderKnowledgeAll() {
+  const filtered = getFilteredKnowledgeDocs();
+  if (filtered.length && !filtered.some((doc) => doc.id === tabsState.knowledgeDocId)) {
+    tabsState.knowledgeDocId = filtered[0].id;
+  }
+  const active = knowledgeDocById(tabsState.knowledgeDocId) || filtered[0] || KNOWLEDGE_DOCS[0];
+  renderKnowledgeTree(filtered);
+  setKnowledgePane(tabsState.knowledgePane || 'graph', false);
+  if (active) {
+    renderKnowledgeNote(active);
+    renderKnowledgeOutline(active);
+    renderKnowledgeProperties(active);
+    renderKnowledgeBacklinks(active);
+    renderKnowledgeOlympus(active);
+  }
+  const canvas = document.getElementById('knowledge-graph-canvas');
+  if (canvas) delete canvas.dataset.graphKey;
+  renderKnowledgeGraph(filtered.length ? filtered : KNOWLEDGE_DOCS);
+  bindKnowledgeGraphResize();
+  scheduleKnowledgeGraphFit();
+  const status = document.getElementById('knowledge-status-text');
+  if (status) {
+    status.textContent = `${KNOWLEDGE_DOCS.length} notes · ${knowledgeEdgeCount()} links · synced snapshot ${KNOWLEDGE_SNAPSHOT_DATE}`;
+  }
 }
 
 function setupKnowledgeTab() {
+  const panel = document.getElementById('panel-knowledge');
   const input = document.getElementById('knowledge-search-input');
+  const initialPane = new URLSearchParams(window.location.search || '').get('knowledge');
+  tabsState.knowledgePane = initialPane === 'outline' || initialPane === 'properties' ? initialPane : 'graph';
+
   if (input) {
     input.addEventListener('input', () => {
       tabsState.knowledgeQuery = input.value;
@@ -2566,48 +2743,39 @@ function setupKnowledgeTab() {
     });
   }
 
-  document.querySelectorAll('[data-knowledge-type]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      tabsState.knowledgeType = btn.getAttribute('data-knowledge-type') || 'all';
-      document.querySelectorAll('[data-knowledge-type]').forEach((other) => {
-        const active = other === btn;
-        other.classList.toggle('is-active', active);
-        other.setAttribute('aria-pressed', String(active));
-      });
-      renderKnowledgeAll();
-    });
-  });
-
-  document.querySelectorAll('#knowledge-savant-strip [data-savant-doc], #knowledge-olympus-window [data-savant-doc]').forEach((card) => {
-    card.addEventListener('click', () => {
-      const targetId = card.getAttribute('data-savant-doc');
-      if (!targetId) return;
-      tabsState.knowledgeType = 'all';
-      tabsState.knowledgeTag = null;
-      tabsState.knowledgeQuery = '';
-      if (input) input.value = '';
-      document.querySelectorAll('[data-knowledge-type]').forEach((other) => {
-        const isAll = other.getAttribute('data-knowledge-type') === 'all';
-        other.classList.toggle('is-active', isAll);
-        other.setAttribute('aria-pressed', String(isAll));
-      });
-      selectKnowledgeDoc(targetId);
-      renderKnowledgeAll();
-    });
-  });
-
-  const clusterBtn = document.getElementById('knowledge-macro-cluster');
-  if (clusterBtn) {
-    clusterBtn.addEventListener('click', () => {
-      if (window.__vetaBatch && typeof window.__vetaBatch.runMacro === 'function') {
-        window.__vetaBatch.runMacro('organize-knowledge');
-      } else {
+  if (panel) {
+    panel.addEventListener('click', (event) => {
+      const typeBtn = event.target.closest('[data-knowledge-type]');
+      if (typeBtn && panel.contains(typeBtn)) {
+        tabsState.knowledgeType = typeBtn.getAttribute('data-knowledge-type') || 'all';
+        document.querySelectorAll('[data-knowledge-type]').forEach((other) => {
+          const active = other === typeBtn;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', String(active));
+        });
+        renderKnowledgeAll();
+        return;
+      }
+      const paneBtn = event.target.closest('[data-knowledge-pane]');
+      if (paneBtn && panel.contains(paneBtn)) {
+        setKnowledgePane(paneBtn.getAttribute('data-knowledge-pane'), true);
+        renderKnowledgeGraph(getFilteredKnowledgeDocs());
+        return;
+      }
+      const savant = event.target.closest('[data-savant-doc]');
+      if (savant && panel.contains(savant)) {
+        const targetId = savant.getAttribute('data-savant-doc');
+        if (!targetId) return;
         tabsState.knowledgeType = 'all';
         tabsState.knowledgeTag = null;
         tabsState.knowledgeQuery = '';
         if (input) input.value = '';
-        selectKnowledgeDoc('savant-knowledge-dep-surface');
-        renderKnowledgeAll();
+        document.querySelectorAll('[data-knowledge-type]').forEach((other) => {
+          const isAll = other.getAttribute('data-knowledge-type') === 'all';
+          other.classList.toggle('is-active', isAll);
+          other.setAttribute('aria-pressed', String(isAll));
+        });
+        selectKnowledgeDoc(targetId);
       }
     });
   }

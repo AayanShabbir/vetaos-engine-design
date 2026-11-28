@@ -1131,4 +1131,510 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
   #panel-money .money-stocks { grid-template-columns: 320px minmax(0, 1fr) 380px; }
 }
 
+/* Knowledge: Apple note station. One glass window, three panes. */
 
+#panel-knowledge.is-active {
+  overflow: hidden;
+}
+
+#panel-knowledge .kn-window {
+  font-family: var(--apple-font);
+  color: var(--apple-label);
+  background: rgba(38, 38, 42, 0.72);
+}
+
+#panel-knowledge .kn-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 320px;
+}
+
+#panel-knowledge .kn-side,
+#panel-knowledge .kn-reader,
+#panel-knowledge .kn-rail {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+#panel-knowledge .kn-side { border-right: 1px solid rgba(255, 255, 255, 0.08); }
+#panel-knowledge .kn-rail { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+
+#panel-knowledge .kn-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#panel-knowledge .kn-sector,
+#panel-knowledge .kn-search,
+#panel-knowledge .kn-tree,
+#panel-knowledge .kn-measure,
+#panel-knowledge .kn-pills,
+#panel-knowledge .kn-stage-title,
+#panel-knowledge .kn-stage {
+  position: relative;
+  z-index: 1;
+}
+
+#panel-knowledge .kn-sector {
+  margin: 12px 12px 0;
+  height: 16px;
+  overflow: hidden;
+}
+
+#panel-knowledge .kn-sector > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+#panel-knowledge .kn-search {
+  flex: none;
+  height: 28px;
+  margin: 8px 12px;
+  width: calc(100% - 24px);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background-color: rgba(118, 118, 128, 0.24);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  padding: 0 8px 0 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ebebf5' stroke-width='1.5'%3E%3Ccircle cx='7' cy='7' r='4.25'/%3E%3Cpath d='M10.2 10.2L13 13' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 8px 50%;
+  background-size: 14px 14px;
+}
+
+#panel-knowledge .kn-search::placeholder { color: var(--apple-secondary-label); }
+
+#panel-knowledge .kn-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 8px 8px;
+}
+
+#panel-knowledge .kn-folder,
+#panel-knowledge .kn-file {
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 32px;
+  align-items: center;
+  column-gap: 6px;
+  margin: 0;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  clip-path: none;
+}
+
+#panel-knowledge .kn-file { padding-left: 24px; }
+#panel-knowledge .knowledge-row { clip-path: none; border-radius: 6px; }
+#panel-knowledge .knowledge-row::before,
+#panel-knowledge .knowledge-row::after { content: none; }
+
+#panel-knowledge .kn-file.is-selected {
+  background: color-mix(in srgb, var(--apple-system-blue) 20%, transparent);
+}
+
+#panel-knowledge .kn-chevron,
+#panel-knowledge .kn-file-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--apple-secondary-label);
+}
+
+#panel-knowledge .kn-chevron { transform: rotate(90deg); }
+#panel-knowledge .kn-folder[aria-expanded="false"] .kn-chevron { transform: rotate(0deg); }
+
+#panel-knowledge .kn-name {
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+}
+
+#panel-knowledge .kn-name > span {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#panel-knowledge .kn-name > span,
+#panel-knowledge .kn-count > span,
+#panel-knowledge .kn-back-title > span,
+#panel-knowledge .kn-back-snip > span,
+#panel-knowledge .kn-prop-key > span,
+#panel-knowledge .kn-prop-val > span,
+#panel-knowledge .kn-graph-label > span,
+#panel-knowledge .kn-outline-row > span,
+#panel-knowledge .kn-tag > span,
+#panel-knowledge .kn-wiki > span,
+#panel-knowledge .kn-abilities > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#panel-knowledge .kn-count {
+  flex: none;
+  margin-left: auto;
+  max-width: 36px;
+  color: var(--apple-secondary-label);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+#panel-knowledge .kn-files[hidden] { display: none; }
+
+#panel-knowledge .kn-reader { overflow: auto; }
+
+#panel-knowledge .kn-measure {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+}
+
+#panel-knowledge .kn-crumb { margin: 0 0 8px; height: 14px; overflow: hidden; }
+#panel-knowledge .kn-crumb > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--apple-secondary-label);
+}
+
+#panel-knowledge .kn-body { display: block; }
+#panel-knowledge .kn-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+#panel-knowledge .kn-meta { margin: 0 0 16px; }
+#panel-knowledge .kn-meta > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--apple-secondary-label);
+}
+#panel-knowledge .kn-body h2 {
+  margin: 20px 0 8px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 650;
+}
+#panel-knowledge .kn-body h3 {
+  margin: 16px 0 8px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+#panel-knowledge .kn-body p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+#panel-knowledge .kn-body ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+#panel-knowledge .kn-body li {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0 0 4px;
+}
+#panel-knowledge .kn-code {
+  margin: 8px 0 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+#panel-knowledge .kn-code code {
+  font-family: var(--apple-font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: pre;
+}
+#panel-knowledge .kn-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#panel-knowledge .kn-wiki {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--apple-system-blue);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  cursor: pointer;
+}
+#panel-knowledge .kn-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+#panel-knowledge .kn-tag {
+  height: 22px;
+  max-width: 160px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(10, 132, 255, 0.18);
+  color: var(--apple-system-blue);
+  font-size: 11px;
+  line-height: 22px;
+}
+
+#panel-knowledge .kn-pills {
+  margin: 12px 12px 8px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+}
+#panel-knowledge .kn-stage-title {
+  margin: 0 12px 8px;
+  height: 16px;
+  overflow: hidden;
+}
+#panel-knowledge .kn-stage-title > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+#panel-knowledge .kn-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+#panel-knowledge .kn-pane {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#panel-knowledge .kn-pane[hidden] { display: none !important; }
+#panel-knowledge .kn-graph {
+  flex: 3 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  clip-path: none;
+  background: transparent;
+  border: 0;
+}
+#panel-knowledge .kn-graph-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#panel-knowledge .kg-edge {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1;
+}
+#panel-knowledge .kn-graph-label {
+  position: absolute;
+  width: 72px;
+  height: 16px;
+  overflow: hidden;
+  text-align: center;
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-label);
+}
+#panel-knowledge .kn-backlinks-wrap {
+  flex: 2 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 8px;
+}
+#panel-knowledge .kn-back-label {
+  margin: 0;
+  height: 16px;
+  flex: none;
+}
+#panel-knowledge .kn-back-label > span {
+  display: block;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+#panel-knowledge .kn-backlinks {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#panel-knowledge .kn-back {
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#panel-knowledge .kn-back-title,
+#panel-knowledge .kn-back-snip {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+}
+#panel-knowledge .kn-back-title > span { font-size: 13px; line-height: 16px; }
+#panel-knowledge .kn-back-snip > span {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--apple-secondary-label);
+}
+#panel-knowledge .kn-outline,
+#panel-knowledge .kn-props {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 0 12px 12px;
+}
+#panel-knowledge .kn-outline-row {
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+#panel-knowledge .kn-outline-row > span {
+  font-size: 13px;
+  line-height: 16px;
+}
+#panel-knowledge .kn-prop {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+#panel-knowledge .kn-prop-key {
+  flex: none;
+  width: 72px;
+  color: var(--apple-secondary-label);
+  font-size: 13px;
+  line-height: 16px;
+}
+#panel-knowledge .kn-prop-val {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: right;
+}
+#panel-knowledge .kn-abilities {
+  flex: none;
+  height: 32px;
+  margin: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  padding: 0 12px;
+  cursor: pointer;
+}
+#panel-knowledge .kn-status {
+  flex: none;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+#panel-knowledge .kn-status > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+#panel-knowledge button:focus-visible,
+#panel-knowledge input:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1700px) {
+  #panel-knowledge .kn-shell { grid-template-columns: 300px minmax(0, 1fr) 380px; }
+}

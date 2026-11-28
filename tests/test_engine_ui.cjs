@@ -1246,10 +1246,11 @@ test('09_knowledge_entities_filters_svg_graph_and_reader', () => {
   searchInput.value = '';
   searchInput.dispatchEvent(makeEvent('input'));
 
-  // SVG node-link graph with nodes sized by link count
+  // Local graph is depth 1 around the open note, not the full vault.
+  document.querySelector('[data-knowledge-doc="vetaos-design-system"]').click();
   const svgNodes = document.querySelectorAll('#knowledge-graph-canvas .kg-node');
   const svgEdges = document.querySelectorAll('#knowledge-graph-canvas .kg-edge');
-  assert.ok(svgNodes.length >= 8, 'Graph must render nodes for entities');
+  assert.ok(svgNodes.length >= 6 && svgNodes.length <= 30, `Depth-1 graph must render the open note and neighbors, got ${svgNodes.length}`);
   assert.ok(svgEdges.length >= 5, 'Graph must render link edges');
   const radii = new Set(svgNodes.map((n) => n.querySelector('.kg-node-circle').getAttribute('r')));
   assert.ok(radii.size >= 2, 'Graph node radii should vary by link count');
