@@ -1635,72 +1635,22 @@ function renderFleetGrid(harnesses) {
 
     const head = document.createElement('div');
     head.className = 'v4-fleet-card-head';
-
-    const orbRing = document.createElement('span');
-    orbRing.className = 'v4-fleet-orb-ring';
-    orbRing.setAttribute('data-sim-state', tabsState.fleetSimState);
-    const orbImg = document.createElement('img');
-    orbImg.src = h.orb;
-    orbImg.alt = `${h.name} orb`;
-    orbImg.width = 40;
-    orbImg.height = 40;
-    orbRing.appendChild(orbImg);
-
-    const titleWrap = document.createElement('div');
-    titleWrap.className = 'v4-fleet-card-title-wrap';
-    const nameRow = document.createElement('div');
-    nameRow.className = 'v4-fleet-card-name-row';
-    const brand = document.createElement('span');
-    brand.className = 'v4-fleet-brand-inline';
-    brand.setAttribute('aria-hidden', 'true');
-    if (h.brandSvg) {
-      const icon = document.createElement('img');
-      icon.src = h.brandSvg;
-      icon.alt = '';
-      brand.appendChild(icon);
-    } else if (window.VetaV3Shell && typeof window.VetaV3Shell.getBrandSvgFallback === 'function') {
-      brand.appendChild(window.VetaV3Shell.getBrandSvgFallback(h.id));
-    }
-    const name = document.createElement('div');
-    name.className = 'v4-fleet-card-name';
-    name.textContent = h.name;
-    nameRow.append(brand, name);
-    const precisionText = document.createElement('div');
-    precisionText.className = 'v4-fleet-card-precision';
-    precisionText.textContent = `${h.workspaceMode || 'inherit'} · ${h.repairCount || '0/3'} · Verifier: ${h.verifierName || 'Codex'}`;
-    titleWrap.append(nameRow, precisionText);
-
-    const coordinate = document.createElement('span');
-    coordinate.className = 'v4-fleet-coordinate';
-    coordinate.textContent = Number.isFinite(h.lat) ? `${Math.abs(h.lat).toFixed(2)}° ${h.lat < 0 ? 'S' : 'N'}` : 'Local';
-    head.append(orbRing, titleWrap, coordinate);
-
-    const role = document.createElement('p');
-    role.className = 'v4-fleet-card-role';
-    role.textContent = h.role;
-
-    const meterRow = document.createElement('div');
-    meterRow.className = 'v4-fleet-card-meter';
-    const statusPill = document.createElement('span');
-    statusPill.className = `status-pill is-${h.holoStatus || h.statusKey || 'idle'}`;
-    statusPill.textContent = `${h.holoGlyph || h.statusGlyph || '○'} ${h.holoLabel || h.statusLabel || 'Idle'}`;
-    const notch = makeNotchMeter(h.sampleContextPct, h.holoStatus, h.roleClass, h.id);
-    meterRow.append(statusPill, notch);
-
-    const meta = document.createElement('div');
-    meta.className = 'v4-fleet-card-meta';
-
-    const g = getGateMeta(h.gateState);
-    const gateBadge = document.createElement('span');
-    gateBadge.className = `status-pill ${g.cls}`;
-    gateBadge.textContent = `${g.glyph} ${g.label}`;
-
-    const geoChip = document.createElement('span');
-    geoChip.className = 'v4-fleet-geo-chip';
-    geoChip.textContent = h.locationChip;
-
-    meta.append(gateBadge, geoChip);
-    card.append(head, role, meterRow, meta);
+    const spec = window.VetaOrbs.harnesses.find((item) => item.id === h.id);
+    if (spec) head.appendChild(window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 32));
+    const name = document.createElement('span');
+    name.className = 'v4-fleet-card-name'; name.textContent = h.name;
+    const status = document.createElement('span');
+    status.className = `status-pill is-${h.holoStatus || h.statusKey || 'idle'}`;
+    status.textContent = `${h.holoGlyph || h.statusGlyph || '○'} ${h.holoLabel || h.statusLabel || 'Idle'}`;
+    head.append(name, status);
+    const task = document.createElement('div');
+    task.className = 'fleet-card-task'; task.textContent = h.sampleTask || '—'; task.title = task.textContent;
+    const footer = document.createElement('div'); footer.className = 'fleet-card-footer';
+    const context = document.createElement('span'); context.className = 'fleet-card-context';
+    const pct = document.createElement('span'); pct.className = 'dense-mono'; pct.textContent = h.sampleContextPct || '0%';
+    context.append(makeNotchMeter(h.sampleContextPct, h.holoStatus, h.roleClass, h.id), pct);
+    const latency = document.createElement('span'); latency.className = 'fleet-card-latency dense-mono'; latency.textContent = h.sampleLatency || '—';
+    footer.append(context, latency); card.append(head, task, footer);
     card.addEventListener('click', () => selectFleetHarness(h.id));
     grid.appendChild(card);
   });
