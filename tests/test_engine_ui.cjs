@@ -1090,7 +1090,7 @@ test('07_fleet_3pane_4cue_status_notch_meters_and_orb_states', () => {
   const { document, context } = createBrowserEnv();
   loadScripts(context);
 
-  const rosterRows = document.querySelectorAll('#fleet-roster .fleet-row');
+  const rosterRows = document.querySelectorAll('#fleet-roster .harness-row-btn');
   assert.equal(rosterRows.length, 10, 'Fleet roster must list 10 harnesses');
 
   const tableRows = document.querySelectorAll('#fleet-table-wrap tbody tr');
