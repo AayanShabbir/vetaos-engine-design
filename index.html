@@ -183,8 +183,8 @@
                   <div class="engine-identity-text"><h3 id="inspector-name">Antigravity</h3><p id="inspector-role">Orchestrator</p><span id="inspector-gate-badge" class="engine-status">VERIFIED</span></div>
                 </section>
                 <dl class="engine-facts">
-                  <div><dt>Model</dt><dd id="inspector-model">Unavailable</dd></div>
-                  <div><dt>Region</dt><dd id="inspector-location">Unavailable</dd></div>
+                  <div><dt>Model</dt><dd id="inspector-model">—</dd></div>
+                  <div><dt>Region</dt><dd id="inspector-location">—</dd></div>
                   <div><dt>Latency</dt><dd id="inspector-latency">—</dd></div>
                   <div><dt>Repair budget</dt><dd id="inspector-repair-count">0/3</dd></div>
                   <div><dt>Verifier</dt><dd id="inspector-verifier">—</dd></div>
@@ -197,7 +197,7 @@
                   <div class="engine-usage-heading"><span>Context window <small>SAMPLE</small></span><span id="inspector-context-value">—</span></div>
                   <div class="engine-meter"><span id="inspector-context-fill"></span></div>
                 </section>
-                <section class="engine-runs" aria-label="Demo recent runs"><h3>Recent runs <small>DEMO</small></h3><div class="engine-run"><span>11:04</span><span title="Verify pipeline">Verify pipeline</span><span class="run-result pass" aria-label="pass">●</span><span>24s</span></div><div class="engine-run"><span>10:52</span><span title="Review changes">Review changes</span><span class="run-result pass" aria-label="pass">●</span><span>1m 12s</span></div><div class="engine-run"><span>10:36</span><span title="Run checks">Run checks</span><span class="run-result fail" aria-label="fail">●</span><span>48s</span></div><div class="engine-run"><span>10:18</span><span title="Inspect workspace">Inspect workspace</span><span class="run-result pass" aria-label="pass">●</span><span>32s</span></div><div class="engine-run"><span>09:54</span><span title="Prepare dispatch">Prepare dispatch</span><span class="run-result pass" aria-label="pass">●</span><span>16s</span></div></section>
+                <section class="engine-runs" aria-label="Demo recent runs"><h3>Recent runs <small>DEMO</small></h3><div class="engine-run"><span>11:04</span><span title="Verify pipeline">Verify pipeline</span><span class="run-result pass" aria-label="pass">●</span><span>24s</span></div><div class="engine-run"><span>10:52</span><span title="Review changes">Review changes</span><span class="run-result pass" aria-label="pass">●</span><span>1m 12s</span></div><div class="engine-run"><span>10:36</span><span title="Run checks">Run checks</span><span class="run-result fail" aria-label="fail">●</span><span>48s</span></div><div class="engine-run"><span>10:18</span><span title="Inspect workspace">Inspect workspace</span><span class="run-result pass" aria-label="pass">●</span><span>32s</span></div><div class="engine-run"><span>09:54</span><span title="Prepare dispatch">Prepare dispatch</span><span class="run-result pass" aria-label="pass">●</span><span>16s</span></div><div class="engine-run"><span>09:42</span><span title="Resolve dependencies">Resolve dependencies</span><span class="run-result pass" aria-label="pass">●</span><span>28s</span></div><div class="engine-run"><span>09:30</span><span title="Inspect build">Inspect build</span><span class="run-result pass" aria-label="pass">●</span><span>41s</span></div><div class="engine-run"><span>09:12</span><span title="Validate handoff">Validate handoff</span><span class="run-result pass" aria-label="pass">●</span><span>23s</span></div><div class="engine-run"><span>08:56</span><span title="Review context">Review context</span><span class="run-result pass" aria-label="pass">●</span><span>35s</span></div><div class="engine-run"><span>08:38</span><span title="Check deployment">Check deployment</span><span class="run-result pass" aria-label="pass">●</span><span>19s</span></div><div class="engine-run"><span>08:21</span><span title="Prepare workspace">Prepare workspace</span><span class="run-result pass" aria-label="pass">●</span><span>44s</span></div><div class="engine-run"><span>08:05</span><span title="Verify inputs">Verify inputs</span><span class="run-result pass" aria-label="pass">●</span><span>31s</span></div></section>
               </div>
 
               <div class="v4-inspector-bottom">
@@ -1534,6 +1534,11 @@
         <button id="tab-btn-system" class="dock-tab" type="button" role="tab" data-v4-tab="system" data-tab="system" aria-controls="panel-system" aria-selected="false" aria-label="System" title="System" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="sr-only">System</span></button>
       </nav>
     </div>
+
+    <!-- Demo operational values: no live runs, queue, spend, or rig telemetry connected. -->
+    <footer id="engine-statusbar" class="engine-statusbar v4-liquid-glass" aria-label="Engine status">
+      <span><i class="status-dot is-cyan" aria-hidden="true">●</i> 3 active runs</span><span>Queue 7</span><span>Spend today $4.12 DEMO</span><span>Rig thedon · linked <i class="status-dot is-green" aria-hidden="true">●</i></span><span>Harnesses 10 · 6 mapped</span><time id="engine-status-clock" aria-label="Local time">--:--:--</time>
+    </footer>
 
     <div id="veta-bulk-bar" class="veta-bulk-bar v4-liquid-glass" role="region" aria-label="Bulk selection actions" hidden></div>
     <div id="veta-toast-region" class="veta-toast-region" role="status" aria-live="polite"></div>

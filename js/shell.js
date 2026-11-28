@@ -1489,7 +1489,11 @@ function renderInspector(harness) {
 
   if (nameEl) nameEl.textContent = harness.name;
   if (roleEl) roleEl.textContent = harness.role;
-  if (locEl) locEl.textContent = harness.location;
+  if (locEl) {
+    const location = harness.location || '';
+    locEl.textContent = /unavail/i.test(location) || !location ? '—' : location;
+    locEl.classList.toggle('is-empty', locEl.textContent === '—');
+  }
   if (coordsEl) coordsEl.textContent = harness.coords;
   if (typeEl) typeEl.textContent = harness.locationType;
   if (sourceEl) sourceEl.textContent = `${harness.precision} · ${harness.source}`;
@@ -1520,7 +1524,11 @@ function renderInspector(harness) {
   const latencyEl = document.getElementById('inspector-latency');
   const contextValue = document.getElementById('inspector-context-value');
   const contextFill = document.getElementById('inspector-context-fill');
-  if (modelEl) modelEl.textContent = harness.model || 'Unavailable';
+  if (modelEl) {
+    const model = harness.model || '';
+    modelEl.textContent = /unavail/i.test(model) || !model ? '—' : model;
+    modelEl.classList.toggle('is-empty', modelEl.textContent === '—');
+  }
   if (latencyEl) latencyEl.textContent = harness.sampleLatency || '—';
   // Demo limit: fixture provides a sample percentage, not token counts.
   const contextPct = Math.max(0, Math.min(100, parseInt(harness.sampleContextPct, 10) || 0));
@@ -2014,3 +2022,11 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
+
+// The Engine clock uses the viewer's local time.
+function updateEngineStatusClock() {
+  const clock = document.getElementById('engine-status-clock');
+  if (clock) clock.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
+}
+updateEngineStatusClock();
+if (window.setInterval) window.setInterval(updateEngineStatusClock, 1000);

@@ -862,7 +862,7 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   assert.equal(document.getElementById('inspector-context-value').textContent, '56k / 100k tokens · 56%');
   assert.equal(document.getElementById('inspector-context-fill').style.width, '56%');
   assert.equal(dockList.querySelectorAll('.hv-notch-meter').length, 0, 'Roster uses two-line rows, not notch meters');
-  assert.equal(document.querySelectorAll('#harness-inspector .engine-run').length, 5);
+  assert.equal(document.querySelectorAll('#harness-inspector .engine-run').length, 12, 'Inspector supplies 12 demo runs for the wide layout');
   assert.ok(document.getElementById('inspector-orb-wrap').querySelector('.harness-orb.is-64'));
 
 });
