@@ -1666,3 +1666,14 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 .life-move-bar { display:block; width:70%; max-width:20px; background:#fa114f; border-radius:3px 3px 0 0; }
 
 @media (max-width: 1600px) { .life-move-week { display:none; } }
+
+/* Screen-sized callout type stays readable while the SVG scales to fit. */
+#panel-fitness .fitness-scan-stage { position: relative; }
+#panel-fitness .fitness-callout-text { position: absolute; display: flex; flex-direction: column; font-size: 12px; line-height: 16px; color: var(--apple-secondary-label); }
+#panel-fitness .fitness-callout-text strong { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--apple-label); }
+#panel-fitness .fitness-callout-left { left: 4%; top: 24%; }
+#panel-fitness .fitness-callout-right { right: 4%; top: 59%; }
+#panel-knowledge .kn-measure { min-height: 100%; }
+#panel-knowledge .kn-graph-label { height: auto; min-height: 20px; padding: 2px 6px; box-sizing: border-box; overflow: visible; white-space: normal; background: #202124; border-radius: 10px; }
+
+#panel-knowledge .kn-graph-label > span { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }

@@ -38,17 +38,17 @@ const KNOWLEDGE_DOCS = [
     tags: ['#liquid-glass', '#wcag-aa', '#optics'],
     links: ['liquid-glass-formula', 'machado-shape-color', 'geist-type-ramp', 'zero-row-blur', 'prism-dock-nav'],
     authority: 'DESIGN-SYSTEM.md',
-    scope: 'Canonical 8-section Holographic HUD design system & DTCG tokens.json',
+    scope: 'Hybrid Engine HUD and Apple dark station design',
     sections: [
       {
-        heading: 'Canonical Spatial Architecture',
+        heading: 'Current design direction',
         paragraphs: [
-          'VetaOS Engine pairs a persistent 3D Orbital Earth core over a deep-space Hubble AM 0644-741 backdrop with tilted Crystal Liquid Glass wings, 45° chamfers, and bottom Spatial Prism Dock navigation.'
+          'VetaOS uses a hybrid design. Engine is a holographic HUD cockpit with Geist typography, chamfered geometry and cyan interaction accents. The other stations use a native macOS dark appearance, liquid glass windows and a blurred nebula backdrop.'
         ],
         bullets: [
-          '1:1 DTCG token sync between tokens.json and styles/tokens.css (including hv-* optics).',
-          'Bottom-center Spatial Prism Dock + minimal floating chamfered topbar.',
-          'Synthetic datasets stay labeled as simulated.'
+          'Engine uses a dense cockpit layout with a left rail, right context rail and bottom status bar.',
+          'Ten harnesses have official logos inside stateful holographic orb rings.',
+          'Demo data is labeled as simulated.'
         ]
       }
     ]
@@ -2382,7 +2382,7 @@ function renderKnowledgeGraph(filteredDocs) {
   });
 
   const labeled = new Set([active.id]);
-  [...nodes].sort((a, b) => b.links.length - a.links.length).slice(0, 5).forEach((doc) => labeled.add(doc.id));
+  // The active label remains legible; other nodes expose their names on hover and focus.
 
   nodes.forEach((doc) => {
     const point = pos.get(doc.id);
@@ -2428,10 +2428,12 @@ function renderKnowledgeGraph(filteredDocs) {
     const label = document.createElement('div');
     label.className = 'kn-graph-label';
     const text = document.createElement('span');
-    text.textContent = doc.shortTitle || doc.title;
+    text.textContent = doc.title;
     label.appendChild(text);
-    const left = Math.max(4, Math.min(width - 76, point.x - 36));
-    const top = Math.max(4, Math.min(height - 18, point.y + (id === active.id ? 28 : 18)));
+    const labelWidth = Math.min(width - 8, Math.max(72, doc.title.length * 7 + 16));
+    label.style.width = `${labelWidth}px`;
+    const left = Math.max(4, Math.min(width - labelWidth - 4, point.x - labelWidth / 2));
+    const top = Math.max(4, Math.min(height - 22, point.y + 28));
     label.style.left = `${left}px`;
     label.style.top = `${top}px`;
     container.appendChild(label);
@@ -2546,7 +2548,9 @@ function renderKnowledgeNote(doc) {
       wiki.type = 'button';
       wiki.className = 'kn-wiki';
       const wikiText = document.createElement('span');
-      wikiText.textContent = `[[${target.shortTitle || target.title}]]`;
+      wikiText.textContent = target.shortTitle || target.title;
+      wiki.dataset.target = target.id;
+      wiki.title = target.title;
       wiki.appendChild(wikiText);
       wiki.addEventListener('click', () => {
         tabsState.knowledgeType = 'all';

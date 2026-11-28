@@ -1545,7 +1545,7 @@
     const ask = el('button', 'life-ask', 'Ask Athena'); ask.type = 'button'; ask.addEventListener('click', () => { const b = document.querySelector('[aria-label*="Athena"]'); if (b) b.click(); }); athena.appendChild(ask);
     const agents = widget('Running agents', 'agents');
     const agentGrid = el('div', 'life-agent-grid');
-    (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(harness => { const cell = el('div', 'life-agent'); cell.append(window.VetaOrbs.createOrb(harness, 'idle', 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', 'Idle')); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
+    (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(harness => { const fixture = window.VetaV3Shell && window.VetaV3Shell.getHarnesses().find(item => item.id === harness.id); const status = fixture ? fixture.holoStatus : 'idle'; const orbState = status === 'working' ? 'thinking' : status === 'attention' ? 'error' : 'idle'; const label = status === 'working' ? 'Running' : status === 'attention' ? 'Error' : status === 'offline' ? 'Offline' : 'Idle'; const cell = el('div', 'life-agent'); cell.append(window.VetaOrbs.createOrb(harness, orbState, 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', label)); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
     const calendar = widget('Today calendar', 'calendar');
     day.blocks.slice(0,3).forEach(block => { const row = el('div', 'life-calendar-row'); row.append(el('span', 'life-muted', block.time), el('span', '', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room)); calendar.appendChild(row); });
     const recent = widget('Recent activity · Demo', 'recent');
@@ -2208,33 +2208,7 @@
       fill: 'none', stroke: '#1EEAEF', 'stroke-opacity': '0.55'
     }));
 
-    const left = svgEl('g', { class: 'fitness-callout' });
-    left.append(
-      svgEl('line', { x1: '86', y1: '128', x2: '124', y2: '136', stroke: '#1EEAEF', 'stroke-width': '1' }),
-      svgEl('text', {
-        x: '8', y: '122', fill: 'rgba(235,235,245,0.72)', 'font-size': '11',
-        'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
-      }, 'Body fat'),
-      svgEl('text', {
-        x: '8', y: '140', fill: '#FFFFFF', 'font-size': '15',
-        'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
-      }, fitdays.bodyFatPct + '%')
-    );
-    svg.appendChild(left);
-
-    const right = svgEl('g', { class: 'fitness-callout' });
-    right.append(
-      svgEl('line', { x1: '236', y1: '292', x2: '198', y2: '320', stroke: '#1EEAEF', 'stroke-width': '1' }),
-      svgEl('text', {
-        x: '214', y: '286', fill: 'rgba(235,235,245,0.72)', 'font-size': '11',
-        'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
-      }, 'Muscle mass'),
-      svgEl('text', {
-        x: '214', y: '304', fill: '#FFFFFF', 'font-size': '15',
-        'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
-      }, fitdays.smmLbs + ' lb')
-    );
-    svg.appendChild(right);
+    svg.appendChild(svgEl('path', { d: 'M86 128 L124 136 M236 292 L198 320', fill: 'none', stroke: '#1EEAEF', 'stroke-width': '1' }));
     return svg;
   }
 
@@ -2242,6 +2216,9 @@
     const card = fitnessCard('Body Scan', 'fitness-scan');
     const stage = el('div', 'fitness-scan-stage');
     stage.appendChild(buildBodyScanSvg(state.fitdaysMetrics));
+    const left = el('div', 'fitness-callout-text fitness-callout-left'); left.append(el('span', '', 'Body fat'), el('strong', '', state.fitdaysMetrics.bodyFatPct + '%'));
+    const right = el('div', 'fitness-callout-text fitness-callout-right'); right.append(el('span', '', 'Muscle mass'), el('strong', '', state.fitdaysMetrics.smmLbs + ' lb'));
+    stage.append(left, right);
     card.appendChild(stage);
     return card;
   }
@@ -2540,7 +2517,7 @@
   function demoMoneySeries(quote, range) {
     const pct = quote.ranges && quote.ranges[range] != null ? quote.ranges[range] : quote.changePct;
     const end = quote.price;
-    const start = end / (1 + pct / 100);
+    const start = range === '1D' ? quote.open : end / (1 + pct / 100);
     const times = demoMoneyTimes(range);
     const values = times.map((_, index) => {
       if (index === times.length - 1) return end;
@@ -2704,10 +2681,11 @@
     chart.dataset.range = range;
     slot.appendChild(chart);
     const stats = el('div', 'money-stats');
+    const intraday = demoMoneySeries(selected, '1D').values;
     [
-      ['Open', selected.open.toFixed(2)],
-      ['High', selected.high.toFixed(2)],
-      ['Low', selected.low.toFixed(2)],
+      ['Open', intraday[0].toFixed(2)],
+      ['High', Math.max(...intraday).toFixed(2)],
+      ['Low', Math.min(...intraday).toFixed(2)],
       ['Vol', selected.vol],
       ['P/E', selected.pe],
       ['Mkt Cap', selected.mkt],
