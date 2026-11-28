@@ -95,7 +95,7 @@ const DEMO_SNAPSHOT = {
       elapsed: '08m 12s',
       budget: '15m',
       stepLog: [
-        '09:10:02 [phase] Locked 7-harness control plane contract',
+        '09:10:02 [phase] Locked 10-harness control plane contract',
         '09:14:40 [spec] Verified zero Savant backend endpoints',
         '09:18:14 [done] Published baseline DAG manifest'
       ],
@@ -1050,7 +1050,7 @@ function renderWorkspaceList() {
   }
 
   if (countEl) countEl.textContent = String(filtered.length);
-  if (subtitleEl) subtitleEl.textContent = '7-harness workflow';
+  if (subtitleEl) subtitleEl.textContent = '10-harness workflow';
 
   if (!filtered.length) {
     if (emptyEl) emptyEl.hidden = false;

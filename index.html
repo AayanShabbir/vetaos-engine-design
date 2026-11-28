@@ -259,7 +259,7 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Workspaces · <span id="pipeline-ws-count">4</span></h2>
-                <p id="pipeline-workspace-subtitle" class="panel-meta">7-harness workflow</p><span class="pipeline-sample-tag">SAMPLE</span>
+                <p id="pipeline-workspace-subtitle" class="panel-meta">10-harness workflow</p><span class="pipeline-sample-tag">SAMPLE</span>
               </div>
               <button id="btn-pipeline-refresh" class="v4-ornament-icon-btn" type="button" aria-label="Refresh pipeline view" title="Refresh view">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -621,8 +621,7 @@
           <aside id="fleet-inspector" class="v4-inspector v4-liquid-glass hv-glass-island hv-wing-right hv-lock-brackets fleet-inspector" data-collapsed="false" aria-label="Fleet harness detail inspector">
             <header class="panel-header">
               <div class="panel-heading-group">
-                <h2 class="panel-title">Harness detail</h2>
-                <p class="panel-meta">Capabilities &amp; isolation</p>
+                <h2 class="panel-title">Harness inspector</h2>
               </div>
               <button id="btn-toggle-fleet-inspector" class="obs-btn obs-btn-ghost panel-toggle-btn" type="button" aria-expanded="true" aria-controls="fleet-inspector-body" aria-label="Collapse fleet inspector" title="Collapse inspector">
                 Hide
@@ -630,104 +629,13 @@
             </header>
 
             <div id="fleet-inspector-body" class="panel-body">
-              <div class="v4-inspector-scroll">
-                <div class="v4-inspector-sections">
-                  <section class="inspector-well">
-                    <div class="inspector-identity">
-                      <div class="inspector-orb-lg" id="fleet-insp-orb-wrap">
-                        <img id="fleet-insp-orb-img" src="./assets/sprites/orbs/dark-working-64.png" alt="Selected harness orb">
-                      </div>
-                      <div class="inspector-identity-text">
-                        <div class="inspector-name-row">
-                          <span class="inspector-brand-icon" id="fleet-insp-brand-wrap" aria-hidden="true"></span>
-                          <h3 class="inspector-name" id="fleet-insp-name">Antigravity</h3>
-                        </div>
-                        <p class="inspector-role" id="fleet-insp-role">Orchestrator &amp; workflow kernel</p>
-                      </div>
-                    </div>
-                    <div class="inspector-badge-row">
-                      <span class="status-pill is-green" id="fleet-insp-gate-badge">✓ VERIFIED</span>
-                    </div>
-                  </section>
-
-                  <section class="inspector-well">
-                    <h4 class="inspector-section-label">Manifest &amp; gate provenance</h4>
-                    <dl class="inspector-dl inspector-dl-grid">
-                      <div class="inspector-dl-row">
-                        <dt class="inspector-dt">Display location</dt>
-                        <dd class="inspector-dd" id="fleet-insp-location">US Cloud Relay</dd>
-                      </div>
-                      <div class="inspector-dl-row">
-                        <dt class="inspector-dt">Workspace isolation</dt>
-                        <dd class="inspector-dd" id="fleet-insp-workspace-mode">inherit</dd>
-                      </div>
-                      <div class="inspector-dl-row">
-                        <dt class="inspector-dt">Repair budget</dt>
-                        <dd class="inspector-dd" id="fleet-insp-repair-count">0/3</dd>
-                      </div>
-                      <div class="inspector-dl-row">
-                        <dt class="inspector-dt">Independent verifier</dt>
-                        <dd class="inspector-dd" id="fleet-insp-verifier">Codex</dd>
-                      </div>
-                      <div class="inspector-dl-row is-wide">
-                        <dt class="inspector-dt">Coordinates &amp; anchor</dt>
-                        <dd class="inspector-dd" id="fleet-insp-coords">Illustrative cloud relay anchor</dd>
-                      </div>
-                      <div class="inspector-dl-row is-wide">
-                        <dt class="inspector-dt">Precision &amp; source</dt>
-                        <dd class="inspector-dd is-prose" id="fleet-insp-source">Illustrative cloud relay anchor · Antigravity Orchestrator Kernel</dd>
-                      </div>
-                      <div class="inspector-dl-row is-wide">
-                        <dt class="inspector-dt">Visual contract preview</dt>
-                        <dd class="inspector-dd" id="fleet-insp-sim-state">Idle (Local)</dd>
-                      </div>
-                    </dl>
-                  </section>
-
-                  <section class="inspector-well">
-                    <h4 class="inspector-section-label">Active tools &amp; rules summary</h4>
-                    <dl class="inspector-dl inspector-dl-grid">
-                      <div class="inspector-dl-row is-wide">
-                        <dt class="inspector-dt">Active tools</dt>
-                        <dd class="inspector-dd" id="fleet-insp-tools">run_workflow · invoke_subagent · send_message</dd>
-                      </div>
-                      <div class="inspector-dl-row">
-                        <dt class="inspector-dt">3D Mesh asset</dt>
-                        <dd class="inspector-dd" id="fleet-insp-model-path">./assets/models/engine-core.glb</dd>
-                      </div>
-                      <div class="inspector-dl-row">
-                        <dt class="inspector-dt">Orb sprite</dt>
-                        <dd class="inspector-dd" id="fleet-insp-orb-path">./assets/sprites/orbs/dark-working-64.png</dd>
-                      </div>
-                      <div class="inspector-dl-row is-wide">
-                        <dt class="inspector-dt">Telemetry collector</dt>
-                        <dd class="inspector-dd is-prose" id="fleet-insp-telemetry">Local control plane</dd>
-                      </div>
-                    </dl>
-                  </section>
-                </div>
-              </div>
-
-              <div class="v4-inspector-bottom">
-                <div class="v4-inspector-cta-slot">
-                  <button id="btn-fleet-to-orbital" class="obs-btn obs-btn-pill v4-cross-link-btn" type="button">
-                    <span>Locate on Engine Globe</span>
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </button>
-                </div>
-
-                <footer class="inspector-well inspector-footer">
-                  <div class="inspector-action-row inspector-action-grid">
-                    <button id="btn-fleet-approve" class="obs-btn obs-btn-pill" type="button" data-sim-action="approve" title="Approve epistemic gate">Approve</button>
-                    <button id="btn-fleet-reject" class="obs-btn obs-btn-pill" type="button" data-sim-action="reject" title="Block epistemic gate">Reject</button>
-                    <button id="btn-fleet-pause" class="obs-btn obs-btn-pill" type="button" data-sim-action="pause" title="Pause harness">Pause</button>
-                    <button id="btn-fleet-dispatch" class="obs-btn obs-btn-pill is-primary" type="button" data-sim-action="dispatch" title="Dispatch workflow">Dispatch</button>
-                  </div>
-                  <p class="inspector-truth-note">Engine controls · Syncs Fleet &amp; Overview</p>
-                </footer>
-              </div>
+              <div class="v4-inspector-scroll"></div>
+              <div class="v4-inspector-bottom"><footer class="inspector-well inspector-footer"><div class="inspector-action-row inspector-action-grid">
+                <button id="btn-fleet-approve" class="obs-btn obs-btn-pill" type="button" data-sim-action="approve" title="Approve epistemic gate">Approve</button>
+                <button id="btn-fleet-reject" class="obs-btn obs-btn-pill" type="button" data-sim-action="reject" title="Block epistemic gate">Reject</button>
+                <button id="btn-fleet-pause" class="obs-btn obs-btn-pill" type="button" data-sim-action="pause" title="Pause harness">Pause</button>
+                <button id="btn-fleet-dispatch" class="obs-btn obs-btn-pill is-primary" type="button" data-sim-action="dispatch" title="Dispatch workflow">Dispatch</button>
+              </div></footer></div>
             </div>
           </aside>
         </div>
@@ -1395,8 +1303,8 @@
               </div>
 
               <div class="inspector-well">
-                <h3 class="inspector-section-label">7-harness spectral accents (--hv-harness-*)</h3>
-                <div class="harness-token-strip" aria-label="7-harness spectral token swatches">
+                <h3 class="inspector-section-label">Harness spectral accents (--hv-harness-*)</h3>
+                <div class="harness-token-strip" aria-label="Harness spectral token swatches">
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-antigravity" aria-hidden="true"></span><span>Antigravity</span></span>
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-claude" aria-hidden="true"></span><span>Claude</span></span>
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-codex" aria-hidden="true"></span><span>Codex</span></span>

@@ -6832,7 +6832,7 @@ text.veta-body-callout {
 #harness-dock-list .harness-row-btn { height:56px; min-height:56px; padding:8px; border-bottom:1px solid var(--border-subtle); }
 #harness-dock-list .harness-row-content { gap:4px; }
 #harness-dock-list .harness-row-role { font-size:12px; line-height:16px; }
-#harness-inspector-body .v4-inspector-scroll { mask-image:none; -webkit-mask-image:none; gap:12px; padding:4px 0 0; }
+:is(#harness-inspector-body, #fleet-inspector-body) .v4-inspector-scroll { mask-image:none; -webkit-mask-image:none; gap:12px; padding:4px 0 0; }
 .engine-fleet-link { border:0; padding:4px 0; background:none; color:var(--hv-accent); font-size:11px; cursor:pointer; }
 .engine-identity { display:flex; align-items:center; gap:8px; min-width:0; }
 .engine-identity-text { min-width:0; }
@@ -6856,9 +6856,9 @@ text.veta-body-callout {
 .engine-run span:nth-child(2) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .engine-run span:last-child { text-align:right; }
 .engine-run .pass { color:var(--apple-green); } .engine-run .fail { color:var(--apple-red); }
-#harness-inspector .inspector-action-grid .obs-btn, #btn-harness-comm-send { border:0; border-radius:0; clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); background:var(--hv-accent); color:var(--hv-accent); position:relative; isolation:isolate; }
-#harness-inspector .inspector-action-grid .obs-btn::before, #btn-harness-comm-send::before { content:''; position:absolute; z-index:-1; inset:1px; clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px); background:var(--hv-surface); }
-#harness-inspector .inspector-action-grid .is-primary::before, #btn-harness-comm-send::before { background:color-mix(in srgb, var(--hv-accent) 16%, var(--hv-surface)); }
+:is(#harness-inspector, #fleet-inspector) .inspector-action-grid .obs-btn, #btn-harness-comm-send { border:0; border-radius:0; clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); background:var(--hv-accent); color:var(--hv-accent); position:relative; isolation:isolate; }
+:is(#harness-inspector, #fleet-inspector) .inspector-action-grid .obs-btn::before, #btn-harness-comm-send::before { content:''; position:absolute; z-index:-1; inset:1px; clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px); background:var(--hv-surface); }
+:is(#harness-inspector, #fleet-inspector) .inspector-action-grid .is-primary::before, #btn-harness-comm-send::before { background:color-mix(in srgb, var(--hv-accent) 16%, var(--hv-surface)); }
 
 /* Shared Engine frame: all three columns end 16px above the 28px status bar. */
 [data-space="engine"] { --engine-roster: 280px; --engine-inspector: 340px; }
@@ -6889,7 +6889,7 @@ text.veta-body-callout {
 .engine-statusbar .is-green { color:var(--hv-status-working); }
 
 /* Engine readability and truthful globe annotation. */
-#harness-dock-list .harness-row-top { align-items: baseline; }
+:is(#harness-dock-list, .fleet-roster-list) .harness-row-top { align-items: baseline; }
 [data-space="engine"] .harness-comm-sender { display: inline-flex; align-items: center; }
 [data-space="engine"] .harness-comm-line { min-height: 16px; align-items: center; }
 html[data-space="engine"] .earth-marker-btn { background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent); border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent); }
@@ -6897,7 +6897,7 @@ html[data-space="engine"] .earth-marker-btn::before { content: ''; position: abs
 .engine-unmapped-cluster { z-index: 4; position: absolute; left: 30%; bottom: 22%; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent); color: var(--text-secondary); font-size: 11px; }
 @media (min-width: 1920px) { #harness-dock-list .harness-row-btn { height:70px; min-height:70px; } }
 
-#harness-dock-list .harness-row-top .status-glyph { font-family: var(--font-ui); font-size: 13px; line-height: normal; }
+:is(#harness-dock-list, .fleet-roster-list) .harness-row-top .status-glyph { font-family: var(--font-ui); font-size: 13px; line-height: normal; }
 [data-space="engine"] .harness-comm-stream { max-height: 72px; }
 
 .engine-usage-heading { align-items: baseline; }
@@ -6991,3 +6991,7 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 #fleet-table-wrap td:first-child { white-space:nowrap; }
 #fleet-table-wrap td:first-child > * { display:inline-block; vertical-align:middle; margin-right:4px; }
 #fleet-table-wrap thead th { position:sticky; top:0; z-index:1; background:var(--surface-content-regular); }
+
+@media (min-width: 1281px) { .fleet-inspector:not([data-collapsed="true"]) { height:100%; max-height:none; } }
+
+.fleet-posture-cell .v4-kpi-label { font: inherit; font-family: var(--font-mono); font-size: var(--text-cockpit-sub); }

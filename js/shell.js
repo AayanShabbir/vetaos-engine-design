@@ -101,7 +101,7 @@ const HARNESS_PROVENANCE = [
     sampleTools: 'read_file · run_command · verify_gate',
     sampleRules: 'Independent verification · preserve js/earth.js',
     sampleTrace: [
-      '10:58:04 Checked HARNESS_PROVENANCE 7-harness contract',
+      '10:58:04 Checked HARNESS_PROVENANCE 10-harness contract',
       '10:58:19 Verified WCAG AA contrast pairs'
     ],
     orb: './assets/sprites/orbs/dark-solving-64.png',
@@ -302,7 +302,7 @@ const HARNESS_PROVENANCE = [
     sampleRules: 'Epistemic gate enforcement · zero Savant APIs',
     sampleTrace: [
       '11:04:02 Dispatched parallel Tokens + Shell UI phase',
-      '11:04:18 Verified 7-harness control plane lock',
+      '11:04:18 Verified 10-harness control plane lock',
       '11:04:36 Awaiting Worker Execution signoff'
     ],
     orb: './assets/sprites/orbs/dark-working-64.png',
@@ -403,7 +403,7 @@ const HARNESS_PROVENANCE = [
     sampleRules: 'Epistemic gate enforcement · zero Savant APIs',
     sampleTrace: [
       '11:04:02 Dispatched parallel Tokens + Shell UI phase',
-      '11:04:18 Verified 7-harness control plane lock',
+      '11:04:18 Verified 10-harness control plane lock',
       '11:04:36 Awaiting Worker Execution signoff'
     ],
     orb: './assets/sprites/orbs/dark-working-64.png',
@@ -1525,25 +1525,29 @@ function handleDockKeydown(event, currentId) {
   }
 }
 
-function renderInspector(harness) {
-  const nameEl = document.getElementById('inspector-name');
-  const roleEl = document.getElementById('inspector-role');
-  const locEl = document.getElementById('inspector-location');
-  const coordsEl = document.getElementById('inspector-coords');
-  const typeEl = document.getElementById('inspector-loc-type');
-  const sourceEl = document.getElementById('inspector-source');
-  const orbitalNoteEl = document.getElementById('inspector-orbital-note');
-  const routesEl = document.getElementById('inspector-routes');
-  const queueEl = document.getElementById('inspector-queue-summary');
-  const telemetryEl = document.getElementById('inspector-telemetry');
-  const tasksEl = document.getElementById('inspector-tasks');
-  const disclosureEl = document.getElementById('inspector-disclosure-badge');
-  const gateBadgeEl = document.getElementById('inspector-gate-badge');
-  const wsModeEl = document.getElementById('inspector-workspace-mode');
-  const repairEl = document.getElementById('inspector-repair-count');
-  const verifierEl = document.getElementById('inspector-verifier');
-  const orbWrap = document.getElementById('inspector-orb-wrap');
-  const brandWrap = document.getElementById('inspector-brand-wrap');
+function renderInspector(container, harnessId) {
+  const harness = HARNESS_PROVENANCE.find((item) => item.id === harnessId || item.earthAnchorId === harnessId);
+  if (!container || !harness) return;
+  const prefix = container.id === 'fleet-inspector' ? 'fleet-insp-' : 'inspector-';
+  const get = (id) => container.querySelector(`#${prefix}${id.slice('inspector-'.length)}`);
+  const nameEl = get('inspector-name');
+  const roleEl = get('inspector-role');
+  const locEl = get('inspector-location');
+  const coordsEl = get('inspector-coords');
+  const typeEl = get('inspector-loc-type');
+  const sourceEl = get('inspector-source');
+  const orbitalNoteEl = get('inspector-orbital-note');
+  const routesEl = get('inspector-routes');
+  const queueEl = get('inspector-queue-summary');
+  const telemetryEl = get('inspector-telemetry');
+  const tasksEl = get('inspector-tasks');
+  const disclosureEl = get('inspector-disclosure-badge');
+  const gateBadgeEl = get('inspector-gate-badge');
+  const wsModeEl = get('inspector-workspace-mode');
+  const repairEl = get('inspector-repair-count');
+  const verifierEl = get('inspector-verifier');
+  const orbWrap = get('inspector-orb-wrap');
+  const brandWrap = get('inspector-brand-wrap');
 
   if (!harness) return;
 
@@ -1580,10 +1584,10 @@ function renderInspector(harness) {
   if (repairEl) repairEl.textContent = harness.repairCount || '0/3';
   if (verifierEl) verifierEl.textContent = harness.verifierName || 'Codex';
 
-  const modelEl = document.getElementById('inspector-model');
-  const latencyEl = document.getElementById('inspector-latency');
-  const contextValue = document.getElementById('inspector-context-value');
-  const contextFill = document.getElementById('inspector-context-fill');
+  const modelEl = get('inspector-model');
+  const latencyEl = get('inspector-latency');
+  const contextValue = get('inspector-context-value');
+  const contextFill = get('inspector-context-fill');
   if (modelEl) {
     const model = harness.model || '';
     modelEl.textContent = /unavail/i.test(model) || !model ? '—' : model;
@@ -1650,7 +1654,7 @@ function applyHarnessAction(id, action) {
 
   renderHarnessDock();
   if (harness.id === state.selectedHarnessId) {
-    renderInspector(harness);
+    renderInspector(document.getElementById('harness-inspector'), harness.id);
   }
   renderOrbitalTicker();
 
@@ -1671,7 +1675,7 @@ function selectHarness(harnessId) {
     btn.setAttribute('aria-selected', String(btn.getAttribute('data-harness-id') === harness.id));
   });
 
-  renderInspector(harness);
+  renderInspector(document.getElementById('harness-inspector'), harness.id);
   renderOrbitalTicker();
   renderHarnessComm(harness);
 
@@ -2020,9 +2024,16 @@ function init() {
   }
   window.addEventListener('resize', syncDockScrollCue, { passive: true });
 
+  const mapScroll = document.querySelector('#harness-inspector-body .v4-inspector-scroll');
+  const fleetScroll = document.querySelector('#fleet-inspector-body .v4-inspector-scroll');
+  if (mapScroll && fleetScroll) {
+    const copy = mapScroll.cloneNode(true);
+    copy.querySelectorAll('[id]').forEach((el) => { el.id = el.id.replace(/^inspector-/, 'fleet-insp-'); });
+    fleetScroll.replaceWith(copy);
+  }
   renderHarnessDock();
   const initialHarness = HARNESS_PROVENANCE.find((h) => h.id === state.selectedHarnessId);
-  renderInspector(initialHarness);
+  renderInspector(document.getElementById('harness-inspector'), initialHarness && initialHarness.id);
   renderOrbitalTicker();
   renderHarnessComm(initialHarness);
   syncEarthMarkerLabels();
@@ -2046,6 +2057,7 @@ function init() {
     getHarnesses: () => HARNESS_PROVENANCE.map((h) => ({ ...h })),
     getBrandSvgFallback: (id) => getBrandSvgElement(id),
     getGateBadgeMeta,
+    renderInspector,
     buildNotchMeter: createNotchMeterElement,
     selectHarness,
     applyHarnessAction,

@@ -549,7 +549,6 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
 
     for parent_id, gate_id in (
         ("harness-inspector", "inspector-gate-badge"),
-        ("fleet-inspector", "fleet-insp-gate-badge"),
         ("pipeline-task-inspector", "pipeline-task-gate"),
     ):
         parent_el = by_id.get(parent_id)

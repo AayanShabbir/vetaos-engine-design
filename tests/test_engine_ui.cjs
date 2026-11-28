@@ -162,6 +162,22 @@ class MiniElement extends MiniNode {
     );
   }
 
+  cloneNode(deep = false) {
+    const copy = new MiniElement(this.localName, Object.fromEntries(this._attrs), this.namespaceURI);
+    Object.assign(copy.style, this.style);
+    if (deep) for (const child of this.childNodes) copy.appendChild(child.nodeType === 3 ? new MiniTextNode(child.nodeValue) : child.cloneNode(true));
+    return copy;
+  }
+
+  replaceWith(node) {
+    if (!this.parentNode) return;
+    const parent = this.parentNode;
+    const index = parent.childNodes.indexOf(this);
+    parent.childNodes[index] = node;
+    node.parentNode = parent;
+    this.parentNode = null;
+  }
+
   get id() {
     return this._attrs.get('id') || '';
   }
@@ -1095,6 +1111,15 @@ test('07_fleet_3pane_4cue_status_notch_meters_and_orb_states', () => {
 
   const tableRows = document.querySelectorAll('#fleet-table-wrap tbody tr');
   assert.equal(tableRows.length, 10, 'Fleet table must render 10 harness rows');
+  tableRows[0].click();
+  assert.equal(document.getElementById('fleet-insp-name').textContent, 'Claude', 'Table selection updates Fleet inspector');
+  assert.ok(document.querySelector('#fleet-inspector #fleet-insp-gate-badge'), 'Fleet gate badge belongs inside inspector');
+  for (const selector of ['.engine-identity', '.engine-facts', '.engine-usage', '.engine-runs', '.inspector-action-grid']) {
+    assert.ok(document.querySelector(`#harness-inspector ${selector}`));
+    assert.ok(document.querySelector(`#fleet-inspector ${selector}`), `Fleet shares ${selector}`);
+  }
+  assert.doesNotMatch(document.getElementById('fleet-inspector').textContent, /Manifest & gate provenance|\.\/assets\/models\/|Location unavailable/);
+  document.querySelector('#fleet-table-wrap tbody tr[data-harness="antigravity"]').click();
   const tableText = document.getElementById('fleet-table-wrap').textContent;
   assert.match(tableText, /● Working/);
   assert.match(tableText, /○ Idle/);
@@ -1139,7 +1164,9 @@ test('07_fleet_3pane_4cue_status_notch_meters_and_orb_states', () => {
   assert.ok(hermesRow, 'Fleet roster must include hermes row');
   hermesRow.click();
   assert.equal(document.getElementById('fleet-insp-name').textContent, 'Hermes');
-  assert.ok(document.getElementById('fleet-insp-tools').textContent.trim().length > 0);
+  assert.equal(document.querySelectorAll('#fleet-inspector .engine-run').length, 12, 'Fleet shares the Map recent runs');
+  assert.equal(document.getElementById('fleet-insp-role').textContent, document.getElementById('inspector-role').textContent);
+  assert.equal(document.getElementById('fleet-insp-model').textContent, document.getElementById('inspector-model').textContent);
 
   document.getElementById('btn-fleet-approve').click();
   const fleetGateBadge = document.getElementById('fleet-insp-gate-badge');
