@@ -13,7 +13,7 @@
     { id: 'cursor', name: 'Cursor', model: 'Composer', src: 'assets/harness-logos/cursor.svg', disc: true },
     { id: 'perplexity', name: 'Perplexity', model: 'Sonar Pro', src: 'assets/harness-logos/perplexity.svg' },
     { id: 'gemini', name: 'Gemini', model: 'Gemini 3 Pro', src: 'assets/harness-logos/gemini.svg' },
-    { id: 'antigravity', name: 'Antigravity', model: 'Gemini 3 Pro', src: 'assets/harness-logos/antigravity.svg', gap: true },
+    { id: 'antigravity', name: 'Antigravity', model: 'Gemini 3 Pro', src: 'assets/harness-logos/antigravity.svg' },
     { id: 'deepseek', name: 'DeepSeek', model: 'DeepSeek V4', src: 'assets/harness-logos/deepseek.svg' },
     { id: 'grok', name: 'Grok', model: 'Grok 4.7', src: 'assets/harness-logos/grok.svg', disc: true },
     { id: 'opencode', name: 'OpenCode', model: 'Local', src: 'assets/harness-logos/opencode.svg', disc: true },

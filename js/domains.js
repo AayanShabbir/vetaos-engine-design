@@ -1572,7 +1572,7 @@
       const card = el('article', 'life-widget life-goal'); card.appendChild(el('h2', 'life-widget-title', g.label));
       const items = [state.schoolDueItems, state.lifeTasks, state.routineAnchors, state.primalChecklist][index];
       if (!items.length) { card.append(el('div', 'life-muted', 'No priorities yet.'), el('div', 'life-muted', 'Add an item in its station.')); }
-      else { const host = el('div', 'life-goal-chart'); card.appendChild(host); goalCharts.push([host,g]); const list = el('div', 'life-goal-list'); items.forEach(item => { const row = el('div', 'life-goal-item'); row.append(el('span', item.done ? 'life-goal-check is-done' : 'life-goal-check', item.done ? '✓' : '○'), el('span', 'life-row-text', item.text)); list.appendChild(row); }); card.appendChild(list); }
+      else { const host = el('div', 'life-goal-chart'); card.appendChild(host); goalCharts.push([host,g]); const list = el('div', items.length > 4 ? 'life-goal-list is-two-col' : 'life-goal-list'); items.forEach(item => { const row = el('div', 'life-goal-item'); row.append(el('span', item.done ? 'life-goal-check is-done' : 'life-goal-check', item.done ? '✓' : '○'), el('span', 'life-row-text', item.text)); list.appendChild(row); }); card.appendChild(list); }
       goals.appendChild(card);
     });
     const summary = el('section', 'life-widget life-goal-summary');
