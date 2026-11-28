@@ -513,6 +513,9 @@ const HARNESS_PROVENANCE = [
     mapped: false
   }
 ];
+// Models are illustrative fixtures shared with Settings, not live telemetry.
+HARNESS_PROVENANCE.forEach(h => { h.model = window.VetaOrbs?.harnesses.find(spec => spec.id === h.id)?.model || ''; });
+
 
 const SVG_NS_SHELL = 'http://www.w3.org/2000/svg';
 

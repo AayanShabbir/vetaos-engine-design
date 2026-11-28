@@ -14,6 +14,7 @@
     ['privacy','Privacy & Security','#0a84ff','M12 3 19 6v5c0 4-2.7 7.5-7 10-4.3-2.5-7-6-7-10V6l7-3Zm-2 9 1.5 1.5L15 10'],
     ['about','About','#8e8e93','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8h.01']
   ];
+  const DESIGN_BUILD = '21c2ce1';
   const stations = ['Life','School','Fitness','Money','Knowledge','Engine','Settings'];
   const stationColors = ['#0a84ff','#ff9f0a','#ff375f','#30d158','#bf5af2','#64d2ff','#8e8e93'];
   const glyph = 'M4 5h16v14H4zM4 10h16';
@@ -33,7 +34,7 @@
   const search = el('input','settings-search'); search.type='search'; search.placeholder='Search'; search.setAttribute('aria-label','Search settings'); side.append(search);
   const nav = el('nav','settings-nav'); nav.setAttribute('aria-label','Settings categories'); side.append(nav);
   const status=el('div','settings-status');
-  status.append(el('strong','','VetaOS'),el('small','','Build 21c2ce1'),el('small','','Savant snapshot · sync unavailable'));
+  status.append(el('strong','','VetaOS'),el('small','','Design build '+DESIGN_BUILD),el('small','','Savant snapshot · synced '+window.VetaKnowledgeSnapshotDate));
   const storage=el('div','settings-storage'); storage.append(el('span','','Storage'),el('span','','Demo · 42%')); status.append(storage);
   // Illustrative storage only; no storage service is connected.
   const bar=el('div','settings-storage-bar'); bar.setAttribute('role','img'); bar.setAttribute('aria-label','Demo storage: 42 percent'); bar.appendChild(el('span')); status.append(bar); side.append(status);
@@ -65,8 +66,8 @@
     renderNav(); main.replaceChildren(); const page=pages.find(p=>p[0]===active); main.append(el('h2','settings-title',page[1]),el('p','settings-description',descriptions[active])); let g=group();
     if(active==='harnesses') {
       const fleet=window.VetaV3Shell?.getHarnesses() || [];
-      const models=fleet.map(h=>h.model).filter(m=>m && !/unavail/i.test(m));
-      (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(h=> { const entry=fleet.find(item=>item.id===h.id); const model=entry?.model; row(g,h.name,toggle('Enable '+h.name,true),model && !/unavail/i.test(model)?model:'—',window.VetaOrbs.createOrb(h,'idle',28)); });
+      const models=window.VetaOrbs.harnesses.map(h=>h.model);
+      (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(h=> { const entry=fleet.find(item=>item.id===h.id); const model=h.model; row(g,h.name,toggle('Enable '+h.name,true),model && !/unavail/i.test(model)?model:'—',window.VetaOrbs.createOrb(h,'idle',28)); });
       footer('Harness controls are previews and do not change agent availability.'); g=group(); row(g,'Default model',select('Default model',models.length ? [...new Set(models)] : ['—']));
       const step=el('div','settings-stepper'); const minus=el('button','','−'), count=el('output','','4'), plus=el('button','','+'); minus.type=plus.type='button'; minus.setAttribute('aria-label','Decrease max parallel agents'); plus.setAttribute('aria-label','Increase max parallel agents'); minus.onclick=()=>count.textContent=String(Math.max(1,Number(count.textContent)-1)); plus.onclick=()=>count.textContent=String(Math.min(10,Number(count.textContent)+1)); step.append(minus,count,plus); row(g,'Max parallel agents',step); g=group(); g.classList.add('settings-extra','settings-limits'); row(g,'Max runtime per task',select('Max runtime per task',['30 minutes','15 minutes','60 minutes'])); row(g,'Concurrent tool calls',stepper('concurrent tool calls',4)); row(g,'Auto-retry on 429',toggle('Auto-retry on 429',false)); footer('Agent limits are previews and do not change the runtime.');
     } else if(active==='general') {
@@ -85,7 +86,7 @@
     } else if(active==='privacy') {
       row(g,'Analytics',toggle('Analytics',false)); row(g,'Share diagnostic information',toggle('Share diagnostic information',false)); row(g,'Local data',value('On this device  ›')); footer('These controls are previews. No analytics service is connected here.'); g=group(); row(g,'Permissions',value('Review  ›')); row(g,'Security',value('Review  ›')); row(g,'Data storage',value('Local  ›')); footer('Review access and data handling for your VetaOS workspace.');
     } else {
-      row(g,'Version',value('VetaOS')); row(g,'Build',value('3e54b12')); row(g,'Platform',value('Web')); row(g,'Distribution',value('Local preview')); row(g,'Data source',value('Design fixtures')); footer('VetaOS brings your stations and harnesses together in one workspace.'); g=group(); const licenses=el('a','settings-link','View licenses  ›'); licenses.href='./PROVENANCE.md'; row(g,'Open-source licenses',licenses); const credits=el('a','settings-link','View credits  ›'); credits.href='./PROVENANCE.md'; row(g,'Acknowledgements',credits); footer('Third-party components and their licenses are included with the project.');
+      row(g,'Version',value('VetaOS')); row(g,'Design build',value(DESIGN_BUILD)); row(g,'Platform',value('Web')); row(g,'Distribution',value('Local preview')); row(g,'Data source',value('Design fixtures')); footer('VetaOS brings your stations and harnesses together in one workspace.'); g=group(); const licenses=el('a','settings-link','View licenses  ›'); licenses.href='./PROVENANCE.md'; row(g,'Open-source licenses',licenses); const credits=el('a','settings-link','View credits  ›'); credits.href='./PROVENANCE.md'; row(g,'Acknowledgements',credits); footer('Third-party components and their licenses are included with the project.');
     }
     if (['general','appearance','about'].includes(active)) { g=group(); g.classList.add('settings-extra'); if(active==='general') { row(g,'Open links',select('Open links',['Default browser','Ask each time'])); row(g,'Confirm before closing',toggle('Confirm before closing',true)); row(g,'Restore previous station',toggle('Restore previous station',false)); } else if(active==='appearance') { row(g,'Sidebar size',select('Sidebar size',['Medium','Small','Large'])); row(g,'Show station labels',toggle('Show station labels',true)); row(g,'Increase contrast',toggle('Increase contrast',false)); } else { row(g,'Workspace',value('VetaOS')); row(g,'Runtime',value('Browser')); row(g,'Preferences',value('Session previews')); } footer('These options are previews and apply only to this session.'); }
     const note=el('section','settings-page-note'); note.append(el('strong','','About '+page[1]),document.createTextNode(descriptions[active]+' Changes marked as previews only affect this session.')); main.appendChild(note);

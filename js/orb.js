@@ -5,17 +5,19 @@
 
   var NS = 'http://www.w3.org/2000/svg';
 
+  // Demo fixture model names, not live runtime telemetry.
+  global.VetaKnowledgeSnapshotDate = '2026-11-27';
   var HARNESSES = [
-    { id: 'claude', name: 'Claude', src: 'assets/harness-logos/claude.svg', disc: true },
-    { id: 'codex', name: 'Codex', src: 'assets/harness-logos/codex.svg', disc: true },
-    { id: 'cursor', name: 'Cursor', src: 'assets/harness-logos/cursor.svg', disc: true },
-    { id: 'perplexity', name: 'Perplexity', src: 'assets/harness-logos/perplexity.svg' },
-    { id: 'gemini', name: 'Gemini', src: 'assets/harness-logos/gemini.svg' },
-    { id: 'antigravity', name: 'Antigravity', src: 'assets/harness-logos/antigravity.svg', gap: true },
-    { id: 'deepseek', name: 'DeepSeek', src: 'assets/harness-logos/deepseek.svg', disc: true },
-    { id: 'grok', name: 'Grok', src: 'assets/harness-logos/grok.svg', disc: true },
-    { id: 'opencode', name: 'OpenCode', src: 'assets/harness-logos/opencode.svg', disc: true },
-    { id: 'hermes', name: 'Hermes', src: 'assets/harness-logos/hermes.png' }
+    { id: 'claude', name: 'Claude', model: 'Claude Opus', src: 'assets/harness-logos/claude.svg' },
+    { id: 'codex', name: 'Codex', model: 'GPT-6.1 Terra', src: 'assets/harness-logos/codex.svg', disc: true },
+    { id: 'cursor', name: 'Cursor', model: 'Composer', src: 'assets/harness-logos/cursor.svg', disc: true },
+    { id: 'perplexity', name: 'Perplexity', model: 'Sonar Pro', src: 'assets/harness-logos/perplexity.svg' },
+    { id: 'gemini', name: 'Gemini', model: 'Gemini 3 Pro', src: 'assets/harness-logos/gemini.svg' },
+    { id: 'antigravity', name: 'Antigravity', model: 'Gemini 3 Pro', src: 'assets/harness-logos/antigravity.svg', gap: true },
+    { id: 'deepseek', name: 'DeepSeek', model: 'DeepSeek V4', src: 'assets/harness-logos/deepseek.svg' },
+    { id: 'grok', name: 'Grok', model: 'Grok 4.7', src: 'assets/harness-logos/grok.svg', disc: true },
+    { id: 'opencode', name: 'OpenCode', model: 'Local', src: 'assets/harness-logos/opencode.svg', disc: true },
+    { id: 'hermes', name: 'Hermes', model: 'Hermes Agent', src: 'assets/harness-logos/hermes.png' }
   ];
 
   function canonicalHarnessName(raw) {

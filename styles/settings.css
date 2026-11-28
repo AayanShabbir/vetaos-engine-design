@@ -62,7 +62,7 @@
 .settings-page-note { flex:none; margin:8px 16px 0; padding:0; background:none; border-radius:0; }
 .settings-page-note strong { display:inline; margin:0 4px 0 0; font-size:12px; }
 .settings-extra { margin-top:16px; }
-.settings-row-label .harness-orb-disc { display:block; background:color-mix(in srgb,var(--orb-brand,#8e8e93) 70%,transparent); }
+
 .settings-row-label .harness-orb[data-harness="claude"] { --orb-brand:var(--hv-harness-claude); }
 .settings-row-label .harness-orb[data-harness="codex"] { --orb-brand:var(--hv-harness-codex); }
 .settings-row-label .harness-orb[data-harness="cursor"] { --orb-brand:var(--hv-harness-cursor); }
@@ -80,3 +80,5 @@
 .settings-content > * { flex-shrink:0; }
 .settings-content { justify-content:space-between; }
 @media (max-width:1699px) { .settings-limits, .settings-limits + .settings-footer { display:none; } }
+
+.settings-status small { font-size:10px; }

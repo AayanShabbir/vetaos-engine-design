@@ -1657,3 +1657,12 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 @media (min-width: 1700px) {
   #panel-knowledge .kn-shell { grid-template-columns: 300px minmax(0, 1fr) 380px; }
 }
+
+.life-rings .chart-rings { width:100%; justify-content:space-between; }
+.life-rings .chart-ring-values { margin-left:auto; text-align:right; line-height:1.7; }
+.life-move-week { margin-top:8px; }
+.life-move-bars { display:flex; align-items:end; justify-content:space-between; gap:4px; height:48px; }
+.life-move-day { display:flex; flex-direction:column; align-items:center; justify-content:end; gap:2px; flex:1; color:var(--apple-secondary-label, #aaa); font-size:9px; }
+.life-move-bar { display:block; width:70%; max-width:20px; background:#fa114f; border-radius:3px 3px 0 0; }
+
+@media (max-width: 1600px) { .life-move-week { display:none; } }

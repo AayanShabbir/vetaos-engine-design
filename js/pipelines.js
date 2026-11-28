@@ -15,7 +15,7 @@ const STAGES = [
   { key: 'done', label: 'Done' }
 ];
 
-const NODE_W = 152;
+const NODE_W = 208;
 const NODE_H = 96;
 const COL_GAP = 48;
 const CONSTELLATION_COL_GAP = 48;
@@ -1465,7 +1465,7 @@ function renderPipelineGraph() {
   const nodesLayer = createSvgEl('g', { class: 'pipeline-nodes-layer' });
   const renderedTitles = new Map(filteredTasks.map((task) => {
     const tid = String(task.task_id);
-    return [tid, wrapTitleLines(task.title || tid, 17)];
+    return [tid, wrapTitleLines(task.title || tid, 20)];
   }));
   const hasTitleCollision = new Set([...renderedTitles.values()].map((lines) => lines.join(' '))).size < renderedTitles.size;
   const cardNumbers = new Map([...renderedTitles.keys()].sort().map((tid, index) => [tid, index + 1]));
@@ -1536,7 +1536,7 @@ function renderPipelineGraph() {
     g.appendChild(createSvgEl('circle', { cx: w - 13, cy: 16, r: 3.5, class: 'pipeline-node-priority-dot' }));
 
     const lines = cardNumber
-      ? wrapTitleLines(`#${cardNumber} ${renderedTitles.get(tid).join(' ')}`, 17)
+      ? wrapTitleLines(`#${cardNumber} ${renderedTitles.get(tid).join(' ')}`, 20)
       : renderedTitles.get(tid);
     lines.forEach((line, idx) => {
       const tEl = createSvgEl('text', { x: 14, y: 44 + idx * 17, class: 'pipeline-node-title' });

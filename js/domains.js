@@ -1522,7 +1522,11 @@
     const activity = widget('Activity', 'activity');
     const rings = el('div', 'life-rings'); activity.appendChild(rings);
     if (window.VetaCharts) window.VetaCharts.mountRings(rings, {rings: DEMO_ACTIVITY});
-    activity.appendChild(el('div', 'life-muted', 'Demo activity')); 
+    const moveWeek = el('div', 'life-move-week');
+    moveWeek.appendChild(el('span', 'life-muted', '7-day Move · demo'));
+    const bars = el('div', 'life-move-bars');
+    DEMO_FITNESS_WEEK.forEach(day => { const col = el('div', 'life-move-day'); const bar = el('span', 'life-move-bar'); bar.style.height = Math.max(4, Math.round(day.kcal / 640 * 32)) + 'px'; bar.title = day.label + ': ' + day.kcal + ' kcal'; col.append(bar, el('small', '', day.label)); bars.appendChild(col); });
+    moveWeek.appendChild(bars); activity.appendChild(moveWeek);
     const stocks = widget('Stocks · Papertrade', 'stocks');
     // Demo intraday shapes and changes; position allocations above remain fixture data.
     const demoStockChanges = [[1.2,[14,12,13,9,10,5,6]],[-0.4,[5,7,6,10,8,12,13]],[0.8,[15,13,14,10,8,9,5]],[-0.7,[6,8,7,10,12,11,15]]];

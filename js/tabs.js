@@ -2146,7 +2146,7 @@ function setupOverviewTab() {
    Static Savant snapshot in KNOWLEDGE_DOCS. No live Savant calls.
    ========================================================================== */
 
-const KNOWLEDGE_SNAPSHOT_DATE = '2026-11-27';
+const KNOWLEDGE_SNAPSHOT_DATE = window.VetaKnowledgeSnapshotDate;
 const KNOWLEDGE_SNAPSHOT_CREATED = '2026-11-01';
 const SAVANT_STRIP_IDS = [
   'savant-knowledge-dep-surface',
