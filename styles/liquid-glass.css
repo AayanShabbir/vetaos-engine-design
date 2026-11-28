@@ -240,6 +240,25 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
  .life-goal-item { min-height:0; border-bottom:1px solid rgba(255,255,255,.16); }
 }
 
+.life-recent, .life-goal-summary, .life-wide-detail { display:none; }
+@media (min-width:1700px) {
+  .life-agents { display:flex; flex-direction:column; }
+  .life-wide-detail { display:flex; flex-direction:column; gap:8px; }
+  .life-class > .life-wide-detail { flex:1.5; }
+  .life-athena p { flex:0; }
+  .life-priorities { flex:1; justify-content:space-evenly; }
+  .life-detail-row { font-size:12px; line-height:1.4; color:rgba(235,235,245,.8); }
+  .life-grid { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .life-grid > .life-widget { grid-column:span 2; }
+  .life-recent { display:flex; flex-direction:column; }
+  .life-recent-row { display:flex; align-items:center; gap:8px; flex:1; min-height:0; border-bottom:1px solid rgba(255,255,255,.08); font-size:12px; }
+  .life-goals { grid-template-rows:repeat(2,minmax(0,1fr)) 120px; }
+  .life-goal-summary { display:flex; flex-direction:column; grid-column:1 / -1; }
+  .life-summary-items { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); flex:1; align-items:center; gap:16px; }
+  .life-summary-item { display:flex; flex-direction:column; gap:8px; }
+  .life-summary-item strong { font-size:20px; }
+}
+
 /* School Reminders board. Apple type, glass columns, no HUD. */
 #panel-school .school-shell {
   display: flex;

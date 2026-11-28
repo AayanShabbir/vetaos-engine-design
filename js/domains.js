@@ -1509,6 +1509,9 @@
     const next = day.blocks[0];
     const cls = widget('Next class', 'class');
     cls.append(el('div', 'life-course', next.course), el('div', 'life-class-kind', next.kind), el('div', 'life-muted', next.time + ' · ' + next.room), el('div', 'life-widget-foot', day.day + ' schedule'));
+    const nextClasses = el('div', 'life-wide-detail');
+    day.blocks.slice(1, 3).forEach(block => nextClasses.appendChild(el('div', 'life-detail-row', block.time + ' · ' + block.course + ' · ' + block.room)));
+    cls.appendChild(nextClasses);
     const due = widget('Due soon', 'due');
     state.schoolDueItems.filter(item => !item.done).slice(0,4).forEach(item => {
       const row = el('div', 'life-due-row');
@@ -1532,12 +1535,21 @@
     });
     const athena = widget('Athena', 'athena');
     athena.append(el('div', 'life-athena-title', 'Your day at a glance'), el('p', 'life-muted', state.schoolDueItems.filter(item => !item.done).length + ' school items are open. Review your priorities and plan a focus block.' ));
+    const priorities = el('div', 'life-wide-detail life-priorities');
+    state.lifeTasks.filter(item => !item.done).slice(0, 3).forEach(item => priorities.appendChild(el('div', 'life-detail-row', item.text)));
+    athena.appendChild(priorities);
     const ask = el('button', 'life-ask', 'Ask Athena'); ask.type = 'button'; ask.addEventListener('click', () => { const b = document.querySelector('[aria-label*="Athena"]'); if (b) b.click(); }); athena.appendChild(ask);
     const agents = widget('Running agents', 'agents');
     const agentGrid = el('div', 'life-agent-grid');
     (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(harness => { const cell = el('div', 'life-agent'); cell.append(window.VetaOrbs.createOrb(harness, 'idle', 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', 'Idle')); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
     const calendar = widget('Today calendar', 'calendar');
     day.blocks.slice(0,3).forEach(block => { const row = el('div', 'life-calendar-row'); row.append(el('span', 'life-muted', block.time), el('span', '', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room)); calendar.appendChild(row); });
+    const recent = widget('Recent activity · Demo', 'recent');
+    DEMO_FITNESS_HISTORY.slice(0, 4).forEach(item => {
+      const row = el('div', 'life-recent-row');
+      row.append(el('span', 'life-row-text', item.title), el('span', 'life-muted', item.meta));
+      recent.appendChild(row);
+    });
     grid.dataset.lifePane = 'today'; shell.appendChild(grid);
     const week = el('section', 'life-week'); week.dataset.lifePane = 'week';
     const agenda = el('div', 'life-agenda');
@@ -1559,6 +1571,15 @@
       else { const host = el('div', 'life-goal-chart'); card.appendChild(host); goalCharts.push([host,g]); const list = el('div', 'life-goal-list'); items.forEach(item => { const row = el('div', 'life-goal-item'); row.append(el('span', item.done ? 'life-goal-check is-done' : 'life-goal-check', item.done ? '✓' : '○'), el('span', 'life-row-text', item.text)); list.appendChild(row); }); card.appendChild(list); }
       goals.appendChild(card);
     });
+    const summary = el('section', 'life-widget life-goal-summary');
+    summary.appendChild(el('h2', 'life-widget-title', 'Progress summary'));
+    const summaryItems = el('div', 'life-summary-items');
+    goalData.forEach(g => {
+      const item = el('div', 'life-summary-item');
+      item.append(el('strong', '', g.value + ' / ' + g.target), el('span', 'life-muted', g.label));
+      summaryItems.appendChild(item);
+    });
+    summary.appendChild(summaryItems); goals.appendChild(summary);
     shell.appendChild(goals); panel.replaceChildren(shell); updateClock();
     if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',lifeFocus:true,labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
     if (window.VetaCharts) goalCharts.forEach(([host,g]) => window.VetaCharts.mountBullet(host,g));
