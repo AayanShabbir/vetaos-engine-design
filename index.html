@@ -56,7 +56,7 @@
       <div id="earth-fallback" class="earth-fallback" hidden>
         <div class="earth-fallback-banner v4-liquid-glass" role="status" aria-live="polite">
           <span class="provenance-dot" aria-hidden="true"></span>
-          <span>WebGL unavailable — showing 2D orbital fallback</span>
+          <span>WebGL unavailable — showing 2D map fallback</span>
         </div>
         <div class="earth-fallback-visual">
           <svg id="earth-fallback-svg" class="earth-fallback-svg" viewBox="0 0 440 440" role="img" aria-label="2D orthographic orbital fallback globe">
@@ -190,12 +190,12 @@
                 </dl>
                 <!-- Demo quota and run records; no live quota or run history is connected. -->
                 <section class="engine-usage" aria-label="Demo usage">
-                  <div class="engine-usage-heading"><span>Quota today <small>DEMO</small></span><span>120k / 200k tokens · 60%</span></div>
+                  <div class="engine-usage-heading"><span>Quota today</span><span>120k / 200k tokens · 60%</span></div>
                   <div class="engine-meter"><span style="width:60%"></span></div>
-                  <div class="engine-usage-heading"><span>Context window <small>SAMPLE</small></span><span id="inspector-context-value">—</span></div>
+                  <div class="engine-usage-heading"><span>Context window</span><span id="inspector-context-value">—</span></div>
                   <div class="engine-meter"><span id="inspector-context-fill"></span></div>
                 </section>
-                <section class="engine-runs" aria-label="Demo recent runs"><h3>Recent runs <small>DEMO</small></h3><div class="engine-run"><span>11:04</span><span title="Verify pipeline">Verify pipeline</span><span class="run-result pass" aria-label="pass">●</span><span>24s</span></div><div class="engine-run"><span>10:52</span><span title="Review changes">Review changes</span><span class="run-result pass" aria-label="pass">●</span><span>1m 12s</span></div><div class="engine-run"><span>10:36</span><span title="Run checks">Run checks</span><span class="run-result fail" aria-label="fail">●</span><span>48s</span></div><div class="engine-run"><span>10:18</span><span title="Inspect workspace">Inspect workspace</span><span class="run-result pass" aria-label="pass">●</span><span>32s</span></div><div class="engine-run"><span>09:54</span><span title="Prepare dispatch">Prepare dispatch</span><span class="run-result pass" aria-label="pass">●</span><span>16s</span></div><div class="engine-run"><span>09:42</span><span title="Resolve dependencies">Resolve dependencies</span><span class="run-result pass" aria-label="pass">●</span><span>28s</span></div><div class="engine-run"><span>09:30</span><span title="Inspect build">Inspect build</span><span class="run-result pass" aria-label="pass">●</span><span>41s</span></div><div class="engine-run"><span>09:12</span><span title="Validate handoff">Validate handoff</span><span class="run-result pass" aria-label="pass">●</span><span>23s</span></div><div class="engine-run"><span>08:56</span><span title="Review context">Review context</span><span class="run-result pass" aria-label="pass">●</span><span>35s</span></div><div class="engine-run"><span>08:38</span><span title="Check deployment">Check deployment</span><span class="run-result pass" aria-label="pass">●</span><span>19s</span></div><div class="engine-run"><span>08:21</span><span title="Prepare workspace">Prepare workspace</span><span class="run-result pass" aria-label="pass">●</span><span>44s</span></div><div class="engine-run"><span>08:05</span><span title="Verify inputs">Verify inputs</span><span class="run-result pass" aria-label="pass">●</span><span>31s</span></div></section>
+                <section class="engine-runs" aria-label="Recent runs"><h3>Recent runs</h3><div class="engine-run"><span>11:04</span><span title="Verify pipeline">Verify pipeline</span><span class="run-result pass" aria-label="pass">●</span><span>24s</span></div><div class="engine-run"><span>10:52</span><span title="Review changes">Review changes</span><span class="run-result pass" aria-label="pass">●</span><span>1m 12s</span></div><div class="engine-run"><span>10:36</span><span title="Run checks">Run checks</span><span class="run-result fail" aria-label="fail">●</span><span>48s</span></div><div class="engine-run"><span>10:18</span><span title="Inspect workspace">Inspect workspace</span><span class="run-result pass" aria-label="pass">●</span><span>32s</span></div><div class="engine-run"><span>09:54</span><span title="Prepare dispatch">Prepare dispatch</span><span class="run-result pass" aria-label="pass">●</span><span>16s</span></div><div class="engine-run"><span>09:42</span><span title="Resolve dependencies">Resolve dependencies</span><span class="run-result pass" aria-label="pass">●</span><span>28s</span></div><div class="engine-run"><span>09:30</span><span title="Inspect build">Inspect build</span><span class="run-result pass" aria-label="pass">●</span><span>41s</span></div><div class="engine-run"><span>09:12</span><span title="Validate handoff">Validate handoff</span><span class="run-result pass" aria-label="pass">●</span><span>23s</span></div><div class="engine-run"><span>08:56</span><span title="Review context">Review context</span><span class="run-result pass" aria-label="pass">●</span><span>35s</span></div><div class="engine-run"><span>08:38</span><span title="Check deployment">Check deployment</span><span class="run-result pass" aria-label="pass">●</span><span>19s</span></div><div class="engine-run"><span>08:21</span><span title="Prepare workspace">Prepare workspace</span><span class="run-result pass" aria-label="pass">●</span><span>44s</span></div><div class="engine-run"><span>08:05</span><span title="Verify inputs">Verify inputs</span><span class="run-result pass" aria-label="pass">●</span><span>31s</span></div></section>
               </div>
 
               <div class="v4-inspector-bottom">
@@ -257,7 +257,7 @@
             <header class="panel-header">
               <div class="panel-heading-group">
                 <h2 class="panel-title">Workspaces · <span id="pipeline-ws-count">4</span></h2>
-                <p id="pipeline-workspace-subtitle" class="panel-meta">10-harness workflow</p><span class="pipeline-sample-tag">SAMPLE</span>
+                <p id="pipeline-workspace-subtitle" class="panel-meta">10-harness workflow</p>
               </div>
               <button id="btn-pipeline-refresh" class="v4-ornament-icon-btn" type="button" aria-label="Refresh pipeline view" title="Refresh view">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -307,7 +307,7 @@
                   <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-observatory" aria-selected="true">
                     <span class="pipeline-ws-top">
                       <span class="pipeline-ws-name">VetaOS Harness Orchestration</span>
-                      <span class="pipeline-ws-status is-demo">Sample</span>
+                      <span class="pipeline-ws-status">Draft</span>
                     </span>
                     <span class="pipeline-ws-meta"><span>7 tasks</span><span>10 edges</span></span>
                     <span class="pipeline-ws-progress"><span class="pipeline-ws-progress-bar"></span></span>
@@ -317,7 +317,7 @@
                   <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-shader" aria-selected="false">
                     <span class="pipeline-ws-top">
                       <span class="pipeline-ws-name">Orbital Shader Calibration</span>
-                      <span class="pipeline-ws-status is-demo">Sample</span>
+                      <span class="pipeline-ws-status">Draft</span>
                     </span>
                     <span class="pipeline-ws-meta"><span>3 tasks</span><span>2 edges</span></span>
                     <span class="pipeline-ws-progress"><span class="pipeline-ws-progress-bar"></span></span>
@@ -693,7 +693,7 @@
                       <td class="num-col">10</td>
                     </tr>
                     <tr class="dense-row overview-row">
-                      <td>Orbital Shader Calibration</td>
+                      <td>Earth Shader Calibration</td>
                       <td><span class="status-pill is-green">✓ Healthy</span></td>
                       <td class="num-col">3</td>
                       <td class="num-col">2</td>

@@ -53,7 +53,7 @@ const DEMO_SNAPSHOT = {
     },
     {
       workspace_id: 'demo-ws-shader',
-      name: 'Orbital Shader Calibration',
+      name: 'Earth Shader Calibration',
       status: 'open',
       description: 'Illustrative sequential calibration chain.',
       priority: 'medium',

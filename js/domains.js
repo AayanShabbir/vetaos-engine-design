@@ -124,7 +124,7 @@
       code: 3.2,
       fitness: 1.2,
       money: 1.0,
-      focus: 'PHYS-131 ACT + lecture · VetaOS HUD sprint · Papertrade scan'
+      focus: 'PHYS-131 ACT + lecture · VetaOS design work · Papertrade scan'
     },
     {
       id: 'Wed',
