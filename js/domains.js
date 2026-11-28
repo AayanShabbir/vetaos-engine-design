@@ -554,7 +554,7 @@
       { id: 'life-5', text: 'FRESH WAX Roblox playtest build check', meta: 'Projects · Dev', done: false }
     ],
     routineAnchors: [
-      { id: 'routine-1', text: 'FRESH WAX Roblox creator loop & build check', meta: 'Project · Active Dev', done: false },
+      { id: 'routine-1', text: 'Evening workspace reset and plan tomorrow', meta: 'Routine · Daily', done: false },
       { id: 'routine-2', text: 'Mac + thedon Windows rig sync', meta: 'Fleet · Local continuity', done: true },
       { id: 'routine-3', text: 'Morning primal protein + 3.5L electrolytes', meta: 'Primal · 140 lbs · 10% BF', done: true },
       { id: 'routine-4', text: '$5/day OpenRouter spend check', meta: 'Guardrail · Zero silent burn', done: false }

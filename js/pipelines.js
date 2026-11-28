@@ -1523,7 +1523,7 @@ function renderPipelineGraph() {
     });
 
     const titleEl = createSvgEl('title');
-    titleEl.textContent = `${task.title || tid} (${tid})`;
+    titleEl.textContent = task.title || 'Untitled task';
     g.appendChild(titleEl);
 
     const ch = 10;
@@ -1819,7 +1819,7 @@ function renderTaskInspector(ws, task, allWsTasks) {
       metaSpan.textContent = `${owner} · ${lg.shortLabel}`;
       btn.addEventListener('click', () => selectTask(String(linkedTask.task_id)));
     } else {
-      metaSpan.textContent = String(fallbackId);
+      metaSpan.textContent = 'Details unavailable';
       btn.disabled = true;
     }
     btn.append(titleSpan, metaSpan);
