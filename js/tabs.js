@@ -2967,11 +2967,32 @@ function setupSystemTab() {
   const snapshot = document.getElementById('system-snapshot-date');
   if (snapshot) snapshot.textContent = KNOWLEDGE_SNAPSHOT_DATE;
   if (rig) {
-    const facts = [['Host', 'thedon'], ['Operating system', 'Unavailable'], ['Uptime', 'Unavailable'], ['Network link', 'Unavailable']];
+    // Rig fixture: realistic values for the local rig; not live telemetry.
+    const RIG = { host:'thedon', os:'Omarchy (Arch Linux)', uptime:'6 d 14 h', link:'Linked · SSH tunnel', usage:{ CPU:[34,'16 cores · 34%'], GPU:[58,'RTX 4090 · 58%'], RAM:[47,'30 / 64 GB'] } };
+    const facts = [['Host', RIG.host], ['Operating system', RIG.os], ['Uptime', RIG.uptime], ['Network link', RIG.link]];
     const list = document.createElement('dl'); list.className = 'system-facts';
     facts.forEach(([label, value]) => { const row = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; row.append(dt, dd); list.appendChild(row); });
     rig.appendChild(list);
-    ['CPU', 'GPU', 'RAM'].forEach(label => { const row = document.createElement('div'); row.className = 'system-resource'; const title = document.createElement('span'); title.textContent = label; const track = document.createElement('span'); track.className = 'system-resource-track'; track.textContent = 'Usage unavailable'; track.setAttribute('aria-label', label + ' usage unavailable'); const value = document.createElement('span'); value.textContent = 'Unavailable'; row.append(title, track, value); rig.appendChild(row); });
+    ['CPU', 'GPU', 'RAM'].forEach(label => { const row = document.createElement('div'); row.className = 'system-resource'; const title = document.createElement('span'); title.textContent = label; const track = document.createElement('span'); track.className = 'system-resource-track'; const [pct, detail] = RIG.usage[label]; const barSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); barSvg.setAttribute('viewBox', '0 0 100 8'); barSvg.setAttribute('preserveAspectRatio', 'none'); barSvg.setAttribute('focusable', 'false'); const fill = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); fill.setAttribute('class', 'system-resource-fill'); fill.setAttribute('x', '0'); fill.setAttribute('y', '0'); fill.setAttribute('height', '8'); fill.setAttribute('width', String(pct)); barSvg.appendChild(fill); track.appendChild(barSvg); track.setAttribute('role', 'img'); track.setAttribute('aria-label', label + ' usage ' + pct + ' percent'); const value = document.createElement('span'); value.textContent = detail; row.append(title, track, value); rig.appendChild(row); });
+    // 24h load history: deterministic series per resource that ends at the current usage.
+    const load = document.createElement('div'); load.className = 'system-load';
+    const head = document.createElement('div'); head.className = 'system-load-head';
+    const headTitle = document.createElement('span'); headTitle.textContent = 'Load · last 24 h';
+    const legend = document.createElement('span'); legend.className = 'system-load-legend';
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 240 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'CPU, GPU and RAM load over the last 24 hours');
+    [20, 40, 60, 80].forEach(y => { const g = document.createElementNS(NS, 'line'); g.setAttribute('x1', '0'); g.setAttribute('x2', '240'); g.setAttribute('y1', y); g.setAttribute('y2', y); g.setAttribute('class', 'system-load-grid'); svg.appendChild(g); });
+    [['CPU', 1.7, 'is-cpu'], ['GPU', 2.9, 'is-gpu'], ['RAM', 0.6, 'is-ram']].forEach(([label, seed, cls]) => {
+      const end = RIG.usage[label][0]; const pts = [];
+      for (let i = 0; i <= 24; i++) {
+        const wave = Math.sin(i * 0.55 + seed) * 14 + Math.sin(i * 1.3 + seed * 2) * 6;
+        const v = i === 24 ? end : Math.max(4, Math.min(96, end + wave * (1 - i / 30)));
+        pts.push((i * 10) + ',' + (100 - v).toFixed(1));
+      }
+      const line = document.createElementNS(NS, 'polyline'); line.setAttribute('points', pts.join(' ')); line.setAttribute('class', 'system-load-line ' + cls); line.setAttribute('vector-effect', 'non-scaling-stroke'); svg.appendChild(line);
+      const key = document.createElement('span'); key.className = 'system-load-key ' + cls; key.textContent = label; legend.appendChild(key);
+    });
+    head.append(headTitle, legend); load.append(head, svg); rig.appendChild(load);
   }
   if (rows && window.VetaOrbs) {
     const fixtures = getHarnessesSafe();

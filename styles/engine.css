@@ -7185,14 +7185,29 @@ html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engi
 #system-optics-studio .v4-switch-list { flex:1; align-content:space-between; }
 @media (max-width:900px) { .system-product-grid > .v4-system-card { grid-column:span 12; } .system-runtime-table { min-width:700px; } }
 
-.system-product-grid #system-rig-details { display:flex; flex:1; flex-direction:column; justify-content:space-between; }
-.system-product-grid .system-facts { flex:1; justify-content:space-between; }
+.system-product-grid #system-rig-details { display:flex; flex:1; flex-direction:column; gap:4px; min-height:0; }
+.system-product-grid #system-rig-details .system-facts { flex:0 0 auto; }
+.system-product-grid .v4-system-card:not(#system-rig) .system-facts { flex:1; justify-content:space-between; }
+.system-load { flex:1; min-height:72px; display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+.system-load-head { display:flex; justify-content:space-between; color:var(--text-secondary); font-size:12px; }
+.system-load-legend { display:flex; gap:12px; font-family:var(--font-mono, 'Geist Mono', monospace); font-size:11px; }
+.system-load-key::before { content:''; display:inline-block; width:8px; height:2px; margin-right:6px; vertical-align:middle; background:currentColor; }
+.system-load svg { flex:1; width:100%; min-height:48px; border:1px solid var(--hv-edge); background:var(--surface-control); }
+.system-load-grid { stroke:var(--hv-edge); stroke-width:1; vector-effect:non-scaling-stroke; }
+.system-load-line { fill:none; stroke-width:1.5; }
+.system-load-line.is-cpu, .system-load-key.is-cpu { stroke:var(--hv-accent); color:var(--hv-accent); }
+.system-load-line.is-gpu, .system-load-key.is-gpu { stroke:var(--apple-amber-label); color:var(--apple-amber-label); }
+.system-load-line.is-ram, .system-load-key.is-ram { stroke:var(--apple-green-label); color:var(--apple-green-label); }
 .system-product-grid #system-optics-studio .v4-switch-list { display:flex; flex-direction:column; justify-content:space-between; }
 .system-product-grid #system-optics-studio .v4-switch-row { min-height:44px; }
 .system-product-grid .system-runtime-table { height:100%; }
 
 .system-product-grid .system-facts dt, .system-product-grid .system-facts dd { width:50%; }
-.system-product-grid .system-resource-track { height:auto; min-height:22px; padding:2px 8px; color:var(--text-secondary); }
+.system-product-grid .system-resource-track { position:relative; height:12px; overflow:hidden; }
+.system-resource-track svg { display:block; width:100%; height:100%; }
+.system-resource-fill { fill:var(--hv-accent); }
+.system-product-grid .system-resource { grid-template-columns:40px 1fr 128px; }
+.system-product-grid .system-resource > span:last-child { text-align:right; font-family:var(--font-mono, 'Geist Mono', monospace); color:var(--text-secondary); }
 .system-product-grid .system-security-list li { width:100%; }
 .system-product-grid #system-optics-studio .v4-switch-copy { flex:1; }
 .system-product-grid #system-optics-studio .v4-switch-label, .system-product-grid #system-optics-studio .v4-switch-desc { display:block; width:100%; }
