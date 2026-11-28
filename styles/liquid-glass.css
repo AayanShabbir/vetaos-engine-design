@@ -168,7 +168,7 @@ html[data-space="apple"] .veta-pillar-panel {
 .life-agent-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
 .life-agent { display:flex; align-items:center; gap:4px; min-width:0; flex-direction:column; font-size:11px; }
 .life-agent-name { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
-.life-agent-status { color:rgba(235,235,245,.7); font-size:10px; }
+.life-agent-status { color:rgba(235,235,245,.7); font-size:var(--type-min, 11px); }
 .life-calendar-row { justify-content:space-between; }
 @media (min-width:1700px) { .life-grid { grid-template-columns:repeat(6,minmax(0,1fr)); } .life-agents { grid-column:span 2; } }
 @media (max-width:900px) { .life-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; grid-auto-rows:minmax(180px,auto); } }
@@ -1663,7 +1663,8 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 .life-rings .chart-ring-values { margin-left:auto; text-align:right; line-height:1.7; }
 .life-move-week { margin-top:8px; }
 .life-move-bars { display:flex; align-items:end; justify-content:space-between; gap:4px; height:48px; }
-.life-move-day { display:flex; flex-direction:column; align-items:center; justify-content:end; gap:2px; flex:1; color:var(--apple-secondary-label, #aaa); font-size:9px; }
+.life-move-day { display:flex; flex-direction:column; align-items:center; justify-content:end; gap:2px; flex:1; color:var(--apple-secondary-label, #aaa); font-size:var(--type-min, 11px); }
+.life-move-day small { font-size:inherit; }
 .life-move-bar { display:block; width:70%; max-width:20px; background:#fa114f; border-radius:3px 3px 0 0; }
 
 @media (max-width: 1600px) { .life-move-week { display:none; } }

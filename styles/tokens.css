@@ -167,6 +167,7 @@
   --font-ui: 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 
+  --type-min: 11px;
   --text-cockpit-micro: 11px;
   --text-cockpit-body: 13px;
   --text-cockpit-sub: 16px;

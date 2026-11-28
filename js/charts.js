@@ -716,8 +716,8 @@
         return {stroke: i === selectedIndex ? '#6FE3FF' : 'rgba(190,200,210,.25)', width: i === selectedIndex ? 2 : 1, points: {show: false}};
       }));
       lineHost._chart = new global.uPlot({width: width, height: height, legend: {show: false}, cursor: {show: false}, scales: {x: {time: false, range: [0,24]}, y: {range: function (u, lo, hi) { return [0, Math.ceil(hi / 20) * 20]; }}}, series: series,
-        axes: [{stroke: MUTED, font: '10px Geist Mono, monospace', size: 24, grid: {show:false}, splits: function () { return [0,6,12,18,24]; }, values: function (u, values) { return values.map(function (v) { return String(v).padStart(2, '0'); }); }},
-          {stroke: MUTED, font: '10px Geist Mono, monospace', size: 32, grid: {stroke: GRID, width: 1}}]
+        axes: [{stroke: MUTED, font: '11px Geist Mono, monospace', size: 24, grid: {show:false}, splits: function () { return [0,6,12,18,24]; }, values: function (u, values) { return values.map(function (v) { return String(v).padStart(2, '0'); }); }},
+          {stroke: MUTED, font: '11px Geist Mono, monospace', size: 32, grid: {stroke: GRID, width: 1}}]
       }, [FLEET_DEMO_HISTORY.hours].concat(latency), lineHost);
     });
     barHost.setAttribute('role', 'img');
@@ -730,12 +730,12 @@
       [0,5,10,15,20,25].forEach(function (v) {
         var y = top + ph * (1-v/max);
         svg.appendChild(svgEl('line', {x1:left, x2:width-8, y1:y, y2:y, stroke:GRID}));
-        var text = svgEl('text', {x:left-6, y:y+3, fill:MUTED, 'text-anchor':'end', 'font-size':'10', 'font-family':'monospace'}); text.textContent = v; svg.appendChild(text);
+        var text = svgEl('text', {x:left-6, y:y+3, fill:MUTED, 'text-anchor':'end', 'font-size':'11', 'font-family':'monospace'}); text.textContent = v; svg.appendChild(text);
       });
       WEEKDAYS.forEach(function (day, i) {
         var cell = pw / 7, x = left + cell * i + cell * .2, w = cell * .6, offset = 0;
         FLEET_DEMO_HISTORY.outcomes.forEach(function (values, j) { var h = ph * values[i] / max; offset += h; svg.appendChild(svgEl('rect', {x:x, y:top+ph-offset, width:w, height:h, fill:['#6FE3FF','#88939e','#FF6B6B'][j]})); });
-        var text = svgEl('text', {x:x+w/2, y:height-5, fill:MUTED, 'text-anchor':'middle', 'font-size':'10', 'font-family':'monospace'}); text.textContent=day; svg.appendChild(text);
+        var text = svgEl('text', {x:x+w/2, y:height-5, fill:MUTED, 'text-anchor':'middle', 'font-size':'11', 'font-family':'monospace'}); text.textContent=day; svg.appendChild(text);
       });
       barHost.appendChild(svg);
     });

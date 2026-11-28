@@ -53,7 +53,7 @@
   --apple-dock-icon: 48px;
   --apple-dock-icon-hover: 64px;
 
-  --apple-type-caption-size: 11px;
+  --apple-type-caption-size: var(--type-min, 11px);
   --apple-type-caption-line: 16px;
   --apple-type-footnote-size: 12px;
   --apple-type-footnote-line: 16px;
