@@ -259,6 +259,7 @@
   --hv-status-idle: #FFC857;
   --hv-status-attention: #FFC857;
   --hv-status-offline: #FF8A8A;
+  --fleet-gate-blocked: #FF6B6B;
 
   --hv-role-root: #F2F7FA;
   --hv-role-architect: #FFD166;

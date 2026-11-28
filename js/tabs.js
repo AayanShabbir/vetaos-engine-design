@@ -1643,7 +1643,11 @@ function renderFleetGrid(harnesses) {
     const head = document.createElement('div');
     head.className = 'v4-fleet-card-head';
     const spec = window.VetaOrbs.harnesses.find((item) => item.id === h.id);
-    if (spec) head.appendChild(window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 32));
+    const ring = document.createElement('span');
+    ring.className = 'v4-fleet-orb-ring';
+    ring.setAttribute('data-sim-state', tabsState.fleetSimState);
+    if (spec) ring.appendChild(window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 32));
+    head.appendChild(ring);
     const name = document.createElement('span');
     name.className = 'v4-fleet-card-name'; name.textContent = h.name;
     const status = document.createElement('span');

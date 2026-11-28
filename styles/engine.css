@@ -7004,7 +7004,7 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 .fleet-chart-panel h2 { margin:0; font-size:13px; font-weight:600; }
 .fleet-chart-panel header span { font:11px var(--font-mono); color:var(--text-secondary); }
 .fleet-chart-legend { display:flex; gap:8px; font-size:10px; color:var(--text-secondary); }
-.fleet-chart-legend span:first-child { color:#6FE3FF; } .fleet-chart-legend span:last-child { color:#FF6B6B; }
+.fleet-chart-legend span:first-child { color:var(--hv-accent); } .fleet-chart-legend span:last-child { color:var(--fleet-gate-blocked); }
 .fleet-chart { flex:1; min-height:100px; min-width:0; overflow:hidden; }
 
 .fleet-posture-cell { display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; align-items:baseline; gap:2px 4px; }
@@ -7037,3 +7037,5 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 @media (min-width:1600px) { .v4-fleet-grid > :nth-last-child(-n+2) { grid-column:span 2; } }
 
 .fleet-chart-panel header span, .v4-fleet-card-head .status-pill { position:relative; top:1px; }
+
+.v4-fleet-card-head .v4-fleet-orb-ring { width:32px; height:32px; border:0; background:none; align-self:center; }
