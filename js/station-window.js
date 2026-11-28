@@ -134,6 +134,43 @@
     select(initial || 'summary', false);
   }
 
+  function moneyTabs(win, shell) {
+    var bar = el('div', 'veta-station-tabs liquid-glass');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Money sections');
+    var names = [
+      { id: 'stocks', label: 'Stocks' },
+      { id: 'budget', label: 'Budget' },
+      { id: 'paper', label: 'Paper trade' }
+    ];
+    var buttons = names.map(function (item) { return tab(item.label, false); });
+    function select(name, update) {
+      var pane = name === 'budget' || name === 'paper' ? name : 'stocks';
+      buttons.forEach(function (button, index) {
+        button.setAttribute('aria-selected', names[index].id === pane ? 'true' : 'false');
+      });
+      shell.dataset.pane = pane;
+      shell.querySelectorAll('[data-money-pane]').forEach(function (node) {
+        node.hidden = node.getAttribute('data-money-pane') !== pane;
+      });
+      if (update) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('money', pane);
+        history.replaceState(null, '', url);
+      }
+      if (window.dispatchEvent && window.CustomEvent) {
+        window.dispatchEvent(new CustomEvent('veta:station-pane', { detail: { id: 'money', pane: pane } }));
+      }
+    }
+    buttons.forEach(function (button, index) {
+      button.addEventListener('click', function () { select(names[index].id, true); });
+      bar.appendChild(button);
+    });
+    win.insertBefore(bar, shell);
+    var initial = new URLSearchParams(window.location.search || '').get('money');
+    select(initial || 'stocks', false);
+  }
+
   function hoistControls(win, shell) {
     var controls = shell.querySelector('.veta-school-controls');
     if (!controls) return false;
@@ -154,7 +191,7 @@
       if (panel.id === 'panel-life') lifeTabs(win, shell);
       else if (panel.id === 'panel-school') schoolTabs(win, shell);
       else if (panel.id === 'panel-fitness') fitnessTabs(win, shell);
-      else if (panel.id === 'panel-money') pairTabs(win, shell, 'Overview', 'Book', 'veta-pillar-grid');
+      else if (panel.id === 'panel-money') moneyTabs(win, shell);
       else {
         var bar = el('div', 'veta-station-tabs liquid-glass');
         bar.setAttribute('role', 'tablist');

@@ -233,7 +233,7 @@
       var lastIndex = -1;
       values.forEach(function (value, index) { if (value != null) lastIndex = index; });
       if (lastIndex >= 0) area += 'L' + xAt(lastIndex) + ' ' + (padT + plotH) + ' Z';
-      svg.appendChild(svgEl('path', { d: area.trim(), fill: 'rgba(100,210,255,0.16)', stroke: 'none' }));
+      svg.appendChild(svgEl('path', { d: area.trim(), fill: spec.fillColor || 'rgba(100,210,255,0.16)', stroke: 'none' }));
       svg.appendChild(svgEl('path', {
         d: line.trim(),
         fill: 'none',
@@ -741,12 +741,107 @@
     });
   }
 
+  function mountPrice(host, spec) {
+    clear(host);
+    host.classList.add('chart-host');
+    var frame = el('div', { className: 'chart-frame chart-price-frame' });
+    var plot = el('div', { className: 'chart-plot', role: 'img', 'aria-label': spec.label || 'Price' });
+    var readout = el('div', { className: 'chart-readout' });
+    readout.setAttribute('aria-live', 'polite');
+    frame.appendChild(plot);
+    frame.appendChild(readout);
+    host.appendChild(frame);
+    var times = spec.times || [];
+    var values = (spec.values || []).slice();
+    var prevClose = spec.prevClose;
+    var prev = values.map(function () { return prevClose; });
+    var accent = spec.accent || '#30D158';
+    var fill = spec.fill || (accent === '#FF453A' ? 'rgba(255,69,58,0.20)' : 'rgba(48,209,88,0.20)');
+    var digits = spec.digits == null ? 2 : spec.digits;
+
+    function formatTick(ts) {
+      if (typeof spec.tickLabel === 'function') return spec.tickLabel(ts);
+      return new Date(ts * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+    }
+
+    function draw(containerWidth) {
+      var height = frame.clientHeight || 0;
+      if (containerWidth < 32 || height < 80 || !global.uPlot) return;
+      if (host._chart && typeof host._chart.destroy === 'function') host._chart.destroy();
+      var known = values.filter(function (value) { return value != null; });
+      var yPreview = known.concat(prevClose == null ? [] : [prevClose]);
+      var ySize = axisSize(yPreview.map(function (value) { return Number(value).toFixed(digits); }), 56);
+      host._chart = new global.uPlot({
+        width: containerWidth,
+        height: height,
+        cursor: { show: true, x: true, y: true, points: { show: true, size: 8, fill: accent, stroke: accent } },
+        legend: { show: false },
+        padding: [12, 8, 0, 24],
+        series: [
+          {},
+          { label: spec.label || 'Price', stroke: accent, fill: fill, width: 1.75, points: { show: false }, spanGaps: false },
+          { label: 'Previous close', stroke: 'rgba(235,235,245,0.55)', width: 1, dash: [4, 4], points: { show: false }, spanGaps: true }
+        ],
+        axes: [
+          {
+            stroke: MUTED,
+            font: '11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
+            grid: { show: false },
+            ticks: { stroke: MUTED, size: 4, width: 1 },
+            size: 28,
+            space: 72,
+            splits: spec.ticks ? function () { return spec.ticks; } : undefined,
+            values: function (u, vals) { return vals.map(formatTick); }
+          },
+          {
+            side: 1,
+            stroke: MUTED,
+            font: '11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
+            grid: { stroke: GRID, width: 1 },
+            ticks: { show: false },
+            size: ySize,
+            gap: 8,
+            values: function (u, vals) {
+              return vals.map(function (value) { return value == null ? '' : Number(value).toFixed(digits); });
+            }
+          }
+        ],
+        hooks: {
+          setCursor: [function (u) {
+            var idx = u.cursor.idx;
+            var price = idx == null ? null : u.data[1][idx];
+            var ts = idx == null ? null : u.data[0][idx];
+            if (price == null || ts == null) {
+              readout.textContent = '';
+              readout.style.opacity = '0';
+              return;
+            }
+            readout.style.opacity = '1';
+            readout.textContent = '$' + Number(price).toFixed(digits) + '  ' + formatTick(ts);
+            var left = (u.cursor.left || 0) + 12;
+            var top = Math.max(8, (u.cursor.top || 0) - 32);
+            if (left > u.width - 160) left = Math.max(8, (u.cursor.left || 0) - 148);
+            readout.style.left = left + 'px';
+            readout.style.top = top + 'px';
+          }]
+        }
+      }, [times, values, prev], plot);
+    }
+
+    watch(frame, draw);
+    var latest = null;
+    values.forEach(function (value) { if (value != null) latest = value; });
+    summary(host, (spec.label || 'Price') + ': latest ' + (latest == null ? 'No data' : Number(latest).toFixed(digits)) + '. Previous close ' + (prevClose == null ? 'No data' : Number(prevClose).toFixed(digits)) + '.');
+    return host;
+  }
+
   global.VetaCharts = {
     mountFleetHistory: mountFleetHistory,
     mountLine: mountLine,
     mountBar: mountBar,
     mountBullet: mountBullet,
     mountHeatmap: mountHeatmap,
-    mountRings: mountRings
+    mountRings: mountRings,
+    mountPrice: mountPrice
   };
 }(window));

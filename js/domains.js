@@ -521,6 +521,9 @@
     fitnessZone: 'core-combat',
     fitnessWeightRange: '1M',
     moneyFilter: 'All',
+    moneySymbol: 'NVDA',
+    moneyRange: '1D',
+    moneyQuery: '',
     fitnessMacros: {
       calories: 2420,
       calorieGoal: 2500,
@@ -2360,133 +2363,522 @@
   }
 
   /* --------------------------------------------------------------------------
-   * Panel 4: #panel-money (Equity Curve + Papertrade :8768 + Spend Cap)
+   * Panel 4: #panel-money (Apple Stocks station)
+   * DEMO_MONEY_HISTORY is a named fixture path, not a live quote.
+   * Missing vendor history is synthesized from this seed so charts render offline.
    * -------------------------------------------------------------------------- */
+
+  const DEMO_MONEY_ASOF = Date.UTC(2026, 10, 27, 21, 0, 0);
+  const DEMO_MONEY_RANGES = ['1D', '1W', '1M', '3M', '6M', 'YTD', '1Y', 'ALL'];
+  const DEMO_MONEY_QUOTES = [
+    { symbol: 'AAPL', company: 'Apple Inc.', venue: 'NASDAQ', price: 189.37, change: 2.36, changePct: 1.26, open: 187.42, high: 190.15, low: 186.80, vol: '48.2M', pe: '29.40', mkt: '2.89T', hi52: '237.23', lo52: '164.08', avg: '52.1M', yld: '0.52%', ranges: { '1D': 1.26, '1W': 2.10, '1M': -1.40, '3M': 4.80, '6M': 8.20, 'YTD': 12.40, '1Y': 18.60, 'ALL': 42.00 } },
+    { symbol: 'NVDA', company: 'NVIDIA Corporation', venue: 'NASDAQ', price: 726.13, change: 25.54, changePct: 3.64, open: 712.60, high: 735.92, low: 704.88, vol: '38.21M', pe: '65.37', mkt: '1.79T', hi52: '974.21', lo52: '108.13', avg: '46.8M', yld: '0.03%', ranges: { '1D': 3.64, '1W': 5.20, '1M': 8.10, '3M': -4.40, '6M': 22.50, 'YTD': 31.20, '1Y': 48.00, 'ALL': 120.00 } },
+    { symbol: 'TSLA', company: 'Tesla, Inc.', venue: 'NASDAQ', price: 212.08, change: -5.01, changePct: -2.31, open: 216.40, high: 217.12, low: 210.55, vol: '92.4M', pe: '62.10', mkt: '678.4B', hi52: '271.00', lo52: '138.80', avg: '88.2M', yld: '—', ranges: { '1D': -2.31, '1W': -4.10, '1M': 6.20, '3M': 11.40, '6M': -8.50, 'YTD': 3.10, '1Y': -12.40, 'ALL': 35.00 } },
+    { symbol: 'MSFT', company: 'Microsoft Corporation', venue: 'NASDAQ', price: 418.41, change: 3.61, changePct: 0.87, open: 415.20, high: 419.80, low: 413.05, vol: '18.6M', pe: '35.12', mkt: '3.11T', hi52: '468.35', lo52: '344.79', avg: '21.4M', yld: '0.74%', ranges: { '1D': 0.87, '1W': 1.40, '1M': -0.80, '3M': 3.20, '6M': 6.50, 'YTD': 9.10, '1Y': 14.20, 'ALL': 55.00 } },
+    { symbol: 'SPY', company: 'SPDR S&P 500 ETF', venue: 'NYSE', price: 608.24, change: 3.39, changePct: 0.56, open: 605.10, high: 609.40, low: 603.88, vol: '42.7M', pe: '—', mkt: '—', hi52: '612.00', lo52: '492.15', avg: '48.9M', yld: '1.24%', ranges: { '1D': 0.56, '1W': 1.10, '1M': 2.40, '3M': 4.10, '6M': 7.80, 'YTD': 11.20, '1Y': 16.40, 'ALL': 38.00 } },
+    { symbol: 'QQQ', company: 'Invesco QQQ Trust', venue: 'NASDAQ', price: 528.40, change: 4.12, changePct: 0.79, open: 524.80, high: 529.15, low: 523.20, vol: '31.2M', pe: '—', mkt: '—', hi52: '540.20', lo52: '410.88', avg: '36.4M', yld: '0.56%', ranges: { '1D': 0.79, '1W': 1.80, '1M': 3.10, '3M': 5.40, '6M': 9.20, 'YTD': 14.60, '1Y': 22.10, 'ALL': 61.00 } },
+    { symbol: 'AMD', company: 'Advanced Micro Devices', venue: 'NASDAQ', price: 142.55, change: -1.88, changePct: -1.30, open: 144.10, high: 145.02, low: 141.60, vol: '44.8M', pe: '108.40', mkt: '230.6B', hi52: '227.30', lo52: '98.42', avg: '49.1M', yld: '—', ranges: { '1D': -1.30, '1W': -3.20, '1M': 4.50, '3M': -6.10, '6M': 12.40, 'YTD': 8.80, '1Y': -4.20, 'ALL': 28.00 } },
+    { symbol: 'AMZN', company: 'Amazon.com, Inc.', venue: 'NASDAQ', price: 214.72, change: 1.48, changePct: 0.69, open: 213.40, high: 215.60, low: 212.15, vol: '36.5M', pe: '42.18', mkt: '2.26T', hi52: '242.52', lo52: '151.61', avg: '39.8M', yld: '—', ranges: { '1D': 0.69, '1W': 1.50, '1M': -2.10, '3M': 6.40, '6M': 10.20, 'YTD': 15.80, '1Y': 24.30, 'ALL': 48.00 } },
+    { symbol: 'GOOGL', company: 'Alphabet Inc.', venue: 'NASDAQ', price: 176.28, change: 0.92, changePct: 0.52, open: 175.40, high: 177.05, low: 174.80, vol: '22.1M', pe: '22.40', mkt: '2.17T', hi52: '207.05', lo52: '140.53', avg: '26.4M', yld: '0.44%', ranges: { '1D': 0.52, '1W': 0.90, '1M': 2.80, '3M': -1.20, '6M': 5.60, 'YTD': 9.40, '1Y': 18.10, 'ALL': 33.00 } },
+    { symbol: 'SMH', company: 'VanEck Semiconductor ETF', venue: 'NASDAQ', price: 248.16, change: 5.62, changePct: 2.32, open: 243.40, high: 249.10, low: 242.88, vol: '6.8M', pe: '—', mkt: '—', hi52: '283.40', lo52: '170.12', avg: '7.4M', yld: '0.38%', ranges: { '1D': 2.32, '1W': 3.40, '1M': 6.10, '3M': -2.80, '6M': 18.40, 'YTD': 26.10, '1Y': 41.20, 'ALL': 88.00 } }
+  ];
+  const DEMO_MONEY_PAPER = {
+    equity: 156635.22,
+    cash: 79319.64,
+    holdings: {
+      NVDA: { shares: 100, avg: 700 },
+      MSFT: { shares: 62, avg: 410.25 },
+      QQQ: { shares: 52, avg: 490 }
+    }
+  };
+  const DEMO_MONEY_NEWS = [
+    { image: 'assets/generated/news-chips.webp', source: 'Reuters', time: '1h ago', headline: 'Chip foundries stay bid as the night session leans on AI supply' },
+    { image: 'assets/generated/news-markets.webp', source: 'Bloomberg', time: '2h ago', headline: 'City lights track a quiet green close across the major indexes' },
+    { image: 'assets/generated/news-ev.webp', source: 'CNBC', time: '4h ago', headline: 'Charging networks draw a cool bid after the evening demand print' }
+  ];
+  const DEMO_MONEY_BUDGET = {
+    month: 'November',
+    income: 3200,
+    categories: [
+      { name: 'Rent', spent: 1450, budget: 1450 },
+      { name: 'Food', spent: 620, budget: 700 },
+      { name: 'Transit', spent: 90, budget: 150 },
+      { name: 'School', spent: 280, budget: 400 },
+      { name: 'Training', spent: 210, budget: 250 },
+      { name: 'Software', spent: 48, budget: 80 },
+      { name: 'Buffer', spent: 0, budget: 170 }
+    ],
+    months: [
+      { label: 'Jun', spent: 2860 },
+      { label: 'Jul', spent: 3010 },
+      { label: 'Aug', spent: 2740 },
+      { label: 'Sep', spent: 3120 },
+      { label: 'Oct', spent: 2950 },
+      { label: 'Nov', spent: 2698 }
+    ]
+  };
+
+  function moneyWrap(className, text) {
+    const node = el('span', className);
+    node.appendChild(el('span', '', text));
+    return node;
+  }
+
+  function moneyUsd(value, signed) {
+    const n = Number(value);
+    const abs = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (signed) return (n > 0 ? '+' : n < 0 ? '−' : '') + '$' + abs;
+    return (n < 0 ? '−' : '') + '$' + abs;
+  }
+
+  function moneyPct(value) {
+    const n = Number(value);
+    const sign = n > 0 ? '+' : n < 0 ? '−' : '';
+    return sign + Math.abs(n).toFixed(2) + '%';
+  }
+
+  function moneyUpClass(value) {
+    return Number(value) < 0 ? 'is-down' : 'is-up';
+  }
+
+  function moneyPaneName() {
+    const search = window.location && window.location.search ? window.location.search : '';
+    const raw = String(new URLSearchParams(search).get('money') || 'stocks').toLowerCase();
+    if (raw === 'budget') return 'budget';
+    if (raw === 'paper' || raw === 'papertrade') return 'paper';
+    return 'stocks';
+  }
+
+  function moneyQuote(symbol) {
+    return DEMO_MONEY_QUOTES.find((item) => item.symbol === symbol) || DEMO_MONEY_QUOTES[1];
+  }
+
+  function moneyTickLabel(ts, range) {
+    const date = new Date(ts * 1000);
+    const zone = 'America/New_York';
+    if (range === '1D') return new Intl.DateTimeFormat('en-US', { hour: 'numeric', timeZone: zone }).format(date);
+    if (range === '1W' || range === '1M') return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: zone }).format(date);
+    if (range === 'ALL') return new Intl.DateTimeFormat('en-US', { month: 'short', year: '2-digit', timeZone: zone }).format(date);
+    return new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: zone }).format(date);
+  }
+
+  function demoMoneyTimes(range) {
+    if (range === '1D') {
+      const start = Date.UTC(2026, 10, 27, 14, 30, 0);
+      const out = [];
+      for (let i = 0; i < 79; i += 1) out.push((start + i * 5 * 60 * 1000) / 1000);
+      return out;
+    }
+    if (range === '1W') {
+      const out = [];
+      const cursor = new Date(DEMO_MONEY_ASOF);
+      const days = [];
+      while (days.length < 5) {
+        const dow = cursor.getUTCDay();
+        if (dow !== 0 && dow !== 6) days.push(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth(), cursor.getUTCDate()));
+        cursor.setUTCDate(cursor.getUTCDate() - 1);
+      }
+      days.reverse().forEach((day) => {
+        const open = day + 14.5 * 3600 * 1000;
+        for (let i = 0; i < 14; i += 1) out.push(Math.floor((open + i * 30 * 60 * 1000) / 1000));
+      });
+      return out;
+    }
+    const count = range === '1M' ? 22 : range === '3M' ? 66 : range === '6M' ? 130 : range === 'YTD' ? 230 : range === '1Y' ? 252 : 520;
+    const out = [];
+    const cursor = new Date(DEMO_MONEY_ASOF);
+    while (out.length < count) {
+      const dow = cursor.getUTCDay();
+      if (dow !== 0 && dow !== 6) out.push(Math.floor(cursor.getTime() / 1000));
+      cursor.setUTCDate(cursor.getUTCDate() - 1);
+    }
+    return out.reverse();
+  }
+
+  function demoMoneyTicks(times, range) {
+    const seen = new Set();
+    const ticks = [];
+    times.forEach((ts) => {
+      const label = moneyTickLabel(ts, range);
+      if (seen.has(label)) return;
+      seen.add(label);
+      ticks.push(ts);
+    });
+    if (ticks.length <= 7) return ticks.filter((_, index) => index > 0 && index < ticks.length - 1).length >= 3
+      ? ticks.filter((_, index) => index > 0 && index < ticks.length - 1)
+      : ticks;
+    const step = Math.ceil(ticks.length / 6);
+    const picked = ticks.filter((_, index) => index % step === 0);
+    return picked.length > 3 ? picked.slice(1, -1) : picked;
+  }
+
+  function demoMoneySeries(quote, range) {
+    const pct = quote.ranges && quote.ranges[range] != null ? quote.ranges[range] : quote.changePct;
+    const end = quote.price;
+    const start = end / (1 + pct / 100);
+    const times = demoMoneyTimes(range);
+    const values = times.map((_, index) => {
+      if (index === times.length - 1) return end;
+      const t = times.length === 1 ? 1 : index / (times.length - 1);
+      const wave = Math.sin(index / 3.2) * 0.35 + Math.sin(index / 7.5) * 0.2 + Math.sin(index / 1.7) * 0.12;
+      const drift = start + (end - start) * t;
+      return Math.round((drift + end * 0.008 * wave * (1 - t * 0.15)) * 100) / 100;
+    });
+    const prevClose = range === '1D' ? Math.round((end - quote.change) * 100) / 100 : values[0];
+    return { times, values, prevClose, pct, ticks: demoMoneyTicks(times, range) };
+  }
+
+  function moneySparkline(values, up) {
+    const slice = values.slice(-18);
+    const w = 56;
+    const h = 24;
+    const pad = 2;
+    const min = Math.min.apply(null, slice);
+    const max = Math.max.apply(null, slice);
+    const span = max - min || 1;
+    const pts = slice.map((value, index) => {
+      const x = pad + (index / (slice.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((value - min) / span) * (h - pad * 2);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    const svg = svgEl('svg', {
+      class: 'money-spark',
+      viewBox: '0 0 56 24',
+      width: '56',
+      height: '24',
+      'aria-hidden': 'true'
+    });
+    svg.appendChild(svgEl('polyline', {
+      points: pts,
+      fill: 'none',
+      stroke: up ? '#30D158' : '#FF453A',
+      'stroke-width': '1.5',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
+    }));
+    return svg;
+  }
+
+  function moneyWatchRow(quote, selected) {
+    const row = el('button', selected ? 'money-row is-selected' : 'money-row');
+    row.type = 'button';
+    row.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    row.setAttribute('aria-label', quote.symbol + ' ' + quote.price.toFixed(2) + ' ' + moneyPct(quote.changePct));
+    const copy = el('span', 'money-copy');
+    copy.append(el('span', 'money-symbol', quote.symbol), el('span', 'money-company', quote.company));
+    const series = demoMoneySeries(quote, '1D');
+    const quoteCol = el('span', 'money-quote');
+    quoteCol.append(
+      moneyWrap('money-last', quote.price.toFixed(2)),
+      moneyWrap('money-change-pill ' + moneyUpClass(quote.changePct), moneyPct(quote.changePct))
+    );
+    row.append(copy, moneySparkline(series.values, quote.changePct >= 0), quoteCol);
+    row.addEventListener('click', () => {
+      state.moneySymbol = quote.symbol;
+      renderMoneyPanel();
+    });
+    return row;
+  }
+
+  function moneyRangeControl(quote) {
+    const control = el('div', 'money-range');
+    control.setAttribute('role', 'group');
+    control.setAttribute('aria-label', 'Chart range');
+    DEMO_MONEY_RANGES.forEach((id) => {
+      const button = el('button', state.moneyRange === id ? 'money-range-btn is-active' : 'money-range-btn');
+      button.type = 'button';
+      button.setAttribute('aria-pressed', state.moneyRange === id ? 'true' : 'false');
+      button.appendChild(moneyWrap('money-range-label', id));
+      button.addEventListener('click', () => {
+        state.moneyRange = id;
+        renderMoneyPanel();
+      });
+      control.appendChild(button);
+    });
+    return control;
+  }
+
+  function moneyStat(label, value) {
+    const cell = el('div', 'money-stat');
+    cell.append(el('span', 'money-stat-label', label), el('span', 'money-stat-value', value));
+    return cell;
+  }
+
+  function moneyPair(label, value, valueClass) {
+    const row = el('button', 'money-pair');
+    row.type = 'button';
+    const left = el('span', 'money-pair-label');
+    left.appendChild(el('span', '', label));
+    const right = el('span', valueClass ? 'money-pair-value ' + valueClass : 'money-pair-value');
+    right.appendChild(el('span', '', value));
+    row.append(left, right);
+    return row;
+  }
+
+  function moneyCard(title, className) {
+    const card = el('section', 'money-card' + (className ? ' ' + className : ''));
+    card.appendChild(el('h2', 'money-card-title', title));
+    return card;
+  }
+
+  function moneyStocksPane() {
+    const pane = el('div', 'money-pane money-stocks');
+    pane.setAttribute('data-money-pane', 'stocks');
+    const query = String(state.moneyQuery || '').trim().toLowerCase();
+    const visible = DEMO_MONEY_QUOTES.filter((quote) => {
+      if (!query) return true;
+      return (quote.symbol + ' ' + quote.company).toLowerCase().includes(query);
+    });
+    const selected = moneyQuote(state.moneySymbol);
+    const range = DEMO_MONEY_RANGES.includes(state.moneyRange) ? state.moneyRange : '1D';
+    const series = demoMoneySeries(selected, range);
+    const holding = DEMO_MONEY_PAPER.holdings[selected.symbol];
+
+    const watch = el('div', 'money-watch');
+    const search = el('input', 'money-search');
+    search.type = 'search';
+    search.placeholder = 'Search';
+    search.setAttribute('aria-label', 'Search watchlist');
+    search.value = state.moneyQuery || '';
+    search.addEventListener('input', () => {
+      state.moneyQuery = search.value;
+      renderMoneyPanel();
+      const next = document.querySelector('#panel-money .money-search');
+      if (next) {
+        next.focus();
+        const pos = next.value.length;
+        if (next.setSelectionRange) next.setSelectionRange(pos, pos);
+      }
+    });
+    const list = el('div', 'money-watch-list');
+    if (!visible.length) {
+      const empty = el('button', 'money-row money-empty');
+      empty.type = 'button';
+      empty.appendChild(moneyWrap('money-company', 'No matches'));
+      list.appendChild(empty);
+    } else {
+      visible.forEach((quote) => list.appendChild(moneyWatchRow(quote, quote.symbol === selected.symbol)));
+    }
+    watch.append(search, list);
+
+    const main = el('div', 'money-main');
+    const head = el('div', 'money-head');
+    const id = el('div', 'money-id');
+    id.append(moneyWrap('money-id-symbol', selected.symbol), moneyWrap('money-id-company', selected.company));
+    head.append(id, el('p', 'money-venue', selected.venue + ' · USD · Nov 27'));
+    const changeAbs = range === '1D' ? selected.change : selected.price - selected.price / (1 + series.pct / 100);
+    const priceRow = el('div', 'money-price-row');
+    priceRow.append(
+      moneyWrap('money-price', selected.price.toFixed(2)),
+      moneyWrap('money-price-change ' + moneyUpClass(series.pct), moneyUsd(changeAbs, true) + ' (' + moneyPct(series.pct) + ')')
+    );
+    const slot = el('div', 'money-chart-slot');
+    const chart = el('div', 'money-chart');
+    chart.setAttribute('data-chart', 'price');
+    chart.dataset.symbol = selected.symbol;
+    chart.dataset.range = range;
+    slot.appendChild(chart);
+    const stats = el('div', 'money-stats');
+    [
+      ['Open', selected.open.toFixed(2)],
+      ['High', selected.high.toFixed(2)],
+      ['Low', selected.low.toFixed(2)],
+      ['Vol', selected.vol],
+      ['P/E', selected.pe],
+      ['Mkt Cap', selected.mkt],
+      ['52W H', selected.hi52],
+      ['52W L', selected.lo52],
+      ['Avg Vol', selected.avg],
+      ['Yield', selected.yld]
+    ].forEach(([label, value]) => stats.appendChild(moneyStat(label, value)));
+    main.append(head, priceRow, moneyRangeControl(selected), slot, stats);
+
+    const rail = el('div', 'money-rail');
+    const position = moneyCard('Paper position', 'money-position');
+    const rows = el('div', 'money-position-rows');
+    if (holding) {
+      const market = holding.shares * selected.price;
+      const pnl = market - holding.shares * holding.avg;
+      const pnlPct = ((selected.price - holding.avg) / holding.avg) * 100;
+      rows.append(
+        moneyPair('Shares', holding.shares.toLocaleString('en-US')),
+        moneyPair('Avg cost', moneyUsd(holding.avg)),
+        moneyPair('Market value', moneyUsd(market)),
+        moneyPair('P&L', moneyUsd(pnl, true) + ' (' + moneyPct(pnlPct) + ')', moneyUpClass(pnl))
+      );
+    } else {
+      rows.append(
+        moneyPair('Shares', '—'),
+        moneyPair('Avg cost', '—'),
+        moneyPair('Market value', '—'),
+        moneyPair('P&L', 'No paper position')
+      );
+    }
+    position.appendChild(rows);
+    const news = moneyCard('News', 'money-news');
+    const newsList = el('div', 'money-news-list');
+    DEMO_MONEY_NEWS.forEach((item) => {
+      const button = el('button', 'money-news-item');
+      button.type = 'button';
+      button.setAttribute('aria-label', item.source + ', ' + item.headline);
+      const img = el('img', 'money-news-img');
+      img.setAttribute('src', item.image);
+      img.setAttribute('alt', '');
+      img.width = 64;
+      img.height = 64;
+      const copy = el('span', 'money-news-copy');
+      copy.append(el('span', 'money-source', item.source + ' · ' + item.time), el('span', 'money-headline', item.headline));
+      button.append(img, copy);
+      newsList.appendChild(button);
+    });
+    news.appendChild(newsList);
+    rail.append(position, news);
+    pane.append(watch, main, rail);
+    return pane;
+  }
+
+  function moneyBudgetPane() {
+    const pane = el('div', 'money-pane money-budget');
+    pane.setAttribute('data-money-pane', 'budget');
+    const spent = DEMO_MONEY_BUDGET.categories.reduce((sum, cat) => sum + cat.spent, 0);
+    const listCard = moneyCard(DEMO_MONEY_BUDGET.month, 'money-budget-list-card');
+    listCard.appendChild(el('p', 'money-budget-assigned', 'Assigned ' + moneyUsd(DEMO_MONEY_BUDGET.income) + ' · Spent ' + moneyUsd(spent)));
+    const list = el('div', 'money-budget-list');
+    DEMO_MONEY_BUDGET.categories.forEach((cat) => {
+      const row = el('button', 'money-budget-row');
+      row.type = 'button';
+      const name = el('span', 'money-budget-name');
+      name.appendChild(el('span', '', cat.name));
+      const track = el('span', 'money-budget-track');
+      const pct = cat.budget ? Math.max(0, Math.min(100, (cat.spent / cat.budget) * 100)) : 0;
+      const fill = el('span', 'money-budget-fill ' + (cat.spent > cat.budget ? 'is-down' : 'is-up'));
+      fill.style.width = pct + '%';
+      track.appendChild(fill);
+      const nums = el('span', 'money-budget-nums');
+      nums.appendChild(el('span', '', moneyUsd(cat.spent) + ' / ' + moneyUsd(cat.budget)));
+      row.append(name, track, nums);
+      list.appendChild(row);
+    });
+    listCard.appendChild(list);
+    const chartCard = moneyCard('Monthly spend', 'money-budget-chart-card');
+    const host = el('div', 'money-chart');
+    host.setAttribute('data-chart', 'budget');
+    chartCard.appendChild(host);
+    pane.append(listCard, chartCard);
+    return pane;
+  }
+
+  function moneyPaperPane() {
+    const pane = el('div', 'money-pane money-paper');
+    pane.setAttribute('data-money-pane', 'paper');
+    const head = el('div', 'money-paper-head');
+    head.append(
+      el('h2', 'money-card-title', 'Paper account'),
+      el('p', 'money-paper-equity', moneyUsd(DEMO_MONEY_PAPER.equity)),
+      el('p', 'money-paper-cash', 'Cash ' + moneyUsd(DEMO_MONEY_PAPER.cash) + ' · Simulated/Paper')
+    );
+    const table = el('div', 'money-paper-table');
+    const header = el('div', 'money-paper-header');
+    ['Symbol', 'Shares', 'Avg', 'Last', 'Market value', 'P&L'].forEach((label) => {
+      header.appendChild(moneyWrap('money-paper-h', label));
+    });
+    table.appendChild(header);
+    const body = el('div', 'money-paper-body');
+    Object.keys(DEMO_MONEY_PAPER.holdings).forEach((symbol) => {
+      const holding = DEMO_MONEY_PAPER.holdings[symbol];
+      const quote = moneyQuote(symbol);
+      const market = holding.shares * quote.price;
+      const pnl = market - holding.shares * holding.avg;
+      const row = el('button', 'money-paper-row');
+      row.type = 'button';
+      [symbol, String(holding.shares), moneyUsd(holding.avg), quote.price.toFixed(2), moneyUsd(market), moneyUsd(pnl, true)].forEach((value, index) => {
+        const cell = el('span', index === 5 ? 'money-paper-cell ' + moneyUpClass(pnl) : 'money-paper-cell');
+        cell.appendChild(el('span', '', value));
+        row.appendChild(cell);
+      });
+      row.addEventListener('click', () => {
+        state.moneySymbol = symbol;
+        renderMoneyPanel();
+      });
+      body.appendChild(row);
+    });
+    body.appendChild(moneyPair('Cash', moneyUsd(DEMO_MONEY_PAPER.cash)));
+    table.appendChild(body);
+    const chartCard = moneyCard('P&L', 'money-pnl');
+    const host = el('div', 'money-chart');
+    host.setAttribute('data-chart', 'pnl');
+    host.appendChild(buildMoneyEquitySvg());
+    chartCard.appendChild(host);
+    pane.append(head, table, chartCard);
+    return pane;
+  }
+
+  function mountMoneyCharts(root) {
+    if (!window.VetaCharts || !root) return;
+    root.querySelectorAll('[data-chart="price"]').forEach((host) => {
+      const quote = moneyQuote(host.dataset.symbol || state.moneySymbol);
+      const range = host.dataset.range || state.moneyRange || '1D';
+      const series = demoMoneySeries(quote, range);
+      if (typeof window.VetaCharts.mountPrice !== 'function') return;
+      window.VetaCharts.mountPrice(host, {
+        label: quote.symbol + ' price',
+        times: series.times,
+        values: series.values,
+        prevClose: series.prevClose,
+        ticks: series.ticks,
+        accent: series.pct < 0 ? '#FF453A' : '#30D158',
+        digits: 2,
+        tickLabel: (ts) => moneyTickLabel(ts, range)
+      });
+    });
+    root.querySelectorAll('[data-chart="budget"]').forEach((host) => {
+      window.VetaCharts.mountBar(host, {
+        label: 'Monthly spend',
+        unit: 'USD',
+        hideUnit: true,
+        labels: DEMO_MONEY_BUDGET.months.map((month) => month.label),
+        values: DEMO_MONEY_BUDGET.months.map((month) => month.spent),
+        accent: '#30D158',
+        ticks: [0, 1000, 2000, 3000, 4000],
+        highlightIndex: DEMO_MONEY_BUDGET.months.length - 1,
+        fill: true
+      });
+    });
+    root.querySelectorAll('[data-chart="pnl"]').forEach((host) => {
+      window.VetaCharts.mountLine(host, {
+        svg: true,
+        label: 'Paper equity',
+        unit: 'USD',
+        hideUnit: true,
+        labels: MONEY_EQUITY_SERIES.map((point) => point.label),
+        values: MONEY_EQUITY_SERIES.map((point) => point.equity),
+        accent: '#30D158',
+        fillColor: 'rgba(48,209,88,0.18)',
+        digits: 0,
+        fill: true,
+        nice: true
+      });
+      const svg = host.querySelector('svg');
+      if (svg) svg.id = 'money-equity-svg';
+    });
+  }
 
   function renderMoneyPanel() {
     const panel = document.getElementById('panel-money');
     if (!panel) return;
-
-    const activeFilter = state.moneyFilter;
-    const visiblePositions = activeFilter === 'All'
-      ? state.moneyPositions
-      : state.moneyPositions.filter((pos) => pos.status === activeFilter);
-
-    const guardDone = state.moneyGuardrails.filter((g) => g.done).length;
-    const openRouterUsed = 1.84;
-    const openRouterCap = 5.0;
-    const openRouterPct = Math.round((openRouterUsed / openRouterCap) * 100);
-
-    const shell = el('div', 'veta-pillar-shell');
-    shell.appendChild(
-      buildHeader({
-        eyebrow: '04 / MONEY · PAPERTRADE',
-        title: 'Money Spine',
-        subtitle: 'Simulated papertrade equity curve, Alpaca /v1beta1/screener candidates, seam->ntfy alert bridge, and strict $5/day API cap.',
-        actions: [
-          buildMacroStrip('money'),
-          buildLinkButton('Inspect Agent Fleet in Engine', 'engine', null, true)
-        ]
-      })
-    );
-
-    shell.appendChild(
-      buildKpiBand([
-        { label: 'Papertrade Equity', value: '$156,635.22', delta: 'Papertrade :8768 · Simulated/Paper' },
-        { label: 'Available Cash', value: '$79,319.64', delta: '50.6% liquid reserve' },
-        { label: 'Executed Trades', value: '10 Active', delta: 'Simulated/Paper ledger' },
-        { label: 'OpenRouter Daily Cap', value: '$5.00 / Day', delta: `$${openRouterUsed.toFixed(2)} used · Zero silent burn` }
-      ])
-    );
-
-    const grid = el('div', 'veta-pillar-grid');
-
-    // Card 1: Equity Curve + $5.00 / Day OpenRouter Budget
-    const equityCard = buildSpineCard({
-      title: 'Papertrade Equity Curve & $5.00 / Day Spend Cap',
-      meta: '10-trade trajectory toward $156,635.22 equity vs $79,319.64 cash reserve',
-      span2: true,
-      extraHeadNodes: [el('span', 'v4-badge is-green', '+$13,835.22 Sim')]
-    });
-    const budgetWrap = el('div', 'veta-budget-bar-wrap');
-    const budgetRow = el('div', 'veta-budget-head');
-    budgetRow.append(
-      el('strong', 'veta-card-title', 'OpenRouter Daily Budget Ceiling'),
-      el('span', 'veta-card-meta', `$${openRouterUsed.toFixed(2)} / $${openRouterCap.toFixed(2)} (${openRouterPct}%) · Zero silent burn`)
-    );
-    budgetWrap.append(budgetRow, buildProgressBar(openRouterPct, 'OpenRouter $5.00 daily spend cap', 'is-green'));
-    equityCard.body.append(buildMoneyEquitySvg(), budgetWrap);
-    grid.appendChild(equityCard.card);
-
-    // Card 2: Papertrade Engine (:8768) & Screener Signals
-    const posCard = buildSpineCard({
-      title: 'Papertrade Engine (:8768) & Screener Signals',
-      meta: 'Alpaca /v1beta1/screener candidates · Papertrade :8768 · Simulated/Paper',
-      span2: true,
-      bodyId: 'money-positions-list',
-      extraHeadNodes: [el('span', 'v4-badge is-amber', 'Simulated/Paper')]
-    });
-    posCard.body.appendChild(
-      buildFilterRow(
-        MONEY_FILTERS.map((f) => ({ id: f, label: f })),
-        activeFilter,
-        (nextFilter) => {
-          state.moneyFilter = nextFilter;
-          renderMoneyPanel();
-        },
-        'Filter papertrade positions and screener signals'
-      )
-    );
-    visiblePositions.forEach((pos) => {
-      const badge = pos.priority === 'high' ? `${pos.status} · High` : pos.status;
-      posCard.body.appendChild(
-        buildScheduleRow(
-          `${pos.symbol} · ${pos.allocation}`,
-          `${pos.signal} · ${pos.venue}`,
-          badge,
-          'money',
-          pos.id,
-          Boolean(pos.done)
-        )
-      );
-    });
-    grid.appendChild(posCard.card);
-
-    // Card 3: Alert Bridge & Automation Schedule
-    const autoCard = buildSpineCard({
-      title: 'Alert Bridge & Automation Schedule',
-      meta: 'Local seam notification routing & market session windows',
-      span2: false,
-      extraHeadNodes: [buildLinkButton('Inspect Agent Fleet in Engine', 'engine', null, false)]
-    });
-    MONEY_AUTOMATIONS.forEach((auto) => {
-      autoCard.body.appendChild(buildScheduleRow(auto.title, auto.meta, 'Bridge'));
-    });
-    grid.appendChild(autoCard.card);
-
-    // Card 4: Spend & Income Guardrails
-    const guardCard = buildSpineCard({
-      title: 'Spend & Income Guardrails',
-      meta: `${guardDone} / ${state.moneyGuardrails.length} daily cost-honesty checks`,
-      span2: true,
-      extraHeadNodes: [el('span', 'v4-badge is-blue', '$5.00 / Day Cap')]
-    });
-    guardCard.body.appendChild(buildProgressBar(Math.round((guardDone / state.moneyGuardrails.length) * 100), 'Guardrail compliance'));
-    state.moneyGuardrails.forEach((item) => {
-      guardCard.body.appendChild(
-        buildCheckRow(item, (target) => {
-          target.done = !target.done;
-          renderMoneyPanel();
-        }, '', null, 'money')
-      );
-    });
-    grid.appendChild(guardCard.card);
-
-    shell.appendChild(grid);
+    const pane = moneyPaneName();
+    const shell = el('div', 'veta-pillar-shell money-shell');
+    shell.dataset.pane = pane;
+    const stocks = moneyStocksPane();
+    const budget = moneyBudgetPane();
+    const paper = moneyPaperPane();
+    stocks.hidden = pane !== 'stocks';
+    budget.hidden = pane !== 'budget';
+    paper.hidden = pane !== 'paper';
+    shell.append(stocks, budget, paper);
     panel.replaceChildren(shell);
-    if (!isRenderingAll) {
-      dispatchDomainsRendered('money');
-    }
+    mountMoneyCharts(shell);
+    if (!isRenderingAll) dispatchDomainsRendered('money');
   }
 
   /* --------------------------------------------------------------------------
@@ -3107,6 +3499,20 @@
       if (!event || !event.detail || event.detail.id !== 'fitness') return;
       const panel = document.getElementById('panel-fitness');
       if (panel) mountFitnessCharts(panel);
+    });
+  }
+
+  if (!window.__moneyPaneBound) {
+    window.__moneyPaneBound = true;
+    window.addEventListener('veta:station-pane', (event) => {
+      if (!event || !event.detail || event.detail.id !== 'money') return;
+      const panel = document.getElementById('panel-money');
+      if (panel) mountMoneyCharts(panel);
+    });
+    window.addEventListener('veta:domain-change', (event) => {
+      if (!event || !event.detail || event.detail.domain !== 'money') return;
+      const panel = document.getElementById('panel-money');
+      if (panel) mountMoneyCharts(panel);
     });
   }
 

@@ -1330,6 +1330,10 @@ test('11_life_os_domains_quick_capture_school_fitness_money', () => {
   assert.ok(document.querySelector('[data-fitness-pane="trends"]'), 'Fitness must render Trends');
   document.getElementById('domain-btn-money').click();
   assert.match(document.getElementById('panel-money').textContent, /\$156,635\.22/);
+  assert.ok(document.querySelector('[data-money-pane="stocks"]'), 'Money must render Stocks');
+  assert.ok(document.querySelector('[data-money-pane="budget"]'), 'Money must render Budget');
+  assert.ok(document.querySelector('[data-money-pane="paper"]'), 'Money must render Paper trade');
+  assert.ok(document.querySelector('[data-chart="price"]'), 'Money must render the price chart');
   document.getElementById('domain-btn-knowledge').click();
   assert.match(document.getElementById('panel-knowledge').textContent, /Savant Knowledge Graph/i);
   const savantCards = document.querySelectorAll('#knowledge-savant-strip [data-savant-doc]');
@@ -1341,7 +1345,7 @@ test('11_life_os_domains_quick_capture_school_fitness_money', () => {
   assert.ok(document.querySelector('.life-week'), 'Life must render the Week pane');
   assert.ok(document.querySelector('.life-goals'), 'Life must render the Goals pane');
   assert.ok(document.getElementById('fitness-body-hud-svg'), 'Fitness must render Holographic Body HUD SVG');
-  assert.ok(document.getElementById('money-equity-svg'), 'Money must render Equity Curve SVG');
+  assert.ok(document.getElementById('money-equity-svg'), 'Money must render the paper equity curve');
 });
 
 test('12_mass_organization_bulk_select_macros_and_undo', () => {

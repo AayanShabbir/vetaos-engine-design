@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 class Node {
-  constructor(tag) { this.tag = tag; this.attrs = {}; this.children = []; this.style = {}; this.classList = { add() {} }; this.clientWidth = 500; this.textContent = ''; }
+  constructor(tag) { this.tag = tag; this.attrs = {}; this.children = []; this.style = {}; this.classList = { add() {} }; this.clientWidth = 500; this.clientHeight = 240; this.textContent = ''; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   appendChild(n) { this.children.push(n); return n; }
   removeChild(n) { this.children.splice(this.children.indexOf(n), 1); }
@@ -37,4 +37,11 @@ host = new Node('div'); chart.mountLine(host, { times: [1], values: [0] });
 assert.deepEqual(data[1], [0]); assert.equal(options.series[1].spanGaps, false);
 host = new Node('div'); chart.mountLine(host, { times: [1, 2, 3], values: [1, null, 2] });
 assert.deepEqual(data[1], [1, null, 2]);
+host = new Node('div');
+host.clientHeight = 240;
+chart.mountPrice(host, { label: 'NVDA', times: [1, 2, 3], values: [10, 11, 12], prevClose: 9.5, ticks: [1, 3], accent: '#30D158' });
+assert.equal(options.axes[1].side, 1, 'price axis sits on the right');
+assert.deepEqual(data[2], [9.5, 9.5, 9.5], 'previous close is a dashed series');
+assert.equal(options.series[2].dash[0], 4);
+assert.equal(options.cursor.show, true);
 console.log('chart edge cases passed');
