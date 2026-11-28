@@ -2258,6 +2258,7 @@ function makeFileRow(doc, extraClass) {
   name.className = 'kn-name';
   const nameText = document.createElement('span');
   nameText.textContent = doc.title;
+  btn.title = doc.title;
   name.appendChild(nameText);
   const count = document.createElement('span');
   count.className = 'kn-count';
@@ -2705,10 +2706,11 @@ function renderKnowledgeBacklinks(doc) {
     const para = (item.sections[0] && item.sections[0].paragraphs[0]) || item.scope || '';
     // Backlink context: the first sentence of the linking note, so the preview reads whole.
     const sentence = (para.match(/^[\s\S]*?[.!?](?=\s|$)/) || [para])[0];
-    const snippet = sentence.length <= 95 ? sentence : (item.scope || sentence);
+    const snippet = [sentence, item.scope || ''].find((t) => t && t.length <= 48) || '';
     snipText.textContent = snippet;
     snip.appendChild(snipText);
-    btn.append(title, snip);
+    btn.append(title);
+    if (snippet) btn.append(snip);
     btn.addEventListener('click', () => selectKnowledgeDoc(item.id));
     host.appendChild(btn);
   });

@@ -1691,6 +1691,4 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 .life-due-row .life-row-text, .life-day-event .life-row-text, #panel-school .school-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow:hidden; overflow-wrap:normal; }
 .life-priorities { display:flex; flex-direction:column; gap:4px; }
 
-/* Knowledge: note titles wrap instead of truncating; backlink snippets show two full lines. */
-#panel-knowledge .kn-name > span { white-space: normal; text-overflow: clip; overflow: visible; line-height: 16px; overflow-wrap: anywhere; }
-#panel-knowledge .kn-back-snip > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-overflow: clip; overflow: hidden; }
+/* Knowledge: tree titles stay one line (file-tree convention, full title on hover); backlink previews are one short line chosen in js/tabs.js. */
