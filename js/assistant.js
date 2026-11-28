@@ -197,7 +197,7 @@
       const course = st.brightspaceCourse && st.brightspaceCourse !== 'all'
         ? st.brightspaceCourse
         : (st.schoolCourse && st.schoolCourse !== 'all' ? st.schoolCourse : 'All Courses');
-      const win = st.schoolWindow && st.schoolWindow !== 'all' ? st.schoolWindow : 'Brightspace';
+      const win = st.schoolWindow && st.schoolWindow !== 'all' ? st.schoolWindow : 'Board';
       const openDue = (st.schoolDueItems || []).filter((s) => !s.done).length;
       detail = `${win} · ${course} · ${openDue} open`;
     } else if (domain === 'fitness' && st) {

@@ -67,6 +67,36 @@
     select(initial === 'week' || initial === 'goals' ? initial : 'today', false);
   }
 
+  function schoolTabs(win, shell) {
+    var bar = el('div', 'veta-station-tabs liquid-glass');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'School sections');
+    var names = ['Board', 'Calendar', 'Courses'];
+    var buttons = names.map(function (name) { return tab(name, false); });
+    function select(name, update) {
+      var pane = name === 'calendar' || name === 'courses' ? name : 'board';
+      buttons.forEach(function (button) {
+        button.setAttribute('aria-selected', button.textContent.toLowerCase() === pane ? 'true' : 'false');
+      });
+      shell.dataset.pane = pane;
+      shell.querySelectorAll('[data-school-pane]').forEach(function (node) {
+        node.hidden = node.getAttribute('data-school-pane') !== pane;
+      });
+      if (update) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('school', pane);
+        history.replaceState(null, '', url);
+      }
+    }
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () { select(button.textContent.toLowerCase(), true); });
+      bar.appendChild(button);
+    });
+    win.insertBefore(bar, shell);
+    var initial = new URLSearchParams(window.location.search || '').get('school');
+    select(initial || 'board', false);
+  }
+
   function hoistControls(win, shell) {
     var controls = shell.querySelector('.veta-school-controls');
     if (!controls) return false;
@@ -85,6 +115,7 @@
     win.appendChild(shell);
     if (!hoistControls(win, shell)) {
       if (panel.id === 'panel-life') lifeTabs(win, shell);
+      else if (panel.id === 'panel-school') schoolTabs(win, shell);
       else if (panel.id === 'panel-fitness') pairTabs(win, shell, 'Overview', 'Body', 'veta-body-hud-layout');
       else if (panel.id === 'panel-money') pairTabs(win, shell, 'Overview', 'Book', 'veta-pillar-grid');
       else {

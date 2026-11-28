@@ -529,14 +529,16 @@
       { id: 'routine-4', text: '$5/day OpenRouter spend check', meta: 'Guardrail · Zero silent burn', done: false }
     ],
     schoolDueItems: [
-      { id: 'sch-1', course: 'CHEM-107', text: 'CQ9 Reactions & Stoichiometry check', meta: 'CHEM-107 · Stoichiometry', done: false },
-      { id: 'sch-2', course: 'CHEM-107', text: 'Partial Lab Report 1 & 2 — Methods / Intro', meta: 'CHEM-107 · Lab Writeup', done: false },
-      { id: 'sch-3', course: 'CHEM-107', text: 'Lab-03 Quiz & Periodic Table Video Quiz', meta: 'CHEM-107 · Brightspace D2L', done: false },
-      { id: 'sch-4', course: 'PHYS-131', text: 'Exam 1 Study Sheet · Kinematics & Vectors', meta: 'PHYS-131 · Exam Prep', done: false },
-      { id: 'sch-5', course: 'PHYS-131', text: 'HW07 KE/Work & HW08 PE Conservation (WebAssign)', meta: 'PHYS-131 · WebAssign', done: false },
-      { id: 'sch-6', course: 'MATH-224/225', text: 'Differential -> Integral Calculus transition prep', meta: 'MATH-224/225 · Sequence', done: false },
+      { id: 'sch-1', course: 'CHEM-107', text: 'CQ9 Reactions & Stoichiometry check', meta: 'CHEM-107 · Stoichiometry', done: false, dueOffset: -3 },
+      { id: 'sch-2', course: 'CHEM-107', text: 'Partial Lab Report 1 & 2 — Methods / Intro', meta: 'CHEM-107 · Lab Writeup', done: false, dueOffset: -1 },
+      { id: 'sch-3', course: 'CHEM-107', text: 'Lab-03 Quiz & Periodic Table Video Quiz', meta: 'CHEM-107 · Brightspace D2L', done: false, dueOffset: 1 },
+      { id: 'sch-4', course: 'PHYS-131', text: 'Exam 1 Study Sheet · Kinematics & Vectors', meta: 'PHYS-131 · Exam Prep', done: false, dueOffset: 0 },
+      { id: 'sch-5', course: 'PHYS-131', text: 'HW07 KE/Work & HW08 PE Conservation (WebAssign)', meta: 'PHYS-131 · WebAssign', done: false, dueOffset: 2 },
+      { id: 'sch-6', course: 'MATH-224/225', text: 'Differential -> Integral Calculus transition prep', meta: 'MATH-224/225 · Sequence', done: false, dueOffset: 14 },
       { id: 'sch-7', course: 'PHIL-150', text: 'Technology, Ethics & Policy reading brief', meta: 'PHIL-150 · Seminar', done: false }
     ],
+    schoolQuery: '',
+    schoolBoardExtras: makeSchoolExtras(),
     fitnessExercises: [
       { id: 'fit-1', day: 'Strength · Upper', zone: 'upper-pull', text: 'Weighted pull-ups 4 × 6–8', meta: 'Upper Pull · Back/Lats', done: false },
       { id: 'fit-2', day: 'Strength · Upper', zone: 'upper-push', text: 'Incline dumbbell press 4 × 8–10', meta: 'Upper Push · Chest', done: false },
@@ -1534,307 +1536,393 @@
     if (!isRenderingAll) dispatchDomainsRendered('life');
   }
 
-  /* --------------------------------------------------------------------------
-   * Panel 2: #panel-school (3-Window Academic Portal)
-   * -------------------------------------------------------------------------- */
+  /* School is an Apple Reminders board. Extra rows live outside schoolDueItems so Life's "7 school items are open" sentence stays stable. */
+  function makeSchoolExtras() {
+    const courses = ['CHEM-107', 'PHYS-131', 'MATH-224/225', 'PHIL-150'];
+    const labels = {
+      overdue: ['Problem set', 'Lab checkpoint', 'Reading check', 'Quiz recovery', 'Error log', 'Attendance make-up'],
+      week: ['Practice set', 'Discussion notes', 'Worksheet', 'Review block', 'Office-hour list', 'Clicker recovery'],
+      later: ['Exam outline', 'Project draft', 'Reading packet', 'Lab prep', 'Essay plan', 'Formula sheet'],
+      done: ['Setup sheet', 'Practice quiz', 'Reading response', 'Warmup set', 'Notes pass', 'Checkpoint']
+    };
+    const plan = [
+      ['overdue', 18, false],
+      ['week', 18, false],
+      ['later', 18, false],
+      ['done', 18, true]
+    ];
+    const out = [];
+    let n = 8;
+    plan.forEach(([kind, count, done]) => {
+      for (let i = 0; i < count; i += 1) {
+        const course = courses[i % courses.length];
+        const label = labels[kind][i % labels[kind].length];
+        const item = {
+          id: 'sch-' + n,
+          course: course,
+          text: label + ' ' + (i + 1),
+          meta: course,
+          done: done
+        };
+        if (kind === 'overdue') item.dueOffset = -2 - i;
+        else if (kind === 'week') item.dueOffset = i % 7;
+        else if (kind === 'later' && i % 4 !== 3) item.dueOffset = 8 + i;
+        else if (kind === 'done') item.dueOffset = -1 - (i % 6);
+        out.push(item);
+        n += 1;
+      }
+    });
+    return out;
+  }
+
+  function schoolCourseColor(course) {
+    const colors = {
+      'CHEM-107': '#30D158',
+      'PHYS-131': '#0A84FF',
+      'MATH-224/225': '#FF9F0A',
+      'PHIL-150': '#BF5AF2',
+      'CHEM-105': '#FFD60A',
+      'CS-220': '#64D2FF'
+    };
+    return colors[course] || '#8E8E93';
+  }
+
+  function schoolTint(hex) {
+    return hex + '33';
+  }
+
+  function schoolStart(date) {
+    const next = new Date(date);
+    next.setHours(0, 0, 0, 0);
+    return next;
+  }
+
+  function schoolDueDate(item, today) {
+    if (!item) return null;
+    if (typeof item.dueOffset === 'number' && Number.isFinite(item.dueOffset)) {
+      const due = schoolStart(today);
+      due.setDate(due.getDate() + item.dueOffset);
+      return due;
+    }
+    if (item.due) {
+      const parsed = new Date(item.due);
+      if (!Number.isNaN(parsed.getTime())) return schoolStart(parsed);
+    }
+    return null;
+  }
+
+  function schoolColumnKey(item, today) {
+    if (item.done) return 'done';
+    const due = schoolDueDate(item, today);
+    if (!due) return 'later';
+    const start = schoolStart(today);
+    if (due < start) return 'overdue';
+    const weekEnd = new Date(start);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+    if (due < weekEnd) return 'week';
+    return 'later';
+  }
+
+  function schoolFormatDue(date) {
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function currentSchoolPane() {
+    const search = window.location && window.location.search ? window.location.search : '';
+    const raw = String(new URLSearchParams(search).get('school') || 'board').toLowerCase();
+    return raw === 'calendar' || raw === 'courses' ? raw : 'board';
+  }
+
+  function schoolAllItems() {
+    return state.schoolDueItems.concat(state.schoolBoardExtras || []);
+  }
+
+  function schoolPlate() {
+    const svg = svgEl('svg', {
+      class: 'school-plate',
+      viewBox: '0 0 100 100',
+      preserveAspectRatio: 'none',
+      focusable: 'false'
+    });
+    svg.appendChild(svgEl('rect', { x: '0', y: '0', width: '100', height: '100', fill: 'rgba(255,255,255,0.03)' }));
+    return svg;
+  }
+
+  function schoolGlyph(kind) {
+    const svg = svgEl('svg', {
+      class: 'school-glyph',
+      viewBox: '0 0 16 16',
+      width: '16',
+      height: '16',
+      fill: 'none',
+      'aria-hidden': 'true'
+    });
+    if (kind === 'overdue') {
+      svg.append(
+        svgEl('circle', { cx: '8', cy: '8', r: '6.25', stroke: 'currentColor', 'stroke-width': '1.5' }),
+        svgEl('path', { d: 'M8 4.5v4.2', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round' }),
+        svgEl('circle', { cx: '8', cy: '11.2', r: '0.8', fill: 'currentColor' })
+      );
+    } else if (kind === 'week' || kind === 'calendar') {
+      svg.append(
+        svgEl('rect', { x: '2.5', y: '3.5', width: '11', height: '10', rx: '2', stroke: 'currentColor', 'stroke-width': '1.5' }),
+        svgEl('path', { d: 'M2.5 6.5h11M5.5 2.5v2M10.5 2.5v2', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round' })
+      );
+    } else if (kind === 'later') {
+      svg.append(
+        svgEl('circle', { cx: '8', cy: '8', r: '6.25', stroke: 'currentColor', 'stroke-width': '1.5' }),
+        svgEl('path', { d: 'M8 5v3.2l2.2 1.4', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+      );
+    } else {
+      svg.append(
+        svgEl('circle', { cx: '8', cy: '8', r: '6.25', stroke: 'currentColor', 'stroke-width': '1.5' }),
+        svgEl('path', { d: 'M5.2 8.1l1.8 1.8 3.8-4', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+      );
+    }
+    return svg;
+  }
+
+  function schoolRow(item, today, columnKey) {
+    const due = schoolDueDate(item, today);
+    const late = columnKey === 'overdue' || Boolean(!item.done && due && due < schoolStart(today));
+    const color = schoolCourseColor(item.course);
+    const row = el('button', item.done ? 'school-row is-done' : 'school-row');
+    row.type = 'button';
+    row.setAttribute('role', 'listitem');
+    row.setAttribute('data-row-id', item.id);
+    row.setAttribute('data-row-domain', 'school');
+    row.style.setProperty('--course', color);
+    row.setAttribute('aria-pressed', item.done ? 'true' : 'false');
+    const check = el('span', 'school-check');
+    check.setAttribute('aria-hidden', 'true');
+    if (item.done) check.appendChild(createSvgCheckIcon());
+    const title = el('span', 'school-title', item.text);
+    const tagWrap = el('span', 'school-tag-wrap');
+    const tag = el('span', 'school-tag', item.course);
+    tag.style.backgroundColor = schoolTint(color);
+    tag.style.color = color;
+    tagWrap.appendChild(tag);
+    const dueEl = el('span', late ? 'school-due is-late' : 'school-due', due ? schoolFormatDue(due) : 'No date');
+    if (late) dueEl.style.color = '#FF453A';
+    row.append(check, title, tagWrap, dueEl);
+    row.addEventListener('click', () => {
+      item.done = !item.done;
+      renderSchoolPanel();
+    });
+    return row;
+  }
+
+  function schoolColumn(spec, items, today) {
+    const col = el('section', 'school-col');
+    col.setAttribute('data-column', spec.key);
+    col.appendChild(schoolPlate());
+    const head = el('header', 'school-col-head');
+    const icon = el('span', 'school-col-icon');
+    icon.style.color = spec.color;
+    icon.appendChild(schoolGlyph(spec.kind));
+    const countWrap = el('span', spec.key === 'overdue' ? 'school-col-count is-alert' : 'school-col-count');
+    countWrap.appendChild(el('span', 'school-col-count-num', String(items.length)));
+    head.append(icon, el('h2', 'school-col-title', spec.title), countWrap);
+    const list = el('div', 'school-col-list');
+    list.setAttribute('role', 'list');
+    if (!items.length) {
+      const empty = el('div', 'school-col-empty');
+      const mark = el('span', 'school-col-empty-icon');
+      mark.appendChild(schoolGlyph('done'));
+      empty.append(mark, el('span', 'school-col-empty-label', spec.empty));
+      list.appendChild(empty);
+    } else {
+      items.forEach((item) => list.appendChild(schoolRow(item, today, spec.key)));
+    }
+    col.append(head, list);
+    return col;
+  }
+
+  function schoolUpNext(items, today) {
+    const panel = el('aside', 'school-upnext');
+    panel.setAttribute('aria-label', 'Up next');
+    panel.appendChild(schoolPlate());
+    const head = el('header', 'school-col-head');
+    head.appendChild(el('h2', 'school-col-title', 'Up next'));
+    const list = el('div', 'school-upnext-list');
+    const start = schoolStart(today);
+    const ranked = items
+      .filter((item) => !item.done && schoolDueDate(item, today))
+      .sort((a, b) => schoolDueDate(a, today) - schoolDueDate(b, today));
+    const future = ranked.filter((item) => schoolDueDate(item, today) >= start);
+    const pool = future.length ? future : ranked;
+    const seenDays = new Set();
+    const next = [];
+    pool.forEach((item) => {
+      if (next.length >= 3) return;
+      const key = schoolDueDate(item, today).getTime();
+      if (seenDays.has(key)) return;
+      seenDays.add(key);
+      next.push(item);
+    });
+    if (!next.length) {
+      const empty = el('div', 'school-col-empty');
+      empty.appendChild(el('span', 'school-col-empty-label', 'Nothing scheduled'));
+      list.appendChild(empty);
+    } else {
+      next.forEach((item) => {
+        const due = schoolDueDate(item, today);
+        const days = Math.round((due - start) / 86400000);
+        const color = schoolCourseColor(item.course);
+        const card = el('button', 'school-next');
+        card.type = 'button';
+        card.style.setProperty('--course', color);
+        const copy = el('span', 'school-next-copy');
+        copy.append(el('span', 'school-next-title', item.text), el('span', 'school-next-meta', item.course));
+        const daysWrap = el('span', 'school-next-days');
+        daysWrap.append(
+          el('span', days < 0 ? 'school-next-num is-late' : 'school-next-num', String(days)),
+          el('span', 'school-next-unit', days === 0 ? 'today' : (Math.abs(days) === 1 ? 'day' : 'days'))
+        );
+        card.append(copy, daysWrap);
+        list.appendChild(card);
+      });
+    }
+    panel.append(head, list);
+    return panel;
+  }
+
+  function schoolEmptyPane(name, line, glyph) {
+    const pane = el('div', 'school-pane school-empty-pane');
+    pane.setAttribute('data-school-pane', name);
+    pane.appendChild(schoolPlate());
+    const visual = el('div', 'school-empty-visual');
+    const mark = el('span', 'school-empty-icon');
+    mark.appendChild(schoolGlyph(glyph));
+    visual.append(mark, el('span', 'school-empty-line', line));
+    pane.appendChild(visual);
+    return pane;
+  }
 
   function renderSchoolPanel() {
     const panel = document.getElementById('panel-school');
     if (!panel) return;
 
-    const activeCourse = state.schoolCourse;
-    const activeWindow = state.schoolWindow;
-    const filteredDue = activeCourse === 'all'
-      ? state.schoolDueItems
-      : state.schoolDueItems.filter((item) => item.course === activeCourse);
-
-    const openCount = filteredDue.filter((item) => !item.done).length;
-    const doneCount = filteredDue.length - openCount;
-    const pct = filteredDue.length > 0 ? Math.round((doneCount / filteredDue.length) * 100) : 0;
-
-    const activeDoc = SCHOOL_VAULT_DOCS.find((d) => d.id === state.schoolVaultDoc) || SCHOOL_VAULT_DOCS[0];
-
-    const shell = el('div', 'veta-pillar-shell');
-    shell.appendChild(
-      buildHeader({
-        eyebrow: '02 / SCHOOL · BINGHAMTON',
-        title: 'School Spine',
-        subtitle: '3-window academic portal across Brightspace LMS, My School timetable & DegreeWorks, and VetaVault/School/classes/.',
-        actions: [
-          buildMacroStrip('school'),
-          buildLinkButton('Open Full Graph in Knowledge', 'knowledge', 'school', true)
-        ]
-      })
-    );
-
-    const controlsWrap = el('div', 'veta-school-controls');
-    controlsWrap.append(
-      buildFilterRow(
-        SCHOOL_WINDOWS,
-        activeWindow,
-        (winId) => selectSchoolWindow(winId),
-        'Switch school portal window'
-      ),
-      buildFilterRow(
-        KNOWN_COURSES.map((id) => ({ id, label: id === 'all' ? 'All Courses' : id })),
-        activeCourse,
-        (courseId) => filterSchoolCourse(courseId),
-        'Filter coursework by course'
-      )
-    );
-    shell.appendChild(controlsWrap);
-
-    shell.appendChild(
-      buildKpiBand([
-        { label: 'Enrolled Courses', value: '4 Core · 12 Org-Units', delta: 'Fall 2026 Binghamton' },
-        { label: 'D2L Brightspace', value: '102 Items Synced', delta: 'Brightspace le 1.97 / lp 1.63' },
-        { label: 'DegreeWorks', value: '44% Reqs · 29% Credits', delta: 'Biochemistry B.S. \'30' },
-        { label: 'iClicker Attendance', value: 'PHYS 100% · CHEM 40%', delta: `${openCount} / ${filteredDue.length} visible tasks open` }
-      ])
-    );
-
-    const grid = el('div', 'veta-pillar-grid');
-
-    // Dedicated Live Brightspace Portal Window (#school-brightspace-window)
-    const bsCourse = state.brightspaceCourse || 'all';
-    const bsFeed = bsCourse === 'all'
-      ? BRIGHTSPACE_FEED
-      : BRIGHTSPACE_FEED.filter((item) => item.course === bsCourse);
-    const activeBsItem = bsFeed.find((item) => item.id === state.brightspaceSelectedId)
-      || bsFeed.find((item) => item.urgent)
-      || bsFeed[0]
-      || BRIGHTSPACE_FEED[0];
-
-    const portalFrame = el('section', 'veta-portal-frame veta-spine-card is-span-2');
-    portalFrame.id = 'school-brightspace-window';
-    portalFrame.setAttribute('data-school-window', 'brightspace');
-    portalFrame.setAttribute('aria-label', 'Live Brightspace Portal Window');
-    if (activeWindow !== 'all' && activeWindow !== 'brightspace') {
-      portalFrame.hidden = true;
-    }
-
-    const portalHeader = el('div', 'veta-portal-header');
-    const portalTitleWrap = el('div', 'veta-portal-header-copy');
-    portalTitleWrap.append(
-      el('span', 'veta-kpi-label', 'brightspace.binghamton.edu · veta-lms MCP (le 1.97 / lp 1.63) · Native WKWebView / CDP Slot'),
-      el('h3', 'veta-card-title', 'Brightspace Live Portal Window')
-    );
-    const portalBadges = el('div', 'veta-pillar-actions');
-    portalBadges.append(
-      el('span', 'v4-badge is-blue', 'WKWebView / CDP Slot'),
-      el('span', 'v4-badge is-green', 'iClicker: PHYS 100% · CHEM 40%')
-    );
-    const sendToLifeBtn = el('button', 'obs-btn obs-btn-pill is-primary', 'Send to Life Spine');
-    sendToLifeBtn.id = 'btn-brightspace-send-life';
-    sendToLifeBtn.setAttribute('type', 'button');
-    sendToLifeBtn.addEventListener('click', () => {
-      sendBrightspaceToLife(activeBsItem ? activeBsItem.id : null);
+    const today = new Date();
+    const pane = currentSchoolPane();
+    const query = String(state.schoolQuery || '').trim().toLowerCase();
+    const visible = schoolAllItems().filter((item) => {
+      if (state.schoolCourse !== 'all' && item.course !== state.schoolCourse) return false;
+      if (!query) return true;
+      return (item.text + ' ' + item.course).toLowerCase().includes(query);
     });
-    portalBadges.appendChild(sendToLifeBtn);
-    portalHeader.append(portalTitleWrap, portalBadges);
+    const grouped = { overdue: [], week: [], later: [], done: [] };
+    visible.forEach((item) => {
+      grouped[schoolColumnKey(item, today)].push(item);
+    });
+    const byDue = (a, b) => {
+      const ad = schoolDueDate(a, today);
+      const bd = schoolDueDate(b, today);
+      if (!ad && !bd) return 0;
+      if (!ad) return 1;
+      if (!bd) return -1;
+      return ad - bd;
+    };
+    grouped.overdue.sort(byDue);
+    grouped.week.sort(byDue);
+    grouped.later.sort(byDue);
+    grouped.done.sort(byDue);
 
-    const portalSwitcher = buildFilterRow(
-      BRIGHTSPACE_COURSES,
-      bsCourse,
-      (courseId) => selectBrightspaceCourse(courseId),
-      'Brightspace course switcher'
-    );
-    portalSwitcher.id = 'brightspace-course-switcher';
+    const shell = el('div', 'veta-pillar-shell school-shell');
+    shell.dataset.pane = pane;
 
-    const portalFeed = el('div', 'veta-portal-feed');
-    portalFeed.id = 'brightspace-portal-feed';
-    bsFeed.forEach((item) => {
-      const isFocused = activeBsItem && item.id === activeBsItem.id;
-      const row = el('div', `veta-schedule-row veta-portal-item${isFocused ? ' is-selected' : ''}`);
-      row.setAttribute('data-brightspace-item', item.id);
-      row.setAttribute('tabindex', '0');
-      row.setAttribute('role', 'button');
-      row.setAttribute('aria-pressed', String(isFocused));
+    const board = el('div', 'school-pane school-board-pane');
+    board.setAttribute('data-school-pane', 'board');
 
-      const copy = el('div');
-      copy.append(
-        el('strong', 'veta-card-title', `${item.course} · ${item.title}`),
-        el('p', 'veta-card-meta', `${item.source} · ${item.meta}`)
-      );
+    const toolbar = el('div', 'school-toolbar');
+    const chips = el('div', 'school-chips');
+    chips.setAttribute('role', 'group');
+    chips.setAttribute('aria-label', 'Filter by course');
+    KNOWN_COURSES.forEach((id) => {
+      const chip = el('button', state.schoolCourse === id ? 'school-chip is-active' : 'school-chip');
+      chip.type = 'button';
+      chip.setAttribute('aria-pressed', state.schoolCourse === id ? 'true' : 'false');
+      if (id !== 'all') {
+        const dot = el('span', 'school-dot');
+        dot.style.backgroundColor = schoolCourseColor(id);
+        chip.appendChild(dot);
+      }
+      chip.appendChild(el('span', 'school-chip-label', id === 'all' ? 'All' : id));
+      chip.addEventListener('click', () => filterSchoolCourse(id));
+      chips.appendChild(chip);
+    });
 
-      const rowRight = el('div', 'veta-pillar-actions');
-      rowRight.appendChild(el('span', item.urgent ? 'v4-badge is-amber' : 'v4-badge is-neutral', item.urgent ? 'Urgent' : 'Active'));
-      const itemSendBtn = el('button', 'obs-btn obs-btn-pill obs-btn-ghost', 'Send → Life');
-      itemSendBtn.setAttribute('type', 'button');
-      itemSendBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        sendBrightspaceToLife(item.id);
+    const search = el('label', 'school-search');
+    const searchInput = el('input', 'school-search-input');
+    searchInput.id = 'school-search';
+    searchInput.type = 'search';
+    searchInput.placeholder = 'Search';
+    searchInput.setAttribute('aria-label', 'Search assignments');
+    searchInput.value = state.schoolQuery || '';
+    searchInput.addEventListener('input', () => {
+      state.schoolQuery = searchInput.value;
+      renderSchoolPanel();
+      const next = document.getElementById('school-search');
+      if (next) {
+        next.focus();
+        const pos = next.value.length;
+        if (next.setSelectionRange) next.setSelectionRange(pos, pos);
+      }
+    });
+    search.appendChild(searchInput);
+
+    const add = el('label', 'school-add');
+    const addInput = el('input', 'school-add-input');
+    addInput.id = 'school-add';
+    addInput.type = 'text';
+    addInput.placeholder = 'Add assignment…';
+    addInput.setAttribute('aria-label', 'Add assignment');
+    addInput.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const text = String(addInput.value || '').trim();
+      if (!text) return;
+      const course = state.schoolCourse !== 'all' ? state.schoolCourse : 'CHEM-107';
+      state.schoolDueItems.unshift({
+        id: 'sch-add-' + Date.now(),
+        course: course,
+        text: text,
+        meta: course,
+        done: false,
+        dueOffset: 1
       });
-      rowRight.appendChild(itemSendBtn);
-
-      row.append(copy, rowRight);
-      const selectFeedItem = () => {
-        state.brightspaceSelectedId = item.id;
-        renderSchoolPanel();
-      };
-      row.addEventListener('click', selectFeedItem);
-      row.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectFeedItem();
-        }
-      });
-      portalFeed.appendChild(row);
+      renderSchoolPanel();
     });
+    add.appendChild(addInput);
+    toolbar.append(chips, search, add);
 
-    const portalStatus = el(
-      'p',
-      'veta-card-meta veta-portal-status',
-      state.brightspaceLastSent
-        ? `Synced to Life Spine: ${state.brightspaceLastSent}`
-        : 'Gradescope: Quiz 1 · 7.5/15.0 · iClicker: PHYS 100% · CHEM 40% · Select any item to push to Life Spine.'
-    );
-    portalStatus.id = 'brightspace-portal-status';
+    const grid = el('div', 'school-board');
+    const columns = [
+      { key: 'overdue', kind: 'overdue', title: 'Overdue', color: '#FF453A', empty: 'Nothing overdue' },
+      { key: 'week', kind: 'week', title: 'This Week', color: '#0A84FF', empty: 'Nothing this week' },
+      { key: 'later', kind: 'later', title: 'Later', color: 'rgba(235,235,245,0.6)', empty: 'Nothing later' },
+      { key: 'done', kind: 'done', title: 'Done', color: '#30D158', empty: 'Nothing done' }
+    ];
+    columns.forEach((spec) => grid.appendChild(schoolColumn(spec, grouped[spec.key], today)));
+    grid.appendChild(schoolUpNext(visible, today));
 
-    portalFrame.append(portalHeader, portalSwitcher, portalFeed, portalStatus);
-    grid.appendChild(portalFrame);
+    const openCount = visible.filter((item) => !item.done).length;
+    const weekCount = grouped.week.length;
+    const doneCount = grouped.done.length;
+    const footer = el('div', 'school-footer', openCount + ' open · ' + weekCount + ' due this week · ' + doneCount + ' done');
+    footer.setAttribute('aria-label', 'Assignment counts');
 
-    // Window 1: Brightspace & LMS Portal
-    const dueCard = buildSpineCard({
-      title: 'Brightspace & LMS Portal',
-      meta: activeCourse === 'all'
-        ? `${openCount} open across 4 core courses`
-        : `${activeCourse} · ${openCount} open items`,
-      span2: true,
-      bodyId: 'school-due-list',
-      extraHeadNodes: [el('span', 'v4-badge is-blue', `${pct}% Cleared`)]
-    });
-    dueCard.card.setAttribute('data-school-window', 'brightspace');
-    if (activeWindow !== 'all' && activeWindow !== 'brightspace') {
-      dueCard.card.hidden = true;
-    }
-
-    const lmsPills = el('div', 'veta-lms-pills');
-    SCHOOL_LMS_CONNECTORS.forEach((conn) => {
-      lmsPills.appendChild(el('span', `v4-badge ${conn.tone}`, conn.label));
-    });
-    dueCard.body.append(lmsPills, buildProgressBar(pct, 'Coursework completion'));
-    filteredDue.forEach((item) => {
-      dueCard.body.appendChild(
-        buildCheckRow(item, (target) => {
-          target.done = !target.done;
-          renderSchoolPanel();
-        }, '', null, 'school')
-      );
-    });
-    grid.appendChild(dueCard.card);
-
-    // Window 2: My School Timetable & DegreeWorks
-    const mySchoolCard = buildSpineCard({
-      title: 'My School Timetable & DegreeWorks',
-      meta: '44% Reqs · 29% Credits · Biochem \'30 · Mon–Fri room schedule',
-      span2: activeWindow === 'myschool',
-      extraHeadNodes: [el('span', 'v4-badge is-blue', 'Fall 2026')]
-    });
-    mySchoolCard.card.setAttribute('data-school-window', 'myschool');
-    if (activeWindow !== 'all' && activeWindow !== 'myschool') {
-      mySchoolCard.card.hidden = true;
-    }
-
-    const degreeOverview = el('div', 'veta-degreeworks-band');
-    const degreeStats = el('div', 'veta-degreeworks-meta');
-    degreeStats.append(
-      el('strong', 'veta-card-title', 'Biochemistry B.S. \'30'),
-      el('p', 'veta-card-meta', '44% Reqs · 29% Credits · 12 Org-Units Synced'),
-      buildProgressBar(44, 'DegreeWorks requirements'),
-      buildProgressBar(29, 'DegreeWorks credits', 'is-green')
-    );
-    degreeOverview.append(buildDegreeWorksRingSvg(), degreeStats);
-    mySchoolCard.body.appendChild(degreeOverview);
-
-    const timetable = el('div', 'veta-school-timetable');
-    timetable.setAttribute('role', 'grid');
-    timetable.setAttribute('aria-label', 'Fall 2026 Monday through Friday class timetable');
-
-    SCHOOL_TIMETABLE.forEach((dayCol) => {
-      const col = el('div', 'veta-timetable-day');
-      col.appendChild(el('div', 'veta-timetable-day-head', dayCol.day));
-      dayCol.blocks.forEach((blk) => {
-        const isMatched = activeCourse !== 'all' && blk.course === activeCourse;
-        const isDimmed = activeCourse !== 'all' && blk.course !== activeCourse;
-        const blockBtn = el('button', `veta-timetable-block${isMatched ? ' is-highlighted' : ''}${isDimmed ? ' is-dimmed' : ''}`);
-        blockBtn.setAttribute('type', 'button');
-        blockBtn.setAttribute('aria-pressed', String(isMatched));
-        blockBtn.append(
-          el('strong', 'veta-timetable-course', blk.course),
-          el('span', 'veta-timetable-time', `${blk.time} · ${blk.kind}`),
-          el('span', 'veta-timetable-room', blk.room)
-        );
-        blockBtn.addEventListener('click', () => {
-          filterSchoolCourse(activeCourse === blk.course ? 'all' : blk.course);
-        });
-        col.appendChild(blockBtn);
-      });
-      timetable.appendChild(col);
-    });
-    mySchoolCard.body.appendChild(timetable);
-    grid.appendChild(mySchoolCard.card);
-
-    // Window 3: My School Vault (VetaVault/School/classes/)
-    const vaultCard = buildSpineCard({
-      title: 'My School Vault (VetaVault/School/classes/)',
-      meta: 'Structured study sheets, stoichiometry notes & schedule index',
-      span2: true,
-      extraHeadNodes: [buildLinkButton('Open Full Graph in Knowledge', 'knowledge', 'school', false)]
-    });
-    vaultCard.card.setAttribute('data-school-window', 'vault');
-    if (activeWindow !== 'all' && activeWindow !== 'vault') {
-      vaultCard.card.hidden = true;
-    }
-
-    const vaultSplit = el('div', 'veta-vault-preview-split');
-    const vaultList = el('div', 'veta-vault-doc-list');
-    vaultList.setAttribute('role', 'listbox');
-    vaultList.setAttribute('aria-label', 'School Vault notes');
-
-    SCHOOL_VAULT_DOCS.forEach((doc) => {
-      const isSelected = doc.id === activeDoc.id;
-      const itemBtn = el('button', `veta-vault-doc-btn${isSelected ? ' is-active' : ''}`);
-      itemBtn.setAttribute('type', 'button');
-      itemBtn.setAttribute('role', 'option');
-      itemBtn.setAttribute('aria-selected', String(isSelected));
-      itemBtn.append(
-        el('strong', 'veta-card-title', doc.title),
-        el('span', 'veta-card-meta', doc.meta)
-      );
-      itemBtn.addEventListener('click', () => selectSchoolVaultDoc(doc.id));
-      vaultList.appendChild(itemBtn);
-    });
-
-    const reader = el('div', 'veta-vault-reader');
-    const readerTags = el('div', 'veta-filter-row');
-    activeDoc.tags.forEach((tag) => readerTags.appendChild(el('span', 'v4-badge is-neutral', tag)));
-
-    const bulletList = el('ul', 'veta-vault-bullets');
-    activeDoc.bullets.forEach((line) => bulletList.appendChild(el('li', null, line)));
-
-    const readerActions = el('div', 'veta-pillar-actions');
-    readerActions.appendChild(buildLinkButton('Open Full Graph in Knowledge', 'knowledge', 'school', true));
-
-    reader.append(
-      el('span', 'veta-kpi-label', activeDoc.path),
-      el('h4', 'veta-card-title', activeDoc.title),
-      readerTags,
-      el('p', 'veta-card-meta', activeDoc.summary),
-      bulletList,
-      readerActions
-    );
-
-    vaultSplit.append(vaultList, reader);
-    vaultCard.body.appendChild(vaultSplit);
-    grid.appendChild(vaultCard.card);
-
-    shell.appendChild(grid);
+    board.append(toolbar, grid, footer);
+    const calendar = schoolEmptyPane('calendar', 'No dates on the calendar yet.', 'calendar');
+    const courses = schoolEmptyPane('courses', 'Course plans open here.', 'done');
+    board.hidden = pane !== 'board';
+    calendar.hidden = pane !== 'calendar';
+    courses.hidden = pane !== 'courses';
+    shell.append(board, calendar, courses);
     panel.replaceChildren(shell);
-    if (!isRenderingAll) {
-      dispatchDomainsRendered('school');
-    }
+    if (!isRenderingAll) dispatchDomainsRendered('school');
   }
+
 
   /* --------------------------------------------------------------------------
    * Panel 3: #panel-fitness (Spider-Man / Stark Holographic Body HUD)

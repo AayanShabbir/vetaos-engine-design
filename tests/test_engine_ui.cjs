@@ -1320,7 +1320,8 @@ test('11_life_os_domains_quick_capture_school_fitness_money', () => {
   assert.equal(context.window.__vetaDomains.getState().lifeTasks.length, initialCount + 1);
 
   document.getElementById('domain-btn-school').click();
-  assert.match(document.getElementById('panel-school').textContent, /Binghamton/i);
+  assert.match(document.getElementById('panel-school').textContent, /Overdue/);
+  assert.match(document.getElementById('panel-school').textContent, /CHEM-107|PHYS-131/i);
   document.getElementById('domain-btn-fitness').click();
   assert.match(document.getElementById('panel-fitness').textContent, /Muay Thai/i);
   document.getElementById('domain-btn-money').click();
@@ -1402,13 +1403,28 @@ test('13_v4_portals_edith_connectors_clean_engine_and_ai_control', () => {
   }
   assert.equal(document.getElementById('btn-orbital-to-pipelines'), null, 'The rail replaces the duplicate Pipelines chip');
 
-  // School Brightspace live window + Send to Life Spine
+  // School Reminders board. The Brightspace window is gone; course filter and column assignment stay covered.
   document.getElementById('domain-btn-school').click();
-  const bsWindow = document.getElementById('school-brightspace-window');
-  assert.ok(bsWindow, 'School must render #school-brightspace-window');
-  assert.match(bsWindow.textContent, /brightspace\.binghamton\.edu/i);
+  const schoolPanel = document.getElementById('panel-school');
+  const board = schoolPanel.querySelector('[data-school-pane="board"]');
+  assert.ok(board, 'School must render the Reminders board');
+  assert.match(board.textContent, /Overdue/);
+  assert.match(board.textContent, /This Week/);
+  assert.match(board.textContent, /Later/);
+  assert.match(board.textContent, /Done/);
+  assert.match(board.textContent, /CHEM-107/);
+  assert.ok(schoolPanel.querySelector('#school-add'), 'School must render the quick-add field');
+  assert.ok(schoolPanel.querySelector('#school-search'), 'School must render the search field');
+  assert.ok(schoolPanel.querySelector('[data-school-pane="calendar"]'), 'Calendar pane must exist');
+  assert.ok(schoolPanel.querySelector('[data-school-pane="courses"]'), 'Courses pane must exist');
+  assert.equal(schoolPanel.querySelector('[data-row-id="sch-1"]').closest('[data-column]').getAttribute('data-column'), 'overdue');
+  assert.equal(schoolPanel.querySelector('[data-row-id="sch-4"]').closest('[data-column]').getAttribute('data-column'), 'week');
+  assert.equal(schoolPanel.querySelector('[data-row-id="sch-6"]').closest('[data-column]').getAttribute('data-column'), 'later');
+  assert.equal(schoolPanel.querySelector('[data-row-id="sch-7"]').closest('[data-column]').getAttribute('data-column'), 'later');
   domains.selectBrightspaceCourse('PHYS-131');
   assert.equal(domains.getState().brightspaceCourse, 'PHYS-131');
+  assert.equal(domains.getState().schoolCourse, 'PHYS-131');
+  assert.equal(document.querySelector('#panel-school .school-chip.is-active').textContent.replace(/\s+/g, ''), 'PHYS-131');
 
   // Fitness E.D.I.T.H. AR body HUD (<90% amber caution) + Hevy/Fitdays/MFP connectors
   document.getElementById('domain-btn-fitness').click();
