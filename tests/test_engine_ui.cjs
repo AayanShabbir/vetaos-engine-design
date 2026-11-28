@@ -841,7 +841,8 @@ test('03_orbital_dock_filters_ticker_inspector_and_notch_meters', () => {
   mappedBtn.click();
   assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 6);
   localBtn.click();
-  assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 0);
+  assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 1);
+  assert.match(localBtn.textContent, /Local · 1/);
   allBtn.click();
   assert.equal(dockList.querySelectorAll('.harness-row-btn').length, 10);
 
@@ -1344,7 +1345,7 @@ test('11_life_os_domains_quick_capture_school_fitness_money', () => {
   assert.ok(document.querySelector('[data-fitness-pane="workouts"]'), 'Fitness must render Workouts');
   assert.ok(document.querySelector('[data-fitness-pane="trends"]'), 'Fitness must render Trends');
   document.getElementById('domain-btn-money').click();
-  assert.match(document.getElementById('panel-money').textContent, /\$156,635\.22/);
+  assert.match(document.getElementById('panel-money').textContent, /\$147,350\.86/);
   assert.ok(document.querySelector('[data-money-pane="stocks"]'), 'Money must render Stocks');
   assert.ok(document.querySelector('[data-money-pane="budget"]'), 'Money must render Budget');
   assert.ok(document.querySelector('[data-money-pane="paper"]'), 'Money must render Paper trade');

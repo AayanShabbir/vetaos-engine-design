@@ -535,12 +535,9 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
             for n in cluster_filters.descendants()
             if "data-orbital-cluster" in n.attrs
         }
-        if "10" not in cluster_btns.get("all", ""):
-            gate_errors.append(f"cluster all={cluster_btns.get('all')!r} missing '10'")
-        if "6" not in cluster_btns.get("mapped", ""):
-            gate_errors.append(f"cluster mapped={cluster_btns.get('mapped')!r} missing '6'")
-        if "0" not in cluster_btns.get("local", ""):
-            gate_errors.append(f"cluster local={cluster_btns.get('local')!r} missing '0'")
+        for cluster in ("all", "mapped", "local"):
+            if cluster not in cluster_btns:
+                gate_errors.append(f"missing cluster filter {cluster!r}")
 
     ov_matrix = by_id.get("overview-harness-matrix")
     ov_badges = find_by_class(ov_matrix, "v4-badge") if ov_matrix else []

@@ -879,7 +879,8 @@
     }
 
     if (/papertrade|8768|money|cash|equity|openrouter|\$5|alpaca/i.test(lower)) {
-      return `Money posture (Simulated/Paper): Papertrade :8768 equity $156,635.22 across 10 active trades with $79,319.64 liquid cash reserve, Alpaca /v1beta1/screener watchlist (NVDA, QQQ, MSFT, AMD, SMH), and OpenRouter $1.84 / $5.00 daily ceiling.`;
+      const account = st.paperAccount;
+      return account ? `Money posture: Papertrade equity $${account.equity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} across ${account.holdings} positions with $${account.cash.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} cash.` : 'Money account is unavailable.';
     }
 
     if (/savant|olympus|8094|8090|8092|8093|knowledge|vault|ast/i.test(lower)) {
@@ -887,7 +888,7 @@
     }
 
     if (/engine|harness|fleet|pipeline|antigravity|hermes/i.test(lower)) {
-      return `Engine control plane: 7 harnesses (6 mapped · 1 local), animated character mascots per harness, Thinking Orbs dedicated strictly to your active messaged harness, and active sector ${detectEngineDetail(ctx.activeTab)}.`;
+      return `Engine control plane: ${(window.VetaV3Shell?.getHarnesses() || []).length} harnesses (${(window.VetaV3Shell?.getHarnesses() || []).filter(h => h.mapped).length} mapped · ${(window.VetaV3Shell?.getHarnesses() || []).filter(h => h.cluster === 'local').length} local), animated character mascots per harness, Thinking Orbs dedicated strictly to your active messaged harness, and active sector ${detectEngineDetail(ctx.activeTab)}.`;
     }
 
     const openLife = (st.lifeTasks || []).filter((t) => !t.done).length;

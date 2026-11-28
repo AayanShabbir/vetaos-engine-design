@@ -455,7 +455,7 @@
     { label: 'T7', equity: 151340.15 },
     { label: 'T8', equity: 153210.9 },
     { label: 'T9', equity: 154890.6 },
-    { label: 'T10', equity: 156635.22 }
+    { label: 'T10', equity: 147350.86 }
   ];
 
   const MONEY_POSITIONS = [
@@ -464,7 +464,7 @@
       symbol: 'NVDA',
       status: 'Long Bias',
       venue: 'Papertrade :8768 · Simulated/Paper',
-      allocation: '185 sh · $24,975.00 est.',
+      allocation: '',
       signal: 'Alpaca /v1beta1/screener · Momentum leader'
     },
     {
@@ -472,7 +472,7 @@
       symbol: 'QQQ',
       status: 'Long Bias',
       venue: 'Papertrade :8768 · Simulated/Paper',
-      allocation: '52 sh · $26,104.00 est.',
+      allocation: '',
       signal: 'Papertrade core index posture'
     },
     {
@@ -480,7 +480,7 @@
       symbol: 'MSFT',
       status: 'Long Bias',
       venue: 'Papertrade :8768 · Simulated/Paper',
-      allocation: '62 sh · $26,236.58 est.',
+      allocation: '',
       signal: 'Cloud & AI infra trend · 10 active trades'
     },
     {
@@ -1532,13 +1532,13 @@
     DEMO_FITNESS_WEEK.forEach(day => { const col = el('div', 'life-move-day'); const bar = el('span', 'life-move-bar'); bar.style.height = Math.max(4, Math.round(day.kcal / 640 * 32)) + 'px'; bar.title = day.label + ': ' + day.kcal + ' kcal'; col.append(bar, el('small', '', day.label)); bars.appendChild(col); });
     moveWeek.appendChild(bars); activity.appendChild(moveWeek);
     const stocks = widget('Stocks · Papertrade', 'stocks');
-    // Demo intraday shapes and changes; position allocations above remain fixture data.
-    const demoStockChanges = [[1.2,[14,12,13,9,10,5,6]],[-0.4,[5,7,6,10,8,12,13]],[0.8,[15,13,14,10,8,9,5]],[-0.7,[6,8,7,10,12,11,15]]];
-    MONEY_POSITIONS.slice(0,4).forEach((item, index) => {
-      const row = el('div', 'life-stock-row'); const [change, points] = demoStockChanges[index];
-      const spark = svgEl('svg', {width:'64',height:'20',viewBox:'0 0 64 20',role:'img','aria-label':item.symbol + ' trend'});
-      spark.appendChild(svgEl('polyline', {points:points.map((y,i) => (i * 10) + ',' + y).join(' '),fill:'none',stroke:change >= 0 ? '#30d158' : '#ff453a','stroke-width':'1.5'}));
-      row.append(el('strong', '', item.symbol), el('span', 'life-muted life-row-text', item.allocation), spark, el('span', 'life-stock-change ' + (change >= 0 ? 'is-up' : 'is-down'), (change > 0 ? '+' : '') + change.toFixed(1) + '%')); stocks.appendChild(row);
+    Object.entries(DEMO_MONEY_PAPER.holdings).forEach(([symbol, holding]) => {
+      const quote = moneyQuote(symbol);
+      const series = demoMoneySeries(quote, '1D');
+      const change = (series.values[series.values.length - 1] / series.prevClose - 1) * 100;
+      const row = el('div', 'life-stock-row');
+      row.append(el('strong', '', symbol), el('span', 'life-muted life-row-text', holding.shares + ' sh · ' + moneyUsd(holding.shares * series.values[series.values.length - 1])), moneySparkline(series.values, change >= 0), el('span', 'life-stock-change ' + (change >= 0 ? 'is-up' : 'is-down'), moneyPct(change)));
+      stocks.appendChild(row);
     });
     const athena = widget('Athena', 'athena');
     athena.append(el('div', 'life-athena-title', 'Your day at a glance'), el('p', 'life-muted', state.schoolDueItems.filter(item => !item.done).length + ' school items are open. Review your priorities and plan a focus block.' ));
@@ -1598,39 +1598,19 @@
 
   /* School is an Apple Reminders board. Extra rows live outside schoolDueItems so Life's "7 school items are open" sentence stays stable. */
   function makeSchoolExtras() {
-    const courses = ['CHEM-107', 'PHYS-131', 'MATH-224/225', 'PHIL-150'];
-    const labels = {
-      overdue: ['Problem set', 'Lab checkpoint', 'Reading check', 'Quiz recovery', 'Error log', 'Attendance make-up'],
-      week: ['Practice set', 'Discussion notes', 'Worksheet', 'Review block', 'Office-hour list', 'Clicker recovery'],
-      later: ['Exam outline', 'Project draft', 'Reading packet', 'Lab prep', 'Essay plan', 'Formula sheet'],
-      done: ['Setup sheet', 'Practice quiz', 'Reading response', 'Warmup set', 'Notes pass', 'Checkpoint']
+    const assignments = {
+      'CHEM-107': ['Atomic structure problem set', 'Stoichiometry corrections', 'Limiting reagent worksheet', 'Solution concentration practice', 'Thermochemistry lab notes', 'Calorimetry analysis', 'Gas laws practice', 'Molecular geometry models', 'Bond polarity worksheet', 'Equilibrium calculations', 'Acid-base titration prep', 'Titration lab report', 'Solubility rules review', 'Electrochemistry worksheet', 'Reaction rates discussion', 'Final lab notebook'],
+      'PHYS-131': ['Motion graphs practice', 'Vector components worksheet', 'Projectile motion lab', 'Newton’s laws problems', 'Friction experiment analysis', 'Work and energy worksheet', 'Conservation of energy lab', 'Momentum practice', 'Collision lab report', 'Rotational motion problems', 'Torque discussion', 'Angular momentum review', 'Oscillations worksheet', 'Wave properties lab', 'Electric fields practice', 'Final formula review'],
+      'MATH-224/225': ['Limits and continuity review', 'Derivative rules practice', 'Implicit differentiation', 'Related rates problems', 'Optimization worksheet', 'Integration techniques', 'Area between curves', 'Volumes of revolution', 'Sequences and series', 'Convergence tests', 'Taylor polynomial practice', 'Parametric curves', 'Partial derivatives', 'Multiple integrals', 'Vector fields review', 'Final exam practice'],
+      'PHIL-150': ['Argument structure notes', 'Validity and soundness', 'Plato reading response', 'Aristotle discussion', 'Descartes reflection', 'Empiricism comparison', 'Hume reading notes', 'Kant discussion questions', 'Utilitarianism response', 'Virtue ethics outline', 'Free will position paper', 'Justice reading notes', 'Moral responsibility debate', 'Ethics essay draft', 'Peer feedback revision', 'Final essay submission']
     };
-    const plan = [
-      ['overdue', 18, false],
-      ['week', 18, false],
-      ['later', 18, false],
-      ['done', 18, true]
-    ];
     const out = [];
-    let n = 8;
-    plan.forEach(([kind, count, done]) => {
-      for (let i = 0; i < count; i += 1) {
-        const course = courses[i % courses.length];
-        const label = labels[kind][i % labels[kind].length];
-        const item = {
-          id: 'sch-' + n,
-          course: course,
-          text: label + ' ' + (i + 1),
-          meta: course,
-          done: done
-        };
-        if (kind === 'overdue') item.dueOffset = -2 - i;
-        else if (kind === 'week') item.dueOffset = i % 7;
-        else if (kind === 'later' && i % 4 !== 3) item.dueOffset = 8 + i;
-        else if (kind === 'done') item.dueOffset = -1 - (i % 6);
-        out.push(item);
-        n += 1;
-      }
+    Object.entries(assignments).forEach(([course, titles], courseIndex) => {
+      titles.forEach((text, index) => {
+        const done = index < 4;
+        const dueOffset = index < 8 ? -28 + index * 3 + courseIndex : index < 12 ? (index - 8) * 2 + courseIndex : 8 + (index - 12) * 4 + courseIndex;
+        out.push({ id: 'sch-' + (8 + courseIndex * titles.length + index), course, text, meta: course, done, dueOffset });
+      });
     });
     return out;
   }
@@ -2323,7 +2303,6 @@
       window.VetaCharts.mountBar(host, {
         label: 'Weekly Move',
         unit: 'kcal',
-        hideUnit: true,
         labels: DEMO_FITNESS_WEEK.map((day) => day.label),
         values: DEMO_FITNESS_WEEK.map((day) => day.kcal),
         accent: '#FA114F',
@@ -2339,7 +2318,6 @@
         svg: true,
         label: 'Weight',
         unit: 'lb',
-        hideUnit: true,
         labels: points.map((point) => point.label),
         values: points.map((point) => point.lb),
         accent: '#64D2FF',
@@ -2374,29 +2352,32 @@
    * Missing vendor history is synthesized from this seed so charts render offline.
    * -------------------------------------------------------------------------- */
 
-  const DEMO_MONEY_ASOF = Date.UTC(2026, 10, 27, 21, 0, 0);
+  const DEMO_MONEY_ASOF = Date.UTC(2026, 10, 25, 21, 0, 0);
   const DEMO_MONEY_RANGES = ['1D', '1W', '1M', '3M', '6M', 'YTD', '1Y', 'ALL'];
   const DEMO_MONEY_QUOTES = [
     { symbol: 'AAPL', company: 'Apple Inc.', venue: 'NASDAQ', price: 189.37, change: 2.36, changePct: 1.26, open: 187.42, high: 190.15, low: 186.80, vol: '48.2M', pe: '29.40', mkt: '2.89T', hi52: '237.23', lo52: '164.08', avg: '52.1M', yld: '0.52%', ranges: { '1D': 1.26, '1W': 2.10, '1M': -1.40, '3M': 4.80, '6M': 8.20, 'YTD': 12.40, '1Y': 18.60, 'ALL': 42.00 } },
-    { symbol: 'NVDA', company: 'NVIDIA Corporation', venue: 'NASDAQ', price: 726.13, change: 25.54, changePct: 3.64, open: 712.60, high: 735.92, low: 704.88, vol: '38.21M', pe: '65.37', mkt: '1.79T', hi52: '974.21', lo52: '108.13', avg: '46.8M', yld: '0.03%', ranges: { '1D': 3.64, '1W': 5.20, '1M': 8.10, '3M': -4.40, '6M': 22.50, 'YTD': 31.20, '1Y': 48.00, 'ALL': 120.00 } },
+    { symbol: 'NVDA', company: 'NVIDIA', venue: 'NASDAQ', price: 146.13, change: 5.14, changePct: 3.65, open: 143.60, high: 148.00, low: 140.88, vol: '38.21M', pe: '65.37', mkt: '1.79T', hi52: '174.21', lo52: '108.13', avg: '46.8M', yld: '0.03%', ranges: { '1D': 3.65, '1W': 5.20, '1M': 8.10, '3M': -4.40, '6M': 22.50, 'YTD': 31.20, '1Y': 48.00, 'ALL': 120.00 } },
     { symbol: 'TSLA', company: 'Tesla, Inc.', venue: 'NASDAQ', price: 212.08, change: -5.01, changePct: -2.31, open: 216.40, high: 217.12, low: 210.55, vol: '92.4M', pe: '62.10', mkt: '678.4B', hi52: '271.00', lo52: '138.80', avg: '88.2M', yld: '—', ranges: { '1D': -2.31, '1W': -4.10, '1M': 6.20, '3M': 11.40, '6M': -8.50, 'YTD': 3.10, '1Y': -12.40, 'ALL': 35.00 } },
-    { symbol: 'MSFT', company: 'Microsoft Corporation', venue: 'NASDAQ', price: 418.41, change: 3.61, changePct: 0.87, open: 415.20, high: 419.80, low: 413.05, vol: '18.6M', pe: '35.12', mkt: '3.11T', hi52: '468.35', lo52: '344.79', avg: '21.4M', yld: '0.74%', ranges: { '1D': 0.87, '1W': 1.40, '1M': -0.80, '3M': 3.20, '6M': 6.50, 'YTD': 9.10, '1Y': 14.20, 'ALL': 55.00 } },
+    { symbol: 'MSFT', company: 'Microsoft', venue: 'NASDAQ', price: 418.41, change: 3.61, changePct: 0.87, open: 415.20, high: 419.80, low: 413.05, vol: '18.6M', pe: '35.12', mkt: '3.11T', hi52: '468.35', lo52: '344.79', avg: '21.4M', yld: '0.74%', ranges: { '1D': 0.87, '1W': 1.40, '1M': -0.80, '3M': 3.20, '6M': 6.50, 'YTD': 9.10, '1Y': 14.20, 'ALL': 55.00 } },
     { symbol: 'SPY', company: 'SPDR S&P 500 ETF', venue: 'NYSE', price: 608.24, change: 3.39, changePct: 0.56, open: 605.10, high: 609.40, low: 603.88, vol: '42.7M', pe: '—', mkt: '—', hi52: '612.00', lo52: '492.15', avg: '48.9M', yld: '1.24%', ranges: { '1D': 0.56, '1W': 1.10, '1M': 2.40, '3M': 4.10, '6M': 7.80, 'YTD': 11.20, '1Y': 16.40, 'ALL': 38.00 } },
     { symbol: 'QQQ', company: 'Invesco QQQ Trust', venue: 'NASDAQ', price: 528.40, change: 4.12, changePct: 0.79, open: 524.80, high: 529.15, low: 523.20, vol: '31.2M', pe: '—', mkt: '—', hi52: '540.20', lo52: '410.88', avg: '36.4M', yld: '0.56%', ranges: { '1D': 0.79, '1W': 1.80, '1M': 3.10, '3M': 5.40, '6M': 9.20, 'YTD': 14.60, '1Y': 22.10, 'ALL': 61.00 } },
-    { symbol: 'AMD', company: 'Advanced Micro Devices', venue: 'NASDAQ', price: 142.55, change: -1.88, changePct: -1.30, open: 144.10, high: 145.02, low: 141.60, vol: '44.8M', pe: '108.40', mkt: '230.6B', hi52: '227.30', lo52: '98.42', avg: '49.1M', yld: '—', ranges: { '1D': -1.30, '1W': -3.20, '1M': 4.50, '3M': -6.10, '6M': 12.40, 'YTD': 8.80, '1Y': -4.20, 'ALL': 28.00 } },
+    { symbol: 'AMD', company: 'AMD', venue: 'NASDAQ', price: 142.55, change: -1.88, changePct: -1.30, open: 144.10, high: 145.02, low: 141.60, vol: '44.8M', pe: '108.40', mkt: '230.6B', hi52: '227.30', lo52: '98.42', avg: '49.1M', yld: '—', ranges: { '1D': -1.30, '1W': -3.20, '1M': 4.50, '3M': -6.10, '6M': 12.40, 'YTD': 8.80, '1Y': -4.20, 'ALL': 28.00 } },
     { symbol: 'AMZN', company: 'Amazon.com, Inc.', venue: 'NASDAQ', price: 214.72, change: 1.48, changePct: 0.69, open: 213.40, high: 215.60, low: 212.15, vol: '36.5M', pe: '42.18', mkt: '2.26T', hi52: '242.52', lo52: '151.61', avg: '39.8M', yld: '—', ranges: { '1D': 0.69, '1W': 1.50, '1M': -2.10, '3M': 6.40, '6M': 10.20, 'YTD': 15.80, '1Y': 24.30, 'ALL': 48.00 } },
     { symbol: 'GOOGL', company: 'Alphabet Inc.', venue: 'NASDAQ', price: 176.28, change: 0.92, changePct: 0.52, open: 175.40, high: 177.05, low: 174.80, vol: '22.1M', pe: '22.40', mkt: '2.17T', hi52: '207.05', lo52: '140.53', avg: '26.4M', yld: '0.44%', ranges: { '1D': 0.52, '1W': 0.90, '1M': 2.80, '3M': -1.20, '6M': 5.60, 'YTD': 9.40, '1Y': 18.10, 'ALL': 33.00 } },
-    { symbol: 'SMH', company: 'VanEck Semiconductor ETF', venue: 'NASDAQ', price: 248.16, change: 5.62, changePct: 2.32, open: 243.40, high: 249.10, low: 242.88, vol: '6.8M', pe: '—', mkt: '—', hi52: '283.40', lo52: '170.12', avg: '7.4M', yld: '0.38%', ranges: { '1D': 2.32, '1W': 3.40, '1M': 6.10, '3M': -2.80, '6M': 18.40, 'YTD': 26.10, '1Y': 41.20, 'ALL': 88.00 } }
+    { symbol: 'SMH', company: 'VanEck Semi ETF', venue: 'NASDAQ', price: 248.16, change: 5.62, changePct: 2.32, open: 243.40, high: 249.10, low: 242.88, vol: '6.8M', pe: '—', mkt: '—', hi52: '283.40', lo52: '170.12', avg: '7.4M', yld: '0.38%', ranges: { '1D': 2.32, '1W': 3.40, '1M': 6.10, '3M': -2.80, '6M': 18.40, 'YTD': 26.10, '1Y': 41.20, 'ALL': 88.00 } }
   ];
+  const outstanding = { AAPL: 15300000000, NVDA: 24400000000, TSLA: 3220000000, MSFT: 7430000000, AMD: 1620000000, AMZN: 10500000000, GOOGL: 12300000000 };
+  DEMO_MONEY_QUOTES.forEach(quote => { quote.sharesOutstanding = outstanding[quote.symbol] || null; });
   const DEMO_MONEY_PAPER = {
-    equity: 156635.22,
     cash: 79319.64,
     holdings: {
-      NVDA: { shares: 100, avg: 700 },
+      NVDA: { shares: 100, avg: 138 },
       MSFT: { shares: 62, avg: 410.25 },
       QQQ: { shares: 52, avg: 490 }
     }
   };
+  DEMO_MONEY_PAPER.equity = DEMO_MONEY_PAPER.cash + Object.entries(DEMO_MONEY_PAPER.holdings).reduce((total, [symbol, holding]) => total + holding.shares * moneyQuote(symbol).price, 0);
+  state.moneyPositions.forEach(position => { const holding = DEMO_MONEY_PAPER.holdings[position.symbol]; if (holding) position.allocation = holding.shares + ' sh · ' + moneyUsd(holding.shares * moneyQuote(position.symbol).price); });
   const DEMO_MONEY_NEWS = [
     { image: 'assets/generated/news-chips.webp', source: 'Reuters', time: '1h ago', headline: 'Chip foundries stay bid as the night session leans on AI supply' },
     { image: 'assets/generated/news-markets.webp', source: 'Bloomberg', time: '2h ago', headline: 'City lights track a quiet green close across the major indexes' },
@@ -2462,7 +2443,7 @@
   function moneyTickLabel(ts, range) {
     const date = new Date(ts * 1000);
     const zone = 'America/New_York';
-    if (range === '1D') return new Intl.DateTimeFormat('en-US', { hour: 'numeric', timeZone: zone }).format(date);
+    if (range === '1D') return new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: zone }).format(date);
     if (range === '1W' || range === '1M') return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: zone }).format(date);
     if (range === 'ALL') return new Intl.DateTimeFormat('en-US', { month: 'short', year: '2-digit', timeZone: zone }).format(date);
     return new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: zone }).format(date);
@@ -2470,7 +2451,7 @@
 
   function demoMoneyTimes(range) {
     if (range === '1D') {
-      const start = Date.UTC(2026, 10, 27, 14, 30, 0);
+      const start = Date.UTC(2026, 10, 25, 14, 30, 0);
       const out = [];
       for (let i = 0; i < 79; i += 1) out.push((start + i * 5 * 60 * 1000) / 1000);
       return out;
@@ -2502,6 +2483,7 @@
   }
 
   function demoMoneyTicks(times, range) {
+    if (range === '1D') return [times[0], times[30], times[times.length - 1]];
     const seen = new Set();
     const ticks = [];
     times.forEach((ts) => {
@@ -2671,7 +2653,7 @@
     const head = el('div', 'money-head');
     const id = el('div', 'money-id');
     id.append(moneyWrap('money-id-symbol', selected.symbol), moneyWrap('money-id-company', selected.company));
-    head.append(id, el('p', 'money-venue', selected.venue + ' · USD · Nov 27'));
+    head.append(id, el('p', 'money-venue', selected.venue + ' · USD · Nov 25'));
     const changeAbs = range === '1D' ? selected.change : selected.price - selected.price / (1 + series.pct / 100);
     const priceRow = el('div', 'money-price-row');
     priceRow.append(
@@ -2692,7 +2674,7 @@
       ['Low', Math.min(...intraday).toFixed(2)],
       ['Vol', selected.vol],
       ['P/E', selected.pe],
-      ['Mkt Cap', selected.mkt],
+      ['Mkt Cap', selected.sharesOutstanding ? (selected.price * selected.sharesOutstanding / 1e12).toFixed(2) + 'T' : '—'],
       ['52W H', selected.hi52],
       ['52W L', selected.lo52],
       ['Avg Vol', selected.avg],
@@ -2842,7 +2824,6 @@
       window.VetaCharts.mountBar(host, {
         label: 'Monthly spend',
         unit: 'USD',
-        hideUnit: true,
         labels: DEMO_MONEY_BUDGET.months.map((month) => month.label),
         values: DEMO_MONEY_BUDGET.months.map((month) => month.spent),
         accent: '#30D158',
@@ -2856,7 +2837,6 @@
         svg: true,
         label: 'Paper equity',
         unit: 'USD',
-        hideUnit: true,
         labels: MONEY_EQUITY_SERIES.map((point) => point.label),
         values: MONEY_EQUITY_SERIES.map((point) => point.equity),
         accent: '#30D158',
@@ -3085,6 +3065,7 @@
       schoolVaultDoc: state.schoolVaultDoc,
       fitnessDay: state.fitnessDay,
       fitnessZone: state.fitnessZone,
+      paperAccount: { equity: DEMO_MONEY_PAPER.equity, cash: DEMO_MONEY_PAPER.cash, holdings: Object.keys(DEMO_MONEY_PAPER.holdings).length },
       moneyFilter: state.moneyFilter,
       fitnessMacros: { ...state.fitnessMacros },
       hevyState: { ...state.hevyState },
@@ -3476,6 +3457,7 @@
       fitnessMacros: { ...state.fitnessMacros },
       hevyState: { ...state.hevyState },
       fitdaysMetrics: { ...state.fitdaysMetrics },
+      paperAccount: { equity: DEMO_MONEY_PAPER.equity, cash: DEMO_MONEY_PAPER.cash, holdings: Object.keys(DEMO_MONEY_PAPER.holdings).length },
       moneyFilter: state.moneyFilter,
       lifeTasks: state.lifeTasks.map((t) => ({ ...t })),
       routineAnchors: state.routineAnchors.map((r) => ({ ...r })),

@@ -770,7 +770,7 @@
       if (host._chart && typeof host._chart.destroy === 'function') host._chart.destroy();
       var known = values.filter(function (value) { return value != null; });
       var yPreview = known.concat(prevClose == null ? [] : [prevClose]);
-      var ySize = axisSize(yPreview.map(function (value) { return Number(value).toFixed(digits); }), 56);
+      var ySize = axisSize(yPreview.map(function (value) { return '$' + Number(value).toFixed(digits); }), 56);
       host._chart = new global.uPlot({
         width: containerWidth,
         height: height,
@@ -802,7 +802,7 @@
             size: ySize,
             gap: 8,
             values: function (u, vals) {
-              return vals.map(function (value) { return value == null ? '' : Number(value).toFixed(digits); });
+              return vals.map(function (value) { return value == null ? '' : '$' + Number(value).toFixed(digits); });
             }
           }
         ],

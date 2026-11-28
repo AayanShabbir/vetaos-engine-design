@@ -132,9 +132,9 @@
 
             <div id="harness-dock-body" class="panel-body">
               <div id="orbital-cluster-filters" class="orbital-cluster-filters" role="group" aria-label="Filter harness cluster">
-                <button class="obs-btn obs-btn-pill is-active" type="button" data-orbital-cluster="all" aria-pressed="true">All · 10</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-orbital-cluster="mapped" aria-pressed="false">Mapped · 6</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-orbital-cluster="local" aria-pressed="false">Local · 0</button>
+                <button class="obs-btn obs-btn-pill is-active" type="button" data-orbital-cluster="all" aria-pressed="true"></button>
+                <button class="obs-btn obs-btn-pill" type="button" data-orbital-cluster="mapped" aria-pressed="false"></button>
+                <button class="obs-btn obs-btn-pill" type="button" data-orbital-cluster="local" aria-pressed="false"></button>
               </div>
 
               <div class="dock-search-wrap">
@@ -523,7 +523,7 @@
             <div id="fleet-filter-group" class="v4-segmented-pills" role="group" aria-label="Filter fleet harnesses">
               <button class="obs-btn obs-btn-pill is-active" type="button" data-fleet-filter="all" aria-pressed="true">All · 10</button>
               <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="mapped" aria-pressed="false">Mapped · 6</button>
-              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="local" aria-pressed="false">Local · 0</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="local" aria-pressed="false">Local · 1</button>
               <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="brand" aria-pressed="false">Brand · 2</button>
             </div>
 
@@ -1372,7 +1372,7 @@
 
     <!-- Demo operational values: no live runs, queue, spend, or rig telemetry connected. -->
     <footer id="engine-statusbar" class="engine-statusbar v4-liquid-glass" aria-label="Engine status">
-      <span><i class="status-dot is-cyan" aria-hidden="true">●</i> 3 active runs</span><span>Queue 7</span><span>Spend today $4.12</span><span>Rig thedon · linked <i class="status-dot is-green" aria-hidden="true">●</i></span><span>Harnesses 10 · 6 mapped</span><time id="engine-status-clock" aria-label="Local time">--:--:--</time>
+      <span id="status-active"></span><span id="status-queue"></span><span id="status-spend"></span><span>Rig thedon · linked <i class="status-dot is-green" aria-hidden="true">●</i></span><span id="status-harnesses"></span><time id="engine-status-clock" aria-label="Local time">--:--:--</time>
     </footer>
 
     <div id="veta-bulk-bar" class="veta-bulk-bar v4-liquid-glass" role="region" aria-label="Bulk selection actions" hidden></div>

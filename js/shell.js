@@ -195,7 +195,7 @@ const HARNESS_PROVENANCE = [
     sampleQueue: 0,
     sampleContextPct: '19%',
     sampleHeartbeat: '2m ago',
-    sampleTask: 'parallel: UI Polish & Local Lint',
+    sampleTask: 'Research and source review',
     sampleRoute: 'Interactive IDE lane · share isolation',
     sampleQueueSummary: '0 queued · standby',
     sampleTools: 'edit_file · read_file · lint_check',
@@ -346,7 +346,7 @@ const HARNESS_PROVENANCE = [
     sampleQueue: 1,
     sampleContextPct: '64%',
     sampleHeartbeat: '4m ago',
-    sampleTask: 'phase: Red-Green SHA Gate',
+    sampleTask: 'Model evaluation and reasoning review',
     sampleRoute: 'Worker & test runner · branch isolation',
     sampleQueueSummary: '1 queued · blocked gate',
     sampleTools: 'run_command · read_file · test_runner',
@@ -396,7 +396,7 @@ const HARNESS_PROVENANCE = [
     sampleQueue: 2,
     sampleContextPct: '47%',
     sampleHeartbeat: '19s ago',
-    sampleTask: 'phase: Intake & Lock',
+    sampleTask: 'Cross-model risk assessment',
     sampleRoute: 'Orchestrator kernel · run_workflow',
     sampleQueueSummary: '2 queued · 1 active',
     sampleTools: 'run_workflow · invoke_subagent · send_message',
@@ -418,7 +418,7 @@ const HARNESS_PROVENANCE = [
     shortRole: 'Coding agent',
     role: 'Coding agent harness',
     roleClass: 'engineer',
-    cluster: 'cloud',
+    cluster: 'local',
     earthAnchorId: null,
     location: 'Location unavailable',
     locationChip: 'Unmapped',
@@ -514,7 +514,7 @@ const HARNESS_PROVENANCE = [
   }
 ];
 // Models are illustrative fixtures shared with Settings, not live telemetry.
-HARNESS_PROVENANCE.forEach(h => { h.model = window.VetaOrbs?.harnesses.find(spec => spec.id === h.id)?.model || ''; });
+HARNESS_PROVENANCE.forEach((h, i) => { h.sampleSpend = [0.88, 0.53, 0.22, 0.12, 0.61, 0.40, 0.29, 0.38, 0, 0.69][i]; h.model = window.VetaOrbs?.harnesses.find(spec => spec.id === h.id)?.model || ''; });
 
 
 const SVG_NS_SHELL = 'http://www.w3.org/2000/svg';
@@ -1760,7 +1760,7 @@ function setupDockSearch() {
 
 const HARNESS_COMM_SEED = {
   antigravity: [
-    { sender: 'Antigravity', text: 'phase: Intake & Lock verified — 6 mapped cloud harnesses tethered, 1 local runtime standby.', time: '11:02', role: 'harness' },
+    { sender: 'Antigravity', text: 'phase: Intake & Lock verified — ' + HARNESS_PROVENANCE.filter(h => h.mapped && h.cluster === 'cloud').length + ' mapped cloud harnesses tethered, ' + HARNESS_PROVENANCE.filter(h => h.cluster === 'local').length + ' local runtime standby.', time: '11:02', role: 'harness' },
     { sender: 'Operator', text: 'Verify builder != verifier pairing across all 7 lanes before release signoff.', time: '11:03', role: 'user' },
     { sender: 'Antigravity', text: 'Confirmed: Claude -> Codex, Hermes -> Codex, Cursor -> Antigravity. Ready for next dispatch.', time: '11:04', role: 'harness' }
   ],
@@ -2012,6 +2012,17 @@ function setupOrbitalControls() {
 }
 
 function init() {
+  const counts = { total: HARNESS_PROVENANCE.length, mapped: HARNESS_PROVENANCE.filter(h => h.mapped).length, local: HARNESS_PROVENANCE.filter(h => h.cluster === 'local').length, active: HARNESS_PROVENANCE.filter(h => h.holoStatus === 'working').length, queue: HARNESS_PROVENANCE.reduce((sum, h) => sum + h.sampleQueue, 0), spend: HARNESS_PROVENANCE.reduce((sum, h) => sum + h.sampleSpend, 0) };
+  const text = (selector, value) => { const node = document.querySelector(selector); if (node) node.textContent = value; };
+  text('[data-orbital-cluster="all"]', 'All · ' + counts.total);
+  text('[data-orbital-cluster="mapped"]', 'Mapped · ' + counts.mapped);
+  text('[data-orbital-cluster="local"]', 'Local · ' + counts.local);
+  text('#dock-count', counts.total);
+  text('#harness-dock .panel-meta', counts.mapped + ' mapped · ' + (counts.total - counts.mapped) + ' unmapped');
+  text('#status-active', counts.active + ' active runs');
+  text('#status-queue', 'Queue ' + counts.queue);
+  text('#status-spend', 'Spend today $' + counts.spend.toFixed(2));
+  text('#status-harnesses', 'Harnesses ' + counts.total + ' · ' + counts.mapped + ' mapped');
   setupA11yControls();
   setupPrismDockLensSync();
   setupCyberHover();
