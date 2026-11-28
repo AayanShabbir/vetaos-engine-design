@@ -1327,7 +1327,26 @@ function setupEngineGlobeAnnotations() {
       }
       boxes.push({left: rect.left, right: rect.right, top: rect.top + offset, bottom: rect.bottom + offset});
     });
-    requestAnimationFrame(layoutLabels);
+  }
+  if (typeof MutationObserver === 'function') {
+    const previous = new WeakMap();
+    let pending = false;
+    const observer = new MutationObserver((records) => {
+      const changed = records.some((record) => {
+        if (record.type === 'childList') return true;
+        const btn = record.target;
+        if (!btn.classList.contains('earth-marker-btn')) return false;
+        const projection = `${btn.style.transform}|${btn.style.display}`;
+        if (previous.get(btn) === projection) return false;
+        previous.set(btn, projection);
+        return true;
+      });
+      if (changed && !pending) {
+        pending = true;
+        requestAnimationFrame(() => { pending = false; layoutLabels(); });
+      }
+    });
+    observer.observe(layer, {childList: true, subtree: true, attributes: true, attributeFilter: ['style']});
   }
   requestAnimationFrame(layoutLabels);
 }
