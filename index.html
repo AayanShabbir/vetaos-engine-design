@@ -279,21 +279,22 @@
             </div>
 
             <div id="pipeline-filter-bar" class="pipeline-filter-bar" aria-label="Filter pipelines by workspace, status, and priority">
+              <span class="filter-group-label">Show</span>
               <div class="pipeline-filter-row" role="group" aria-label="Workspace scope filter">
                 <button class="obs-btn obs-btn-pill is-active" type="button" data-workspace-filter="open" aria-pressed="true">Open</button>
                 <button class="obs-btn obs-btn-pill" type="button" data-workspace-filter="edges" aria-pressed="false">Edges</button>
                 <button class="obs-btn obs-btn-pill" type="button" data-workspace-filter="all" aria-pressed="false">All</button>
               </div>
-              <div class="pipeline-filter-group" role="group" aria-label="Status OR filter">
-                <span class="filter-group-label">Status (OR)</span>
+              <div class="pipeline-filter-group" role="group" aria-label="Status filter">
+                <span class="filter-group-label">Status</span>
                 <div class="pipeline-filter-chips">
                   <button class="obs-btn obs-btn-pill is-active" type="button" data-pipeline-status="active" aria-pressed="true">● Active</button>
                   <button class="obs-btn obs-btn-pill" type="button" data-pipeline-status="blocked" aria-pressed="false">▲ Blocked</button>
                   <button class="obs-btn obs-btn-pill" type="button" data-pipeline-status="done" aria-pressed="false">✓ Done</button>
                 </div>
               </div>
-              <div class="pipeline-filter-group" role="group" aria-label="Priority AND filter">
-                <span class="filter-group-label">Priority (AND)</span>
+              <div class="pipeline-filter-group" role="group" aria-label="Priority filter">
+                <span class="filter-group-label">Priority</span>
                 <div class="pipeline-filter-chips">
                   <button class="obs-btn obs-btn-pill" type="button" data-pipeline-priority="critical" aria-pressed="false">Critical</button>
                   <button class="obs-btn obs-btn-pill" type="button" data-pipeline-priority="high" aria-pressed="false">High</button>
@@ -354,14 +355,12 @@
               <span id="pipeline-active-ws-counts" class="pipeline-ws-trigger-counts">7 tasks · 10 edges</span>
             </button>
 
-            <span class="orbital-divider" aria-hidden="true"></span>
-
             <div class="mode-switch-group" role="tablist" aria-label="Pipeline data source mode">
-              <button id="btn-mode-live" class="obs-btn obs-btn-pill" type="button" role="tab" aria-selected="false" data-pipeline-mode="live">Snapshot</button>
-              <button id="btn-mode-demo" class="obs-btn obs-btn-pill is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="demo">Active</button>
+              <button id="btn-mode-demo" class="obs-btn obs-btn-pill is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="demo">Snapshot</button>
+              <button id="btn-mode-live" class="obs-btn obs-btn-pill" type="button" role="tab" aria-selected="false" data-pipeline-mode="live">Live</button>
             </div>
 
-            <div id="pipeline-status-indicator" class="v4-badge is-blue" data-source="demo" role="status" aria-live="polite">
+            <div id="pipeline-status-indicator" class="sr-only" data-source="demo" role="status" aria-live="polite">
               <span class="provenance-dot" aria-hidden="true"></span>
               <span>Active Flow</span>
             </div>

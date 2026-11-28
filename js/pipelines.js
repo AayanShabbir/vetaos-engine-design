@@ -761,10 +761,8 @@ function buildTopologicalFlowLayout(allWsTasks, includeUnlinked = false) {
   });
 
   const colHeaders = columns.map((col, depthIdx) => {
-    let label = `Depth ${depthIdx}`;
-    if (depthIdx === 0) label = 'Root / Intake';
-    else if (depthIdx === maxDepth && maxDepth > 0) label = 'Downstream Leaves';
-    else label = `Chain Step ${depthIdx}`;
+    const labels = ['Intake', 'Build', 'Verify', 'Release'];
+    const label = labels[Math.min(depthIdx, labels.length - 1)];
     return {
       depthIdx,
       label,
@@ -1009,11 +1007,11 @@ function renderTruthAndStatus() {
   const label = statusPill.querySelector('span:last-child');
 
   if (pipelineState.mode === 'demo') {
-    statusPill.className = 'v4-badge is-blue';
+    statusPill.className = 'sr-only';
     statusPill.setAttribute('data-source', 'demo');
     if (label) label.textContent = 'Active Flow';
   } else {
-    statusPill.className = 'v4-badge is-error';
+    statusPill.className = 'sr-only';
     statusPill.setAttribute('data-source', 'offline');
     if (label) label.textContent = 'Offline Preview';
   }
@@ -1106,14 +1104,7 @@ function renderWorkspaceList() {
     eSpan.textContent = ws.updated_at && Number.isFinite(days) ? `updated ${days}d ago` : 'Last run unavailable';
     meta.append(tSpan, eSpan);
 
-    const prog = document.createElement('span');
-    prog.className = 'pipeline-ws-progress';
-    const bar = document.createElement('span');
-    bar.className = 'pipeline-ws-progress-bar';
-    bar.style.width = `${ws.progressPct}%`;
-    prog.appendChild(bar);
-
-    btn.append(top, meta, prog);
+    btn.append(top, meta);
     btn.addEventListener('click', () => {
       selectWorkspace(ws.workspace_id);
       toggleWorkspacePopover(false);
