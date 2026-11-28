@@ -6896,3 +6896,6 @@ text.veta-body-callout {
 [data-space="engine"] .earth-marker-btn::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: var(--label-offset, 0px); width: 1px; background: rgba(89,220,240,.4); pointer-events: none; }
 .engine-unmapped-cluster { position: absolute; left: 12%; bottom: 22%; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid rgba(122,202,225,.45); border-radius: 14px; background: rgba(6,12,20,.92); color: var(--text-secondary); font-size: 11px; }
 @media (min-width: 1920px) { #harness-dock-list .harness-row-btn { height:70px; min-height:70px; } }
+
+#harness-dock-list .harness-row-top .status-glyph { font-family: var(--font-ui); font-size: 13px; line-height: normal; }
+[data-space="engine"] .harness-comm-stream { max-height: 72px; }
