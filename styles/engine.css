@@ -7215,3 +7215,14 @@ html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engi
 .system-product-grid .system-security-list li { width:100%; }
 .system-product-grid #system-optics-studio .v4-switch-copy { flex:1; }
 .system-product-grid #system-optics-studio .v4-switch-label, .system-product-grid #system-optics-studio .v4-switch-desc { display:block; width:100%; }
+
+/* Fleet table: no truncation. Role and task wrap to two lines; below 1600px the
+   Context and Latency columns step aside (both are charted beside the table). */
+#fleet-table-wrap td:nth-child(2), #fleet-table-wrap td:nth-child(5) { max-width:none; white-space:normal; overflow:visible; text-overflow:clip; line-height:15px; overflow-wrap:anywhere; }
+#fleet-table-wrap th:nth-child(2) { width:128px; }
+@media (max-width: 1599px) {
+  #fleet-table-wrap th:nth-child(6), #fleet-table-wrap td:nth-child(6),
+  #fleet-table-wrap th:nth-child(7), #fleet-table-wrap td:nth-child(7) { display:none; }
+  #fleet-table-wrap th:nth-child(2) { width:112px; }
+}
+#pipeline-inspector-body #pipeline-task-id, #pipeline-inspector-body #pipeline-task-timestamps { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }

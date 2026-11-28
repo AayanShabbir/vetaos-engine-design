@@ -115,7 +115,7 @@
       code: 2.5,
       fitness: 1.5,
       money: 0.8,
-      focus: 'CHEM-107 lecture + lab · Upper Push & Muay Thai rounds'
+      focus: 'CHEM-107 lecture + lab · Upper Push · Muay Thai rounds'
     },
     {
       id: 'Tue',
@@ -133,7 +133,7 @@
       code: 2.8,
       fitness: 1.6,
       money: 0.7,
-      focus: 'CHEM-107 + MATH-224/225 + PHYS-131 DIS · Upper Pull & clinch'
+      focus: 'CHEM · MATH · PHYS DIS · Upper Pull & clinch'
     },
     {
       id: 'Thu',
@@ -142,7 +142,7 @@
       code: 2.4,
       fitness: 1.4,
       money: 0.9,
-      focus: 'PHYS-131 + PHIL-150 + CHEM evening · Wrestling shot drills'
+      focus: 'PHYS-131 · PHIL-150 · CHEM evening · Wrestling shots'
     },
     {
       id: 'Fri',
@@ -151,7 +151,7 @@
       code: 3.1,
       fitness: 1.8,
       money: 1.1,
-      focus: 'CHEM/MATH/PHYS triple · Lower Power + 45m hitting conditioning'
+      focus: 'CHEM · MATH · PHYS · Lower Power · 45m conditioning'
     },
     {
       id: 'Sat',
@@ -160,7 +160,7 @@
       code: 4.2,
       fitness: 2.0,
       money: 0.6,
-      focus: 'FRESH WAX Roblox build + Savant KG sync · Combat sparring'
+      focus: 'FRESH WAX build · Savant KG sync · Combat sparring'
     },
     {
       id: 'Sun',
@@ -169,7 +169,7 @@
       code: 3.5,
       fitness: 1.0,
       money: 0.8,
-      focus: 'Weekly exam sheet synthesis + CNS recovery + EOD ledger check'
+      focus: 'Exam sheet review · CNS recovery · Weekly ledger'
     }
   ];
 
@@ -1563,7 +1563,7 @@
     grid.dataset.lifePane = 'today'; shell.appendChild(grid);
     const week = el('section', 'life-week'); week.dataset.lifePane = 'week';
     const agenda = el('div', 'life-agenda');
-    LIFE_WEEK_DAYS.forEach(d => { const col = el('article', 'life-widget life-day'); col.appendChild(el('h2', 'life-widget-title', d.label)); const schedule = SCHOOL_TIMETABLE.find(day => day.day === d.label); if (schedule) schedule.blocks.forEach(block => { const row = el('div', 'life-day-event'); row.append(el('span', 'life-muted', block.time), el('span', 'life-row-text', block.course + ' · ' + block.kind)); col.appendChild(row); }); d.focus.split(' · ').forEach(text => col.appendChild(el('div', 'life-day-event life-row-text', text))); agenda.appendChild(col); });
+    LIFE_WEEK_DAYS.forEach(d => { const col = el('article', 'life-widget life-day'); col.appendChild(el('h2', 'life-widget-title', d.label)); const schedule = SCHOOL_TIMETABLE.find(day => day.day === d.label); if (schedule) schedule.blocks.forEach(block => { const row = el('div', 'life-day-event'); row.append(el('span', 'life-muted', block.time), el('span', 'life-row-text', block.kind === 'Lecture' ? block.course : block.course + ' · ' + block.kind)); col.appendChild(row); }); d.focus.split(' · ').forEach(text => col.appendChild(el('div', 'life-day-event life-row-text', text))); agenda.appendChild(col); });
     const chartCard = el('section', 'life-widget life-week-chart'); chartCard.appendChild(el('h2', 'life-widget-title', 'Focus hours'));
     const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agenda, chartCard); shell.appendChild(week);
     const goals = el('section', 'life-goals'); goals.dataset.lifePane = 'goals';
@@ -2445,15 +2445,30 @@
   function moneyTickLabel(ts, range) {
     const date = new Date(ts * 1000);
     const zone = 'America/New_York';
-    if (range === '1D') return new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: zone }).format(date);
+    if (range === '1D') return new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: zone }).format(date) + ' ET';
     if (range === '1W' || range === '1M') return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: zone }).format(date);
     if (range === 'ALL') return new Intl.DateTimeFormat('en-US', { month: 'short', year: '2-digit', timeZone: zone }).format(date);
     return new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: zone }).format(date);
   }
 
+  // Last regular US session on or before today (weekends roll back to Friday), as a UTC date.
+  function moneySessionDay() {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date());
+    const get = (t) => parts.find((p) => p.type === t).value;
+    const d = new Date(Date.UTC(Number(get('year')), Number(get('month')) - 1, Number(get('day'))));
+    const back = { Sat: 1, Sun: 2 }[get('weekday')] || 0;
+    d.setUTCDate(d.getUTCDate() - back);
+    return d;
+  }
+
+  function moneySessionLabel() {
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(moneySessionDay());
+  }
+
   function demoMoneyTimes(range) {
     if (range === '1D') {
-      const start = Date.UTC(2026, 10, 25, 14, 30, 0);
+      const day = moneySessionDay();
+      const start = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 14, 30, 0);
       const out = [];
       for (let i = 0; i < 79; i += 1) out.push((start + i * 5 * 60 * 1000) / 1000);
       return out;
@@ -2661,7 +2676,7 @@
     const head = el('div', 'money-head');
     const id = el('div', 'money-id');
     id.append(moneyWrap('money-id-symbol', selected.symbol), moneyWrap('money-id-company', selected.company));
-    head.append(id, el('p', 'money-venue', selected.venue + ' · USD · Nov 25'));
+    head.append(id, el('p', 'money-venue', selected.venue + ' · USD · ' + moneySessionLabel()));
     const changeAbs = range === '1D' ? selected.change : selected.price - selected.price / (1 + series.pct / 100);
     const priceRow = el('div', 'money-price-row');
     priceRow.append(

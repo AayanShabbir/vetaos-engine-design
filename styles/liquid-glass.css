@@ -518,7 +518,7 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 #panel-school .school-next-days { flex: none; width: 64px; text-align: right; }
 #panel-school .school-next-title,
 #panel-school .school-next-meta { font-size: 13px; line-height: 16px; font-weight: 400; }
-#panel-school .school-next-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panel-school .school-next-title { white-space: normal; overflow-wrap: anywhere; }
 #panel-school .school-next-meta { color: var(--apple-secondary-label); }
 #panel-school .school-next-num,
 #panel-school .school-next-unit { width: 100%; font-variant-numeric: tabular-nums; }
@@ -1690,3 +1690,7 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 /* Keep compact task titles readable without clipping mid-word. */
 .life-due-row .life-row-text, .life-day-event .life-row-text, #panel-school .school-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow:hidden; overflow-wrap:normal; }
 .life-priorities { display:flex; flex-direction:column; gap:4px; }
+
+/* Knowledge: note titles wrap instead of truncating; backlink snippets show two full lines. */
+#panel-knowledge .kn-name > span { white-space: normal; text-overflow: clip; overflow: visible; line-height: 16px; overflow-wrap: anywhere; }
+#panel-knowledge .kn-back-snip > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-overflow: clip; overflow: hidden; }

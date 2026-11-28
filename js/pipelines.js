@@ -44,7 +44,7 @@ const DEMO_SNAPSHOT = {
   workspaces: [
     {
       workspace_id: 'demo-ws-observatory',
-      name: 'VetaOS Harness Orchestration',
+      name: 'Harness Orchestration',
       status: 'open',
       description: 'Illustrative Antigravity run_workflow topological pipeline across all 7 harnesses.',
       priority: 'high',

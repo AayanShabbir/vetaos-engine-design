@@ -400,7 +400,7 @@ const FLEET_ROSTER_ROLES = {
 };
 
 const FALLBACK_WORKSPACES = [
-  { workspace_id: 'demo-ws-observatory', name: 'VetaOS Harness Orchestration', isOpen: true, taskCount: 7, edgeCount: 10 },
+  { workspace_id: 'demo-ws-observatory', name: 'Harness Orchestration', isOpen: true, taskCount: 7, edgeCount: 10 },
   { workspace_id: 'demo-ws-shader', name: 'Earth Shader Calibration', isOpen: true, taskCount: 3, edgeCount: 2 },
   { workspace_id: 'demo-ws-inventory', name: 'Inventory cleanup', isOpen: false, taskCount: 2, edgeCount: 0 },
   { workspace_id: 'demo-ws-empty', name: 'Empty Sandbox Workspace', isOpen: true, taskCount: 0, edgeCount: 0 }
@@ -2702,7 +2702,10 @@ function renderKnowledgeBacklinks(doc) {
     const snip = document.createElement('span');
     snip.className = 'kn-back-snip';
     const snipText = document.createElement('span');
-    const snippet = (item.sections[0] && item.sections[0].paragraphs[0]) || item.scope;
+    const para = (item.sections[0] && item.sections[0].paragraphs[0]) || item.scope || '';
+    // Backlink context: the first sentence of the linking note, so the preview reads whole.
+    const sentence = (para.match(/^[\s\S]*?[.!?](?=\s|$)/) || [para])[0];
+    const snippet = sentence.length <= 95 ? sentence : (item.scope || sentence);
     snipText.textContent = snippet;
     snip.appendChild(snipText);
     btn.append(title, snip);
