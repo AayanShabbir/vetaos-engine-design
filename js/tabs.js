@@ -2002,6 +2002,9 @@ function renderOverviewFromSnapshot() {
       { pillClass: 'is-neutral', pillText: '○ UNVERIFIED', title: 'parallel: UI Polish & Local Lint', reason: 'Cursor · share', wsId: 'demo-ws-observatory', taskId: 'demo-t04' },
       { pillClass: 'is-green', pillText: '✓ VERIFIED', title: 'phase: Intake & Lock', reason: 'Antigravity · inherit', wsId: 'demo-ws-observatory', taskId: 'demo-t01' }
     ];
+    const queueHeading = document.querySelector('#overview-status-queue .panel-title');
+    const queued = (window.VetaV3Shell?.getHarnesses() || []).reduce((sum, h) => sum + h.sampleQueue, 0);
+    if (queueHeading) queueHeading.textContent = `Needs attention · ${queueItems.length} of ${queued} queued`;
     queueList.replaceChildren();
     queueItems.forEach((item) => {
       const li = document.createElement('li');

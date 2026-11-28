@@ -1686,3 +1686,7 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 .life-goal-item .life-row-text { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 #panel-money .money-company { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* Keep compact task titles readable without clipping mid-word. */
+.life-due-row .life-row-text, .life-day-event .life-row-text, #panel-school .school-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow:hidden; overflow-wrap:normal; }
+.life-priorities { display:flex; flex-direction:column; gap:4px; }

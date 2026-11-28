@@ -1540,9 +1540,11 @@
       row.append(el('strong', '', symbol), el('span', 'life-muted life-row-text', holding.shares + ' sh · ' + moneyUsd(holding.shares * series.values[series.values.length - 1])), moneySparkline(series.values, change >= 0), el('span', 'life-stock-change ' + (change >= 0 ? 'is-up' : 'is-down'), moneyPct(change)));
       stocks.appendChild(row);
     });
+    const paper = Object.entries(DEMO_MONEY_PAPER.holdings).reduce((sum, [symbol, holding]) => { const q = moneyQuote(symbol); sum.value += holding.shares * q.price; sum.day += holding.shares * q.change; return sum; }, {value:0, day:0});
+    stocks.appendChild(el('div', 'life-detail-row', 'Total ' + moneyUsd(paper.value) + ' · Day ' + (paper.day >= 0 ? '+' : '−') + moneyUsd(Math.abs(paper.day))));
     const athena = widget('Athena', 'athena');
     athena.append(el('div', 'life-athena-title', 'Your day at a glance'), el('p', 'life-muted', state.schoolDueItems.filter(item => !item.done).length + ' school items are open. Review your priorities and plan a focus block.' ));
-    const priorities = el('div', 'life-wide-detail life-priorities');
+    const priorities = el('div', 'life-priorities');
     state.lifeTasks.filter(item => !item.done).slice(0, 3).forEach(item => priorities.appendChild(el('div', 'life-detail-row', item.text)));
     athena.appendChild(priorities);
     const ask = el('button', 'life-ask', 'Ask Athena'); ask.type = 'button'; ask.addEventListener('click', () => { const b = document.querySelector('[aria-label*="Athena"]'); if (b) b.click(); }); athena.appendChild(ask);
@@ -2508,16 +2510,22 @@
     const values = times.map((_, index) => {
       if (index === times.length - 1) return end;
       const t = times.length === 1 ? 1 : index / (times.length - 1);
-      const wave = Math.sin(index / 3.2) * 0.35 + Math.sin(index / 7.5) * 0.2 + Math.sin(index / 1.7) * 0.12;
+      const seed = Array.from(quote.symbol).reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+      const wave = Math.sin(index / (2.3 + seed % 13 / 10) + seed % 7) * 0.35 + Math.sin(index / (5 + seed % 19 / 10) + seed % 11) * 0.2 + Math.sin(index / (1.4 + seed % 9 / 10)) * 0.12;
       const drift = start + (end - start) * t;
       return Math.round((drift + end * 0.008 * wave * (1 - t * 0.15)) * 100) / 100;
     });
+    if (range === '1D' && values.length > 1) {
+      const last = values.length - 1;
+      const step = Math.max(0.01, Math.abs(end) * 0.0003);
+      values[last - 1] = Math.round((end + (quote.changePct >= 0 ? -step : step)) * 100) / 100;
+    }
     const prevClose = range === '1D' ? Math.round((end - quote.change) * 100) / 100 : values[0];
     return { times, values, prevClose, pct, ticks: demoMoneyTicks(times, range) };
   }
 
   function moneySparkline(values, up) {
-    const slice = values.slice(-18);
+    const slice = values.slice();
     const w = 56;
     const h = 24;
     const pad = 2;
