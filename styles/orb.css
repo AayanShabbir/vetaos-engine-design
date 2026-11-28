@@ -52,6 +52,7 @@
   transform-origin: center;
   transform-box: fill-box;
   animation: harness-orb-spin 1.2s linear infinite;
+  will-change: transform;
 }
 
 .harness-orb.is-error .harness-orb-track,
@@ -67,7 +68,7 @@
   background: rgba(24, 34, 48, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.55);
   box-sizing: border-box;
-  backdrop-filter: blur(8px);
+  /* No per-orb backdrop blur: ten blurred discs under spinning arcs re-blurred every frame (29 fps idle). */
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3);
   z-index: 1;
 }

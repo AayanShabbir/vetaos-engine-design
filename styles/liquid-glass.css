@@ -18,7 +18,9 @@
   -webkit-backdrop-filter: blur(12px) saturate(180%);
 }
 
-html.has-liquid-filter .liquid-glass > .glass-warp {
+/* SVG refraction only on small chrome (Dock, Spotlight); on full station windows it re-ran a displacement filter over ~1 megapixel each repaint. */
+html.has-liquid-filter .veta-dock.liquid-glass > .glass-warp,
+html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   filter: url(#veta-liquid-glass);
 }
 
