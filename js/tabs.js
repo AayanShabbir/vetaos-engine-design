@@ -402,7 +402,7 @@ const FLEET_ROSTER_ROLES = {
 
 const FALLBACK_WORKSPACES = [
   { workspace_id: 'demo-ws-observatory', name: 'VetaOS Harness Orchestration', isOpen: true, taskCount: 7, edgeCount: 10 },
-  { workspace_id: 'demo-ws-shader', name: 'Orbital Shader Calibration', isOpen: true, taskCount: 3, edgeCount: 2 },
+  { workspace_id: 'demo-ws-shader', name: 'Earth Shader Calibration', isOpen: true, taskCount: 3, edgeCount: 2 },
   { workspace_id: 'demo-ws-inventory', name: 'Unlinked Inventory Sample', isOpen: false, taskCount: 2, edgeCount: 0 },
   { workspace_id: 'demo-ws-empty', name: 'Empty Sandbox Workspace', isOpen: true, taskCount: 0, edgeCount: 0 }
 ];

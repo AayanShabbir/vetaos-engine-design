@@ -882,12 +882,26 @@ function buildZeroEdgeConstellationLayout(allWsTasks) {
    VIEWPORT PAN / ZOOM / FIT
    ========================================================================== */
 
+// Keep DAG text at or above the 11px type floor on screen when fit-to-view scales the world down.
+function applyTextFloor(group, scale) {
+  if (!group || !(scale > 0)) return;
+  group.querySelectorAll('text').forEach((node) => {
+    if (!node.dataset.baseFontPx) {
+      node.style.fontSize = '';
+      node.dataset.baseFontPx = String(parseFloat(getComputedStyle(node).fontSize) || 11);
+    }
+    const base = Number(node.dataset.baseFontPx);
+    node.style.fontSize = base * scale < 11 ? `${(11 / scale).toFixed(2)}px` : '';
+  });
+}
+
 function applyViewportTransform() {
   const viewportGroup = document.getElementById('pipeline-svg-viewport');
   const zoomReadout = document.getElementById('pipeline-zoom-readout');
   if (viewportGroup) {
     const { tx, ty, scale } = pipelineState.viewport;
     viewportGroup.setAttribute('transform', `translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) scale(${scale.toFixed(4)})`);
+    applyTextFloor(viewportGroup, scale);
   }
   if (zoomReadout) {
     zoomReadout.textContent = `${Math.round(pipelineState.viewport.scale * 100)}%`;

@@ -1273,7 +1273,7 @@ function syncEarthMarkerLabels() {
       if (!h) return;
       btn.setAttribute('data-harness', h.id);
       const displayName = window.VetaOrbs.canonicalHarnessName(h.name);
-      btn.setAttribute('aria-label', `${displayName} — ${h.locationChip}, illustrative anchor`);
+      btn.setAttribute('aria-label', `${displayName} — ${h.locationChip}`);
       const nameSpan = btn.querySelector('.earth-marker-name');
       if (nameSpan && nameSpan.textContent !== displayName) nameSpan.textContent = displayName;
       const citySpan = btn.querySelector('.earth-marker-city');
@@ -1287,9 +1287,9 @@ function syncEarthMarkerLabels() {
       const anchorId = pinEl.getAttribute('data-fallback-pin');
       const h = mappedByAnchor.get(anchorId);
       if (!h) return;
-      pinEl.setAttribute('aria-label', `Select ${h.name}: illustrative ${h.location} anchor`);
+      pinEl.setAttribute('aria-label', `Select ${h.name} in ${h.location}`);
       const labelEl = pinEl.querySelector('.earth-fallback-pin-label');
-      const nextText = `${h.name} (illustrative)`;
+      const nextText = h.name;
       if (labelEl && labelEl.textContent !== nextText) labelEl.textContent = nextText;
     });
   }
