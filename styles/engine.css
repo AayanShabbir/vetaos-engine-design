@@ -7154,3 +7154,14 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 #system-provenance-register .dense-table th, #system-provenance-register .dense-table td { padding:3px 8px; }
 @media (max-width:900px) { .v4-system-grid > .v4-system-card { grid-column:span 12 !important; } #panel-system { overflow:auto; } .v4-system-grid { display:block; } .v4-system-card { margin-bottom:16px; } .system-security-columns { grid-template-columns:1fr; } }
 html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engine'] .veta-station-tabs .veta-course-pill:focus-visible { outline:2px solid var(--hv-focus-ring); outline-offset:2px; }
+
+/* Readable pipeline cards and compact inspector. */
+.pipeline-node-title { font:600 13px var(--font-ui); }
+.pipeline-node-harness-chip { font:12px var(--font-mono); }
+.pipeline-node-gate-text, .pipeline-node-dep-text { font:11px var(--font-mono); }
+#pipeline-inspector-body #pipeline-task-isolation { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:normal; }
+@media (max-width:1599px) {
+  [data-space="engine"] .pipeline-stage-canvas::before { right:16px; }
+  [data-space="engine"] .pipeline-inspector-panel[data-collapsed="true"] { top:64px; right:0; padding:0; }
+  .pipeline-inspector-panel[data-collapsed="true"] .panel-heading-group { display:none; }
+}

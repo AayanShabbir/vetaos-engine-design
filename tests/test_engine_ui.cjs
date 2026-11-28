@@ -1012,11 +1012,24 @@ test('05_earth_to_wing_tethers_svg_lifecycle', () => {
   assert.ok(tetherSvg.querySelectorAll('path.hv-tether-path').length >= 2, 'Tethers must restore when earth-backdrop turns back on');
 });
 
-test('06_pipelines_dag_and_constellation_48px_gutters_filters_inspector', () => {
+test('06_pipelines_dag_32px_and_constellation_48px_gutters_filters_inspector', () => {
   const { document, context, fetchCalls } = createBrowserEnv();
   loadScripts(context);
 
   assert.equal(fetchCalls.length, 0, 'Boot must make zero network fetches');
+  const inspector = document.getElementById('pipeline-task-inspector');
+  const inspectorToggle = document.getElementById('btn-toggle-pipeline-inspector');
+  assert.equal(inspector.getAttribute('data-collapsed'), 'true', '1440px inspector starts collapsed');
+  inspectorToggle.click();
+  assert.equal(inspector.getAttribute('data-collapsed'), 'false', 'Edge tab opens inspector');
+  document.dispatchEvent(makeEvent('keydown', { key: 'Escape' }));
+  assert.equal(inspector.getAttribute('data-collapsed'), 'true', 'Escape closes inspector');
+  context.window.innerWidth = 1920;
+  context.window.dispatchEvent(makeEvent('resize'));
+  assert.equal(inspector.getAttribute('data-collapsed'), 'false', 'Wide inspector is docked');
+  context.window.innerWidth = 1440;
+  context.window.dispatchEvent(makeEvent('resize'));
+  assert.equal(inspector.getAttribute('data-collapsed'), 'true', 'Compact inspector collapses on resize');
 
   const overlay = document.getElementById('pipeline-canvas-overlay');
   assert.equal(overlay.hidden, true, 'Pipelines must boot directly in Design Sample mode with zero offline overlay');
@@ -1027,7 +1040,7 @@ test('06_pipelines_dag_and_constellation_48px_gutters_filters_inspector', () => 
   const initialNodes = document.querySelectorAll('#pipeline-svg .pipeline-node');
   assert.equal(initialNodes.length, 7, 'Default Orion workspace should render all 7 DAG nodes');
 
-  // Verify >= 48px horizontal column gutters in DAG mode
+  // Verify the compact 32px DAG gutter; constellation retains its separate 48px contract.
   const dagState = context.window.__vetaPipelines.getState();
   assert.equal(dagState.layoutMode, 'dag');
   assert.ok(Array.isArray(dagState.colHeaders) && dagState.colHeaders.length >= 3, 'DAG must expose colHeaders');
@@ -1035,7 +1048,7 @@ test('06_pipelines_dag_and_constellation_48px_gutters_filters_inspector', () => 
     const prev = dagState.colHeaders[i - 1];
     const next = dagState.colHeaders[i];
     const gutter = next.x - (prev.x + prev.width);
-    assert.ok(gutter >= 48, `DAG column gutter ${i - 1}->${i} is ${gutter}px (< 48px)`);
+    assert.equal(gutter, 32, `DAG column gutter ${i - 1}->${i} must be 32px`);
   }
 
   // Switch to Unlinked Inventory Sample (zero-edge constellation fallback) and verify >= 48px gutters
@@ -1076,7 +1089,8 @@ test('06_pipelines_dag_and_constellation_48px_gutters_filters_inspector', () => 
   // Select a node and verify inspector + interactive pipeline controls
   const t03 = document.querySelector('#pipeline-svg [data-task-node="demo-t03"]');
   t03.click();
-  assert.equal(document.getElementById('pipeline-task-id').textContent, 'demo-t03');
+  assert.equal(inspector.getAttribute('data-collapsed'), 'false', 'Selecting a node opens the compact inspector');
+  assert.equal(document.getElementById('pipeline-task-id').textContent, 'pipeline: Worker Execution (Core)');
   assert.ok(document.getElementById('pipeline-task-deps').querySelectorAll('button').length >= 1, 'Should list upstream chip');
   assert.ok(document.getElementById('pipeline-task-dependents').querySelectorAll('button').length >= 1, 'Should list downstream chip');
   assert.ok(document.getElementById('pipeline-run-log').textContent.trim().length > 10, 'Should show step log preview');

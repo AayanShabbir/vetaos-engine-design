@@ -15,9 +15,9 @@ const STAGES = [
   { key: 'done', label: 'Done' }
 ];
 
-const NODE_W = 208;
+const NODE_W = 184;
 const NODE_H = 96;
-const COL_GAP = 48;
+const COL_GAP = 32;
 const CONSTELLATION_COL_GAP = 48;
 const ROW_GAP = 20;
 const HEADER_Y = 0;
@@ -915,7 +915,7 @@ function getSafeCanvasRect() {
 
   const inspector = document.getElementById('pipeline-task-inspector');
   const inspCollapsed = inspector && inspector.getAttribute('data-collapsed') === 'true';
-  const inspWidth = inspCollapsed ? 32 : ((inspector && inspector.offsetWidth) || 328) + 24;
+  const inspWidth = (window.innerWidth < 1600 || inspCollapsed) ? 0 : ((inspector && inspector.offsetWidth) || 328) + 24;
 
   const safeLeft = 384;
   const safeRight = cw - inspWidth;
@@ -1540,23 +1540,19 @@ function renderPipelineGraph() {
       class: `pipeline-node-accent is-harness-${hSlug}`
     }));
 
-    g.appendChild(createSvgEl('circle', { cx: 19, cy: 17, r: 12, class: `pipeline-harness-orb is-harness-${hSlug}` }));
-    if (hSpec?.disc) g.appendChild(createSvgEl('circle', { cx: 19, cy: 17, r: 9, class: 'pipeline-orb-disc' }));
-    if (hSpec) g.appendChild(createSvgEl('image', { x: 10, y: 8, width: 18, height: 18, href: hSpec.src }));
-    const harnessText = createSvgEl('text', { x: 35, y: 21, class: 'pipeline-node-harness-chip' });
+    g.appendChild(createSvgEl('circle', { cx: 18, cy: 18, r: 8, class: `pipeline-harness-orb is-harness-${hSlug}` }));
+    if (hSpec?.disc) g.appendChild(createSvgEl('circle', { cx: 18, cy: 18, r: 7, class: 'pipeline-orb-disc' }));
+    if (hSpec) g.appendChild(createSvgEl('image', { x: 10, y: 10, width: 16, height: 16, href: hSpec.src }));
+    const harnessText = createSvgEl('text', { x: 32, y: 22, class: 'pipeline-node-harness-chip' });
     harnessText.textContent = hLabel;
     g.appendChild(harnessText);
 
     g.appendChild(createSvgEl('circle', { cx: w - 13, cy: 16, r: 3.5, class: 'pipeline-node-priority-dot' }));
 
-    const lines = cardNumber
-      ? wrapTitleLines(`#${cardNumber} ${renderedTitles.get(tid).join(' ')}`, 20)
-      : renderedTitles.get(tid);
-    lines.forEach((line, idx) => {
-      const tEl = createSvgEl('text', { x: 14, y: 44 + idx * 17, class: 'pipeline-node-title' });
-      tEl.textContent = line;
-      g.appendChild(tEl);
-    });
+    const titleText = cardNumber ? `#${cardNumber} ${task.title || tid}` : (task.title || tid);
+    const titleLine = createSvgEl('text', { x: 10, y: 43, class: 'pipeline-node-title', 'data-full-title': titleText });
+    titleLine.textContent = titleText;
+    g.appendChild(titleLine);
 
     const gate = gateBadgeInfo(task.gateState);
     const gatePillW = 78;
@@ -1669,6 +1665,34 @@ function renderPipelineGraph() {
   viewportGroup.appendChild(nodesLayer);
   svg.appendChild(viewportGroup);
 
+  // Measure in the live SVG so proportional fonts and long words cannot escape cards.
+  nodesLayer.querySelectorAll('.pipeline-node-title').forEach((first) => {
+    if (typeof first.getComputedTextLength !== 'function') return;
+    const words = (first.getAttribute('data-full-title') || '').split(/\s+/);
+    const lines = ['', ''];
+    let row = 0;
+    for (const word of words) {
+      const candidate = lines[row] ? `${lines[row]} ${word}` : word;
+      first.textContent = candidate;
+      if (first.getComputedTextLength() <= NODE_W - 20) { lines[row] = candidate; continue; }
+      if (row === 0 && lines[0]) { row = 1; lines[1] = word; }
+      else { lines[row] = candidate; break; }
+    }
+    const consumed = lines.join(' ').trim();
+    const full = first.getAttribute('data-full-title') || '';
+    if (consumed !== full || (first.textContent = lines[row], first.getComputedTextLength() > NODE_W - 20)) {
+      let last = lines[row];
+      do { first.textContent = `${last}…`; if (first.getComputedTextLength() <= NODE_W - 20) break; last = last.slice(0, -1); } while (last);
+      lines[row] = `${last}…`;
+    }
+    first.textContent = lines[0];
+    if (lines[1]) {
+      const second = createSvgEl('text', { x: 10, y: 59, class: 'pipeline-node-title' });
+      second.textContent = lines[1];
+      first.parentNode.appendChild(second);
+    }
+  });
+
   highlightSelectionOnSvg();
   fitView();
 
@@ -1728,7 +1752,7 @@ function renderTaskInspector(ws, task, allWsTasks) {
     gateEl.className = `status-pill ${gate.cls}`;
     gateEl.textContent = `${gate.glyph} ${gate.label}`;
   }
-  if (idEl) idEl.textContent = tid || '—';
+  if (idEl) idEl.textContent = task.title || tid || '—';
   if (wsEl) wsEl.textContent = ws.name || ws.workspace_id;
   if (stageEl) stageEl.textContent = stageDisplayLabel(stageKey);
   if (harnessNoteEl) harnessNoteEl.textContent = cleanHarness;
@@ -1881,6 +1905,7 @@ function selectTask(taskId) {
   if (!task) return;
 
   pipelineState.selectedTaskId = String(taskId);
+  if (window.innerWidth < 1600) setInspectorCollapsed(false);
   highlightSelectionOnSvg();
   renderTaskInspector(ws, task, allWsTasks);
 }
@@ -2116,15 +2141,21 @@ function setupPipelineControls() {
     inspToggle.addEventListener('click', () => {
       const collapsed = inspPanel.getAttribute('data-collapsed') === 'true';
       const next = !collapsed;
-      inspPanel.setAttribute('data-collapsed', String(next));
-      inspToggle.setAttribute('aria-expanded', String(!next));
-      inspToggle.textContent = next ? 'Show' : 'Hide';
+      setInspectorCollapsed(next);
       if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
         window.dispatchEvent(new CustomEvent('veta:inspector-toggle', { detail: { panelId: 'pipeline-task-inspector', collapsed: next } }));
       }
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitView);
     });
   }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && window.innerWidth < 1600 && inspPanel && inspPanel.getAttribute('data-collapsed') !== 'true') {
+      setInspectorCollapsed(true);
+      event.stopPropagation();
+      inspToggle.focus();
+    }
+  });
 
   const approveBtn = document.getElementById('btn-pipeline-approve');
   if (approveBtn) {
@@ -2136,10 +2167,16 @@ function setupPipelineControls() {
     reassignBtn.addEventListener('click', () => reassignSelectedTask());
   }
 
+  let compactInspector = window.innerWidth < 1600;
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener(
       'resize',
       () => {
+        const compact = window.innerWidth < 1600;
+        if (compact !== compactInspector) {
+          compactInspector = compact;
+          setInspectorCollapsed(compact);
+        }
         if (pipelineState.layoutCache.nodes.length > 0) fitView();
       },
       { passive: true }
@@ -2230,7 +2267,18 @@ function setNodePosition(taskId, x, y) {
   return { ...pipelineState.customPositions[wsId][tid] };
 }
 
+function setInspectorCollapsed(collapsed) {
+  const panel = document.getElementById('pipeline-task-inspector');
+  const toggle = document.getElementById('btn-toggle-pipeline-inspector');
+  if (!panel || !toggle) return;
+  panel.setAttribute('data-collapsed', String(collapsed));
+  toggle.setAttribute('aria-expanded', String(!collapsed));
+  toggle.setAttribute('aria-label', collapsed ? 'Open task inspector' : 'Collapse task inspector');
+  toggle.textContent = collapsed ? 'Show' : 'Hide';
+}
+
 function initPipelines() {
+  setInspectorCollapsed(window.innerWidth < 1600);
   setupPipelineControls();
   setupCanvasInteractions();
 
