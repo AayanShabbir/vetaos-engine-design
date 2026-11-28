@@ -6905,3 +6905,29 @@ html[data-space="engine"] .earth-marker-btn::before { content: ''; position: abs
 [data-space="engine"] .harness-comm-stream .harness-active-orb { animation: none; }
 
 html[data-space="engine"] .earth-stage { z-index: 3; }
+
+/* Pipelines shares the Map frame; the graph starts below the global back control. */
+[data-space="engine"] .pipeline-stage-canvas { top:48px; }
+[data-space="engine"] .pipeline-left-nav { top:64px; bottom:44px; left:88px; width:var(--engine-roster); height:auto; max-height:none; }
+[data-space="engine"] .pipeline-inspector-panel:not([data-collapsed="true"]) { top:64px; bottom:44px; right:16px; width:var(--engine-inspector); height:auto; max-height:none; }
+[data-space="engine"] .pipeline-top-capsule, [data-space="engine"] .pipeline-workspace-popover { left:384px; }
+.pipeline-ws-btn { border-radius:0; gap:1px; padding:4px; min-height:40px; }
+.pipeline-ws-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pipeline-ws-top { align-items:baseline; }
+.pipeline-ws-status { border:0; padding:0; }
+.pipeline-ws-progress-bar { background:var(--hv-accent); }
+.pipeline-ws-btn[aria-selected='true'] { background:color-mix(in srgb, var(--hv-accent) 16%, transparent); }
+.pipeline-node[data-stage='blocked'] .pipeline-node-box { stroke:var(--apple-red); }
+.pipeline-harness-orb { fill:var(--hv-surface); stroke:var(--hv-accent); stroke-width:1; }
+.pipeline-edge-group[data-edge-state='critical'] .pipeline-edge-core { stroke:var(--hv-accent); }
+.pipeline-timeline-note, .pipeline-time-axis { color:var(--text-secondary); font:10px var(--font-mono); }
+.pipeline-timeline { display:grid; gap:4px; margin-top:8px; }
+.pipeline-timeline-row { display:grid; grid-template-columns:80px 1fr; align-items:center; gap:8px; min-height:16px; }
+.pipeline-timeline-label { font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pipeline-timeline-track { height:8px; background:var(--surface-recessed-bg); }
+.pipeline-timeline-bar { display:block; height:100%; background:var(--hv-accent); }
+.pipeline-timeline-bar.is-blocked { background:var(--apple-red); }
+.pipeline-time-axis { padding-left:88px; white-space:pre; overflow:hidden; }
+.pipeline-run-actions .obs-btn { border:1px solid var(--hv-accent); color:var(--hv-accent); border-radius:0; clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); background:transparent; }
+.pipeline-run-actions .is-primary { background:color-mix(in srgb, var(--hv-accent) 16%, transparent); }
+@media (prefers-reduced-motion: reduce) { .pipeline-edge-core { animation:none !important; } }

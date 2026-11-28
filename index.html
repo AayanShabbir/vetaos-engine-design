@@ -417,6 +417,12 @@
                     </div>
                   </section>
 
+                  <section class="inspector-well" aria-label="Sample stage durations">
+                    <h4 class="inspector-section-label">Stage timeline · sample durations</h4>
+                    <p class="pipeline-timeline-note">Sequential illustration, not recorded start times</p>
+                    <div id="pipeline-timeline" class="pipeline-timeline"></div>
+                    <div id="pipeline-time-axis" class="pipeline-time-axis"></div>
+                  </section>
                   <section class="inspector-well" aria-label="Task metadata">
                     <h4 class="inspector-section-label">Stage &amp; timing breakdown</h4>
                     <dl class="inspector-dl inspector-dl-grid">
@@ -468,6 +474,10 @@
 
               <div class="v4-inspector-bottom">
                 <footer class="inspector-well inspector-footer">
+                  <div class="inspector-action-row pipeline-run-actions" aria-label="Run actions unavailable in sample mode">
+                    <button class="obs-btn is-primary" type="button" disabled title="Unavailable in read-only sample">Retry</button>
+                    <button class="obs-btn" type="button" disabled title="Unavailable in read-only sample">Cancel</button>
+                  </div>
                   <div class="inspector-action-row">
                     <button id="btn-pipeline-approve" class="obs-btn obs-btn-pill is-primary" type="button" title="Approve or unblock selected task">
                       <span>Approve / Unblock</span>

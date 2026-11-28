@@ -566,13 +566,16 @@ function computeEdgePath(src, dst) {
   const y2 = dst.y + dst.h / 2;
 
   if (x2 > x1 + 8) {
-    const dx = Math.max(32, (x2 - x1) * 0.48);
-    return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+    const mid = (x1 + x2) / 2;
+    const radius = Math.min(8, Math.abs(y2 - y1) / 2, (x2 - x1) / 4);
+    const sign = Math.sign(y2 - y1);
+    if (!sign) return `M ${x1} ${y1} H ${x2}`;
+    return `M ${x1} ${y1} H ${mid - radius} Q ${mid} ${y1} ${mid} ${y1 + sign * radius} V ${y2 - sign * radius} Q ${mid} ${y2} ${mid + radius} ${y2} H ${x2}`;
   }
-  const arcY = Math.min(src.y, dst.y) - 28;
+  const arcY = Math.min(src.y, dst.y) - 32;
   const sx = src.x + src.w / 2;
   const ex = dst.x + dst.w / 2;
-  return `M ${sx} ${src.y} C ${sx} ${arcY}, ${ex} ${arcY}, ${ex} ${dst.y}`;
+  return `M ${sx} ${src.y} V ${arcY + 8} Q ${sx} ${arcY} ${sx + 8} ${arcY} H ${ex - 8} Q ${ex} ${arcY} ${ex} ${arcY + 8} V ${dst.y}`;
 }
 
 function buildTopologicalFlowLayout(allWsTasks, includeUnlinked = false) {
@@ -907,9 +910,9 @@ function getSafeCanvasRect() {
   const inspCollapsed = inspector && inspector.getAttribute('data-collapsed') === 'true';
   const inspWidth = inspCollapsed ? 32 : ((inspector && inspector.offsetWidth) || 328) + 24;
 
-  const safeLeft = 276;
+  const safeLeft = 384;
   const safeRight = cw - inspWidth;
-  const safeTop = 114;
+  const safeTop = 66;
   const safeBottom = ch - (pipelineState.layoutCache.unlinkedTasks.length > 0 ? 118 : 94);
 
   return {
@@ -1092,7 +1095,7 @@ function renderWorkspaceList() {
     const tSpan = document.createElement('span');
     tSpan.textContent = `${ws.taskCount} tasks`;
     const eSpan = document.createElement('span');
-    eSpan.textContent = `${ws.edgeCount} edges`;
+    eSpan.textContent = ws.updated_at ? `Updated ${formatTimestamp(ws.updated_at)}` : 'Last run unavailable';
     meta.append(tSpan, eSpan);
 
     const prog = document.createElement('span');
@@ -1538,6 +1541,7 @@ function renderPipelineGraph() {
       class: `pipeline-node-accent is-harness-${hSlug}`
     }));
 
+    g.appendChild(createSvgEl('circle', { cx: 19, cy: 17, r: 8, class: `pipeline-harness-orb is-harness-${hSlug}` }));
     g.appendChild(renderStageGlyph(stageKey, 12, 10));
     const harnessText = createSvgEl('text', { x: 29, y: 20, class: 'pipeline-node-harness-chip' });
     harnessText.textContent = hLabel;
@@ -1597,7 +1601,7 @@ function renderPipelineGraph() {
     gateText.textContent = `${gate.glyph} ${gate.shortLabel}`;
     g.appendChild(gateText);
 
-    const ioLabel = `${inCount} in · ${outCount} out`;
+    const ioLabel = task.elapsed || '—';
     const pillW = 88;
     const pillH = 20;
     g.appendChild(
@@ -1762,6 +1766,38 @@ function renderTaskInspector(ws, task, allWsTasks) {
           `10:08:30 [run] Elapsed ${task.elapsed || '05m 00s'} (${task.workspaceMode || 'inherit'})`
         ];
     logEl.textContent = lines.join('\n');
+  }
+
+  const timeline = document.getElementById('pipeline-timeline');
+  const axis = document.getElementById('pipeline-time-axis');
+  if (timeline && axis) {
+    timeline.replaceChildren();
+    const stages = (allWsTasks || []).filter(t => t.elapsed).map(t => {
+      const minutes = Number((String(t.elapsed).match(/(\d+)m/) || [])[1] || 0);
+      const seconds = Number((String(t.elapsed).match(/(\d+)s/) || [])[1] || 0);
+      return { task: t, duration: minutes * 60 + seconds };
+    });
+    const total = stages.reduce((sum, item) => sum + item.duration, 0) || 1;
+    let offset = 0;
+    stages.forEach(({task: item, duration}) => {
+      const row = document.createElement('div');
+      row.className = 'pipeline-timeline-row';
+      const label = document.createElement('span');
+      label.className = 'pipeline-timeline-label';
+      label.textContent = item.harness || item.title;
+      const track = document.createElement('span');
+      track.className = 'pipeline-timeline-track';
+      const bar = document.createElement('span');
+      bar.className = `pipeline-timeline-bar is-${mapTaskStage(item.status)}`;
+      bar.style.marginLeft = `${offset / total * 100}%`;
+      bar.style.width = `${duration / total * 100}%`;
+      bar.title = `${item.title}: ${duration}s`;
+      track.appendChild(bar);
+      row.append(label, track);
+      timeline.appendChild(row);
+      offset += duration;
+    });
+    axis.textContent = `0s                                      ${total}s`;
   }
 
   const byId = new Map((allWsTasks || []).map((t) => [String(t.task_id), t]));
