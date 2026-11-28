@@ -1269,9 +1269,10 @@ function syncEarthMarkerLabels() {
       const h = mappedByAnchor.get(anchorId);
       if (!h) return;
       btn.setAttribute('data-harness', h.id);
-      btn.setAttribute('aria-label', `${h.name} — ${h.locationChip}, illustrative anchor`);
+      const displayName = window.VetaOrbs.canonicalHarnessName(h.name);
+      btn.setAttribute('aria-label', `${displayName} — ${h.locationChip}, illustrative anchor`);
       const nameSpan = btn.querySelector('.earth-marker-name');
-      if (nameSpan && nameSpan.textContent !== h.name) nameSpan.textContent = h.name;
+      if (nameSpan && nameSpan.textContent !== displayName) nameSpan.textContent = displayName;
       const citySpan = btn.querySelector('.earth-marker-city');
       if (citySpan && citySpan.textContent !== h.locationChip) citySpan.textContent = h.locationChip;
     });
@@ -1297,14 +1298,14 @@ function setupEngineGlobeAnnotations() {
   const unmapped = HARNESS_PROVENANCE.filter((h) => !h.mapped);
   const cluster = document.createElement('div');
   cluster.className = 'engine-unmapped-cluster';
-  cluster.setAttribute('aria-label', `Unmapped: ${unmapped.map((h) => h.name).join(', ')}`);
+  cluster.setAttribute('aria-label', `Unmapped: ${unmapped.map((h) => window.VetaOrbs.canonicalHarnessName(h.name)).join(', ')}`);
   const label = document.createElement('span');
   label.textContent = `Unmapped · ${unmapped.length}`;
   cluster.appendChild(label);
   unmapped.forEach((h) => {
     const spec = window.VetaOrbs.harnesses.find((orb) => orb.id === h.id);
     const orb = window.VetaOrbs.createOrb(spec, 'idle', 16);
-    orb.title = h.name;
+    orb.title = window.VetaOrbs.canonicalHarnessName(h.name);
     cluster.appendChild(orb);
   });
   (layer.parentElement || layer).appendChild(cluster);
@@ -1389,7 +1390,7 @@ function renderOrbitalTicker() {
     glyph.textContent = h.holoGlyph || h.statusGlyph;
 
     const text = document.createElement('span');
-    text.textContent = ` ${h.name} · ${h.sampleLoadPct}% · ${h.sampleLatency}`;
+    text.textContent = ` ${window.VetaOrbs.canonicalHarnessName(h.name)} · ${h.sampleLoadPct}% · ${h.sampleLatency}`;
 
     item.append(glyph, text);
     nodes.push(item);
@@ -1465,11 +1466,11 @@ function renderHarnessDock() {
     top.className = 'harness-row-top';
     const name = document.createElement('span');
     name.className = 'harness-row-name';
-    name.textContent = harness.name;
+    name.textContent = window.VetaOrbs.canonicalHarnessName(harness.name);
 
     const statusBadge = document.createElement('span');
     statusBadge.className = `status-glyph is-${harness.holoStatus || harness.statusKey}`;
-    statusBadge.title = `${harness.name}: ${harness.holoLabel || harness.statusLabel}`;
+    statusBadge.title = `${window.VetaOrbs.canonicalHarnessName(harness.name)}: ${harness.holoLabel || harness.statusLabel}`;
     statusBadge.setAttribute('aria-label', `${harness.holoLabel || harness.statusLabel}`);
     statusBadge.textContent = `● ${harness.sampleLatency}`;
     top.append(name, statusBadge);
@@ -1551,7 +1552,7 @@ function renderInspector(container, harnessId) {
 
   if (!harness) return;
 
-  if (nameEl) nameEl.textContent = harness.name;
+  if (nameEl) nameEl.textContent = window.VetaOrbs.canonicalHarnessName(harness.name);
   if (roleEl) roleEl.textContent = harness.role;
   if (locEl) {
     const location = harness.location || '';
@@ -1809,14 +1810,15 @@ function renderHarnessComm(harness) {
   const input = document.getElementById('harness-comm-input');
   if (!harness) return;
 
+  const displayName = window.VetaOrbs.canonicalHarnessName(harness.name);
   if (dock) dock.setAttribute('data-harness', harness.id);
-  if (targetName) targetName.textContent = harness.name;
+  if (targetName) targetName.textContent = displayName;
   if (targetMode) targetMode.textContent = harness.cluster === 'local' ? 'Local' : 'Direct';
   if (targetOrb) {
     targetOrb.src = harness.orb;
-    targetOrb.alt = `${harness.name} thinking orb`;
+    targetOrb.alt = `${displayName} thinking orb`;
   }
-  if (input) input.placeholder = `Message ${harness.name}…`;
+  if (input) input.placeholder = `Message ${displayName}…`;
 
   if (!stream) return;
   const msgs = getHarnessCommMessages(harness.id);
@@ -1836,10 +1838,10 @@ function renderHarnessComm(harness) {
       replyOrb.width = 14;
       replyOrb.height = 14;
       const nameSpan = document.createElement('span');
-      nameSpan.textContent = ` ${msg.sender}`;
+      nameSpan.textContent = ` ${window.VetaOrbs.canonicalHarnessName(msg.sender)}`;
       sender.append(replyOrb, nameSpan);
     } else {
-      sender.textContent = msg.sender;
+      sender.textContent = msg.role === 'harness' ? window.VetaOrbs.canonicalHarnessName(msg.sender) : msg.sender;
     }
 
     const text = document.createElement('span');

@@ -1172,9 +1172,9 @@
               <div class="optics-control-group">
                 <span class="filter-group-label">Glass clarity</span>
                 <div class="v4-segmented-pills" role="group" aria-label="Glass clarity preset">
-                  <button class="obs-btn obs-btn-pill is-active" type="button" data-glass-preset="crystal" aria-pressed="true">Crystal (16%)</button>
-                  <button class="obs-btn obs-btn-pill" type="button" data-glass-preset="frosted" aria-pressed="false">Frosted (48%)</button>
-                  <button class="obs-btn obs-btn-pill" type="button" data-glass-preset="solid" aria-pressed="false">Solid (86%)</button>
+                  <button class="obs-btn obs-btn-pill is-active" type="button" data-glass-preset="crystal" aria-pressed="true">Crystal</button>
+                  <button class="obs-btn obs-btn-pill" type="button" data-glass-preset="frosted" aria-pressed="false">Frosted</button>
+                  <button class="obs-btn obs-btn-pill" type="button" data-glass-preset="solid" aria-pressed="false">Solid</button>
                 </div>
               </div>
 
@@ -1348,6 +1348,7 @@
                 </div>
               </div>
 
+              <div class="system-security-columns">
               <div class="inspector-well">
                 <dl class="inspector-dl">
                   <div class="inspector-dl-row">
@@ -1384,6 +1385,21 @@
                   </div>
                 </dl>
               </div>
+              <div class="runtime-checks">
+                <h3 class="inspector-section-label">Runtime checks · Demo</h3>
+                <!-- Demo data: these rows are illustrative, not live runtime measurements. -->
+                <table aria-label="Demo runtime checks"><thead><tr><th>Check</th><th>Status</th><th>Last run</th><th>Detail</th></tr></thead><tbody>
+                  <tr><td>Loopback</td><td><span class="status-pill is-working">Pass</span></td><td>09:41</td><td><span>Local only</span></td></tr>
+                  <tr><td>Methods</td><td><span class="status-pill is-working">Pass</span></td><td>09:41</td><td><span>Read only</span></td></tr>
+                  <tr><td>Host guard</td><td><span class="status-pill is-working">Pass</span></td><td>09:41</td><td><span>Allowlist</span></td></tr>
+                  <tr><td>Origin</td><td><span class="status-pill is-working">Pass</span></td><td>09:41</td><td><span>Same origin</span></td></tr>
+                  <tr><td>DOM</td><td><span class="status-pill is-working">Pass</span></td><td>09:41</td><td><span>Safe rendering</span></td></tr>
+                  <tr><td>Backend</td><td><span class="status-pill is-idle">Idle</span></td><td>09:41</td><td><span>Unwired</span></td></tr>
+                  <tr><td>Assets</td><td><span class="status-pill is-working">Pass</span></td><td>09:41</td><td><span>Local files</span></td></tr>
+                  <tr><td>WebGL</td><td><span class="status-pill is-working">Pass</span></td><td>09:41</td><td><span>Available</span></td></tr>
+                </tbody></table>
+              </div>
+              </div>
             </section>
 
             <!-- Panel 4: Provenance Register -->
@@ -1413,31 +1429,31 @@
                       <td>Earth textures (5 files)</td>
                       <td>Three.js dev match</td>
                       <td>Image rights unverified</td>
-                    <td>—</td>
+                    <td>assets/earth/</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Three.js r170+ bundle</td>
                       <td>MIT vendor bundle</td>
                       <td>Offline local module</td>
-                    <td>—</td>
+                    <td>vendor/three.module.min.js</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Geist / Geist Mono fonts</td>
                       <td>SIL OFL 1.1</td>
                       <td>Self-hosted WOFF2</td>
-                    <td>—</td>
+                    <td>assets/fonts/</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Thinking Orbs sprites</td>
                       <td>MIT (v0.3.2)</td>
                       <td>Local static sprites</td>
-                    <td>—</td>
+                    <td>assets/sprites/orbs/</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Brand monograms (4 SVGs)</td>
                       <td>CC0 / Trademarks</td>
                       <td>Rights remain with owners</td>
-                    <td>—</td>
+                    <td>assets/sprites/brands/</td>
                     </tr>
                     <tr class="dense-row">
                       <td>City coordinates</td>

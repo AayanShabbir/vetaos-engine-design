@@ -1493,7 +1493,7 @@ function renderPipelineGraph() {
     const cardNumber = hasTitleCollision ? cardNumbers.get(tid) : null;
     const hSpec = harnessSpecFor(task.harness);
     const hSlug = hSpec?.id || 'antigravity';
-    const hLabel = hSpec?.name || String(task.harness || 'Antigravity');
+    const hLabel = window.VetaOrbs.canonicalHarnessName(hSpec?.name || String(task.harness || 'Antigravity'));
 
     const g = createSvgEl('g', {
       class: 'pipeline-node',

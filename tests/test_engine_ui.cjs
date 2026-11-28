@@ -694,6 +694,15 @@ test('canonical harness names cover legacy and case-insensitive inputs', () => {
   }
 });
 
+test('legacy snapshot renders canonical fleet and communications names', () => {
+  const { context, document } = createBrowserEnv();
+  loadScripts(context);
+  vm.runInContext(`renderFleetTable([{ id:'claude', name:'Claude Code', shortRole:'Builder', holoStatus:'idle' }]); renderHarnessComm({ id:'legacy', name:'Gemini CLI', orb:'', cluster:'local' });`, context);
+  assert.match(document.getElementById('fleet-table-wrap').textContent, /Claude/);
+  assert.doesNotMatch(document.getElementById('fleet-table-wrap').textContent, /Claude Code/);
+  assert.equal(document.getElementById('harness-comm-target-name').textContent, 'Gemini');
+});
+
 test('01_zero_savant_backend_urls_and_safe_dom_apis', () => {
   for (const rel of JS_FILES) {
     const src = fs.readFileSync(path.join(REPO, rel), 'utf8');

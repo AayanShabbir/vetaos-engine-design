@@ -7110,4 +7110,47 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 #system-provenance-register .provenance-table-wrap { flex:1; }
 #system-provenance-register table { table-layout:fixed; }
 #system-provenance-register th, #system-provenance-register td { overflow-wrap:anywhere; }
-@media (max-width:900px) { .v4-system-grid > .v4-system-card { grid-column:span 12; } #panel-system { overflow:auto; } }
+/* System panels share content-driven rows; only the provenance rows may scroll. */
+.v4-system-layout .v4-tab-masthead { align-items:baseline; }
+.v4-system-layout .v4-tab-masthead-meta { align-items:baseline; }
+.v4-system-grid { grid-template-rows:minmax(min-content, 1fr) minmax(0, 1fr); }
+.v4-system-grid > .v4-system-card { overflow:visible; min-height:0; }
+#system-optics-studio, #system-provenance-register { grid-column:span 7; }
+#system-token-board, #system-security-posture { grid-column:span 5; }
+#system-optics-studio { gap:4px; }
+#system-optics-studio .optics-control-group { grid-template-columns:minmax(110px, 1fr) minmax(0, 2fr); }
+#system-optics-studio .filter-group-label { font-size:12px; }
+#system-optics-studio .v4-segmented-pills { flex-wrap:nowrap; width:100%; }
+#system-optics-studio .v4-segmented-pills button { flex:1; }
+#system-optics-studio .v4-switch-row { padding:1px 8px; }
+#system-optics-studio .v4-switch-desc { line-height:1.1; }
+#system-optics-studio .inspector-well { flex:0; }
+#system-security-posture .inspector-dl { height:100%; justify-content:space-between; }
+.runtime-checks { display:flex; flex-direction:column; }
+.runtime-checks table { flex:1; }
+@media (max-height:950px) {
+  .v4-system-grid > .v4-system-card { padding:12px; }
+  #system-security-posture .inspector-dl-row { min-height:28px; line-height:1.1; }
+  .runtime-checks tr { height:28px; }
+}
+#system-optics-studio .v4-segmented-pills button { height:28px; min-height:28px; white-space:nowrap; }
+#system-optics-studio input[type='range'] { width:100%; }
+.system-security-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; min-height:0; flex:1; }
+#system-security-posture .inspector-dl { height:100%; gap:0; justify-content:space-between; }
+#system-security-posture .inspector-dl-row { min-height:28px; padding:2px 4px; gap:4px; }
+#system-security-posture .inspector-dt, #system-security-posture .inspector-dd { overflow-wrap:anywhere; }
+.runtime-checks { min-width:0; }
+.runtime-checks table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:10px; }
+.runtime-checks th { text-align:left; color:var(--text-secondary); }
+.runtime-checks tr { height:32px; }
+@media (max-height:950px) { .runtime-checks tr { height:28px; } }
+.runtime-checks td { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.runtime-checks td:nth-child(3) { font-family:var(--font-mono); }
+.runtime-checks td:last-child span { display:block; overflow:hidden; text-overflow:ellipsis; }
+#system-provenance-register .provenance-table-wrap { min-height:0; position:relative; overflow:auto; }
+@media (max-height:950px) { #system-provenance-register .provenance-table-wrap { mask-image:linear-gradient(to bottom, black 0, black calc(100% - 14px), transparent 100%); } }
+#system-provenance-register .dense-table td:last-child { color:var(--text-secondary); }
+#system-provenance-register .dense-table tr { height:28px; }
+#system-provenance-register .dense-table th, #system-provenance-register .dense-table td { padding:3px 8px; }
+@media (max-width:900px) { .v4-system-grid > .v4-system-card { grid-column:span 12 !important; } #panel-system { overflow:auto; } .v4-system-grid { display:block; } .v4-system-card { margin-bottom:16px; } .system-security-columns { grid-template-columns:1fr; } }
+html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engine'] .veta-station-tabs .veta-course-pill:focus-visible { outline:2px solid var(--hv-focus-ring); outline-offset:2px; }

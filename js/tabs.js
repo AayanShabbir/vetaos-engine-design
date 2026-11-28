@@ -1180,7 +1180,7 @@ function buildCommandItems(query) {
   getHarnessesSafe().forEach((h) => {
     items.push({
       id: `harness:${h.id}`,
-      title: h.name,
+      title: window.VetaOrbs.canonicalHarnessName(h.name),
       subtitle: `Harness · ${h.locationChip} · ${h.shortRole}`,
       badge: h.mapped ? 'Orbital' : 'Fleet',
       action: () => {
@@ -2097,7 +2097,9 @@ function renderOverviewFromSnapshot() {
       pill.textContent = s.pillText;
       const title = document.createElement('span');
       title.className = 'queue-title';
-      title.textContent = s.title;
+      const scheduleParts = s.title.split(' · ');
+      if (scheduleParts.length > 1) scheduleParts[scheduleParts.length - 1] = window.VetaOrbs.canonicalHarnessName(scheduleParts[scheduleParts.length - 1]);
+      title.textContent = scheduleParts.join(' · ');
       const phase = document.createElement('span');
       phase.className = 'dense-mono';
       phase.textContent = s.phase;
