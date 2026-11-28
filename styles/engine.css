@@ -6899,3 +6899,7 @@ text.veta-body-callout {
 
 #harness-dock-list .harness-row-top .status-glyph { font-family: var(--font-ui); font-size: 13px; line-height: normal; }
 [data-space="engine"] .harness-comm-stream { max-height: 72px; }
+
+.engine-usage-heading { align-items: baseline; }
+.engine-usage-heading span:last-child { font: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-space="engine"] .harness-comm-stream .harness-active-orb { animation: none; }
