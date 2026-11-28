@@ -1548,6 +1548,7 @@ function renderFleetRoster(harnesses) {
   });
 }
 
+let fleetSort = { key: null, direction: 1 };
 function renderFleetTable(harnesses) {
   const wrap = document.getElementById('fleet-table-wrap');
   if (!wrap) return;
@@ -1555,7 +1556,13 @@ function renderFleetTable(harnesses) {
   if (!tbody) return;
   tbody.replaceChildren();
 
-  harnesses.forEach((h) => {
+  const sorted = harnesses.slice();
+  if (fleetSort.key) sorted.sort((a, b) => {
+    const left = String(a[fleetSort.key] || ''), right = String(b[fleetSort.key] || '');
+    if (fleetSort.key === 'sampleContextPct' || fleetSort.key === 'sampleLatency') return ((parseFloat(left) || 0) - (parseFloat(right) || 0)) * fleetSort.direction;
+    return left.localeCompare(right) * fleetSort.direction;
+  });
+  sorted.forEach((h) => {
     const tr = document.createElement('tr');
     tr.className = 'dense-row fleet-row';
     if (h.id === tabsState.selectedFleetHarnessId) tr.classList.add('is-selected');
@@ -1716,6 +1723,16 @@ function setFleetView(view) {
 }
 
 function setupFleetTab() {
+  document.querySelectorAll('[data-fleet-sort]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const key = button.getAttribute('data-fleet-sort');
+      fleetSort.direction = fleetSort.key === key ? -fleetSort.direction : 1;
+      fleetSort.key = key;
+      document.querySelectorAll('[data-fleet-sort]').forEach((other) => other.parentElement.removeAttribute('aria-sort'));
+      button.parentElement.setAttribute('aria-sort', fleetSort.direction === 1 ? 'ascending' : 'descending');
+      renderFleetTable(getFilteredFleetHarnesses());
+    });
+  });
   document.querySelectorAll('button[data-fleet-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
       setFleetView(btn.getAttribute('data-fleet-view') || 'table');
