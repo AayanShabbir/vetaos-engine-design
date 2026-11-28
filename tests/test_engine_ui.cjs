@@ -1436,5 +1436,28 @@ test('13_v4_portals_edith_connectors_clean_engine_and_ai_control', () => {
   assert.equal(fetchCalls.length, 0, 'Zero network fetch calls permitted in pure design mode');
 });
 
+test('fleet gate badges agree with each harness pipeline node, and cluster chips count the registry', () => {
+  const { context, window, document } = createBrowserEnv();
+  loadScripts(context);
+  const harnesses = window.VetaV3Shell.getHarnesses();
+  const tasks = vm.runInContext('DEMO_SNAPSHOT.tasks || []', context);
+  const canonical = window.VetaOrbs.canonicalHarnessName;
+  let checked = 0;
+  for (const h of harnesses) {
+    const node = tasks.find(t => t.title === h.sampleTask && canonical(t.harness) === canonical(h.name));
+    if (!node) continue;
+    assert.equal(h.gateState, node.gateState, `${h.name}: Fleet gate ${h.gateState} vs pipeline ${node.gateState}`);
+    checked++;
+  }
+  assert.ok(checked >= 7, `expected at least 7 harnesses with a pipeline node, got ${checked}`);
+  const chip = (c) => document.querySelector(`[data-orbital-cluster="${c}"]`).textContent;
+  const local = harnesses.filter(h => h.cluster === 'local').length;
+  assert.match(chip('all'), new RegExp(`\\b${harnesses.length}\\b`));
+  assert.equal(harnesses.length, 10);
+  assert.match(chip('local'), new RegExp(`\\b${local}\\b`));
+  const mapped = harnesses.filter(h => h.mapped).length;
+  assert.equal(chip('mapped'), 'Mapped · ' + mapped);
+});
+
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exitCode = 1;
