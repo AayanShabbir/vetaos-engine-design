@@ -80,6 +80,33 @@
 
   // Demo fitness fixture, not live health data.
   const DEMO_ACTIVITY = [{label:'Move',value:420,goal:600,unit:'kcal'}, {label:'Exercise',value:24,goal:30,unit:'min'}, {label:'Stand',value:9,goal:12,unit:'h'}];
+  // Demo today stats. Not live Health data.
+  const DEMO_FITNESS_TODAY = { steps: 8420, distanceKm: 6.4, flights: 12, restingHr: 54 };
+  // Demo weekly move, kcal. Not a live Activity log. Goal matches DEMO_ACTIVITY Move.
+  const DEMO_FITNESS_WEEK = [
+    { label: 'Mon', kcal: 380 },
+    { label: 'Tue', kcal: 510 },
+    { label: 'Wed', kcal: 640 },
+    { label: 'Thu', kcal: 470 },
+    { label: 'Fri', kcal: 420 },
+    { label: 'Sat', kcal: 260 },
+    { label: 'Sun', kcal: 180 }
+  ];
+  const DEMO_FITNESS_MOVE_GOAL = 600;
+  const DEMO_FITNESS_WORKOUTS = [
+    { id: 'run', title: 'Night Run', minutes: 32, kcal: 420, image: 'assets/generated/workout-run.webp' },
+    { id: 'strength', title: 'Strength', minutes: 45, kcal: 380, image: 'assets/generated/workout-strength.webp' },
+    { id: 'yoga', title: 'Evening Yoga', minutes: 20, kcal: 140, image: 'assets/generated/workout-yoga.webp' }
+  ];
+  // Demo workout history. Not a live training log.
+  const DEMO_FITNESS_HISTORY = [
+    { title: 'Muay Thai clinch rounds', meta: 'Yesterday · 45 min · 520 kcal' },
+    { title: 'Hevy Pull B', meta: 'Tue · 48 min · 410 kcal' },
+    { title: 'Fitdays weigh-in', meta: 'Tue · 140.2 lb' },
+    { title: 'MyFitnessPal log', meta: 'Today · 182g protein' },
+    { title: 'Night Run', meta: 'Mon · 32 min · 420 kcal' },
+    { title: 'Upper Push', meta: 'Sat · 40 min · 360 kcal' }
+  ];
   const LIFE_WEEK_DAYS = [
     {
       id: 'Mon',
@@ -492,6 +519,7 @@
     schoolVaultDoc: SCHOOL_VAULT_DOCS[0].id,
     fitnessDay: 'All Blocks',
     fitnessZone: 'core-combat',
+    fitnessWeightRange: '1M',
     moneyFilter: 'All',
     fitnessMacros: {
       calories: 2420,
@@ -1925,249 +1953,410 @@
 
 
   /* --------------------------------------------------------------------------
-   * Panel 3: #panel-fitness (Spider-Man / Stark Holographic Body HUD)
+   * Panel 3: #panel-fitness (Apple Fitness station, EDITH body scan)
    * -------------------------------------------------------------------------- */
+
+  function fitnessText(className, text) {
+    const wrap = el('span', className);
+    wrap.appendChild(el('span', '', text));
+    return wrap;
+  }
+
+  function fitnessPaneName() {
+    const search = window.location && window.location.search ? window.location.search : '';
+    const raw = String(new URLSearchParams(search).get('fitness') || 'summary').toLowerCase();
+    return raw === 'workouts' || raw === 'trends' ? raw : 'summary';
+  }
+
+  function fitnessTodayIndex() {
+    return (new Date().getDay() + 6) % 7;
+  }
+
+  function fitnessWeightPoints(range) {
+    const days = range === '1W' ? 7 : range === '3M' ? 90 : 30;
+    const end = state.fitdaysMetrics.weightLbs;
+    const start = new Date();
+    start.setHours(12, 0, 0, 0);
+    start.setDate(start.getDate() - (days - 1));
+    const points = [];
+    for (let i = 0; i < days; i += 1) {
+      const t = days === 1 ? 1 : i / (days - 1);
+      const wave = Math.sin(i / 4.5) * 0.55 + Math.sin(i / 9.5) * 0.3;
+      const date = new Date(start);
+      date.setDate(start.getDate() + i);
+      points.push({
+        lb: i === days - 1 ? end : Math.round((end + (1 - t) * 2.2 + wave) * 10) / 10,
+        label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      });
+    }
+    return points;
+  }
+
+  function fitnessCard(title, className) {
+    const card = el('section', 'fitness-card' + (className ? ' ' + className : ''));
+    const head = el('div', 'fitness-card-head');
+    head.appendChild(el('h2', 'fitness-card-title', title));
+    card.appendChild(head);
+    card.head = head;
+    return card;
+  }
+
+  function fitnessRangeControl() {
+    const control = el('div', 'fitness-range');
+    control.setAttribute('role', 'group');
+    control.setAttribute('aria-label', 'Weight range');
+    ['1W', '1M', '3M'].forEach((id) => {
+      const button = el('button', state.fitnessWeightRange === id ? 'fitness-range-btn is-active' : 'fitness-range-btn');
+      button.type = 'button';
+      button.setAttribute('aria-pressed', state.fitnessWeightRange === id ? 'true' : 'false');
+      button.appendChild(fitnessText('fitness-range-label', id));
+      button.addEventListener('click', () => {
+        state.fitnessWeightRange = id;
+        renderFitnessPanel();
+      });
+      control.appendChild(button);
+    });
+    return control;
+  }
+
+  function fitnessMoveCard() {
+    const card = fitnessCard('Weekly Move', 'fitness-move');
+    card.head.appendChild(fitnessText('fitness-card-meta', 'kcal'));
+    const host = el('div', 'fitness-chart');
+    host.setAttribute('data-chart', 'move');
+    card.appendChild(host);
+    return card;
+  }
+
+  function fitnessWeightCard() {
+    const card = fitnessCard('Weight', 'fitness-weight');
+    card.head.appendChild(fitnessRangeControl());
+    const host = el('div', 'fitness-chart');
+    host.setAttribute('data-chart', 'weight');
+    card.appendChild(host);
+    return card;
+  }
+
+  function fitnessActivityCard() {
+    const card = fitnessCard('Activity', 'fitness-activity');
+    const body = el('div', 'fitness-rings-body');
+    const host = el('div', 'fitness-chart fitness-rings-host');
+    host.setAttribute('data-chart', 'rings');
+    const values = el('div', 'fitness-ring-values');
+    DEMO_ACTIVITY.forEach((ring, index) => {
+      const unit = ring.unit === 'h' ? 'hr' : ring.unit;
+      const button = el('button', 'fitness-ring-value');
+      button.type = 'button';
+      const swatch = el('span', 'fitness-ring-swatch');
+      swatch.style.background = ['#FA114F', '#92E82A', '#1EEAEF'][index] || '#1EEAEF';
+      button.append(swatch, fitnessText('fitness-ring-figure', ring.label + ' ' + ring.value + '/' + ring.goal + ' ' + unit));
+      values.appendChild(button);
+    });
+    body.append(host, values);
+    card.appendChild(body);
+    return card;
+  }
+
+  function fitnessTodayCard() {
+    const card = fitnessCard('Today', 'fitness-today');
+    const list = el('div', 'fitness-stats');
+    [
+      ['Steps', DEMO_FITNESS_TODAY.steps.toLocaleString('en-US')],
+      ['Distance', DEMO_FITNESS_TODAY.distanceKm.toFixed(1) + ' km'],
+      ['Flights', String(DEMO_FITNESS_TODAY.flights)],
+      ['Resting HR', DEMO_FITNESS_TODAY.restingHr + ' bpm']
+    ].forEach(([label, value]) => {
+      const row = el('button', 'fitness-stat');
+      row.type = 'button';
+      row.append(fitnessText('fitness-stat-label', label), fitnessText('fitness-stat-value', value));
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+    return card;
+  }
+
+  function buildBodyScanSvg(fitdays) {
+    const svg = svgEl('svg', {
+      id: 'fitness-body-hud-svg',
+      class: 'fitness-scan-svg',
+      viewBox: '0 0 320 460',
+      role: 'img',
+      'aria-label': 'Body scan. Body fat ' + fitdays.bodyFatPct + ' percent. Lean mass ' + fitdays.smmLbs + ' pounds.'
+    });
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    const shift = -30;
+    function pts(points) {
+      return points.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) => {
+        return (Number(x) + shift) + ',' + y;
+      });
+    }
+    const defs = svgEl('defs');
+    const pattern = svgEl('pattern', {
+      id: 'fitness-scanlines',
+      width: '320',
+      height: '5',
+      patternUnits: 'userSpaceOnUse'
+    });
+    pattern.appendChild(svgEl('line', {
+      x1: '0', y1: '1', x2: '320', y2: '1',
+      stroke: '#1EEAEF', 'stroke-opacity': '0.28', 'stroke-width': '1'
+    }));
+    defs.appendChild(pattern);
+    const clip = svgEl('clipPath', { id: 'fitness-body-clip' });
+    [
+      '190,34 206,42 208,64 198,79 182,79 172,64 174,42',
+      '182,79 198,79 204,94 226,102 154,102 176,94',
+      '154,102 226,102 242,118 228,162 218,220 162,220 152,162 138,118',
+      '138,118 152,134 136,184 128,236 116,232 122,176',
+      '242,118 228,134 244,184 252,236 264,232 258,176',
+      '162,220 218,220 226,248 196,256 184,256 154,248',
+      '154,248 184,256 182,324 174,394 168,424 156,424 158,386 150,320',
+      '226,248 196,256 198,324 206,394 212,424 224,424 222,386 230,320'
+    ].forEach((points) => {
+      clip.appendChild(svgEl('polygon', { points: pts(points) }));
+    });
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+
+    svg.appendChild(svgEl('rect', {
+      x: '70', y: '30', width: '180', height: '400',
+      fill: 'url(#fitness-scanlines)',
+      'clip-path': 'url(#fitness-body-clip)',
+      stroke: 'none'
+    }));
+
+    const figure = svgEl('g', {
+      fill: 'rgba(30,234,239,0.08)',
+      stroke: '#1EEAEF',
+      'stroke-width': '1.2',
+      'stroke-linejoin': 'round'
+    });
+    [
+      '190,34 206,42 208,64 198,79 182,79 172,64 174,42',
+      '182,79 198,79 204,94 226,102 154,102 176,94',
+      '154,102 226,102 242,118 228,162 218,220 162,220 152,162 138,118',
+      '138,118 152,134 136,184 128,236 116,232 122,176',
+      '242,118 228,134 244,184 252,236 264,232 258,176',
+      '162,220 218,220 226,248 196,256 184,256 154,248',
+      '154,248 184,256 182,324 174,394 168,424 156,424 158,386 150,320',
+      '226,248 196,256 198,324 206,394 212,424 224,424 222,386 230,320'
+    ].forEach((points) => {
+      figure.appendChild(svgEl('polygon', { points: pts(points), class: 'fitness-wire' }));
+    });
+    figure.append(
+      svgEl('line', { x1: 160, y1: 82, x2: 160, y2: 248, fill: 'none' }),
+      svgEl('line', { x1: 122, y1: 136, x2: 198, y2: 136, fill: 'none' }),
+      svgEl('line', { x1: 132, y1: 184, x2: 188, y2: 184, fill: 'none' }),
+      svgEl('line', { x1: 130, y1: 204, x2: 190, y2: 204, fill: 'none' })
+    );
+    svg.appendChild(figure);
+
+    const reticle = svgEl('g', { class: 'fitness-reticle', fill: 'none', stroke: '#7FF6F8', 'stroke-width': '1.25' });
+    reticle.append(
+      svgEl('circle', { cx: '160', cy: '136', r: '12' }),
+      svgEl('path', { d: 'M160 118v6M160 148v6M142 136h6M172 136h6' })
+    );
+    svg.appendChild(reticle);
+
+    svg.appendChild(svgEl('circle', {
+      class: 'edith-zone--caution',
+      cx: '160',
+      cy: '210',
+      r: '3.5',
+      fill: 'none',
+      stroke: '#1EEAEF',
+      'stroke-width': '1.25'
+    }));
+
+    const scan = svgEl('g', { class: 'fitness-scan-line' });
+    scan.appendChild(svgEl('line', {
+      x1: '108', y1: '70', x2: '212', y2: '70',
+      stroke: '#7FF6F8', 'stroke-width': '1.5', 'stroke-linecap': 'round'
+    }));
+    svg.appendChild(scan);
+
+    svg.appendChild(svgEl('ellipse', {
+      cx: '160', cy: '432', rx: '46', ry: '7',
+      fill: 'none', stroke: '#1EEAEF', 'stroke-opacity': '0.55'
+    }));
+
+    const left = svgEl('g', { class: 'fitness-callout' });
+    left.append(
+      svgEl('line', { x1: '86', y1: '128', x2: '124', y2: '136', stroke: '#1EEAEF', 'stroke-width': '1' }),
+      svgEl('text', {
+        x: '8', y: '122', fill: 'rgba(235,235,245,0.72)', 'font-size': '11',
+        'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
+      }, 'Body fat'),
+      svgEl('text', {
+        x: '8', y: '140', fill: '#FFFFFF', 'font-size': '15',
+        'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
+      }, fitdays.bodyFatPct + '%')
+    );
+    svg.appendChild(left);
+
+    const right = svgEl('g', { class: 'fitness-callout' });
+    right.append(
+      svgEl('line', { x1: '236', y1: '292', x2: '198', y2: '320', stroke: '#1EEAEF', 'stroke-width': '1' }),
+      svgEl('text', {
+        x: '214', y: '286', fill: 'rgba(235,235,245,0.72)', 'font-size': '11',
+        'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
+      }, 'Lean mass'),
+      svgEl('text', {
+        x: '214', y: '304', fill: '#FFFFFF', 'font-size': '15',
+        'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
+      }, fitdays.smmLbs + ' lb')
+    );
+    svg.appendChild(right);
+    return svg;
+  }
+
+  function fitnessScanCard() {
+    const card = fitnessCard('Body Scan', 'fitness-scan');
+    const stage = el('div', 'fitness-scan-stage');
+    stage.appendChild(buildBodyScanSvg(state.fitdaysMetrics));
+    card.appendChild(stage);
+    return card;
+  }
+
+  function fitnessPlayIcon() {
+    const icon = svgEl('svg', { viewBox: '0 0 24 24', width: '22', height: '22', 'aria-hidden': 'true' });
+    icon.append(
+      svgEl('circle', { cx: '12', cy: '12', r: '10', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5' }),
+      svgEl('path', { d: 'M10 8.2v7.6l6.2-3.8z', fill: 'currentColor' })
+    );
+    return icon;
+  }
+
+  function fitnessWorkoutCard(workout) {
+    const card = el('article', 'fitness-workout');
+    const img = el('img', 'fitness-workout-img');
+    img.setAttribute('src', workout.image);
+    img.setAttribute('alt', workout.title);
+    const foot = el('div', 'fitness-workout-foot');
+    const copy = el('div', 'fitness-workout-copy');
+    copy.append(
+      fitnessText('fitness-workout-title', workout.title),
+      fitnessText('fitness-workout-meta', workout.minutes + ' min · ' + workout.kcal + ' kcal')
+    );
+    const play = el('button', 'fitness-play');
+    play.type = 'button';
+    play.setAttribute('aria-label', 'Play ' + workout.title);
+    play.appendChild(fitnessPlayIcon());
+    foot.append(copy, play);
+    card.append(img, foot);
+    return card;
+  }
+
+  function fitnessHistoryList(withConnectors) {
+    const card = el('section', 'fitness-card fitness-history');
+    if (withConnectors) {
+      card.id = 'fitness-connectors';
+      card.setAttribute('aria-label', 'Fitness telemetry connectors');
+    } else {
+      card.setAttribute('aria-label', 'Workout history');
+    }
+    const head = el('div', 'fitness-card-head');
+    head.appendChild(el('h2', 'fitness-card-title', 'History'));
+    card.appendChild(head);
+    const list = el('div', 'fitness-history-list');
+    DEMO_FITNESS_HISTORY.forEach((item) => {
+      const row = el('button', 'fitness-history-row');
+      row.type = 'button';
+      row.append(fitnessText('fitness-history-title', item.title), fitnessText('fitness-history-meta', item.meta));
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+    return card;
+  }
+
+  function fitnessSummaryPane() {
+    const pane = el('div', 'fitness-pane fitness-summary');
+    pane.setAttribute('data-fitness-pane', 'summary');
+    const left = el('div', 'fitness-col fitness-left');
+    left.append(fitnessActivityCard(), fitnessTodayCard());
+    const center = el('div', 'fitness-col fitness-center');
+    center.append(fitnessMoveCard(), fitnessWeightCard());
+    const right = el('div', 'fitness-col fitness-scan-col');
+    right.appendChild(fitnessScanCard());
+    const bottom = el('section', 'fitness-bottom');
+    bottom.appendChild(el('h2', 'fitness-bottom-title', 'Your Workouts'));
+    DEMO_FITNESS_WORKOUTS.forEach((workout) => bottom.appendChild(fitnessWorkoutCard(workout)));
+    const wideHistory = fitnessHistoryList(false);
+    wideHistory.classList.add('fitness-summary-history');
+    bottom.appendChild(wideHistory);
+    pane.append(left, center, right, bottom);
+    return pane;
+  }
+
+  function fitnessWorkoutsPane() {
+    const pane = el('div', 'fitness-pane fitness-workouts-pane');
+    pane.setAttribute('data-fitness-pane', 'workouts');
+    const grid = el('div', 'fitness-workout-grid');
+    DEMO_FITNESS_WORKOUTS.forEach((workout) => grid.appendChild(fitnessWorkoutCard(workout)));
+    pane.append(grid, fitnessHistoryList(true));
+    return pane;
+  }
+
+  function fitnessTrendsPane() {
+    const pane = el('div', 'fitness-pane fitness-trends');
+    pane.setAttribute('data-fitness-pane', 'trends');
+    pane.append(fitnessMoveCard(), fitnessWeightCard());
+    return pane;
+  }
+
+  function mountFitnessCharts(root) {
+    if (!window.VetaCharts || !root) return;
+    const points = fitnessWeightPoints(state.fitnessWeightRange || '1M');
+    root.querySelectorAll('[data-chart="rings"]').forEach((host) => {
+      window.VetaCharts.mountRings(host, { rings: DEMO_ACTIVITY });
+    });
+    root.querySelectorAll('[data-chart="move"]').forEach((host) => {
+      window.VetaCharts.mountBar(host, {
+        label: 'Weekly Move',
+        unit: 'kcal',
+        hideUnit: true,
+        labels: DEMO_FITNESS_WEEK.map((day) => day.label),
+        values: DEMO_FITNESS_WEEK.map((day) => day.kcal),
+        accent: '#FA114F',
+        goal: DEMO_FITNESS_MOVE_GOAL,
+        ticks: [0, 200, 400, 600, 800],
+        highlightIndex: fitnessTodayIndex(),
+        nice: true,
+        fill: true
+      });
+    });
+    root.querySelectorAll('[data-chart="weight"]').forEach((host) => {
+      window.VetaCharts.mountLine(host, {
+        svg: true,
+        label: 'Weight',
+        unit: 'lb',
+        hideUnit: true,
+        labels: points.map((point) => point.label),
+        values: points.map((point) => point.lb),
+        accent: '#64D2FF',
+        digits: 1,
+        fill: true,
+        nice: true
+      });
+    });
+  }
 
   function renderFitnessPanel() {
     const panel = document.getElementById('panel-fitness');
     if (!panel) return;
-
-    const activeZone = FITNESS_ZONES.find((z) => z.id === state.fitnessZone) || FITNESS_ZONES.find((z) => z.id === 'core-combat') || FITNESS_ZONES[0];
-    const activeDay = state.fitnessDay;
-    const visibleExercises = activeDay === 'All Blocks'
-      ? state.fitnessExercises
-      : state.fitnessExercises.filter((ex) => ex.day === activeDay);
-
-    const workoutDone = visibleExercises.filter((ex) => ex.done).length;
-    const workoutPct = visibleExercises.length > 0 ? Math.round((workoutDone / visibleExercises.length) * 100) : 0;
-    const dietDone = state.primalChecklist.filter((d) => d.done).length;
-    const baselinePct = 40; // 2 / 5 days logged
-    const macros = state.fitnessMacros;
-    const fitdays = state.fitdaysMetrics;
-    const hevy = state.hevyState;
-    const activeCaution = activeZone.readiness < 90;
-
-    const shell = el('div', 'veta-pillar-shell');
-    shell.appendChild(
-      buildHeader({
-        eyebrow: '03 / FITNESS · E.D.I.T.H. HOLO HUD',
-        title: 'Fitness Spine',
-        subtitle: 'Territory Studio E.D.I.T.H. anatomical AR telemetry, Hevy Pro routine sync, Fitdays smart scale & MyFitnessPal macros.',
-        actions: [
-          buildMacroStrip('fitness'),
-          buildLinkButton('Back to Life Spine', 'life', null, false)
-        ]
-      })
-    );
-
-    shell.appendChild(
-      buildKpiBand([
-        { label: 'Fitdays Weight', value: `${fitdays.weightLbs} lbs`, delta: `${fitdays.bodyFatPct}% BF · ${fitdays.smmLbs} lb SMM` },
-        { label: 'MyFitnessPal', value: `${macros.calories.toLocaleString()} kcal`, delta: `${macros.proteinG}g / ${macros.proteinGoal}g Protein` },
-        { label: 'EDITH Readiness', value: '91%', delta: `${activeZone.label}: ${activeZone.shortReadiness}${activeCaution ? ' (Caution)' : ' (Nominal)'}` },
-        { label: 'Hevy Pro Split', value: hevy.nextRoutine, delta: `${hevy.split} · ${hevy.lastSync}` }
-      ])
-    );
-
-    // Main 2-Column E.D.I.T.H. Holographic Body HUD Stage
-    const hudLayout = el('div', 'veta-body-hud-layout');
-
-    // Left: Interactive E.D.I.T.H. Holo-Body Stage + Quick Zone Chips
-    const stageCard = buildSpineCard({
-      title: 'E.D.I.T.H. Anatomical Telemetry HUD',
-      meta: 'Nominal >= 90% (Cyan) · Caution < 90% (Amber) · Click any zone or reticle',
-      span2: false,
-      cardClass: 'veta-body-stage-card',
-      extraHeadNodes: [
-        el('span', activeCaution ? 'v4-badge is-amber' : 'v4-badge is-blue', `${activeZone.label} · ${activeZone.shortReadiness}`)
-      ]
-    });
-    const stageWrap = el('div', 'veta-body-stage');
-    stageWrap.appendChild(buildHoloBodyHudSvg(activeZone.id));
-    stageCard.body.append(
-      stageWrap,
-      buildFilterRow(
-        FITNESS_ZONES.map((z) => ({ id: z.id, label: `${z.label} · ${z.shortReadiness}` })),
-        activeZone.id,
-        (zoneId) => selectFitnessZone(zoneId),
-        'Select anatomical telemetry zone'
-      )
-    );
-
-    // Right Column Stack: Telemetry Card + Training Drills + Primal Checklist
-    const rightCol = el('div', 'veta-body-telemetry-col');
-
-    // 1. Selected Zone Telemetry Card
-    const teleCard = buildSpineCard({
-      title: `${activeZone.label} · ${activeZone.shortReadiness} Readiness`,
-      meta: activeZone.subtitle,
-      span2: false,
-      extraHeadNodes: [
-        el('span', activeCaution ? 'v4-badge is-amber' : 'v4-badge is-green', activeCaution ? 'Caution <90%' : 'Nominal >=90%')
-      ]
-    });
-    const bioRings = el('div', 'veta-biometric-rings');
-    bioRings.append(
-      buildBiometricRingSvg(activeZone.ringValue, activeZone.label, activeCaution ? 'is-amber' : 'is-primary'),
-      buildBiometricRingSvg(91, 'System HRV', 'is-green'),
-      buildBiometricRingSvg(baselinePct, 'Baseline 2/5d', 'is-amber')
-    );
-    teleCard.body.append(
-      bioRings,
-      buildScheduleRow('Target Muscle Groups', activeZone.muscles, activeCaution ? 'Caution' : 'Nominal'),
-      buildScheduleRow('Load Recommendation', activeZone.load, activeZone.shortReadiness),
-      buildScheduleRow('Recovery & Form Cue', activeZone.note, 'EDITH HUD')
-    );
-
-    // 2. Interactive Training & Combat Drills (#fitness-training-list)
-    const trainCard = buildSpineCard({
-      title: 'Training & Combat Drills',
-      meta: `${workoutDone} / ${visibleExercises.length} logged · Emphasizing ${activeZone.label}`,
-      span2: false,
-      bodyId: 'fitness-training-list',
-      extraHeadNodes: [el('span', 'v4-badge is-blue', `${workoutPct}% Complete`)]
-    });
-    trainCard.body.append(
-      buildFilterRow(
-        FITNESS_DAYS.map((d) => ({ id: d, label: d })),
-        activeDay,
-        (dayId) => {
-          state.fitnessDay = dayId;
-          renderFitnessPanel();
-        },
-        'Filter training blocks'
-      ),
-      buildProgressBar(workoutPct, 'Training block completion')
-    );
-
-    // Sort zone-matched exercises first when viewing All Blocks
-    const orderedExercises = [...visibleExercises].sort((a, b) => {
-      const aMatch = a.zone === activeZone.id ? 0 : 1;
-      const bMatch = b.zone === activeZone.id ? 0 : 1;
-      return aMatch - bMatch;
-    });
-    orderedExercises.forEach((exercise) => {
-      const matchesZone = exercise.zone === activeZone.id;
-      trainCard.body.appendChild(
-        buildCheckRow(
-          exercise,
-          (item) => {
-            item.done = !item.done;
-            renderFitnessPanel();
-          },
-          matchesZone ? 'is-zone-match' : '',
-          matchesZone ? activeZone.label : null,
-          'fitness'
-        )
-      );
-    });
-
-    // 3. Primal Diet & Recovery Protocol
-    const dietCard = buildSpineCard({
-      title: 'Primal Diet & Recovery Protocol',
-      meta: `${dietDone} / ${state.primalChecklist.length} adherence checks · MetricBridge 2 / 5d`,
-      span2: false,
-      extraHeadNodes: [el('span', 'v4-badge is-amber', '2 / 5 Days')]
-    });
-    dietCard.body.appendChild(buildProgressBar(baselinePct, 'MetricBridge 5-day baseline progress'));
-    state.primalChecklist.forEach((entry) => {
-      dietCard.body.appendChild(
-        buildCheckRow(entry, (item) => {
-          item.done = !item.done;
-          renderFitnessPanel();
-        }, '', null, 'fitness')
-      );
-    });
-    dietCard.body.append(
-      buildScheduleRow('Wrestling (4 yrs) + Muay Thai Conditioning', '45m hitting, clinch rounds, sprawls & shot drills', 'Combat')
-    );
-
-    rightCol.append(teleCard.card, trainCard.card, dietCard.card);
-    hudLayout.append(stageCard.card, rightCol);
-    shell.appendChild(hudLayout);
-
-    // Connector Telemetry Strip (#fitness-connectors) — Hevy Pro API, Fitdays, MyFitnessPal
-    const connectorStrip = el('section', 'veta-connector-strip');
-    connectorStrip.id = 'fitness-connectors';
-    connectorStrip.setAttribute('aria-label', 'Fitness telemetry connectors');
-
-    // Card 1: Hevy Pro API
-    const hevyCard = buildSpineCard({
-      title: 'Hevy Pro API (api.hevyapp.com/v1)',
-      meta: `${hevy.split} · Next: ${hevy.nextRoutine}`,
-      span2: false,
-      extraHeadNodes: [el('span', 'v4-badge is-blue', hevy.lastSync)]
-    });
-    const hevyActions = el('div', 'veta-pillar-actions');
-    const syncHevyBtn = el('button', 'obs-btn obs-btn-pill is-primary', 'Sync Hevy Workouts');
-    syncHevyBtn.id = 'btn-hevy-sync';
-    syncHevyBtn.setAttribute('type', 'button');
-    syncHevyBtn.setAttribute('data-hevy-action', 'sync');
-    syncHevyBtn.addEventListener('click', () => syncHevyRoutines('sync'));
-
-    const pushHevyBtn = el('button', 'obs-btn obs-btn-pill', 'Push Routine → Hevy');
-    pushHevyBtn.id = 'btn-hevy-push';
-    pushHevyBtn.setAttribute('type', 'button');
-    pushHevyBtn.setAttribute('data-hevy-action', 'push');
-    pushHevyBtn.addEventListener('click', () => syncHevyRoutines('push'));
-
-    hevyActions.append(syncHevyBtn, pushHevyBtn);
-    hevyCard.body.append(
-      buildScheduleRow(`${hevy.split} · Next: ${hevy.nextRoutine}`, hevy.pushedRoutine ? `Queued: ${hevy.pushedRoutine}` : 'Adaptive routine slot linked to EDITH readiness', 'Hevy Pro'),
-      hevyActions
-    );
-
-    // Card 2: Fitdays (Apple Health / MetricBridge)
-    const fitdaysCard = buildSpineCard({
-      title: 'Fitdays (Apple Health / MetricBridge)',
-      meta: 'Smart scale body-composition telemetry',
-      span2: false,
-      extraHeadNodes: [el('span', 'v4-badge is-green', '2 / 5d Lock')]
-    });
-    fitdaysCard.body.append(
-      buildScheduleRow(
-        `${fitdays.weightLbs} lbs · ${fitdays.bodyFatPct}% BF · ${fitdays.smmLbs} lb SMM · Visceral Fat ${fitdays.visceralFat}`,
-        'Apple Health -> MetricBridge body composition baseline',
-        'Fitdays'
-      )
-    );
-
-    // Card 3: MyFitnessPal (Apple Health / MetricBridge)
-    const mfpCard = buildSpineCard({
-      title: 'MyFitnessPal (Apple Health / MetricBridge)',
-      meta: `${macros.calories.toLocaleString()} / ${macros.calorieGoal.toLocaleString()} kcal · ${macros.proteinG}g / ${macros.proteinGoal}g Protein · ${macros.carbsG}g C · ${macros.fatG}g F`,
-      span2: false,
-      extraHeadNodes: [el('span', macros.proteinG >= macros.proteinGoal ? 'v4-badge is-green' : 'v4-badge is-amber', `${macros.proteinG}g P`)]
-    });
-    const mfpPct = Math.min(100, Math.round((macros.proteinG / macros.proteinGoal) * 100));
-    const mfpActions = el('div', 'veta-pillar-actions');
-    const logProteinBtn = el('button', 'obs-btn obs-btn-pill is-primary', '+40g Protein');
-    logProteinBtn.id = 'btn-fitness-log-protein';
-    logProteinBtn.setAttribute('type', 'button');
-    logProteinBtn.setAttribute('data-fitness-action', 'log-protein');
-    logProteinBtn.addEventListener('click', () => logFitnessProtein(40));
-    mfpActions.appendChild(logProteinBtn);
-    if (macros.lastLogged) {
-      mfpActions.appendChild(el('span', 'v4-badge is-green', macros.lastLogged));
-    }
-
-    mfpCard.body.append(
-      buildProgressBar(mfpPct, 'Daily protein goal completion', macros.proteinG >= macros.proteinGoal ? 'is-green' : ''),
-      buildScheduleRow(
-        `${macros.calories.toLocaleString()} / ${macros.calorieGoal.toLocaleString()} kcal · ${macros.proteinG}g / ${macros.proteinGoal}g Protein`,
-        `${macros.carbsG}g Carbs · ${macros.fatG}g Fat · Primal single-ingredient fuel`,
-        'MFP Sync'
-      ),
-      mfpActions
-    );
-
-    connectorStrip.append(hevyCard.card, fitdaysCard.card, mfpCard.card);
-    shell.appendChild(connectorStrip);
-
+    const pane = fitnessPaneName();
+    const shell = el('div', 'veta-pillar-shell fitness-shell');
+    shell.dataset.pane = pane;
+    const summary = fitnessSummaryPane();
+    const workouts = fitnessWorkoutsPane();
+    const trends = fitnessTrendsPane();
+    summary.hidden = pane !== 'summary';
+    workouts.hidden = pane !== 'workouts';
+    trends.hidden = pane !== 'trends';
+    shell.append(summary, workouts, trends);
     panel.replaceChildren(shell);
-    if (!isRenderingAll) {
-      dispatchDomainsRendered('fitness');
-    }
+    mountFitnessCharts(shell);
+    if (!isRenderingAll) dispatchDomainsRendered('fitness');
   }
 
   /* --------------------------------------------------------------------------
@@ -2910,6 +3099,15 @@
       isRenderingAll = false;
     }
     dispatchDomainsRendered('all');
+  }
+
+  if (!window.__fitnessPaneBound) {
+    window.__fitnessPaneBound = true;
+    window.addEventListener('veta:station-pane', (event) => {
+      if (!event || !event.detail || event.detail.id !== 'fitness') return;
+      const panel = document.getElementById('panel-fitness');
+      if (panel) mountFitnessCharts(panel);
+    });
   }
 
   window.__vetaDomains = {

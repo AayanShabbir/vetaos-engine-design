@@ -92,12 +92,176 @@
     run();
   }
 
-  function plotBox(containerWidth, ySize) {
+  function niceStep(span, count) {
+    var raw = span / Math.max(1, (count || 4) - 1);
+    if (!(raw > 0) || !isFinite(raw)) return 1;
+    var pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    var n = raw / pow;
+    var step = 1;
+    if (n > 5) step = 10;
+    else if (n > 2) step = 5;
+    else if (n > 1) step = 2;
+    return step * pow;
+  }
+
+  function niceTickList(min, max, count) {
+    var step = niceStep(max - min, count || 5);
+    var end = Math.ceil((max - 1e-9) / step) * step;
+    if (end <= min) end = min + step;
+    var out = [];
+    var guard = 0;
+    for (var value = min; value <= end + step * 0.01 && guard < 12; value += step, guard += 1) {
+      out.push(Math.round(value * 1000) / 1000);
+    }
+    return { max: end, ticks: out, step: step };
+  }
+
+  function plotBox(containerWidth, ySize, height) {
     var width = Math.max(containerWidth, 240 + ySize);
-    return { width: width, height: 168, plotW: width - ySize, plotH: 112 };
+    return { width: width, height: height || 168, plotW: width - ySize, plotH: 112 };
+  }
+
+  function mountSvgLine(host, spec) {
+    clear(host);
+    host.classList.add('chart-host');
+    var frame = el('div', { className: 'chart-frame' });
+    host.appendChild(frame);
+    var values = spec.values || [];
+    var labels = spec.labels || [];
+    var digits = spec.digits == null ? 1 : spec.digits;
+
+    function draw(containerWidth) {
+      while (frame.firstChild) frame.removeChild(frame.firstChild);
+      var known = values.filter(function (value) { return value != null; });
+      if (!known.length) {
+        frame.appendChild(el('p', { className: 'chart-empty' }, 'No data for ' + (spec.label || 'this series') + '.'));
+        return;
+      }
+      var dataMin = Math.min.apply(null, known);
+      var dataMax = Math.max.apply(null, known);
+      var span = dataMax - dataMin || 1;
+      var min = dataMin - span * 0.12;
+      var max = dataMax + span * 0.12;
+      if (spec.nice) {
+        var step = niceStep(max - min, 4);
+        min = Math.floor(min / step) * step;
+        max = Math.ceil(max / step) * step;
+        if (max === min) max = min + step;
+      }
+      var height = spec.fill && frame.clientHeight > 80 ? frame.clientHeight : 168;
+      var tickNums = [];
+      var tickStep = niceStep(max - min, 4);
+      var guard = 0;
+      for (var tick = min; tick <= max + tickStep * 0.01 && guard < 8; tick += tickStep, guard += 1) {
+        tickNums.push(Math.round(tick * 1000) / 1000);
+      }
+      var ySize = axisSize(tickNums.map(function (value) { return formatNum(value, digits); }).concat([spec.unit || 'lb']), 48);
+      var width = Math.max(containerWidth, 240);
+      var padL = ySize;
+      var padR = 12;
+      var padT = 16;
+      var padB = 28;
+      var plotW = Math.max(32, width - padL - padR);
+      var plotH = Math.max(32, height - padT - padB);
+      var svg = svgEl('svg', {
+        viewBox: '0 0 ' + width + ' ' + height,
+        width: '100%',
+        height: String(height),
+        role: 'img',
+        'aria-label': (spec.label || 'Line chart') + (spec.unit ? ', ' + spec.unit : '')
+      });
+      function xAt(index) {
+        if (values.length <= 1) return padL + plotW / 2;
+        return padL + (index / (values.length - 1)) * plotW;
+      }
+      function yAt(value) {
+        return padT + plotH - ((value - min) / (max - min)) * plotH;
+      }
+      if (spec.unit && !spec.hideUnit) {
+        var unitText = svgEl('text', { x: '0', y: '12', fill: MUTED, 'font-size': '12', 'font-family': 'Geist, system-ui, sans-serif' });
+        unitText.textContent = spec.unit;
+        svg.appendChild(unitText);
+      }
+      tickNums.forEach(function (value) {
+        var y = yAt(value);
+        svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
+        var tickText = svgEl('text', {
+          x: padL - 8,
+          y: y + 4,
+          fill: MUTED,
+          'text-anchor': 'end',
+          'font-size': '12',
+          'font-family': 'Geist, system-ui, sans-serif'
+        });
+        tickText.textContent = formatNum(value, digits);
+        svg.appendChild(tickText);
+      });
+      var maxLabels = Math.max(2, Math.floor(plotW / 64));
+      var count = Math.min(values.length, maxLabels);
+      var indexes = [];
+      var n;
+      for (n = 0; n < count; n += 1) indexes.push(Math.round(n * (values.length - 1) / Math.max(1, count - 1)));
+      indexes.forEach(function (index, order) {
+        if (labels[index] == null) return;
+        var anchor = order === 0 ? 'start' : (order === indexes.length - 1 ? 'end' : 'middle');
+        var x = order === 0 ? padL : (order === indexes.length - 1 ? width - padR : xAt(index));
+        var name = svgEl('text', {
+          x: x,
+          y: height - 8,
+          fill: MUTED,
+          'text-anchor': anchor,
+          'font-size': '12',
+          'font-family': 'Geist, system-ui, sans-serif'
+        });
+        name.textContent = labels[index];
+        svg.appendChild(name);
+      });
+      var line = '';
+      var area = '';
+      var drawing = false;
+      values.forEach(function (value, index) {
+        if (value == null) {
+          drawing = false;
+          return;
+        }
+        var cmd = (drawing ? 'L' : 'M') + xAt(index) + ' ' + yAt(value);
+        line += cmd + ' ';
+        if (!drawing) area += 'M' + xAt(index) + ' ' + (padT + plotH) + ' L' + xAt(index) + ' ' + yAt(value) + ' ';
+        else area += 'L' + xAt(index) + ' ' + yAt(value) + ' ';
+        drawing = true;
+      });
+      var lastIndex = -1;
+      values.forEach(function (value, index) { if (value != null) lastIndex = index; });
+      if (lastIndex >= 0) area += 'L' + xAt(lastIndex) + ' ' + (padT + plotH) + ' Z';
+      svg.appendChild(svgEl('path', { d: area.trim(), fill: 'rgba(100,210,255,0.16)', stroke: 'none' }));
+      svg.appendChild(svgEl('path', {
+        d: line.trim(),
+        fill: 'none',
+        stroke: spec.accent || APPLE_BLUE,
+        'stroke-width': '2',
+        'stroke-linejoin': 'round',
+        'stroke-linecap': 'round'
+      }));
+      if (lastIndex >= 0) {
+        svg.appendChild(svgEl('circle', {
+          cx: xAt(lastIndex),
+          cy: yAt(values[lastIndex]),
+          r: '3.5',
+          fill: spec.accent || APPLE_BLUE
+        }));
+      }
+      frame.appendChild(svg);
+    }
+
+    watch(frame, draw);
+    var latest = null;
+    values.forEach(function (value) { if (value != null) latest = value; });
+    summary(host, (spec.label || 'Series') + ': latest ' + formatNum(latest, digits) + (spec.unit ? ' ' + spec.unit : '') + '.');
+    return host;
   }
 
   function mountLine(host, spec) {
+    if (spec && spec.svg) return mountSvgLine(host, spec);
     clear(host);
     host.classList.add('chart-host');
     var frame = el('div', { className: 'chart-frame' });
@@ -192,19 +356,34 @@
       values.forEach(function (v) { if (v != null) { min = Math.min(min, v); max = Math.max(max, v); } });
       if (min === max) max = 1;
       if (spec.lifeFocus) max = Math.max(8, Math.ceil(max / 2) * 2);
-      var ticks = (spec.lifeFocus ? [0,2,4,6,8] : yTicks(min, max, 4)).map(function (v) { return formatNum(v, 0); });
-      var ySize = axisSize(ticks.concat([unit || 'min']), 48);
-      var box = plotBox(containerWidth, ySize);
+      if (spec.goal != null && !spec.lifeFocus) max = Math.max(max, Number(spec.goal));
+      var plotHeight = spec.fill && frame.clientHeight > 80 ? frame.clientHeight : 168;
+      var padB = 36;
+      var padT = spec.hideUnit ? 12 : 20;
+      var room = plotHeight - padT - padB;
+      var tickCount = room < 96 ? 3 : room < 140 ? 4 : 5;
+      var tickNums = spec.lifeFocus ? [0, 2, 4, 6, 8] : yTicks(min, max, 4);
+      if (spec.ticks && !spec.lifeFocus) {
+        tickNums = spec.ticks.slice();
+        max = Math.max(max, tickNums[tickNums.length - 1]);
+        min = Math.min(min, tickNums[0]);
+      } else if (spec.nice && !spec.lifeFocus) {
+        var nice = niceTickList(0, max, tickCount);
+        max = nice.max;
+        tickNums = nice.ticks;
+      }
+      var ticks = tickNums.map(function (v) { return formatNum(v, 0); });
+      var ySize = axisSize(ticks.concat([spec.hideUnit ? '' : (unit || 'min')]), 40);
+      var box = plotBox(containerWidth, ySize, plotHeight);
       var width = box.width;
       var height = box.height;
       var padL = ySize;
-      var padB = 40;
-      var padT = 20;
       var padR = 8;
       var svg = svgEl('svg', {
         viewBox: '0 0 ' + width + ' ' + height,
         width: '100%',
         height: String(height),
+        preserveAspectRatio: 'none',
         role: 'img',
         'aria-label': (spec.label || 'Bar chart') + (unit ? ', ' + unit : '')
       });
@@ -213,7 +392,7 @@
       var gap = 8;
       var cellW = plotW / labels.length;
       var barW = spec.lifeFocus ? Math.min(48, cellW - 8) : (plotW - gap * (labels.length - 1)) / labels.length;
-      if (unit) {
+      if (unit && !spec.hideUnit) {
         var unitText = svgEl('text', {
           x: 0,
           y: 12,
@@ -225,7 +404,7 @@
         svg.appendChild(unitText);
       }
       function position(value) { return padT + plotH - ((value - min) / (max - min)) * plotH; }
-      (spec.lifeFocus ? [0,2,4,6,8] : yTicks(min, max, 4)).forEach(function (tick) {
+      (spec.lifeFocus ? [0,2,4,6,8] : tickNums).forEach(function (tick) {
         var y = position(tick);
         svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
         var tickText = svgEl('text', {
@@ -287,11 +466,23 @@
             height: h,
             fill: spec.accent || APPLE_BLUE,
             rx: spec.lifeFocus ? '6' : '4',
-            'fill-opacity': spec.lifeFocus ? '.7' : '1'
+            'fill-opacity': spec.lifeFocus ? '.7' : (typeof spec.highlightIndex === 'number' && i !== spec.highlightIndex ? '0.42' : '1')
           }));
           if (spec.lifeFocus) { var valueText = svgEl('text', {x:x + barW / 2, y:position(value) - 5, fill:INK, 'text-anchor':'middle', 'font-size':'12'}); valueText.textContent = formatNum(value, 1); svg.appendChild(valueText); }
         }
       });
+      if (spec.goal != null && !spec.lifeFocus) {
+        var goalY = position(Number(spec.goal));
+        svg.appendChild(svgEl('line', {
+          x1: padL,
+          x2: width - padR,
+          y1: goalY,
+          y2: goalY,
+          stroke: 'rgba(255,255,255,0.72)',
+          'stroke-dasharray': '4 4',
+          'stroke-width': '1'
+        }));
+      }
       frame.appendChild(svg);
     }
 
@@ -468,7 +659,7 @@
     host.appendChild(frame);
     var rings = spec.rings || [];
     var svg = svgEl('svg', { viewBox: '0 0 160 160', width: '160', height: '160', role: 'img', 'aria-label': 'Activity rings' });
-    var colors = ['#FA114F', '#92E82A', '#64D2FF'];
+    var colors = ['#FA114F', '#92E82A', '#1EEAEF'];
     rings.slice(0, 3).forEach(function (ring, index) {
       var r = 64 - index * 16;
       var c = 2 * Math.PI * r;

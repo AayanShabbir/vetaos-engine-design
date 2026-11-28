@@ -1324,6 +1324,10 @@ test('11_life_os_domains_quick_capture_school_fitness_money', () => {
   assert.match(document.getElementById('panel-school').textContent, /CHEM-107|PHYS-131/i);
   document.getElementById('domain-btn-fitness').click();
   assert.match(document.getElementById('panel-fitness').textContent, /Muay Thai/i);
+  assert.match(document.getElementById('panel-fitness').textContent, /Move 420\/600 kcal/);
+  assert.ok(document.querySelector('[data-fitness-pane="summary"]'), 'Fitness must render Summary');
+  assert.ok(document.querySelector('[data-fitness-pane="workouts"]'), 'Fitness must render Workouts');
+  assert.ok(document.querySelector('[data-fitness-pane="trends"]'), 'Fitness must render Trends');
   document.getElementById('domain-btn-money').click();
   assert.match(document.getElementById('panel-money').textContent, /\$156,635\.22/);
   document.getElementById('domain-btn-knowledge').click();
@@ -1426,9 +1430,12 @@ test('13_v4_portals_edith_connectors_clean_engine_and_ai_control', () => {
   assert.equal(domains.getState().schoolCourse, 'PHYS-131');
   assert.equal(document.querySelector('#panel-school .school-chip.is-active').textContent.replace(/\s+/g, ''), 'PHYS-131');
 
-  // Fitness E.D.I.T.H. AR body HUD (<90% amber caution) + Hevy/Fitdays/MFP connectors
+  // Fitness is an Apple station. The body scan keeps the EDITH caution mark, and history keeps the connector names.
   document.getElementById('domain-btn-fitness').click();
-  assert.ok(document.querySelector('#fitness-body-hud-svg .edith-zone--caution'), 'EDITH body HUD must mark <90% zones with .edith-zone--caution');
+  assert.ok(document.querySelector('#fitness-body-hud-svg .edith-zone--caution'), 'Body scan must keep a caution mark for zones under 90%');
+  assert.match(document.getElementById('panel-fitness').textContent, /Body Scan/);
+  assert.match(document.getElementById('panel-fitness').textContent, /Your Workouts/);
+  assert.ok(document.querySelectorAll('#panel-fitness .fitness-workout img').length >= 3, 'Fitness must render the workout thumbnails');
   const connectors = document.getElementById('fitness-connectors');
   assert.ok(connectors, 'Fitness must render #fitness-connectors');
   assert.match(connectors.textContent, /Hevy/i);

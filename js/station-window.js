@@ -97,6 +97,43 @@
     select(initial || 'board', false);
   }
 
+  function fitnessTabs(win, shell) {
+    var bar = el('div', 'veta-station-tabs liquid-glass');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Fitness sections');
+    var names = [
+      { id: 'summary', label: 'Summary' },
+      { id: 'workouts', label: 'Workouts' },
+      { id: 'trends', label: 'Trends' }
+    ];
+    var buttons = names.map(function (item) { return tab(item.label, false); });
+    function select(name, update) {
+      var pane = name === 'workouts' || name === 'trends' ? name : 'summary';
+      buttons.forEach(function (button, index) {
+        button.setAttribute('aria-selected', names[index].id === pane ? 'true' : 'false');
+      });
+      shell.dataset.pane = pane;
+      shell.querySelectorAll('[data-fitness-pane]').forEach(function (node) {
+        node.hidden = node.getAttribute('data-fitness-pane') !== pane;
+      });
+      if (update) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('fitness', pane);
+        history.replaceState(null, '', url);
+      }
+      if (window.dispatchEvent && window.CustomEvent) {
+        window.dispatchEvent(new CustomEvent('veta:station-pane', { detail: { id: 'fitness', pane: pane } }));
+      }
+    }
+    buttons.forEach(function (button, index) {
+      button.addEventListener('click', function () { select(names[index].id, true); });
+      bar.appendChild(button);
+    });
+    win.insertBefore(bar, shell);
+    var initial = new URLSearchParams(window.location.search || '').get('fitness');
+    select(initial || 'summary', false);
+  }
+
   function hoistControls(win, shell) {
     var controls = shell.querySelector('.veta-school-controls');
     if (!controls) return false;
@@ -116,7 +153,7 @@
     if (!hoistControls(win, shell)) {
       if (panel.id === 'panel-life') lifeTabs(win, shell);
       else if (panel.id === 'panel-school') schoolTabs(win, shell);
-      else if (panel.id === 'panel-fitness') pairTabs(win, shell, 'Overview', 'Body', 'veta-body-hud-layout');
+      else if (panel.id === 'panel-fitness') fitnessTabs(win, shell);
       else if (panel.id === 'panel-money') pairTabs(win, shell, 'Overview', 'Book', 'veta-pillar-grid');
       else {
         var bar = el('div', 'veta-station-tabs liquid-glass');
