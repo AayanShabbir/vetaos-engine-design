@@ -2075,7 +2075,7 @@
       button.type = 'button';
       const swatch = el('span', 'fitness-ring-swatch');
       swatch.style.background = ['#FA114F', '#92E82A', '#1EEAEF'][index] || '#1EEAEF';
-      button.append(swatch, fitnessText('fitness-ring-figure', ring.label + ' ' + ring.value + '/' + ring.goal + ' ' + unit));
+      button.append(swatch, fitnessText('fitness-ring-label', ring.label), fitnessText('fitness-ring-figure', ring.value + '/' + ring.goal + ' ' + unit));
       values.appendChild(button);
     });
     body.append(host, values);
