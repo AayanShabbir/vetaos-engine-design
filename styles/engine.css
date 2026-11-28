@@ -7050,3 +7050,32 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 #fleet-table-wrap th:nth-child(7) { width:64px; }
 #fleet-table-wrap td:nth-child(5) { max-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 #fleet-table-wrap td:first-child > .harness-orb { display:inline-grid; }
+
+/* Overview shares Fleet's rail-safe frame and bottom edge. */
+#panel-overview { padding:64px 16px 44px 88px; overflow:hidden; }
+.v4-overview-container { gap:16px; }
+.v4-overview-container .v4-tab-masthead { padding:0; }
+.v4-overview-bento { gap:16px; grid-template-rows:minmax(0, 1fr) minmax(0, 1fr); }
+.v4-overview-bento .v4-bento-card { padding:16px; gap:8px; }
+.v4-overview-bento .panel-title { font-size:17px; line-height:24px; font-weight:600; }
+.v4-overview-bento .v4-system-card-head, .v4-overview-bento .v4-topology-head { min-height:24px; align-items:center; }
+.v4-overview-bento .overview-row { align-items:center; line-height:16px; min-height:32px; }
+#overview-harness-matrix .overview-row { min-height:28px; height:28px; padding:0; grid-template-columns:16px minmax(65px,1fr) minmax(55px,1fr) minmax(50px,.8fr) 32px; }
+#overview-harness-matrix .bento-matrix-list { mask-image:none; -webkit-mask-image:none; padding-bottom:0; }
+#overview-schedule .overview-row { grid-template-columns:88px minmax(0,1fr) 64px; }
+#overview-schedule .status-pill { width:88px; min-width:88px; }
+#overview-workstreams .dense-table tr { height:32px; }
+.v4-mini-edge { stroke:var(--apple-blue-label); }
+
+/* Keep row text on a shared baseline and spread finite sample rows over the panel. */
+.v4-overview-bento .overview-row > span:not(.harness-orb):not(.hv-notch-meter) { font-family:var(--font-ui); font-size:12px; line-height:16px; }
+.v4-overview-bento .overview-row > .status-pill { padding-top:2px; padding-bottom:2px; }
+#overview-run-stream .bento-stream-list, #overview-harness-matrix .bento-matrix-list, #overview-schedule .bento-schedule-list { display:flex; flex-direction:column; justify-content:space-between; }
+#overview-workstreams .dense-table { table-layout:fixed; }
+#overview-workstreams .dense-table th:first-child { width:55%; }
+#overview-workstreams .dense-table th:nth-child(2) { width:25%; }
+#overview-workstreams .dense-table th:nth-child(3), #overview-workstreams .dense-table th:nth-child(4) { width:10%; }
+
+
+#overview-workstreams tr.overview-row::before, #overview-workstreams tr.overview-row::after { content:none; display:none; }
+#overview-workstreams tr.overview-row { clip-path:none; }

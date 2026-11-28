@@ -401,7 +401,7 @@ const FLEET_ROSTER_ROLES = {
 };
 
 const FALLBACK_WORKSPACES = [
-  { workspace_id: 'demo-ws-observatory', name: 'VetaOS 7-Harness Orchestration', isOpen: true, taskCount: 7, edgeCount: 10 },
+  { workspace_id: 'demo-ws-observatory', name: 'VetaOS Harness Orchestration', isOpen: true, taskCount: 7, edgeCount: 10 },
   { workspace_id: 'demo-ws-shader', name: 'Orbital Shader Calibration', isOpen: true, taskCount: 3, edgeCount: 2 },
   { workspace_id: 'demo-ws-inventory', name: 'Unlinked Inventory Sample', isOpen: false, taskCount: 2, edgeCount: 0 },
   { workspace_id: 'demo-ws-empty', name: 'Empty Sandbox Workspace', isOpen: true, taskCount: 0, edgeCount: 0 }
@@ -1848,23 +1848,15 @@ function makeTopologySummary(ws) {
     Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, String(value)));
     svg.appendChild(el);
   };
-  if (edges > 0) {
-    const lines = Math.min(edges, 8);
-    for (let i = 0; i < lines; i += 1) {
-      const y = 12 + i * 40 / Math.max(1, lines - 1);
-      add('path', { d: `M 25 ${y} C 85 ${y}, 155 ${64 - y}, 215 ${64 - y}`, class: 'v4-mini-edge' });
-    }
-  } else if (tasks > 0) {
-    add('ellipse', { cx: 120, cy: 32, rx: 88, ry: 23, class: 'v4-mini-orbit' });
-  } else {
-    add('line', { x1: 28, y1: 32, x2: 212, y2: 32, class: 'v4-mini-empty-line' });
-    add('circle', { cx: 120, cy: 32, r: 3.5, class: 'v4-mini-empty-dot' });
+  const count = Math.min(tasks, 9);
+  const points = Array.from({length: count}, (_, i) => ({ x: 32 + (i % 3) * 88, y: 12 + Math.floor(i / 3) * 20 }));
+  for (let i = 0; i < Math.min(edges, Math.max(0, count - 1)); i += 1) {
+    const from = points[i], to = points[i + 1];
+    const middle = (from.x + to.x) / 2;
+    add('path', { d: `M ${from.x} ${from.y} H ${middle} V ${to.y} H ${to.x}`, class: 'v4-mini-edge' });
   }
-  const dots = Math.min(tasks, 18);
-  for (let i = 0; i < dots; i += 1) {
-    const angle = 2 * Math.PI * i / Math.max(dots, 1);
-    add('circle', { cx: 120 + 88 * Math.cos(angle), cy: 32 + 23 * Math.sin(angle), r: 2.5, class: 'v4-mini-node' });
-  }
+  points.forEach((point) => add('circle', { cx: point.x, cy: point.y, r: 3, class: 'v4-mini-node' }));
+  if (!count) add('line', { x1: 28, y1: 32, x2: 212, y2: 32, class: 'v4-mini-empty-line' });
   return svg;
 }
 
@@ -2042,7 +2034,7 @@ function renderOverviewFromSnapshot() {
     });
   }
 
-  // Panel D: 7-Harness Matrix
+  // Panel D: Harness Matrix
   const matrixList = document.querySelector('#overview-harness-matrix .bento-matrix-list');
   if (matrixList) {
     const countBadge = document.querySelector('#overview-harness-matrix .v4-badge');
@@ -2055,9 +2047,8 @@ function renderOverviewFromSnapshot() {
       li.setAttribute('data-harness', h.id);
       if (h.roleClass) li.setAttribute('data-role', h.roleClass);
 
-      const glyph = document.createElement('span');
-      glyph.className = `status-glyph is-${h.holoStatus || h.statusKey || 'idle'}`;
-      glyph.textContent = h.holoGlyph || h.statusGlyph || '○';
+      const spec = window.VetaOrbs.harnesses.find((item) => item.id === h.id);
+      const glyph = window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 16);
 
       const name = document.createElement('span');
       name.textContent = h.name;
