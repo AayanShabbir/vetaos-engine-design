@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./styles/shell-v2.css">
   <link rel="stylesheet" href="./styles/liquid-glass.css">
   <link rel="stylesheet" href="./styles/orb.css">
+  <link rel="stylesheet" href="./styles/settings.css">
   <script type="importmap">
     {
       "imports": {
@@ -109,10 +110,7 @@
       <section id="panel-fitness" class="v4-tab-panel veta-pillar-panel v4-scroll-panel" data-v4-panel="fitness" data-veta-pillar="fitness" role="tabpanel" aria-labelledby="domain-btn-fitness" aria-hidden="true" inert></section>
       <section id="panel-money" class="v4-tab-panel veta-pillar-panel v4-scroll-panel" data-v4-panel="money" data-veta-pillar="money" role="tabpanel" aria-labelledby="domain-btn-money" aria-hidden="true" inert></section>
       <section id="panel-settings" class="v4-tab-panel veta-pillar-panel v4-scroll-panel" data-v4-panel="settings" role="tabpanel" aria-labelledby="domain-btn-settings" aria-hidden="true" inert>
-        <div class="settings-placeholder">
-          <h2>Settings</h2>
-          <p>Station preferences open here. The visionOS window lands in a later pass.</p>
-        </div>
+        <div id="settings-root"></div>
       </section>
 
       <!-- ================================================================
@@ -1500,6 +1498,7 @@
   <script src="./vendor/uplot/uPlot.iife.min.js"></script>
   <script src="./js/charts.js"></script>
   <script src="./js/orb.js"></script>
+  <script src="./js/settings.js"></script>
   <script src="./js/nav.js"></script>
   <script type="module" src="./js/shell.js"></script>
   <script type="module" src="./js/earth.js"></script>
