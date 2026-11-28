@@ -1,4 +1,5 @@
-/* Liquid glass. Filter structure from vendor/liquid-glass/ (rdev/liquid-glass-react, MIT). */
+/* Liquid glass adapted from rdev/liquid-glass-react, Copyright 2025 MAX ROVENSKY.
+ * MIT License; full copyright and permission notice: vendor/liquid-glass/LICENSE. */
 (function () {
   'use strict';
 

@@ -14,12 +14,11 @@
     ['privacy','Privacy & Security','#0a84ff','M12 3 19 6v5c0 4-2.7 7.5-7 10-4.3-2.5-7-6-7-10V6l7-3Zm-2 9 1.5 1.5L15 10'],
     ['about','About','#8e8e93','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8h.01']
   ];
-  const DESIGN_BUILD = '21c2ce1';
   const stations = ['Life','School','Fitness','Money','Knowledge','Engine','Settings'];
   const stationColors = ['#0a84ff','#ff9f0a','#ff375f','#30d158','#bf5af2','#64d2ff','#8e8e93'];
   const glyph = 'M4 5h16v14H4zM4 10h16';
   const descriptions = {
-    general:'Choose how VetaOS opens and displays information.', appearance:'Adjust the appearance of your workspace.', harnesses:'Manage the AI agents available in your harnesses.', stations:'Choose which stations appear in your workspace.', wallpaper:'Choose the backdrop behind your stations.', notifications:'Choose which updates appear in VetaOS.', privacy:'Review privacy and security preferences.', about:'Information about this version of VetaOS.'
+    general:'Choose how VetaOS opens and displays information.', appearance:'Adjust the appearance of your workspace.', harnesses:'Manage the AI agents available in your harnesses.', stations:'Choose which stations appear in your workspace.', wallpaper:'View the backdrop used behind your stations.', notifications:'Choose which updates appear in VetaOS.', privacy:'Review privacy and security preferences.', about:'Information about this version of VetaOS.'
   };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   function chip(color, path) {
@@ -34,7 +33,7 @@
   const search = el('input','settings-search'); search.type='search'; search.placeholder='Search'; search.setAttribute('aria-label','Search settings'); side.append(search);
   const nav = el('nav','settings-nav'); nav.setAttribute('aria-label','Settings categories'); side.append(nav);
   const status=el('div','settings-status');
-  status.append(el('strong','','VetaOS'),el('small','','Design build '+DESIGN_BUILD),el('small','','Savant snapshot · synced '+window.VetaKnowledgeSnapshotDate));
+  status.append(el('strong','','VetaOS'));
   const storage=el('div','settings-storage'); storage.append(el('span','','Storage'),el('span','','Demo · 42%')); status.append(storage);
   // Illustrative storage only; no storage service is connected.
   const bar=el('div','settings-storage-bar'); bar.setAttribute('role','img'); bar.setAttribute('aria-label','Demo storage: 42 percent'); bar.appendChild(el('span')); status.append(bar); side.append(status);
@@ -74,19 +73,19 @@
       row(g,'Launch at login',toggle('Launch at login',false)); row(g,'Default station',select('Default station',stations)); row(g,'Language',value('English  ›')); row(g,'Time format',segmented('Time format',['12h','24h'])); footer('These preferences are previews and do not change system settings.');
       g=group(); row(g,'Account',value('Aayan  ›')); row(g,'Startup',value('Life  ›')); footer('Choose the station and language you prefer when opening VetaOS.');
     } else if(active==='appearance') {
-      row(g,'Theme',segmented('Theme',['Dark','Auto'])); row(g,'Glass intensity',slider('Glass intensity',65)); row(g,'Reduce motion',toggle('Reduce motion',false,'sys-switch-motion')); row(g,'Reduce transparency',toggle('Reduce transparency',false,'sys-switch-transparency'));
+      row(g,'Theme',value('Dark')); row(g,'Glass intensity',slider('Glass intensity',65)); row(g,'Reduce motion',toggle('Reduce motion',false,'sys-switch-motion')); row(g,'Reduce transparency',toggle('Reduce transparency',false,'sys-switch-transparency'));
       const swatches=el('div','settings-swatches'); ['#0a84ff','#bf5af2','#ff375f','#ff9f0a','#30d158','#8e8e93'].forEach((c,i)=> {const b=el('button','settings-swatch'); b.type='button'; b.style.backgroundColor=c; b.setAttribute('aria-label','Accent color '+(i+1)); b.setAttribute('aria-pressed',String(i===0)); b.onclick=()=>Array.from(swatches.children).forEach(x=>x.setAttribute('aria-pressed',String(x===b))); swatches.appendChild(b);}); row(g,'Accent color',swatches); footer('Reduce motion and transparency are applied to VetaOS. Other controls are previews.');
       g=group(); row(g,'Window style',value('Glass  ›')); row(g,'Color scheme',value('System colors')); footer('The dark appearance keeps station content legible over the space backdrop.');
     } else if(active==='stations') {
       stations.forEach((s,i)=> {const controls=el('div','settings-row-controls'); controls.append(toggle('Show '+s,true),value('›')); row(g,s,controls,null,chip(stationColors[i],glyph));}); footer('Visibility and order controls are previews; the Dock is unchanged.');
     } else if(active==='wallpaper') {
-      const gallery=el('div','settings-wallpapers'); ['assets/generated/space-plate.webp','assets/hubble-backdrop.jpg'].forEach((src,i)=> {const b=el('button','settings-wallpaper'); b.type='button'; b.setAttribute('aria-label',i?'Hubble backdrop':'Space plate'); b.setAttribute('aria-pressed',String(!i)); const img=el('img'); img.src=src; img.alt=''; b.appendChild(img); b.onclick=()=>Array.from(gallery.children).forEach(x=>x.setAttribute('aria-pressed',String(x===b))); gallery.appendChild(b);}); g.appendChild(gallery); footer('Wallpaper selection is a preview and does not change the backdrop.'); g=group(); row(g,'Blur',slider('Wallpaper blur',45));
+      row(g,'Backdrop',value('Deep space')); footer('The same space backdrop is used across stations.');
     } else if(active==='notifications') {
       row(g,'Allow notifications',toggle('Allow notifications',true)); row(g,'Agent updates',toggle('Agent updates',true)); row(g,'Task activity',toggle('Task activity',true)); row(g,'Sounds',toggle('Notification sounds',false)); footer('Notification controls are previews and do not change system permissions.'); g=group(); row(g,'Notification style',select('Notification style',['Banners','None'])); row(g,'Show previews',select('Show previews',['When unlocked','Never'])); footer('Choose how updates would appear while you work.');
     } else if(active==='privacy') {
       row(g,'Analytics',toggle('Analytics',false)); row(g,'Share diagnostic information',toggle('Share diagnostic information',false)); row(g,'Local data',value('On this device  ›')); footer('These controls are previews. No analytics service is connected here.'); g=group(); row(g,'Permissions',value('Review  ›')); row(g,'Security',value('Review  ›')); row(g,'Data storage',value('Local  ›')); footer('Review access and data handling for your VetaOS workspace.');
     } else {
-      row(g,'Version',value('VetaOS')); row(g,'Design build',value(DESIGN_BUILD)); row(g,'Platform',value('Web')); row(g,'Distribution',value('Local preview')); row(g,'Data source',value('Design fixtures')); footer('VetaOS brings your stations and harnesses together in one workspace.'); g=group(); const licenses=el('a','settings-link','View licenses  ›'); licenses.href='./PROVENANCE.md'; row(g,'Open-source licenses',licenses); const credits=el('a','settings-link','View credits  ›'); credits.href='./PROVENANCE.md'; row(g,'Acknowledgements',credits); footer('Third-party components and their licenses are included with the project.');
+      row(g,'Version',value('VetaOS')); row(g,'Platform',value('Web')); footer('VetaOS brings your stations and harnesses together in one workspace.'); g=group(); const licenses=el('a','settings-link','View licenses  ›'); licenses.href='./LICENSES/THIRD_PARTY.md'; row(g,'Open-source licenses',licenses); row(g,'Dock and menu bar',value('PuruVJ/macos-web · MIT')); row(g,'Liquid glass',value('rdev/liquid-glass-react · MIT')); footer('Third-party components and their licenses are included with the project.');
     }
     if (['general','appearance','about'].includes(active)) { g=group(); g.classList.add('settings-extra'); if(active==='general') { row(g,'Open links',select('Open links',['Default browser','Ask each time'])); row(g,'Confirm before closing',toggle('Confirm before closing',true)); row(g,'Restore previous station',toggle('Restore previous station',false)); } else if(active==='appearance') { row(g,'Sidebar size',select('Sidebar size',['Medium','Small','Large'])); row(g,'Show station labels',toggle('Show station labels',true)); row(g,'Increase contrast',toggle('Increase contrast',false)); } else { row(g,'Workspace',value('VetaOS')); row(g,'Runtime',value('Browser')); row(g,'Preferences',value('Session previews')); } footer('These options are previews and apply only to this session.'); }
     const note=el('section','settings-page-note'); note.append(el('strong','','About '+page[1]),document.createTextNode(descriptions[active]+' Changes marked as previews only affect this session.')); main.appendChild(note);

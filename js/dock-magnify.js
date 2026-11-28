@@ -1,4 +1,5 @@
-/* Dock magnification. Curve copied from vendor/macos-web/DockItem.svelte. */
+/* Dock magnification adapted from PuruVJ/macos-web, Copyright (c) 2021 Puru Vijay.
+ * MIT License; full copyright and permission notice: vendor/macos-web/LICENSE. */
 (function () {
   'use strict';
 
