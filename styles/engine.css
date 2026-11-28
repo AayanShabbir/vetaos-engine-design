@@ -7006,3 +7006,8 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 .fleet-chart-legend { display:flex; gap:8px; font-size:10px; color:var(--text-secondary); }
 .fleet-chart-legend span:first-child { color:#6FE3FF; } .fleet-chart-legend span:last-child { color:#FF6B6B; }
 .fleet-chart { flex:1; min-height:100px; min-width:0; overflow:hidden; }
+
+.fleet-posture-cell { display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; align-items:baseline; gap:2px 4px; }
+.fleet-posture-cell .v4-kpi-label { grid-column:1 / -1; font: 11px var(--font-sans); text-transform:uppercase; color:var(--text-secondary); }
+.fleet-posture-val { font-size:22px; line-height:1; }
+.fleet-spark { align-self:end; color:var(--text-secondary); max-width:100%; }
