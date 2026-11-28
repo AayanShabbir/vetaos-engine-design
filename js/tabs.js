@@ -1977,7 +1977,15 @@ function renderOverviewFromSnapshot() {
         meta.className = 'v4-topology-node-meta';
         meta.textContent = `${ws.taskCount || 0} tasks · ${ws.edgeCount || 0} edges`;
 
-        btn.append(title, meta, makeTopologySummary(ws));
+        btn.append(title, meta);
+        if (!ws.taskCount) {
+          const empty = document.createElement('span');
+          empty.className = 'v4-topology-empty';
+          empty.textContent = 'No tasks yet';
+          btn.appendChild(empty);
+        } else {
+          btn.appendChild(makeTopologySummary(ws));
+        }
         btn.addEventListener('click', () => jumpToPipelineWorkspace(ws.workspace_id));
         strip.appendChild(btn);
       });
@@ -2730,6 +2738,18 @@ function runLocalRuntimeChecks() {
 }
 
 function setupSystemTab() {
+  const strip = document.querySelector('#system-token-board .harness-token-strip');
+  if (strip && window.VetaOrbs) {
+    strip.replaceChildren();
+    window.VetaOrbs.harnesses.forEach((harness) => {
+      const chip = document.createElement('span');
+      chip.className = 'harness-token-chip';
+      const name = document.createElement('span');
+      name.textContent = window.VetaOrbs.canonicalHarnessName(harness.name);
+      chip.append(window.VetaOrbs.createOrb(harness, 'idle', 16), name);
+      strip.appendChild(chip);
+    });
+  }
   const recheckBtn = document.getElementById('btn-recheck-health');
   if (recheckBtn) recheckBtn.addEventListener('click', runLocalRuntimeChecks);
 
