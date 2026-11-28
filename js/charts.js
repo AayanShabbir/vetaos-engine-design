@@ -177,11 +177,6 @@
       function yAt(value) {
         return padT + plotH - ((value - min) / (max - min)) * plotH;
       }
-      if (spec.unit && !spec.hideUnit) {
-        var unitText = svgEl('text', { x: '0', y: '12', fill: MUTED, 'font-size': '12', 'font-family': 'Geist, system-ui, sans-serif' });
-        unitText.textContent = spec.unit;
-        svg.appendChild(unitText);
-      }
       tickNums.forEach(function (value) {
         var y = yAt(value);
         svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
@@ -392,17 +387,6 @@
       var gap = 8;
       var cellW = plotW / labels.length;
       var barW = spec.lifeFocus ? Math.min(48, cellW - 8) : (plotW - gap * (labels.length - 1)) / labels.length;
-      if (unit && !spec.hideUnit) {
-        var unitText = svgEl('text', {
-          x: 0,
-          y: 12,
-          fill: MUTED,
-          'font-size': '12',
-          'font-family': 'Geist, system-ui, sans-serif'
-        });
-        unitText.textContent = spec.lifeFocus ? 'Hours' : unit;
-        svg.appendChild(unitText);
-      }
       function position(value) { return padT + plotH - ((value - min) / (max - min)) * plotH; }
       (spec.lifeFocus ? [0,2,4,6,8] : tickNums).forEach(function (tick) {
         var y = position(tick);

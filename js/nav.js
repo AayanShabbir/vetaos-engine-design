@@ -67,6 +67,7 @@
       btn.classList.toggle('is-active', active);
     });
     document.documentElement.setAttribute('data-space', domain === 'engine' ? 'engine' : 'apple');
+    updateWallpaper(domain);
     var backLabel = document.getElementById('engine-back-label');
     var back = document.getElementById('engine-back');
     var backId = previousStation && previousStation !== 'engine' ? previousStation : 'life';
@@ -76,12 +77,34 @@
     if (spotlightOpen) renderAsks();
   }
 
+  var wallpaperLayers = [];
+  var wallpaperDomain = '';
+  function updateWallpaper(domain) {
+    if (!STATIONS.some(function (station) { return station.id === domain && domain !== 'engine'; }) || wallpaperDomain === domain) return;
+    var root = document.getElementById('apple-wallpaper');
+    if (!root) return;
+    if (!wallpaperLayers.length) {
+      for (var i = 0; i < 2; i += 1) {
+        var layer = document.createElement('div');
+        layer.className = 'wallpaper-layer';
+        root.appendChild(layer);
+        wallpaperLayers.push(layer);
+      }
+    }
+    var next = wallpaperLayers.shift();
+    next.style.backgroundImage = 'url("./assets/generated/wallpapers/' + domain + '.webp")';
+    next.classList.add('is-visible');
+    wallpaperLayers[0].classList.remove('is-visible');
+    wallpaperLayers.push(next);
+    wallpaperDomain = domain;
+  }
+
   function tick() {
     var clock = document.getElementById('veta-clock');
     if (!clock) return;
     var now = new Date();
     clock.dateTime = now.toISOString();
-    clock.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    clock.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + '  ' + now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   }
 
   function renderAsks() {
