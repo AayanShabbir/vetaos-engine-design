@@ -685,6 +685,15 @@ function test(name, fn) {
   }
 }
 
+test('canonical harness names cover legacy and case-insensitive inputs', () => {
+  const { context, window } = createBrowserEnv();
+  loadScripts(context);
+  const canonical = window.VetaOrbs.canonicalHarnessName;
+  for (const [raw, expected] of [['Claude Code', 'Claude'], ['Gemini CLI', 'Gemini'], ['Local Ollama', 'OpenCode'], ['Codex CLI', 'Codex'], ['dEePsEeK', 'DeepSeek'], ['unknown', 'unknown']]) {
+    assert.equal(canonical(raw), expected);
+  }
+});
+
 test('01_zero_savant_backend_urls_and_safe_dom_apis', () => {
   for (const rel of JS_FILES) {
     const src = fs.readFileSync(path.join(REPO, rel), 'utf8');

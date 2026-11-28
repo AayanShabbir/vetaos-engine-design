@@ -1470,7 +1470,7 @@ function renderPipelineGraph() {
   const hasTitleCollision = new Set([...renderedTitles.values()].map((lines) => lines.join(' '))).size < renderedTitles.size;
   const cardNumbers = new Map([...renderedTitles.keys()].sort().map((tid, index) => [tid, index + 1]));
 
-  const harnessSpecFor = (raw) => window.VetaOrbs?.harnesses.find(h => h.name.toLowerCase() === String(raw || '').toLowerCase());
+  const harnessSpecFor = (raw) => window.VetaOrbs?.harnesses.find(h => h.name === window.VetaOrbs.canonicalHarnessName(raw));
 
   const nodeLayoutById = new Map(layout.nodes.map((n) => [String(n.task.task_id), n]));
   const refreshConnectedEdgesForNode = (movedId) => {
@@ -1700,7 +1700,7 @@ function renderTaskInspector(ws, task, allWsTasks) {
   const stageKey = mapTaskStage(task.status);
   const depth = pipelineState.layoutCache.depthMap.get(tid);
   const gate = gateBadgeInfo(task.gateState);
-  const cleanHarness = String(task.harness || 'Antigravity').replace(/\s*\(Design Sample\)/i, '').trim();
+  const cleanHarness = window.VetaOrbs.canonicalHarnessName(String(task.harness || 'Antigravity').replace(/\s*\(Design Sample\)/i, '').trim());
 
   if (titleEl) titleEl.textContent = task.title || tid;
   if (statusEl) {
@@ -1718,7 +1718,7 @@ function renderTaskInspector(ws, task, allWsTasks) {
   if (wsEl) wsEl.textContent = ws.name || ws.workspace_id;
   if (stageEl) stageEl.textContent = stageDisplayLabel(stageKey);
   if (harnessNoteEl) harnessNoteEl.textContent = cleanHarness;
-  if (isolationEl) isolationEl.textContent = `${task.workspaceMode || 'inherit'} · Verifier: ${task.verifier || 'Codex'}`;
+  if (isolationEl) isolationEl.textContent = `${task.workspaceMode || 'inherit'} · Verifier: ${window.VetaOrbs.canonicalHarnessName(task.verifier || 'Codex')}`;
   if (tsEl) {
     tsEl.textContent = `Elapsed ${task.elapsed || '00m 00s'} · Budget ${task.budget || '15m'} · Updated ${formatTimestamp(task.updated_at)}`;
   }
@@ -1744,7 +1744,7 @@ function renderTaskInspector(ws, task, allWsTasks) {
       row.className = 'pipeline-timeline-row';
       const label = document.createElement('span');
       label.className = 'pipeline-timeline-label';
-      label.textContent = item.harness || item.title;
+      label.textContent = item.harness ? window.VetaOrbs.canonicalHarnessName(item.harness) : item.title;
       const track = document.createElement('span');
       track.className = 'pipeline-timeline-track';
       const bar = document.createElement('span');
@@ -1776,7 +1776,7 @@ function renderTaskInspector(ws, task, allWsTasks) {
     const metaSpan = document.createElement('span');
     metaSpan.className = 'pipeline-dep-link-id';
     if (linkedTask) {
-      const owner = String(linkedTask.harness || 'Engine').replace(/\s*\(Design Sample\)/i, '').trim();
+      const owner = window.VetaOrbs.canonicalHarnessName(String(linkedTask.harness || 'Engine').replace(/\s*\(Design Sample\)/i, '').trim());
       const lg = gateBadgeInfo(linkedTask.gateState);
       metaSpan.textContent = `${owner} · ${lg.shortLabel}`;
       btn.addEventListener('click', () => selectTask(String(linkedTask.task_id)));

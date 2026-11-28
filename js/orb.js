@@ -18,6 +18,12 @@
     { id: 'hermes', name: 'Hermes', src: 'assets/harness-logos/hermes.png' }
   ];
 
+  function canonicalHarnessName(raw) {
+    var name = String(raw == null ? '' : raw).trim();
+    var aliases = { 'claude code': 'Claude', 'gemini cli': 'Gemini', 'local ollama': 'OpenCode', 'codex cli': 'Codex' };
+    return aliases[name.toLowerCase()] || (HARNESSES.find(function (h) { return h.name.toLowerCase() === name.toLowerCase(); }) || {}).name || name;
+  }
+
   function svg(tag, attrs) {
     var node = document.createElementNS(NS, tag);
     Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
@@ -85,5 +91,5 @@
     });
   }
 
-  global.VetaOrbs = { harnesses: HARNESSES, createOrb: createOrb, mountGallery: mountGallery };
+  global.VetaOrbs = { harnesses: HARNESSES, canonicalHarnessName: canonicalHarnessName, createOrb: createOrb, mountGallery: mountGallery };
 }(window));

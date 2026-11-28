@@ -1531,7 +1531,7 @@ function renderFleetRoster(harnesses) {
     top.className = 'harness-row-top';
     const name = document.createElement('span');
     name.className = 'harness-row-name';
-    name.textContent = h.name;
+    name.textContent = window.VetaOrbs.canonicalHarnessName(h.name);
     const status = document.createElement('span');
     status.className = `status-glyph is-${h.holoStatus || h.statusKey}`;
     status.textContent = `● ${h.sampleLatency}`;
@@ -1575,7 +1575,7 @@ function renderFleetTable(harnesses) {
     const orbSpec = window.VetaOrbs && window.VetaOrbs.harnesses.find((orb) => orb.id === h.id);
     if (orbSpec) tdName.appendChild(window.VetaOrbs.createOrb(orbSpec, h.holoStatus === 'attention' ? 'error' : 'idle', 20));
     const nameText = document.createElement('span');
-    nameText.textContent = h.name;
+    nameText.textContent = window.VetaOrbs.canonicalHarnessName(h.name);
     tdName.appendChild(nameText);
 
     const tdRole = document.createElement('td');
@@ -1649,7 +1649,7 @@ function renderFleetGrid(harnesses) {
     if (spec) ring.appendChild(window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 32));
     head.appendChild(ring);
     const name = document.createElement('span');
-    name.className = 'v4-fleet-card-name'; name.textContent = h.name;
+    name.className = 'v4-fleet-card-name'; name.textContent = window.VetaOrbs.canonicalHarnessName(h.name);
     const status = document.createElement('span');
     status.className = `status-pill is-${h.holoStatus || h.statusKey || 'idle'}`;
     status.textContent = `${h.holoGlyph || h.statusGlyph || '○'} ${h.holoLabel || h.statusLabel || 'Idle'}`;
@@ -1841,22 +1841,27 @@ function makeTopologySummary(ws) {
   svg.setAttribute('viewBox', '0 0 240 64');
   svg.setAttribute('class', 'v4-mini-topology');
   svg.setAttribute('aria-hidden', 'true');
-  const tasks = Math.max(0, Number(ws.taskCount) || 0);
-  const edges = Math.max(0, Number(ws.edgeCount) || 0);
+  const tasks = (tabsState.pipelineSnapshot.tasks || []).filter((task) => task.workspace_id === ws.workspace_id);
   const add = (tag, attrs) => {
     const el = document.createElementNS(SVG_NS_TABS, tag);
     Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, String(value)));
     svg.appendChild(el);
   };
-  const count = Math.min(tasks, 9);
-  const points = Array.from({length: count}, (_, i) => ({ x: 32 + (i % 3) * 88, y: 12 + Math.floor(i / 3) * 20 }));
-  for (let i = 0; i < Math.min(edges, Math.max(0, count - 1)); i += 1) {
-    const from = points[i], to = points[i + 1];
+  const shown = tasks.slice(0, 9);
+  const points = new Map(shown.map((task, i) => [String(task.task_id), { x: 32 + (i % 3) * 88, y: 12 + Math.floor(i / 3) * 20 }]));
+  shown.forEach((task) => (Array.isArray(task.depends_on) ? task.depends_on : []).forEach((dependency) => {
+    const from = points.get(String(dependency)), to = points.get(String(task.task_id));
+    if (!from || !to) return;
     const middle = (from.x + to.x) / 2;
     add('path', { d: `M ${from.x} ${from.y} H ${middle} V ${to.y} H ${to.x}`, class: 'v4-mini-edge' });
-  }
+  }));
   points.forEach((point) => add('circle', { cx: point.x, cy: point.y, r: 3, class: 'v4-mini-node' }));
-  if (!count) add('line', { x1: 28, y1: 32, x2: 212, y2: 32, class: 'v4-mini-empty-line' });
+  if (!tasks.length) {
+    add('rect', { x: 58, y: 18, width: 124, height: 28, rx: 4, fill: 'none', stroke: 'currentColor', 'stroke-dasharray': '4 4' });
+    const text = document.createElementNS(SVG_NS_TABS, 'text');
+    text.setAttribute('x', '120'); text.setAttribute('y', '36'); text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('fill', 'currentColor'); text.setAttribute('font-size', '12'); text.textContent = 'No tasks yet'; svg.appendChild(text);
+  }
   return svg;
 }
 
@@ -2019,7 +2024,7 @@ function renderOverviewFromSnapshot() {
       time.className = 'dense-mono';
       time.textContent = r.time;
       const hName = document.createElement('span');
-      hName.textContent = r.harness;
+      hName.textContent = window.VetaOrbs.canonicalHarnessName(r.harness);
       const action = document.createElement('span');
       action.className = 'queue-title';
       action.textContent = r.action;
@@ -2051,7 +2056,7 @@ function renderOverviewFromSnapshot() {
       const glyph = window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 16);
 
       const name = document.createElement('span');
-      name.textContent = h.name;
+      name.textContent = window.VetaOrbs.canonicalHarnessName(h.name);
 
       const loc = document.createElement('span');
       loc.className = 'dense-meta';
