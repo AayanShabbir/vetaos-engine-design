@@ -1737,6 +1737,9 @@ function renderFleetAll() {
   renderFleetTable(harnesses);
   renderFleetGrid(harnesses);
   renderFleetInspector();
+  const line = document.getElementById('fleet-latency-chart');
+  const bars = document.getElementById('fleet-gates-chart');
+  if (line && bars && window.VetaCharts) window.VetaCharts.mountFleetHistory(line, bars, Math.max(0, getHarnessesSafe().findIndex((h) => h.id === tabsState.selectedFleetHarnessId)));
 }
 
 function setFleetView(view) {
@@ -1749,6 +1752,8 @@ function setFleetView(view) {
   const cardsControls = document.getElementById('fleet-cards-controls');
   const isCards = tabsState.fleetView === 'cards';
   if (tableWrap) tableWrap.hidden = isCards;
+  const history = document.getElementById('fleet-history');
+  if (history) history.hidden = isCards;
   if (cardsGrid) cardsGrid.hidden = !isCards;
   if (cardsControls) cardsControls.hidden = !isCards;
 
