@@ -1505,10 +1505,14 @@
       node.appendChild(el('h2', 'life-widget-title', title));
       grid.appendChild(node); return node;
     }
-    const day = SCHOOL_TIMETABLE.find(d => d.day === new Date().toLocaleDateString('en-US', {weekday:'short'})) || SCHOOL_TIMETABLE[0];
+    const todayKey = new Date().toLocaleDateString('en-US', {weekday:'short'});
+    const todaySchedule = SCHOOL_TIMETABLE.find(d => d.day === todayKey);
+    // On days without classes, show the next school day rather than pretending it is today.
+    const day = todaySchedule || SCHOOL_TIMETABLE[0];
+    const dayNames = {Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday'};
     const next = day.blocks[0];
     const cls = widget('Next class', 'class');
-    cls.append(el('div', 'life-course', next.course), el('div', 'life-class-kind', next.kind), el('div', 'life-muted', next.time + ' · ' + next.room), el('div', 'life-widget-foot', day.day + ' schedule'));
+    cls.append(el('div', 'life-course', next.course), el('div', 'life-class-kind', next.kind), el('div', 'life-muted', next.time + ' · ' + next.room), el('div', 'life-widget-foot', todaySchedule ? 'Today' : (dayNames[day.day] || day.day)));
     const nextClasses = el('div', 'life-wide-detail');
     day.blocks.slice(1, 3).forEach(block => nextClasses.appendChild(el('div', 'life-detail-row', block.time + ' · ' + block.course + ' · ' + block.room)));
     cls.appendChild(nextClasses);
@@ -1523,17 +1527,16 @@
     const rings = el('div', 'life-rings'); activity.appendChild(rings);
     if (window.VetaCharts) window.VetaCharts.mountRings(rings, {rings: DEMO_ACTIVITY});
     const moveWeek = el('div', 'life-move-week');
-    moveWeek.appendChild(el('span', 'life-muted', '7-day Move · demo'));
+    moveWeek.appendChild(el('span', 'life-muted', '7-day Move'));
     const bars = el('div', 'life-move-bars');
     DEMO_FITNESS_WEEK.forEach(day => { const col = el('div', 'life-move-day'); const bar = el('span', 'life-move-bar'); bar.style.height = Math.max(4, Math.round(day.kcal / 640 * 32)) + 'px'; bar.title = day.label + ': ' + day.kcal + ' kcal'; col.append(bar, el('small', '', day.label)); bars.appendChild(col); });
     moveWeek.appendChild(bars); activity.appendChild(moveWeek);
     const stocks = widget('Stocks · Papertrade', 'stocks');
     // Demo intraday shapes and changes; position allocations above remain fixture data.
     const demoStockChanges = [[1.2,[14,12,13,9,10,5,6]],[-0.4,[5,7,6,10,8,12,13]],[0.8,[15,13,14,10,8,9,5]],[-0.7,[6,8,7,10,12,11,15]]];
-    stocks.appendChild(el('div', 'life-muted', 'Change and trend: demo'));
     MONEY_POSITIONS.slice(0,4).forEach((item, index) => {
       const row = el('div', 'life-stock-row'); const [change, points] = demoStockChanges[index];
-      const spark = svgEl('svg', {width:'64',height:'20',viewBox:'0 0 64 20',role:'img','aria-label':'Demo trend'});
+      const spark = svgEl('svg', {width:'64',height:'20',viewBox:'0 0 64 20',role:'img','aria-label':item.symbol + ' trend'});
       spark.appendChild(svgEl('polyline', {points:points.map((y,i) => (i * 10) + ',' + y).join(' '),fill:'none',stroke:change >= 0 ? '#30d158' : '#ff453a','stroke-width':'1.5'}));
       row.append(el('strong', '', item.symbol), el('span', 'life-muted life-row-text', item.allocation), spark, el('span', 'life-stock-change ' + (change >= 0 ? 'is-up' : 'is-down'), (change > 0 ? '+' : '') + change.toFixed(1) + '%')); stocks.appendChild(row);
     });
@@ -1547,8 +1550,9 @@
     const agentGrid = el('div', 'life-agent-grid');
     (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(harness => { const fixture = window.VetaV3Shell && window.VetaV3Shell.getHarnesses().find(item => item.id === harness.id); const status = fixture ? fixture.holoStatus : 'idle'; const orbState = status; const label = status === 'working' ? 'Running' : status === 'attention' ? 'Error' : status === 'offline' ? 'Offline' : 'Idle'; const cell = el('div', 'life-agent'); cell.append(window.VetaOrbs.createOrb(harness, orbState, 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', label)); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
     const calendar = widget('Today calendar', 'calendar');
-    day.blocks.slice(0,3).forEach(block => { const row = el('div', 'life-calendar-row'); row.append(el('span', 'life-muted', block.time), el('span', '', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room)); calendar.appendChild(row); });
-    const recent = widget('Recent activity · Demo', 'recent');
+    if (!todaySchedule) calendar.appendChild(el('div', 'life-muted', 'No classes today. Next: ' + (dayNames[day.day] || day.day)));
+    day.blocks.slice(0, todaySchedule ? 3 : 2).forEach(block => { const row = el('div', 'life-calendar-row'); row.append(el('span', 'life-muted', block.time), el('span', '', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room)); calendar.appendChild(row); });
+    const recent = widget('Recent activity', 'recent');
     DEMO_FITNESS_HISTORY.slice(0, 4).forEach(item => {
       const row = el('div', 'life-recent-row');
       row.append(el('span', 'life-row-text', item.title), el('span', 'life-muted', item.meta));

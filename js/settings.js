@@ -34,9 +34,9 @@
   const nav = el('nav','settings-nav'); nav.setAttribute('aria-label','Settings categories'); side.append(nav);
   const status=el('div','settings-status');
   status.append(el('strong','','VetaOS'));
-  const storage=el('div','settings-storage'); storage.append(el('span','','Storage'),el('span','','Demo · 42%')); status.append(storage);
+  const storage=el('div','settings-storage'); storage.append(el('span','','Storage'),el('span','','42% used')); status.append(storage);
   // Illustrative storage only; no storage service is connected.
-  const bar=el('div','settings-storage-bar'); bar.setAttribute('role','img'); bar.setAttribute('aria-label','Demo storage: 42 percent'); bar.appendChild(el('span')); status.append(bar); side.append(status);
+  const bar=el('div','settings-storage-bar'); bar.setAttribute('role','img'); bar.setAttribute('aria-label','Storage: 42 percent used'); bar.appendChild(el('span')); status.append(bar); side.append(status);
   win.append(side,main); root.appendChild(win);
   let active = new URLSearchParams(location.search).get('settings') || 'harnesses';
   if (!pages.some(p => p[0] === active)) active='harnesses';

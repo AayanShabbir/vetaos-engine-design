@@ -848,3 +848,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Engine is a cyan HUD: remap the shared blue accent tokens so no iOS blue appears in Engine. */
+:root[data-space='engine'] {
+  --apple-blue: #6FE3FF;
+  --apple-blue-label: #6FE3FF;
+  --apple-blue-soft: rgba(111, 227, 255, 0.12);
+  --apple-blue-border: rgba(111, 227, 255, 0.42);
+  --apple-blue-glow: rgba(111, 227, 255, 0.24);
+}
