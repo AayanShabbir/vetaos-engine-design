@@ -2200,7 +2200,7 @@
       svgEl('text', {
         x: '214', y: '286', fill: 'rgba(235,235,245,0.72)', 'font-size': '11',
         'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
-      }, 'Lean mass'),
+      }, 'Muscle mass'),
       svgEl('text', {
         x: '214', y: '304', fill: '#FFFFFF', 'font-size': '15',
         'font-family': '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
