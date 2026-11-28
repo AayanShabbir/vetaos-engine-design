@@ -1307,7 +1307,7 @@ function setupEngineGlobeAnnotations() {
     orb.title = h.name;
     cluster.appendChild(orb);
   });
-  layer.appendChild(cluster);
+  (layer.parentElement || layer).appendChild(cluster);
   function layoutLabels() {
     const boxes = [];
     layer.querySelectorAll('.earth-marker-btn').forEach((btn) => {

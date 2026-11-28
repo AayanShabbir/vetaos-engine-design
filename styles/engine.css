@@ -6892,9 +6892,9 @@ text.veta-body-callout {
 #harness-dock-list .harness-row-top { align-items: baseline; }
 [data-space="engine"] .harness-comm-sender { display: inline-flex; align-items: center; }
 [data-space="engine"] .harness-comm-line { min-height: 16px; align-items: center; }
-html[data-space="engine"] .earth-marker-btn { background: var(--engine-marker-background); border: 1px solid var(--engine-marker-rim); }
-html[data-space="engine"] .earth-marker-btn::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: var(--label-offset, 0px); width: 1px; background: var(--engine-marker-leader); pointer-events: none; }
-.engine-unmapped-cluster { position: absolute; left: 30%; bottom: 22%; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--engine-marker-rim); border-radius: 14px; background: var(--engine-marker-background); color: var(--text-secondary); font-size: 11px; }
+html[data-space="engine"] .earth-marker-btn { background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent); border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent); }
+html[data-space="engine"] .earth-marker-btn::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: var(--label-offset, 0px); width: 1px; background: color-mix(in srgb, var(--hv-accent-ice) 40%, transparent); pointer-events: none; }
+.engine-unmapped-cluster { z-index: 4; position: absolute; left: 30%; bottom: 22%; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent); color: var(--text-secondary); font-size: 11px; }
 @media (min-width: 1920px) { #harness-dock-list .harness-row-btn { height:70px; min-height:70px; } }
 
 #harness-dock-list .harness-row-top .status-glyph { font-family: var(--font-ui); font-size: 13px; line-height: normal; }
