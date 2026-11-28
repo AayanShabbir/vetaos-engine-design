@@ -7226,3 +7226,7 @@ html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engi
   #fleet-table-wrap th:nth-child(2) { width:112px; }
 }
 #pipeline-inspector-body #pipeline-task-id, #pipeline-inspector-body #pipeline-task-timestamps { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+/* Fleet 1920: Context meter and Latency get their own room so values never touch. */
+#fleet-table-wrap th:nth-child(6) { width:136px; }
+#fleet-table-wrap th:nth-child(7) { width:80px; }
+#fleet-table-wrap td:nth-child(7) { padding-left:16px; white-space:nowrap; }

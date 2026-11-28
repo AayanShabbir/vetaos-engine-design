@@ -1491,7 +1491,19 @@
       time.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       date.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     }
-    clock.append(time, date); shell.appendChild(clock);
+    clock.append(time, date);
+    // Hero glance: three live counts beside the clock, drawn from the same data as the cards below.
+    const hero = el('div', 'life-hero');
+    const glance = el('div', 'life-glance');
+    const focusWeek = LIFE_WEEK_DAYS.reduce((sum, d) => sum + d.school + d.code, 0);
+    const openSchool = state.schoolDueItems.filter((item) => !item.done).length;
+    const agentsUp = (window.VetaV3Shell?.getHarnesses() || []).filter((h) => h.holoStatus === 'working' || h.holoStatus === 'running').length;
+    [[focusWeek.toFixed(1) + ' h', 'Focus this week'], [String(openSchool), 'School items open'], [String(agentsUp), 'Agents running']].forEach(([value, label]) => {
+      const stat = el('div', 'life-glance-stat');
+      stat.append(el('div', 'life-glance-value', value), el('div', 'life-glance-label', label));
+      glance.appendChild(stat);
+    });
+    hero.append(clock, glance); shell.appendChild(hero);
     const sectionHeader = el('header', 'life-section-header');
     const sectionTitle = el('h1', 'life-section-title');
     const sectionDate = el('div', 'life-section-date');
@@ -1531,7 +1543,7 @@
     const bars = el('div', 'life-move-bars');
     DEMO_FITNESS_WEEK.forEach(day => { const col = el('div', 'life-move-day'); const bar = el('span', 'life-move-bar'); bar.style.height = Math.max(4, Math.round(day.kcal / 640 * 32)) + 'px'; bar.title = day.label + ': ' + day.kcal + ' kcal'; col.append(bar, el('small', '', day.label)); bars.appendChild(col); });
     moveWeek.appendChild(bars); activity.appendChild(moveWeek);
-    const stocks = widget('Stocks · Papertrade', 'stocks');
+    const stocks = widget('Stocks · Paper account', 'stocks');
     Object.entries(DEMO_MONEY_PAPER.holdings).forEach(([symbol, holding]) => {
       const quote = moneyQuote(symbol);
       const series = demoMoneySeries(quote, '1D');

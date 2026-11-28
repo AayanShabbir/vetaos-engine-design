@@ -1992,13 +1992,20 @@ function renderOverviewFromSnapshot() {
   // Panel B: Attention / Blocked Queue
   const queueList = document.querySelector('#overview-status-queue .bento-queue-list');
   if (queueList) {
+    // Queue pills derive from each harness's gate state (the same record Fleet and Pipelines read).
+    const harnessGate = (name) => {
+      const h = (window.VetaV3Shell?.getHarnesses() || []).find((x) => x.name === name);
+      const meta = getGateMeta(h ? h.gateState : 'UNVERIFIED');
+      const short = meta.label === 'AWAITING APPROVAL' ? 'AWAITING' : meta.label;
+      return { pillClass: meta.cls, pillText: meta.glyph + ' ' + short };
+    };
     const queueItems = [
-      { pillClass: 'is-red', pillText: '▲ BLOCKED', title: 'phase: Independent Verify', reason: 'Codex · share', wsId: 'demo-ws-observatory', taskId: 'demo-t06' },
-      { pillClass: 'is-amber', pillText: '◆ AWAITING', title: 'pipeline: Worker Execution', reason: 'Claude · 1/3', wsId: 'demo-ws-observatory', taskId: 'demo-t03' },
-      { pillClass: 'is-amber', pillText: '▲ Attention', title: 'phase: Red-Green SHA Gate', reason: 'Hermes · 2/3', wsId: 'demo-ws-observatory', taskId: 'demo-t05' },
-      { pillClass: 'is-neutral', pillText: '○ UNVERIFIED', title: 'parallel: UI Polish & Local Lint', reason: 'Cursor · share', wsId: 'demo-ws-observatory', taskId: 'demo-t04' },
-      { pillClass: 'is-green', pillText: '✓ VERIFIED', title: 'phase: Intake & Lock', reason: 'Antigravity · inherit', wsId: 'demo-ws-observatory', taskId: 'demo-t01' }
-    ];
+      { harness: 'Codex', title: 'phase: Independent Verify', reason: 'Codex · share', wsId: 'demo-ws-observatory', taskId: 'demo-t06' },
+      { harness: 'Claude', title: 'pipeline: Worker Execution', reason: 'Claude · 1/3', wsId: 'demo-ws-observatory', taskId: 'demo-t03' },
+      { harness: 'Hermes', title: 'phase: Red-Green SHA Gate', reason: 'Hermes · 2/3', wsId: 'demo-ws-observatory', taskId: 'demo-t05' },
+      { harness: 'Cursor', title: 'parallel: UI Polish & Local Lint', reason: 'Cursor · share', wsId: 'demo-ws-observatory', taskId: 'demo-t04' },
+      { harness: 'Antigravity', title: 'phase: Intake & Lock', reason: 'Antigravity · inherit', wsId: 'demo-ws-observatory', taskId: 'demo-t01' }
+    ].map((item) => ({ ...item, ...harnessGate(item.harness) }));
     const queueHeading = document.querySelector('#overview-status-queue .panel-title');
     const queued = (window.VetaV3Shell?.getHarnesses() || []).reduce((sum, h) => sum + h.sampleQueue, 0);
     if (queueHeading) queueHeading.textContent = `Needs attention · ${queueItems.length} of ${queued} queued`;
