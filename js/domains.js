@@ -463,15 +463,15 @@
       id: 'pos-nvda',
       symbol: 'NVDA',
       status: 'Long Bias',
-      venue: 'Papertrade :8768 · Simulated/Paper',
+      venue: 'Paper account',
       allocation: '',
-      signal: 'Alpaca /v1beta1/screener · Momentum leader'
+      signal: 'Momentum screener · Momentum leader'
     },
     {
       id: 'pos-qqq',
       symbol: 'QQQ',
       status: 'Long Bias',
-      venue: 'Papertrade :8768 · Simulated/Paper',
+      venue: 'Paper account',
       allocation: '',
       signal: 'Papertrade core index posture'
     },
@@ -479,7 +479,7 @@
       id: 'pos-msft',
       symbol: 'MSFT',
       status: 'Long Bias',
-      venue: 'Papertrade :8768 · Simulated/Paper',
+      venue: 'Paper account',
       allocation: '',
       signal: 'Cloud & AI infra trend · 10 active trades'
     },
@@ -487,15 +487,15 @@
       id: 'pos-amd',
       symbol: 'AMD',
       status: 'Watchlist',
-      venue: 'Papertrade :8768 · Simulated/Paper',
+      venue: 'Paper account',
       allocation: 'Watch · Screener candidate',
-      signal: 'Alpaca /v1beta1/screener · Relative volume scan'
+      signal: 'Momentum screener · Relative volume scan'
     },
     {
       id: 'pos-smh',
       symbol: 'SMH',
       status: 'Watchlist',
-      venue: 'Papertrade :8768 · Simulated/Paper',
+      venue: 'Paper account',
       allocation: 'Watch · Sector breadth',
       signal: 'Semiconductor ETF confirmation trigger'
     }
@@ -505,7 +505,7 @@
     { title: 'seam -> ntfy alert bridge', meta: 'Active · Instant papertrade & threshold push' },
     { title: 'School-day market cron', meta: '9:30a–4:00p EDT · Mon–Fri schedule window' },
     { title: 'money_writer -> seam POST', meta: 'Pipeline status · Local ledger dispatch' },
-    { title: 'Alpaca /v1beta1/screener', meta: '10 active paper trades · $79,319.64 cash reserve' }
+    { title: 'Momentum screener', meta: '10 active paper trades · $79,319.64 cash reserve' }
   ];
 
   const state = {
@@ -550,12 +550,12 @@
       { id: 'life-1', text: 'PHYS-131 Exam 1 review & Kinematics check', meta: 'School · High', done: false },
       { id: 'life-2', text: 'CHEM-107 Partial Lab Report Methods', meta: 'School · Due 23:59', done: false },
       { id: 'life-3', text: 'Upper body push/pull + 45m hitting conditioning', meta: 'Fitness · Daily', done: false },
-      { id: 'life-4', text: 'Papertrade :8768 open positions & Alpaca screener review', meta: 'Money · Market', done: false },
+      { id: 'life-4', text: 'Paper account open positions & screener review', meta: 'Money · Market', done: false },
       { id: 'life-5', text: 'FRESH WAX Roblox playtest build check', meta: 'Projects · Dev', done: false }
     ],
     routineAnchors: [
       { id: 'routine-1', text: 'Evening workspace reset and plan tomorrow', meta: 'Routine · Daily', done: false },
-      { id: 'routine-2', text: 'Mac + thedon Windows rig sync', meta: 'Fleet · Local continuity', done: true },
+      { id: 'routine-2', text: 'Mac + Windows rig sync', meta: 'Fleet · Local continuity', done: true },
       { id: 'routine-3', text: 'Morning primal protein + 3.5L electrolytes', meta: 'Primal · 140 lbs · 10% BF', done: true },
       { id: 'routine-4', text: '$5/day OpenRouter spend check', meta: 'Guardrail · Zero silent burn', done: false }
     ],
@@ -590,7 +590,7 @@
       { id: 'mon-1', text: '$5/day OpenRouter hard ceiling verified', meta: 'Guardrail · $1.84 / $5.00 used', done: true },
       { id: 'mon-2', text: 'Exact dollar tracking across active harnesses', meta: 'Ledger · Zero silent burn', done: true },
       { id: 'mon-3', text: 'AI income & clipping ROI experiment log', meta: 'Income · Weekly review', done: false },
-      { id: 'mon-4', text: 'Papertrade :8768 EOD cash & exposure check', meta: 'Cash Floor · $79,319.64', done: false }
+      { id: 'mon-4', text: 'Paper account EOD cash & exposure check', meta: 'Cash Floor · $79,319.64', done: false }
     ]
   };
 
@@ -2772,7 +2772,7 @@
     head.append(
       el('h2', 'money-card-title', 'Paper account'),
       el('p', 'money-paper-equity', moneyUsd(DEMO_MONEY_PAPER.equity)),
-      el('p', 'money-paper-cash', 'Cash ' + moneyUsd(DEMO_MONEY_PAPER.cash) + ' · Simulated/Paper')
+      el('p', 'money-paper-cash', 'Cash ' + moneyUsd(DEMO_MONEY_PAPER.cash) + ' · Paper account')
     );
     const table = el('div', 'money-paper-table');
     const header = el('div', 'money-paper-header');

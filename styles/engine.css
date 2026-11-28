@@ -7193,6 +7193,10 @@ html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engi
 .system-load-legend { display:flex; gap:12px; font-family:var(--font-mono, 'Geist Mono', monospace); font-size:11px; }
 .system-load-key::before { content:''; display:inline-block; width:8px; height:2px; margin-right:6px; vertical-align:middle; background:currentColor; }
 .system-load svg { flex:1; width:100%; min-height:48px; border:1px solid var(--hv-edge); background:var(--surface-control); }
+.system-load-plot { display:flex; flex:1; gap:8px; min-height:72px; }
+.system-load-y-axis { display:flex; flex-direction:column; justify-content:space-between; padding-bottom:18px; color:var(--text-secondary); font-size:11px; }
+.system-load-chart { display:flex; flex:1; flex-direction:column; min-width:0; }
+.system-load-x-axis { display:flex; justify-content:space-between; color:var(--text-secondary); font-size:11px; }
 .system-load-grid { stroke:var(--hv-edge); stroke-width:1; vector-effect:non-scaling-stroke; }
 .system-load-line { fill:none; stroke-width:1.5; }
 .system-load-line.is-cpu, .system-load-key.is-cpu { stroke:var(--hv-accent); color:var(--hv-accent); }

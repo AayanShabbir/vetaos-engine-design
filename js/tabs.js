@@ -1709,13 +1709,11 @@ function setFleetView(view) {
 
   const tableWrap = document.getElementById('fleet-table-wrap');
   const cardsGrid = document.getElementById('fleet-grid');
-  const cardsControls = document.getElementById('fleet-cards-controls');
   const isCards = tabsState.fleetView === 'cards';
   if (tableWrap) tableWrap.hidden = isCards;
   const history = document.getElementById('fleet-history');
   if (history) history.hidden = isCards;
   if (cardsGrid) cardsGrid.hidden = !isCards;
-  if (cardsControls) cardsControls.hidden = !isCards;
 
   document.querySelectorAll('[data-fleet-view]').forEach((btn) => {
     if (btn.tagName !== 'BUTTON') return;
@@ -2571,19 +2569,6 @@ function renderKnowledgeNote(doc) {
     }
   });
 
-  const pre = document.createElement('pre');
-  pre.className = 'kn-code';
-  const code = document.createElement('code');
-  code.textContent = [
-    `id: ${doc.id}`,
-    `type: ${doc.type}`,
-    `source: ${doc.authority}`,
-    'links:',
-    ...doc.links.map((id) => `  - ${(KNOWLEDGE_DOCS.find((item) => item.id === id) || { title: id }).title}`)
-  ].join('\n');
-  pre.appendChild(code);
-  body.appendChild(pre);
-
   if (doc.links.length) {
     const linked = document.createElement('p');
     linked.className = 'kn-links';
@@ -2729,7 +2714,7 @@ function renderKnowledgeBacklinks(doc) {
 function renderKnowledgeOlympus(doc) {
   const olympusMetaMap = {
     'savant-knowledge-dep-surface': {
-      title: 'Knowledge Graph :8094 · pgvector + CodeGraph Surface',
+      title: 'Knowledge Graph',
       meta: '16 ctx_repos · 4,016 ctx_files · 4,341 ctx_chunks · Lazy Abilities (-54% prompt tokens) · Read-only prototype portal slot'
     },
     'savant-checker-audit': {
@@ -2965,6 +2950,8 @@ function setupSystemTab() {
   const rig = document.getElementById('system-rig-details');
   const snapshot = document.getElementById('system-snapshot-date');
   if (snapshot) snapshot.textContent = KNOWLEDGE_SNAPSHOT_DATE;
+  const noteCount = document.getElementById('system-knowledge-count');
+  if (noteCount) noteCount.textContent = `${KNOWLEDGE_DOCS.length} notes`;
   if (rig) {
     // Rig fixture: realistic values for the local rig; not live telemetry.
     const RIG = { host:'thedon', os:'Omarchy (Arch Linux)', uptime:'6 d 14 h', link:'Linked · SSH tunnel', usage:{ CPU:[34,'16 cores · 34%'], GPU:[58,'RTX 4090 · 58%'], RAM:[47,'30 / 64 GB'] } };
@@ -2991,7 +2978,14 @@ function setupSystemTab() {
       const line = document.createElementNS(NS, 'polyline'); line.setAttribute('points', pts.join(' ')); line.setAttribute('class', 'system-load-line ' + cls); line.setAttribute('vector-effect', 'non-scaling-stroke'); svg.appendChild(line);
       const key = document.createElement('span'); key.className = 'system-load-key ' + cls; key.textContent = label; legend.appendChild(key);
     });
-    head.append(headTitle, legend); load.append(head, svg); rig.appendChild(load);
+    const plot = document.createElement('div'); plot.className = 'system-load-plot';
+    const yAxis = document.createElement('div'); yAxis.className = 'system-load-y-axis';
+    ['100%', '50%', '0%'].forEach(text => { const tick = document.createElement('span'); tick.textContent = text; yAxis.appendChild(tick); });
+    const chart = document.createElement('div'); chart.className = 'system-load-chart';
+    const xAxis = document.createElement('div'); xAxis.className = 'system-load-x-axis';
+    ['24 h ago', 'now'].forEach(text => { const tick = document.createElement('span'); tick.textContent = text; xAxis.appendChild(tick); });
+    chart.append(svg, xAxis); plot.append(yAxis, chart);
+    head.append(headTitle, legend); load.append(head, plot); rig.appendChild(load);
   }
   if (rows && window.VetaOrbs) {
     const fixtures = getHarnessesSafe();

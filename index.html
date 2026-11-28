@@ -606,17 +606,13 @@
               <section class="fleet-chart-panel"><header><h2>Gate outcomes · 7 days</h2><span>runs</span></header><div class="fleet-chart-legend"><span>● Verified</span><span>● Unverified</span><span>● Blocked</span></div><div id="fleet-gates-chart" class="fleet-chart"></div></section>
             </div>
 
-            <div id="fleet-cards-controls" class="fleet-cards-controls" role="group" aria-label="Orb state preview" hidden>
-              <span class="filter-group-label">Orb preview</span>
-              <div class="v4-fleet-state-pills">
-                <button class="obs-btn obs-btn-pill is-active" type="button" data-fleet-sim-state="idle" aria-pressed="true">Idle</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-fleet-sim-state="listening" aria-pressed="false">Listening</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-fleet-sim-state="thinking" aria-pressed="false">Thinking</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-fleet-sim-state="tool-use" aria-pressed="false">Tool-Use</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-fleet-sim-state="focused" aria-pressed="false">Focused</button>
-              </div>
+            <div id="fleet-cards-controls" hidden>
+              <button type="button" data-fleet-sim-state="idle">Idle</button>
+              <button type="button" data-fleet-sim-state="listening">Listening</button>
+              <button type="button" data-fleet-sim-state="thinking">Thinking</button>
+              <button type="button" data-fleet-sim-state="tool-use">Tool-Use</button>
+              <button type="button" data-fleet-sim-state="focused">Focused</button>
             </div>
-
             <div id="fleet-grid" class="v4-fleet-grid" role="listbox" aria-label="Harness fleet cards" hidden></div>
           </div>
 
@@ -998,7 +994,7 @@
                 <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="outline" aria-selected="false"><span>Outline</span></button>
                 <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="properties" aria-selected="false"><span>Properties</span></button>
               </div>
-              <p id="olympus-stage-title" class="kn-stage-title"><span>Knowledge Graph :8094</span></p>
+              <p id="olympus-stage-title" class="kn-stage-title"><span>Knowledge Graph</span></p>
               <div class="kn-stage">
                 <div class="kn-pane" data-kn-pane="graph">
                   <div id="knowledge-graph-canvas" class="kn-graph" role="region" aria-label="Savant Knowledge Graph"></div>
@@ -1072,7 +1068,7 @@
               </div>
 
             </section>
-            <section id="system-storage" class="v4-bento-card v4-liquid-glass v4-system-card hv-glass-island"><div class="v4-system-card-head"><h2 class="panel-title">Storage &amp; sync</h2></div><dl class="system-facts"><div><dt>Knowledge snapshot</dt><dd id="system-snapshot-date">—</dd></div><div><dt>Local cache size</dt><dd>214 MB</dd></div><div><dt>Knowledge notes</dt><dd>1,284 notes · 38 MB</dd></div><div><dt>Savant sync</dt><dd>Not connected</dd></div><div><dt>Next sync</dt><dd>When the rig link is live</dd></div></dl></section>
+            <section id="system-storage" class="v4-bento-card v4-liquid-glass v4-system-card hv-glass-island"><div class="v4-system-card-head"><h2 class="panel-title">Storage &amp; sync</h2></div><dl class="system-facts"><div><dt>Knowledge snapshot</dt><dd id="system-snapshot-date">—</dd></div><div><dt>Local cache size</dt><dd>214 MB</dd></div><div><dt>Knowledge notes</dt><dd id="system-knowledge-count">—</dd></div><div><dt>Savant sync</dt><dd>Not connected</dd></div><div><dt>Next sync</dt><dd>When the rig link is live</dd></div></dl></section>
           </div>
         </div>
       </section>
