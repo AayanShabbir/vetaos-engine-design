@@ -3211,15 +3211,15 @@ button.v4-badge,
   max-width: 2200px;
   margin: 0 auto;
   height: 100%;
-  padding: calc(clamp(48px, 3.6vh, 58px) + var(--space-2)) clamp(16px, 1.8vw, 32px) var(--hv-safe-bottom);
+  padding: 64px 16px 44px 88px;
   display: grid;
-  grid-template-columns: clamp(240px, 17vw, 320px) minmax(0, 1fr) clamp(320px, 22vw, 420px);
-  gap: clamp(14px, 1.4vw, 24px);
+  grid-template-columns: var(--engine-roster) minmax(0, 1fr) var(--engine-inspector);
+  gap: 16px;
   overflow: hidden;
 }
 
 .v4-fleet-layout:has(#fleet-inspector[data-collapsed='true']) {
-  grid-template-columns: clamp(240px, 17vw, 320px) minmax(0, 1fr) auto;
+  grid-template-columns: var(--engine-roster) minmax(0, 1fr) auto;
 }
 
 .fleet-roster {
@@ -3361,7 +3361,7 @@ button.v4-badge,
 
 @media (max-width: 1599px) {
   .v4-fleet-layout {
-    grid-template-columns: 224px minmax(0, 1fr) 300px;
+    grid-template-columns: var(--engine-roster) minmax(0, 1fr) var(--engine-inspector);
   }
   .fleet-table-wrap .dense-table th,
   .fleet-table-wrap .dense-table td {
@@ -6980,3 +6980,14 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 
 .pipeline-node-gate-text, .pipeline-node-dep-text { font-size:11px; }
 .pipeline-orb-disc { fill:var(--text-primary); }
+
+/* Fleet shares the Map frame and row anatomy. */
+@media (min-width:1281px) {
+  [data-space="engine"] .v4-fleet-layout { grid-template-columns:var(--engine-roster) minmax(0,1fr) var(--engine-inspector); }
+}
+#fleet-table-wrap tr.fleet-row::before, #fleet-table-wrap tr.fleet-row::after { content:none; display:none; }
+#fleet-table-wrap tr.fleet-row { clip-path:none; height:36px; }
+#fleet-table-wrap td { border-bottom:1px solid var(--border-hairline-subtle); }
+#fleet-table-wrap td:first-child { white-space:nowrap; }
+#fleet-table-wrap td:first-child > * { display:inline-block; vertical-align:middle; margin-right:4px; }
+#fleet-table-wrap thead th { position:sticky; top:0; z-index:1; background:var(--surface-content-regular); }

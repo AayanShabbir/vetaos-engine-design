@@ -1516,25 +1516,32 @@ function renderFleetRoster(harnesses) {
     const li = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'dense-row fleet-row';
+    btn.className = 'harness-row-btn';
     btn.setAttribute('role', 'option');
     btn.setAttribute('data-fleet-harness', h.id);
     btn.setAttribute('data-harness', h.id);
     if (h.roleClass) btn.setAttribute('data-role', h.roleClass);
     btn.setAttribute('aria-selected', String(h.id === tabsState.selectedFleetHarnessId));
 
-    const glyph = document.createElement('span');
-    glyph.className = `status-glyph is-${h.holoStatus || h.statusKey || 'idle'}`;
-    glyph.textContent = h.holoGlyph || h.statusGlyph || '○';
-
+    const spec = window.VetaOrbs.harnesses.find((item) => item.id === h.id);
+    const orb = window.VetaOrbs.createOrb(spec, h.holoStatus === 'attention' ? 'error' : 'idle', 32);
+    const content = document.createElement('span');
+    content.className = 'harness-row-content';
+    const top = document.createElement('span');
+    top.className = 'harness-row-top';
     const name = document.createElement('span');
+    name.className = 'harness-row-name';
     name.textContent = h.name;
-
-    const meta = document.createElement('span');
-    meta.className = 'dense-meta';
-    meta.textContent = FLEET_ROSTER_ROLES[h.id] || h.shortRole.split('&')[0].trim();
-
-    btn.append(glyph, name, meta);
+    const status = document.createElement('span');
+    status.className = `status-glyph is-${h.holoStatus || h.statusKey}`;
+    status.textContent = `● ${h.sampleLatency}`;
+    status.setAttribute('aria-label', `${h.holoLabel || h.statusLabel}, ${h.sampleLatency}`);
+    top.append(name, status);
+    const role = document.createElement('span');
+    role.className = 'harness-row-role';
+    role.textContent = `${h.shortRole || h.role} · ${h.locationChip}`;
+    content.append(top, role);
+    btn.append(orb, content);
     btn.addEventListener('click', () => selectFleetHarness(h.id));
     li.appendChild(btn);
     list.appendChild(li);
@@ -1558,7 +1565,11 @@ function renderFleetTable(harnesses) {
     tr.setAttribute('tabindex', '0');
 
     const tdName = document.createElement('td');
-    tdName.textContent = h.name;
+    const orbSpec = window.VetaOrbs && window.VetaOrbs.harnesses.find((orb) => orb.id === h.id);
+    if (orbSpec) tdName.appendChild(window.VetaOrbs.createOrb(orbSpec, h.holoStatus === 'attention' ? 'error' : 'idle', 20));
+    const nameText = document.createElement('span');
+    nameText.textContent = h.name;
+    tdName.appendChild(nameText);
 
     const tdRole = document.createElement('td');
     tdRole.textContent = h.shortRole;
@@ -1592,7 +1603,10 @@ function renderFleetTable(harnesses) {
     );
     tdCtx.appendChild(ctxWrap);
 
-    tr.append(tdName, tdRole, tdStatus, tdGate, tdTask, tdCtx);
+    const tdLatency = document.createElement('td');
+    tdLatency.className = 'num-col dense-mono';
+    tdLatency.textContent = h.sampleLatency || '—';
+    tr.append(tdName, tdRole, tdStatus, tdGate, tdTask, tdCtx, tdLatency);
     tr.addEventListener('click', () => selectFleetHarness(h.id));
     tr.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -1832,7 +1846,7 @@ function setupFleetTab() {
       setFleetView(btn.getAttribute('data-fleet-view') || 'table');
     });
   });
-  setFleetView(tabsState.fleetView);
+  setFleetView(new URLSearchParams(window.location.search).get('fleetView') || tabsState.fleetView);
 
   document.querySelectorAll('[data-fleet-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
