@@ -6887,3 +6887,12 @@ text.veta-body-callout {
 .engine-statusbar .status-dot { font-style:normal; }
 .engine-statusbar .is-cyan { color:var(--hv-accent); }
 .engine-statusbar .is-green { color:var(--hv-status-working); }
+
+/* Engine readability and truthful globe annotation. */
+#harness-dock-list .harness-row-top { align-items: baseline; }
+[data-space="engine"] .harness-comm-sender { display: inline-flex; align-items: center; }
+[data-space="engine"] .harness-comm-line { min-height: 16px; align-items: center; }
+[data-space="engine"] .earth-marker-btn { background: rgba(6,12,20,.92); border: 1px solid rgba(122,202,225,.45); }
+[data-space="engine"] .earth-marker-btn::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: var(--label-offset, 0px); width: 1px; background: rgba(89,220,240,.4); pointer-events: none; }
+.engine-unmapped-cluster { position: absolute; left: 12%; bottom: 22%; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid rgba(122,202,225,.45); border-radius: 14px; background: rgba(6,12,20,.92); color: var(--text-secondary); font-size: 11px; }
+@media (min-width: 1920px) { #harness-dock-list .harness-row-btn { height:70px; min-height:70px; } }

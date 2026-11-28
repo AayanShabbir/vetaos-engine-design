@@ -1291,6 +1291,47 @@ function syncEarthMarkerLabels() {
   }
 }
 
+function setupEngineGlobeAnnotations() {
+  const layer = document.getElementById('earth-markers-layer');
+  if (!layer) return;
+  const unmapped = HARNESS_PROVENANCE.filter((h) => !h.mapped);
+  const cluster = document.createElement('div');
+  cluster.className = 'engine-unmapped-cluster';
+  cluster.setAttribute('aria-label', `Unmapped: ${unmapped.map((h) => h.name).join(', ')}`);
+  const label = document.createElement('span');
+  label.textContent = `Unmapped · ${unmapped.length}`;
+  cluster.appendChild(label);
+  unmapped.forEach((h) => {
+    const spec = window.VetaOrbs.harnesses.find((orb) => orb.id === h.id);
+    const orb = window.VetaOrbs.createOrb(spec, 'idle', 16);
+    orb.title = h.name;
+    cluster.appendChild(orb);
+  });
+  layer.appendChild(cluster);
+  function layoutLabels() {
+    const boxes = [];
+    layer.querySelectorAll('.earth-marker-btn').forEach((btn) => {
+      btn.style.translate = '';
+      btn.style.removeProperty('--label-offset');
+      if (getComputedStyle(btn).display === 'none') return;
+      const rect = btn.getBoundingClientRect();
+      let offset = 0;
+      for (let attempts = 0; attempts < boxes.length + 1; attempts++) {
+        const collision = boxes.find((b) => rect.left < b.right && rect.right > b.left && rect.top + offset < b.bottom + 4 && rect.bottom + offset > b.top - 4);
+        if (!collision) break;
+        offset = collision.bottom + 4 - rect.top;
+      }
+      if (offset) {
+        btn.style.translate = `0 ${offset}px`;
+        btn.style.setProperty('--label-offset', `${offset}px`);
+      }
+      boxes.push({left: rect.left, right: rect.right, top: rect.top + offset, bottom: rect.bottom + offset});
+    });
+    requestAnimationFrame(layoutLabels);
+  }
+  requestAnimationFrame(layoutLabels);
+}
+
 function setupEarthMarkerObserver() {
   if (typeof MutationObserver !== 'function') return;
   const markersLayer = document.getElementById('earth-markers-layer');
@@ -1952,6 +1993,7 @@ function init() {
   setupOrbitalControls();
   setupHarnessComm();
   setupEarthMarkerObserver();
+  setupEngineGlobeAnnotations();
 
   const scrollArea = document.getElementById('dock-scroll-area');
   if (scrollArea) {
