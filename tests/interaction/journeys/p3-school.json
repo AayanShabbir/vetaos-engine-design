@@ -8,7 +8,66 @@
       "target": ".school-board",
       "expect": {
         "visible": ".school-board",
-        "countAtLeast": { "sel": "#panel-school .school-row", "n": 5 }
+        "countAtLeast": { "sel": "#panel-school .school-row", "n": 5 },
+        "noOverlap": [
+          [".school-col[data-column=\"overdue\"]", ".school-col[data-column=\"week\"]"],
+          [".school-col[data-column=\"week\"]", ".school-col[data-column=\"later\"]"],
+          [".school-col[data-column=\"later\"]", ".school-col[data-column=\"done\"]"]
+        ],
+        "js": [
+          "(() => { const r = document.querySelector('#panel-school .school-row'); const t = r && r.querySelector('.school-title'); const d = r && r.querySelector('.school-due'); const th = r && r.querySelector('.school-ql-thumb'); if (!r || !t || !d || !th) return false; const rs = getComputedStyle(r), ts = getComputedStyle(t), ds = getComputedStyle(d); const rb = r.getBoundingClientRect(), tb = th.getBoundingClientRect(); return rb.height >= 80 && Math.round(tb.width) === 56 && Math.round(tb.height) === 72 && parseFloat(rs.paddingTop) === 4 && parseFloat(rs.paddingBottom) === 4 && parseFloat(ts.fontSize) === 14 && parseFloat(ts.lineHeight) === 20 && parseFloat(ds.fontSize) === 12 && parseFloat(ds.lineHeight) === 16; })()",
+          "(() => { if (window.innerWidth < 1600) return true; const up = document.querySelector('#panel-school .school-upnext'); const card = up && up.querySelector('.school-next'); if (!up || !card) return false; const ur = up.getBoundingClientRect(), cr = card.getBoundingClientRect(); const lr = document.querySelector('#panel-school .school-col[data-column=\"done\"]').getBoundingClientRect(); return ur.width >= 240 && ur.width <= 320 && ur.left >= lr.right + 15 && cr.height < 180; })()",
+          "(() => { const cols = [...document.querySelectorAll('#panel-school .school-col-list')]; return cols.every(l => { const top = l.scrollTop > 1; const bot = l.scrollTop + l.clientHeight < l.scrollHeight - 1; return l.classList.contains('has-fade-top') === top && l.classList.contains('has-fade-bottom') === bot; }); })()"
+        ]
+      }
+    },
+    {
+      "action": "scroll",
+      "target": ".school-col[data-column=\"overdue\"] .school-col-list",
+      "value": { "top": 140 },
+      "expect": {
+        "visible": ".school-col[data-column=\"overdue\"]",
+        "js": "(() => { const l = document.querySelector('.school-col[data-column=\"overdue\"] .school-col-list'); return l.scrollHeight > l.clientHeight + 2 && l.scrollTop > 1 && (l.scrollTop + l.clientHeight < l.scrollHeight - 1) && l.classList.contains('has-fade-top') && l.classList.contains('has-fade-bottom'); })()"
+      }
+    },
+    {
+      "action": "scroll",
+      "target": ".school-col[data-column=\"overdue\"] .school-col-list",
+      "value": { "top": 99999 },
+      "expect": {
+        "js": "(() => { const l = document.querySelector('.school-col[data-column=\"overdue\"] .school-col-list'); return l.scrollTop > 1 && (l.scrollTop + l.clientHeight >= l.scrollHeight - 1) && l.classList.contains('has-fade-top') && !l.classList.contains('has-fade-bottom'); })()"
+      }
+    },
+    {
+      "action": "scroll",
+      "target": ".school-col[data-column=\"overdue\"] .school-col-list",
+      "value": { "top": 0 },
+      "expect": {
+        "js": "(() => { const l = document.querySelector('.school-col[data-column=\"overdue\"] .school-col-list'); return l.scrollTop <= 1 && !l.classList.contains('has-fade-top') && l.classList.contains('has-fade-bottom'); })()"
+      }
+    },
+    {
+      "action": "scroll",
+      "target": ".school-col[data-column=\"week\"] .school-col-list",
+      "value": { "top": 120 },
+      "expect": {
+        "js": "(() => { const l = document.querySelector('.school-col[data-column=\"week\"] .school-col-list'); const top = l.scrollTop > 1; const bot = l.scrollTop + l.clientHeight < l.scrollHeight - 1; return l.classList.contains('has-fade-top') === top && l.classList.contains('has-fade-bottom') === bot; })()"
+      }
+    },
+    {
+      "action": "scroll",
+      "target": ".school-col[data-column=\"later\"] .school-col-list",
+      "value": { "top": 120 },
+      "expect": {
+        "js": "(() => { const l = document.querySelector('.school-col[data-column=\"later\"] .school-col-list'); const top = l.scrollTop > 1; const bot = l.scrollTop + l.clientHeight < l.scrollHeight - 1; return l.classList.contains('has-fade-top') === top && l.classList.contains('has-fade-bottom') === bot; })()"
+      }
+    },
+    {
+      "action": "scroll",
+      "target": ".school-col[data-column=\"done\"] .school-col-list",
+      "value": { "top": 120 },
+      "expect": {
+        "js": "(() => { const l = document.querySelector('.school-col[data-column=\"done\"] .school-col-list'); const top = l.scrollTop > 1; const bot = l.scrollTop + l.clientHeight < l.scrollHeight - 1; return l.classList.contains('has-fade-top') === top && l.classList.contains('has-fade-bottom') === bot; })()"
       }
     },
     {
@@ -17,7 +76,20 @@
       "strip": true,
       "expect": {
         "visible": ".school-ql-card",
-        "textIncludes": { "sel": "#school-ql-title", "text": "Stoichiometry" }
+        "textIncludes": { "sel": "#school-ql-title", "text": "Stoichiometry" },
+        "focusOn": ".school-ql-close",
+        "js": [
+          "(() => { const c = document.querySelector('.school-ql-card'); const p = document.querySelector('.school-ql-preview'); const s = document.querySelector('.school-ql-scrim'); const cs = getComputedStyle(c); const ss = getComputedStyle(s); const pr = p.getBoundingClientRect(); const cr = c.getBoundingClientRect(); const bg = cs.backgroundColor.match(/\\d+/g).map(Number); return cr.width <= 520 && parseFloat(cs.borderRadius) === 16 && parseFloat(cs.paddingTop) === 24 && pr.height <= 320 && bg[0] < 60 && bg[1] < 60 && bg[2] < 60 && cs.backdropFilter === 'none' && ss.backgroundColor.includes('0.45'); })()",
+          "(() => { const t = document.querySelector('[data-testid=\"school-ql-thumb-sch-1\"] svg'); const p = document.querySelector('.school-ql-preview svg'); return Boolean(t && p && t.innerHTML === p.innerHTML); })()"
+        ]
+      }
+    },
+    {
+      "action": "key",
+      "value": "Tab",
+      "expect": {
+        "visible": ".school-ql-card",
+        "focusOn": ".school-ql-close"
       }
     },
     {
@@ -29,23 +101,94 @@
       }
     },
     {
-      "action": "click",
+      "action": "key",
       "target": "[data-testid=\"school-ql-thumb-sch-2\"]",
-      "expect": { "visible": ".school-ql-card" }
+      "value": "Space",
+      "expect": {
+        "visible": ".school-ql-card",
+        "textIncludes": { "sel": "#school-ql-title", "text": "Lab Report" },
+        "focusOn": ".school-ql-close"
+      }
     },
     {
       "action": "key",
-      "value": "Escape",
+      "value": "Space",
       "expect": {
         "hidden": ".school-ql-card",
         "focusOn": "[data-testid=\"school-ql-thumb-sch-2\"]"
       }
     },
     {
-      "action": "scroll",
-      "target": ".school-col[data-column=\"overdue\"] .school-col-list",
-      "value": 200,
-      "expect": { "visible": ".school-col[data-column=\"overdue\"]" }
+      "action": "click",
+      "target": "[data-testid=\"school-ql-thumb-sch-4\"]",
+      "expect": {
+        "visible": ".school-ql-card",
+        "textIncludes": { "sel": "#school-ql-title", "text": "Kinematics" }
+      }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": {
+        "hidden": ".school-ql-card",
+        "focusOn": "[data-testid=\"school-ql-thumb-sch-4\"]"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-row-id=\"sch-1\"] .school-row-action",
+      "expect": {
+        "focusOn": "[data-row-id=\"sch-1\"] .school-row-action",
+        "js": "document.querySelector('[data-row-id=\"sch-1\"]').closest('[data-column]').dataset.column === 'done'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-undo\"]",
+      "expect": {
+        "focusOn": "[data-row-id=\"sch-1\"] .school-row-action",
+        "js": "document.querySelector('[data-row-id=\"sch-1\"]').closest('[data-column]').dataset.column === 'overdue'"
+      }
+    },
+    {
+      "action": "key",
+      "target": "[data-row-id=\"sch-1\"] .school-row-action",
+      "value": "Enter",
+      "expect": {
+        "focusOn": "[data-row-id=\"sch-1\"] .school-row-action",
+        "js": "document.querySelector('[data-row-id=\"sch-1\"]').closest('[data-column]').dataset.column === 'done'"
+      }
+    },
+    {
+      "action": "key",
+      "value": "Control+z",
+      "expect": {
+        "focusOn": "[data-row-id=\"sch-1\"] .school-row-action",
+        "js": "document.querySelector('[data-row-id=\"sch-1\"]').closest('[data-column]').dataset.column === 'overdue'"
+      }
+    },
+    {
+      "action": "resize",
+      "value": [1920, 1080],
+      "expect": {
+        "visible": "#panel-school .school-upnext .school-next"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-school .school-upnext .school-next",
+      "expect": {
+        "visible": ".school-ql-card",
+        "focusOn": ".school-ql-close"
+      }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": {
+        "hidden": ".school-ql-card",
+        "focusOn": "#panel-school .school-upnext .school-next"
+      }
     },
     {
       "action": "click",
@@ -55,8 +198,22 @@
     {
       "action": "type",
       "target": "#school-search",
-      "value": "Lab",
-      "expect": { "countAtLeast": { "sel": "#panel-school .school-row", "n": 1 } }
+      "value": "CQ9 Reactions",
+      "expect": {
+        "countAtLeast": { "sel": "#panel-school .school-row", "n": 1 }
+      }
+    },
+    {
+      "action": "type",
+      "target": "#school-search",
+      "value": "zzz-no-match-filter"
+    },
+    {
+      "action": "wait",
+      "value": 300,
+      "expect": {
+        "js": "(() => { const l = document.querySelector('.school-col[data-column=\"overdue\"] .school-col-list'); return l.scrollHeight <= l.clientHeight + 1 && !l.classList.contains('has-fade-top') && !l.classList.contains('has-fade-bottom'); })()"
+      }
     },
     {
       "action": "type",
@@ -70,7 +227,7 @@
     {
       "action": "type",
       "target": "#school-add",
-      "value": "Harness review task"
+      "value": "Harness review task with extended assignment title for layout stability"
     },
     {
       "action": "key",
@@ -81,17 +238,76 @@
     {
       "action": "click",
       "target": "[data-testid=\"school-tab-calendar\"]",
-      "expect": { "visible": "[data-school-pane=\"calendar\"]", "hidden": "[data-school-pane=\"board\"]" }
+      "expect": {
+        "visible": "[data-school-pane=\"calendar\"]",
+        "hidden": "[data-school-pane=\"board\"]",
+        "countAtLeast": [
+          { "sel": ".school-cal-group", "n": 3 },
+          { "sel": ".school-cal-entry", "n": 5 }
+        ]
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-cal-entry-sch-1\"]",
+      "expect": {
+        "visible": ".school-ql-card",
+        "textIncludes": { "sel": "#school-ql-title", "text": "Stoichiometry" },
+        "js": "(() => { const qlDate = document.querySelector('.school-ql-date').textContent; const boardDue = document.querySelector('[data-row-id=\"sch-1\"] .school-due').textContent; return qlDate.includes(boardDue); })()"
+      }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": {
+        "hidden": ".school-ql-card",
+        "focusOn": "[data-testid=\"school-cal-entry-sch-1\"]"
+      }
     },
     {
       "action": "click",
       "target": "[data-testid=\"school-tab-courses\"]",
-      "expect": { "visible": "[data-school-pane=\"courses\"]" }
+      "expect": {
+        "visible": "[data-school-pane=\"courses\"]",
+        "countExactly": { "sel": ".school-course-card", "n": 4 },
+        "js": "(() => { const cards = [...document.querySelectorAll('.school-course-card')]; return cards.length === 4 && cards.every(c => { const s = getComputedStyle(c); const t = c.querySelector('.school-course-title'); const ts = t && getComputedStyle(t); return ts && parseFloat(ts.fontSize) === 16 && parseFloat(ts.lineHeight) === 24; }); })()"
+      }
     },
     {
       "action": "click",
-      "target": "[data-testid=\"school-tab-board\"]",
-      "expect": { "visible": "[data-school-pane=\"board\"]" }
+      "target": "[data-testid=\"school-course-phys-131\"]",
+      "expect": {
+        "visible": "[data-school-pane=\"board\"]",
+        "js": "document.querySelector('[data-testid=\"school-chip-phys-131\"]').classList.contains('is-active')"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-chip-all\"]"
+    },
+    {
+      "action": "type",
+      "target": "#school-search",
+      "value": "Technology, Ethics & Policy"
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-tab-calendar\"]",
+      "expect": {
+        "visible": "[data-testid=\"school-calendar-to-board\"]"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-calendar-to-board\"]",
+      "expect": {
+        "visible": "[data-school-pane=\"board\"]"
+      }
+    },
+    {
+      "action": "type",
+      "target": "#school-search",
+      "value": ""
     }
   ]
 }

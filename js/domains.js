@@ -1739,6 +1739,8 @@
   const schoolRowCache = new Map();
   const schoolUndoStack = [];
   let schoolUndoKeyBound = false;
+  let schoolPendingFocusId = null;
+  let schoolPendingFocusCol = null;
 
   function restoreSchoolRowFocus(panel, itemId, colKey) {
     if (!panel || typeof panel.querySelector !== 'function') return;
@@ -1765,11 +1767,10 @@
       return null;
     }
     item.done = Boolean(entry.prevDone);
+    const colKey = schoolColumnKey(item, new Date());
+    schoolPendingFocusId = item.id;
+    schoolPendingFocusCol = colKey;
     renderSchoolPanel();
-    if (panel) {
-      const colKey = schoolColumnKey(item, new Date());
-      restoreSchoolRowFocus(panel, item.id, colKey);
-    }
     return item;
   }
 
@@ -1802,6 +1803,9 @@
 
     const cached = schoolRowCache.get(item.id);
     if (cached && cached.course === item.course && cached.text === item.text && cached.itemRef === item) {
+      if (cached.row.parentNode && typeof cached.row.parentNode.removeChild === 'function') {
+        cached.row.parentNode.removeChild(cached.row);
+      }
       if (cached.done !== Boolean(item.done)) {
         cached.done = Boolean(item.done);
         cached.row.className = cached.done ? 'school-row is-done' : 'school-row';
@@ -1856,8 +1860,9 @@
       while (schoolUndoStack.length > 30) schoolUndoStack.shift();
       item.done = !item.done;
       const nextCol = schoolColumnKey(item, now);
+      schoolPendingFocusId = item.id;
+      schoolPendingFocusCol = nextCol;
       renderSchoolPanel();
-      restoreSchoolRowFocus(document.getElementById('panel-school'), item.id, nextCol);
     });
     schoolRowCache.set(item.id, {
       row,
@@ -2036,15 +2041,162 @@
     return panel;
   }
 
-  function schoolEmptyPane(name, line, glyph) {
-    const pane = el('div', 'school-pane school-empty-pane');
-    pane.setAttribute('data-school-pane', name);
+  function switchSchoolTab(panel, paneName) {
+    if (!panel) return;
+    const target = paneName === 'calendar' || paneName === 'courses' ? paneName : 'board';
+    const tabBtn = panel.parentElement
+      ? panel.parentElement.querySelector('[data-testid="school-tab-' + target + '"]')
+      : null;
+    const insideBtn = panel.querySelector('[data-testid="school-tab-' + target + '"]');
+    const btn = insideBtn || tabBtn;
+    if (btn && typeof btn.click === 'function') {
+      btn.click();
+      return;
+    }
+    const shell = panel.querySelector('.school-shell');
+    if (shell) {
+      shell.dataset.pane = target;
+      shell.querySelectorAll('[data-school-pane]').forEach((node) => {
+        node.hidden = node.getAttribute('data-school-pane') !== target;
+      });
+    }
+  }
+
+  function populateSchoolCalendarPane(paneEl, visibleItems, today, panel) {
+    const scroll = paneEl.querySelector('.school-cal-scroll') || el('div', 'school-cal-scroll');
+    const dated = visibleItems
+      .map((item) => ({ item, due: schoolDueDate(item, today) }))
+      .filter((entry) => entry.due !== null)
+      .sort((a, b) => {
+        const diff = a.due.getTime() - b.due.getTime();
+        if (diff !== 0) return diff;
+        if (Boolean(a.item.done) !== Boolean(b.item.done)) return a.item.done ? 1 : -1;
+        return String(a.item.text || '').localeCompare(String(b.item.text || ''));
+      });
+
+    if (!dated.length) {
+      const empty = el('div', 'school-cal-empty');
+      const mark = el('span', 'school-empty-icon');
+      mark.appendChild(schoolGlyph('calendar'));
+      const msg = el('span', 'school-cal-empty-msg', 'No dated assignments match the current filter.');
+      const backBtn = el('button', 'school-cal-empty-btn', 'Return to Board');
+      backBtn.type = 'button';
+      backBtn.dataset.testid = 'school-calendar-to-board';
+      backBtn.addEventListener('click', () => switchSchoolTab(panel, 'board'));
+      empty.append(mark, msg, backBtn);
+      scroll.replaceChildren(empty);
+      if (!scroll.parentNode) paneEl.appendChild(scroll);
+      return;
+    }
+
+    const start = schoolStart(today);
+    const groups = [];
+    const byDay = new Map();
+    dated.forEach((entry) => {
+      const ts = entry.due.getTime();
+      let grp = byDay.get(ts);
+      if (!grp) {
+        grp = { due: entry.due, items: [] };
+        byDay.set(ts, grp);
+        groups.push(grp);
+      }
+      grp.items.push(entry.item);
+    });
+
+    const groupNodes = groups.map((grp) => {
+      const section = el('section', 'school-cal-group');
+      const days = Math.round((grp.due.getTime() - start.getTime()) / 86400000);
+      const dayLabel = schoolFormatDue(grp.due);
+      const rel = days === 0 ? 'Today' : (days === 1 ? 'Tomorrow' : (days === -1 ? 'Yesterday' : (days < 0 ? Math.abs(days) + ' days overdue' : grp.due.toLocaleDateString('en-US', { weekday: 'short' }))));
+      const caption = el('h3', 'school-cal-caption', dayLabel + ' · ' + rel);
+      const list = el('div', 'school-cal-entries');
+      grp.items.forEach((item) => {
+        const color = schoolCourseColor(item.course);
+        const late = !item.done && grp.due < start;
+        const entryBtn = el('button', item.done ? 'school-cal-entry is-done' : 'school-cal-entry');
+        entryBtn.type = 'button';
+        entryBtn.dataset.qlId = item.id;
+        entryBtn.dataset.testid = 'school-cal-entry-' + item.id;
+        const dot = el('span', 'school-dot');
+        dot.style.backgroundColor = color;
+        const copy = el('span', 'school-cal-copy');
+        const titleEl = el('span', 'school-cal-title', item.text);
+        const metaText = item.course + ' · ' + dayLabel + (item.done ? ' · Done' : (late ? ' · Overdue' : ''));
+        const metaEl = el('span', late ? 'school-cal-meta is-late' : 'school-cal-meta', metaText);
+        copy.append(titleEl, metaEl);
+        entryBtn.append(dot, copy);
+        entryBtn.addEventListener('click', () => {
+          if (window.VetaSchoolQuickLook && typeof window.VetaSchoolQuickLook.open === 'function') {
+            window.VetaSchoolQuickLook.open(item, color, grp.due, entryBtn);
+          }
+        });
+        list.appendChild(entryBtn);
+      });
+      section.append(caption, list);
+      return section;
+    });
+
+    scroll.replaceChildren(...groupNodes);
+    if (!scroll.parentNode) paneEl.appendChild(scroll);
+  }
+
+  function populateSchoolCoursesPane(paneEl, allItems, today, panel) {
+    const grid = paneEl.querySelector('.school-courses-grid') || el('div', 'school-courses-grid');
+    const courses = KNOWN_COURSES.filter((c) => c !== 'all');
+    const cards = courses.map((course) => {
+      const items = allItems.filter((i) => i.course === course);
+      const openCount = items.filter((i) => !i.done).length;
+      const doneCount = items.length - openCount;
+      const overdueCount = items.filter((i) => schoolColumnKey(i, today) === 'overdue').length;
+      const weekCount = items.filter((i) => schoolColumnKey(i, today) === 'week').length;
+      const nextOpen = items
+        .filter((i) => !i.done)
+        .sort((a, b) => {
+          const ad = schoolDueDate(a, today);
+          const bd = schoolDueDate(b, today);
+          if (!ad && !bd) return 0;
+          if (!ad) return 1;
+          if (!bd) return -1;
+          return ad - bd;
+        })[0];
+      const color = schoolCourseColor(course);
+      const slug = course.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const card = el('button', 'school-course-card');
+      card.type = 'button';
+      card.dataset.course = course;
+      card.dataset.testid = 'school-course-' + slug;
+      card.style.setProperty('--course', color);
+      const head = el('div', 'school-course-head');
+      const dot = el('span', 'school-dot');
+      dot.style.backgroundColor = color;
+      head.append(dot, el('span', 'school-course-title', course));
+      const counts = el('span', 'school-course-counts', openCount + ' open · ' + doneCount + ' done · ' + items.length + ' total');
+      const urgency = el('span', overdueCount > 0 ? 'school-course-urgency is-late' : 'school-course-urgency', overdueCount + ' overdue · ' + weekCount + ' this week');
+      const nextLine = el('span', 'school-course-next', nextOpen ? 'Next: ' + nextOpen.text : 'All assignments complete');
+      card.append(head, counts, urgency, nextLine);
+      card.addEventListener('click', () => {
+        filterSchoolCourse(course);
+        switchSchoolTab(panel, 'board');
+      });
+      return card;
+    });
+    grid.replaceChildren(...cards);
+    if (!grid.parentNode) paneEl.appendChild(grid);
+  }
+
+  function schoolCalendarPane(visibleItems, today, panel) {
+    const pane = el('div', 'school-pane school-cal-pane');
+    pane.setAttribute('data-school-pane', 'calendar');
     pane.appendChild(schoolPlate());
-    const visual = el('div', 'school-empty-visual');
-    const mark = el('span', 'school-empty-icon');
-    mark.appendChild(schoolGlyph(glyph));
-    visual.append(mark, el('span', 'school-empty-line', line));
-    pane.appendChild(visual);
+    populateSchoolCalendarPane(pane, visibleItems, today, panel);
+    return pane;
+  }
+
+  function schoolCoursesPane(allItems, today, panel) {
+    const pane = el('div', 'school-pane school-courses-pane');
+    pane.setAttribute('data-school-pane', 'courses');
+    pane.appendChild(schoolPlate());
+    populateSchoolCoursesPane(pane, allItems, today, panel);
     return pane;
   }
 
@@ -2111,8 +2263,19 @@
       if (countsEl) countsEl.textContent = countsText;
       const undoBtn = existingShell.querySelector('[data-testid="school-undo"]');
       if (undoBtn) undoBtn.hidden = schoolUndoStack.length === 0;
+      const calPane = existingShell.querySelector('[data-school-pane="calendar"]');
+      if (calPane) populateSchoolCalendarPane(calPane, visible, today, panel);
+      const crsPane = existingShell.querySelector('[data-school-pane="courses"]');
+      if (crsPane) populateSchoolCoursesPane(crsPane, schoolAllItems(), today, panel);
       updateAllSchoolScrollFades(panel);
       ensureSchoolFadeObservers(panel);
+      if (schoolPendingFocusId !== null) {
+        const fid = schoolPendingFocusId;
+        const fcol = schoolPendingFocusCol;
+        schoolPendingFocusId = null;
+        schoolPendingFocusCol = null;
+        restoreSchoolRowFocus(panel, fid, fcol);
+      }
       if (typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(() => updateAllSchoolScrollFades(panel));
       }
@@ -2200,8 +2363,8 @@
     footer.append(footerCounts, undoBtn);
 
     board.append(toolbar, grid, footer);
-    const calendar = schoolEmptyPane('calendar', 'No dates on the calendar yet.', 'calendar');
-    const courses = schoolEmptyPane('courses', 'Course plans open here.', 'done');
+    const calendar = schoolCalendarPane(visible, today, panel);
+    const courses = schoolCoursesPane(schoolAllItems(), today, panel);
     board.hidden = pane !== 'board';
     calendar.hidden = pane !== 'calendar';
     courses.hidden = pane !== 'courses';
