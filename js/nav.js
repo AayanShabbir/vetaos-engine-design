@@ -48,11 +48,100 @@
     go(previousStation && previousStation !== 'engine' ? previousStation : 'life');
   }
 
+  var STATION_MENUS = {
+    life: [
+      { id: 'today', label: 'Today', selector: '#panel-life [data-testid="life-tab-today"]' },
+      { id: 'week', label: 'Week', selector: '#panel-life [data-testid="life-tab-week"]' },
+      { id: 'goals', label: 'Goals', selector: '#panel-life [data-testid="life-tab-goals"]' }
+    ],
+    school: [
+      { id: 'board', label: 'Board', selector: '#panel-school [data-testid="school-tab-board"]' },
+      { id: 'calendar', label: 'Calendar', selector: '#panel-school [data-testid="school-tab-calendar"]' },
+      { id: 'courses', label: 'Courses', selector: '#panel-school [data-testid="school-tab-courses"]' }
+    ],
+    fitness: [
+      { id: 'summary', label: 'Summary', selector: '#panel-fitness [data-testid="fitness-tab-summary"]' },
+      { id: 'workouts', label: 'Workouts', selector: '#panel-fitness [data-testid="fitness-tab-workouts"]' },
+      { id: 'trends', label: 'Trends', selector: '#panel-fitness [data-testid="fitness-tab-trends"]' }
+    ],
+    money: [
+      { id: 'stocks', label: 'Stocks', selector: '#panel-money [data-testid="money-tab-stocks"]' },
+      { id: 'budget', label: 'Budget', selector: '#panel-money [data-testid="money-tab-budget"]' },
+      { id: 'paper', label: 'Paper trade', selector: '#panel-money [data-testid="money-tab-paper"]' }
+    ],
+    knowledge: [
+      { id: 'graph', label: 'Graph', selector: '#panel-knowledge [data-testid="knowledge-tab-graph"]' },
+      { id: 'outline', label: 'Outline', selector: '#panel-knowledge [data-testid="knowledge-tab-outline"]' },
+      { id: 'properties', label: 'Properties', selector: '#panel-knowledge [data-testid="knowledge-tab-properties"]' }
+    ],
+    settings: [
+      { id: 'general', label: 'General', selector: '#panel-settings [data-settings-page="general"]' },
+      { id: 'appearance', label: 'Appearance', selector: '#panel-settings [data-settings-page="appearance"]' },
+      { id: 'harnesses', label: 'Harnesses', selector: '#panel-settings [data-settings-page="harnesses"]' },
+      { id: 'stations', label: 'Stations', selector: '#panel-settings [data-settings-page="stations"]' }
+    ],
+    engine: [
+      { id: 'orbital', label: 'Map', selector: '#prism-dock [data-v4-tab="orbital"]' },
+      { id: 'pipelines', label: 'Pipelines', selector: '#prism-dock [data-v4-tab="pipelines"]' },
+      { id: 'fleet', label: 'Fleet', selector: '#prism-dock [data-v4-tab="fleet"]' },
+      { id: 'overview', label: 'Overview', selector: '#prism-dock [data-v4-tab="overview"]' },
+      { id: 'system', label: 'System', selector: '#prism-dock [data-v4-tab="system"]' }
+    ]
+  };
+  var lastMenuDomain = '';
+
+  function syncMenuWordsState(domain) {
+    var nav = document.getElementById('veta-menu-words');
+    if (!nav) return;
+    var items = STATION_MENUS[domain] || [];
+    nav.querySelectorAll('.veta-menu-word').forEach(function (btn, idx) {
+      var spec = items[idx];
+      if (!spec) return;
+      var target = document.querySelector(spec.selector);
+      var active = Boolean(target && (
+        target.getAttribute('aria-selected') === 'true' ||
+        target.getAttribute('aria-current') === 'page' ||
+        target.classList.contains('is-active')
+      ));
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function renderMenuWords(domain) {
+    var nav = document.getElementById('veta-menu-words');
+    if (!nav) return;
+    if (lastMenuDomain === domain && nav.childElementCount > 0) {
+      syncMenuWordsState(domain);
+      return;
+    }
+    lastMenuDomain = domain;
+    var items = STATION_MENUS[domain] || [];
+    var frag = document.createDocumentFragment();
+    items.forEach(function (item) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'veta-menu-word';
+      btn.setAttribute('data-align-group', 'menubar');
+      btn.dataset.menuWord = item.id;
+      btn.dataset.testid = 'menubar-word-' + item.id;
+      btn.textContent = item.label;
+      btn.addEventListener('click', function () {
+        var target = document.querySelector(item.selector);
+        if (target) target.click();
+        syncMenuWordsState(currentDomain());
+      });
+      frag.appendChild(btn);
+    });
+    nav.replaceChildren(frag);
+    syncMenuWordsState(domain);
+  }
+
   function sync() {
     var domain = currentDomain();
     var station = STATIONS.filter(function (item) { return item.id === domain; })[0];
     var name = document.getElementById('veta-station-name');
     if (name && station) name.textContent = station.label;
+    renderMenuWords(domain);
     document.querySelectorAll('#veta-dock [data-veta-domain]').forEach(function (btn) {
       var active = btn.getAttribute('data-veta-domain') === domain;
       btn.setAttribute('aria-current', active ? 'page' : 'false');
@@ -140,11 +229,18 @@
   }
 
   function tick() {
-    var clock = document.getElementById('veta-clock');
-    if (!clock) return;
     var now = new Date();
-    clock.dateTime = now.toISOString();
-    clock.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + '  ' + now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    var iso = now.toISOString();
+    var dateEl = document.getElementById('veta-date');
+    var clockEl = document.getElementById('veta-clock');
+    if (dateEl) {
+      dateEl.dateTime = iso;
+      dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+    if (clockEl) {
+      clockEl.dateTime = iso;
+      clockEl.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    }
   }
 
   function renderAsks() {
@@ -512,6 +608,14 @@
     }
     document.addEventListener('keydown', onKey);
     window.addEventListener('veta:domain-change', sync);
+    window.addEventListener('veta:tab-change', sync);
+    window.addEventListener('veta:domains-rendered', function () { syncMenuWordsState(currentDomain()); });
+    window.addEventListener('veta:station-pane', function () { syncMenuWordsState(currentDomain()); });
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.closest('.veta-station-tabs, .kn-pills, .settings-nav')) {
+        window.requestAnimationFrame(function () { syncMenuWordsState(currentDomain()); });
+      }
+    });
     if (window.VetaWallpaper) window.VetaWallpaper.load();
     var params = new URLSearchParams(window.location.search || '');
     if (params.get('spotlight') === 'open') openSpotlight();

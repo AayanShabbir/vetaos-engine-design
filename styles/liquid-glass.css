@@ -1726,13 +1726,12 @@ html[data-space="apple"] #v4-stage-viewport { left:0; right:0; }
 .veta-station-window .life-widget, .veta-station-window .veta-spine-card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); backdrop-filter:none; -webkit-backdrop-filter:none; }
 .veta-station-tab[aria-selected="true"], .veta-station-tabs .veta-course-pill.is-active { background:rgba(255,255,255,.2); box-shadow:0 1px 4px rgba(0,0,0,.25); }
 .life-day-event .life-muted { font-size:13px; }
-.veta-menubar { height:30px; background:transparent !important; box-shadow:none !important; text-shadow:0 1px 2px rgba(0,0,0,.35); font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif; }
+.veta-menubar { height:28px; background:transparent !important; box-shadow:none !important; text-shadow:0 1px 2px rgba(0,0,0,.35); font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif; }
 .veta-menubar::before { display:none; }
-.veta-menu-words { font-size:13px; font-weight:400; white-space:nowrap; }
-.veta-menubar #veta-station-name { font-size:13px; font-weight:700; }
-.veta-menubar .veta-menu-btn { width:28px; height:22px; min-width:28px; padding:3px 6px; border:0; border-radius:6px; background:transparent; }
+.veta-menubar #veta-station-name { font-size:13px; font-weight:700; line-height:16px; }
+.veta-menubar .veta-menu-btn { width:20px; height:20px; min-width:20px; padding:0; border:0; border-radius:5px; background:transparent; justify-content:center; }
 .veta-menubar .veta-menu-btn:hover { background:rgba(255,255,255,.16); }
-.veta-menubar .veta-menu-btn svg { width:16px; height:16px; display:block; }
+.veta-menubar .veta-menu-btn svg { width:15px; height:15px; display:block; }
 .veta-menubar .veta-status-dot { width:6px; height:6px; }
 .veta-dock.liquid-glass {
   bottom: 14px;
