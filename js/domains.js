@@ -594,7 +594,61 @@
     ]
   };
 
+  const STORAGE_KEY = 'vetaos.domains.snapshot.v1';
   let isRenderingAll = false;
+
+  function persistState() {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(exportSnapshot()));
+      }
+    } catch {
+      // Ignore storage restriction errors
+    }
+  }
+
+  function applySnapshotFields(snap) {
+    if (!snap || typeof snap !== 'object') return false;
+    if (typeof snap.lifeDay === 'string') state.lifeDay = snap.lifeDay;
+    if (typeof snap.lifeHeatmapIdx === 'number') state.lifeHeatmapIdx = snap.lifeHeatmapIdx;
+    if (typeof snap.schoolCourse === 'string') state.schoolCourse = snap.schoolCourse;
+    if (typeof snap.brightspaceCourse === 'string') state.brightspaceCourse = snap.brightspaceCourse;
+    if (typeof snap.brightspaceSelectedId === 'string') state.brightspaceSelectedId = snap.brightspaceSelectedId;
+    if (typeof snap.brightspaceLastSent === 'string') state.brightspaceLastSent = snap.brightspaceLastSent;
+    if (typeof snap.schoolWindow === 'string') state.schoolWindow = snap.schoolWindow;
+    if (typeof snap.schoolVaultDoc === 'string') state.schoolVaultDoc = snap.schoolVaultDoc;
+    if (typeof snap.fitnessDay === 'string') state.fitnessDay = snap.fitnessDay;
+    if (typeof snap.fitnessZone === 'string') state.fitnessZone = snap.fitnessZone;
+    if (typeof snap.moneyFilter === 'string') state.moneyFilter = snap.moneyFilter;
+    if (snap.fitnessMacros && typeof snap.fitnessMacros === 'object') {
+      state.fitnessMacros = { ...state.fitnessMacros, ...snap.fitnessMacros };
+    }
+    if (snap.hevyState && typeof snap.hevyState === 'object') {
+      state.hevyState = { ...state.hevyState, ...snap.hevyState };
+    }
+    if (Array.isArray(snap.lifeTasks)) state.lifeTasks = cloneList(snap.lifeTasks);
+    if (Array.isArray(snap.routineAnchors)) state.routineAnchors = cloneList(snap.routineAnchors);
+    if (Array.isArray(snap.schoolDueItems)) state.schoolDueItems = cloneList(snap.schoolDueItems);
+    if (Array.isArray(snap.fitnessExercises)) state.fitnessExercises = cloneList(snap.fitnessExercises);
+    if (Array.isArray(snap.primalChecklist)) state.primalChecklist = cloneList(snap.primalChecklist);
+    if (Array.isArray(snap.moneyPositions)) state.moneyPositions = cloneList(snap.moneyPositions);
+    if (Array.isArray(snap.moneyGuardrails)) state.moneyGuardrails = cloneList(snap.moneyGuardrails);
+    return true;
+  }
+
+  function hydrateState() {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          applySnapshotFields(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage parse/access errors
+    }
+  }
 
   function dispatchDomainsRendered(domain) {
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
@@ -1560,9 +1614,12 @@
     const focusWeek = LIFE_WEEK_DAYS.reduce((sum, d) => sum + d.school + d.code, 0);
     const openSchool = state.schoolDueItems.filter((item) => !item.done).length;
     const agentsUp = (window.VetaV3Shell?.getHarnesses() || []).filter((h) => h.holoStatus === 'working' || h.holoStatus === 'running').length;
-    [[focusWeek.toFixed(1) + ' h', 'Focus this week'], [String(openSchool), 'School items open'], [String(agentsUp), 'Agents running']].forEach(([value, label]) => {
+    let openSchoolValEl = null;
+    [[focusWeek.toFixed(1) + ' h', 'Focus this week', 'focus'], [String(openSchool), 'School items open', 'school'], [String(agentsUp), 'Agents running', 'agents']].forEach(([value, label, key]) => {
       const stat = el('div', 'life-glance-stat');
-      stat.append(el('div', 'life-glance-value', value), el('div', 'life-glance-label', label));
+      const valNode = el('div', 'life-glance-value', value);
+      if (key === 'school') openSchoolValEl = valNode;
+      stat.append(valNode, el('div', 'life-glance-label', label));
       glance.appendChild(stat);
     });
     hero.append(clock, glance); contentArea.appendChild(hero);
@@ -1596,12 +1653,8 @@
       cls.appendChild(nextClasses);
     }
     const due = widget('Due soon', 'due');
-    state.schoolDueItems.filter(item => !item.done).slice(0,4).forEach(item => {
-      const row = el('div', 'life-due-row');
-      row.append(el('span', 'life-course-tag', item.course), el('span', 'life-row-text', item.text));
-      if (item.dueDate) row.appendChild(el('span', 'life-muted life-due-date', item.dueDate));
-      due.appendChild(row);
-    });
+    const dueList = el('div', 'life-due-list');
+    due.appendChild(dueList);
     const activity = widget('Activity', 'activity');
     const rings = el('div', 'life-rings'); activity.appendChild(rings);
     if (window.VetaCharts) window.VetaCharts.mountRings(rings, { rings: DEMO_ACTIVITY, lifeActivity: true });
@@ -1622,11 +1675,25 @@
     const paper = Object.entries(DEMO_MONEY_PAPER.holdings).reduce((sum, [symbol, holding]) => { const q = moneyQuote(symbol); sum.value += holding.shares * q.price; sum.day += holding.shares * q.change; return sum; }, {value:0, day:0});
     stocks.appendChild(el('div', 'life-detail-row', 'Total ' + moneyUsd(paper.value) + ' · Day ' + (paper.day >= 0 ? '+' : '−') + moneyUsd(Math.abs(paper.day))));
     const athena = widget('Athena', 'athena');
-    athena.append(el('div', 'life-athena-title', 'Your day at a glance'), el('p', 'life-muted', state.schoolDueItems.filter(item => !item.done).length + ' school items are open. Review your priorities and plan a focus block.' ));
+    const athenaSummary = el('p', 'life-muted');
     const priorities = el('div', 'life-priorities');
-    state.lifeTasks.filter(item => !item.done).slice(0, 3).forEach(item => priorities.appendChild(el('div', 'life-detail-row', item.text)));
-    athena.appendChild(priorities);
+    athena.append(el('div', 'life-athena-title', 'Your day at a glance'), athenaSummary, priorities);
     const ask = el('button', 'life-ask', 'Ask Athena'); ask.type = 'button'; ask.addEventListener('click', () => { const b = document.querySelector('[aria-label*="Athena"]'); if (b) b.click(); }); athena.appendChild(ask);
+    function syncTodayFromState() {
+      const openCount = state.schoolDueItems.filter((item) => !item.done).length;
+      if (openSchoolValEl) openSchoolValEl.textContent = String(openCount);
+      dueList.replaceChildren();
+      state.schoolDueItems.filter(item => !item.done).slice(0, 4).forEach(item => {
+        const row = el('div', 'life-due-row');
+        row.append(el('span', 'life-course-tag', item.course), el('span', 'life-row-text', item.text));
+        if (item.dueDate) row.appendChild(el('span', 'life-muted life-due-date', item.dueDate));
+        dueList.appendChild(row);
+      });
+      athenaSummary.textContent = openCount + ' school items are open. Review your priorities and plan a focus block.';
+      priorities.replaceChildren();
+      state.lifeTasks.filter(item => !item.done).slice(0, 3).forEach(item => priorities.appendChild(el('div', 'life-detail-row', item.text)));
+    }
+    syncTodayFromState();
     const agents = widget('Running agents', 'agents');
     const agentGrid = el('div', 'life-agent-grid');
     (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(harness => { const fixture = window.VetaV3Shell && window.VetaV3Shell.getHarnesses().find(item => item.id === harness.id); const status = fixture ? fixture.holoStatus : 'idle'; const orbState = status; const label = status === 'working' ? 'Running' : status === 'attention' ? 'Error' : status === 'offline' ? 'Offline' : 'Idle'; const cell = el('div', 'life-agent'); cell.append(window.VetaOrbs.createOrb(harness, orbState, 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', label)); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
@@ -1712,26 +1779,80 @@
     const chartCard = el('section', 'life-widget life-week-chart'); chartCard.appendChild(el('h2', 'life-widget-title', 'Focus hours'));
     const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agendaWrap, chartCard); contentArea.appendChild(week);
     const goals = el('section', 'life-goals'); goals.dataset.lifePane = 'goals';
-    const goalData = [
-      {label:'School priorities',value:state.schoolDueItems.filter(i => i.done).length,target:state.schoolDueItems.length,unit:'items'},
-      {label:'Life priorities',value:state.lifeTasks.filter(i => i.done).length,target:state.lifeTasks.length,unit:'items'},
-      {label:'Routine anchors',value:state.routineAnchors.filter(i => i.done).length,target:state.routineAnchors.length,unit:'items'},
-      {label:'Nutrition checklist',value:state.primalChecklist.filter(i => i.done).length,target:state.primalChecklist.length,unit:'items'}
+    const goalGroups = [
+      { key: 'school', label: 'School priorities', items: state.schoolDueItems },
+      { key: 'life', label: 'Life priorities', items: state.lifeTasks },
+      { key: 'routine', label: 'Routine anchors', items: state.routineAnchors },
+      { key: 'nutrition', label: 'Nutrition checklist', items: state.primalChecklist }
     ];
     const goalCharts = [];
-    goalData.forEach((g, index) => {
-      const card = el('article', 'life-widget life-goal'); card.appendChild(el('h2', 'life-widget-title', g.label));
-      const items = [state.schoolDueItems, state.lifeTasks, state.routineAnchors, state.primalChecklist][index];
-      if (!items.length) { card.append(el('div', 'life-muted', 'No priorities yet.'), el('div', 'life-muted', 'Add an item in its station.')); }
-      else { const host = el('div', 'life-goal-chart'); card.appendChild(host); goalCharts.push([host,g]); const list = el('div', items.length > 4 ? 'life-goal-list is-two-col' : 'life-goal-list'); items.forEach(item => { const row = el('div', 'life-goal-item'); row.append(el('span', item.done ? 'life-goal-check is-done' : 'life-goal-check', item.done ? '✓' : '○'), el('span', 'life-row-text', item.text)); list.appendChild(row); }); card.appendChild(list); }
+    const summaryValNodes = [];
+    function buildGoalSpec(group) {
+      return {
+        label: group.label,
+        value: group.items.filter((i) => i.done).length,
+        target: group.items.length,
+        unit: 'items'
+      };
+    }
+    function syncGoalProgress(groupIndex) {
+      const group = goalGroups[groupIndex];
+      if (!group) return;
+      const nextSpec = buildGoalSpec(group);
+      const entry = goalCharts.find((pair) => pair[2] === groupIndex);
+      if (entry && window.VetaCharts) {
+        window.VetaCharts.mountBullet(entry[0], nextSpec);
+      }
+      const sumNode = summaryValNodes[groupIndex];
+      if (sumNode) {
+        sumNode.textContent = nextSpec.value + ' / ' + nextSpec.target;
+      }
+    }
+    goalGroups.forEach((group, index) => {
+      const card = el('article', 'life-widget life-goal');
+      card.appendChild(el('h2', 'life-widget-title', group.label));
+      const items = group.items;
+      if (!items.length) {
+        card.append(el('div', 'life-muted', 'No priorities yet.'), el('div', 'life-muted', 'Add an item in its station.'));
+      } else {
+        const host = el('div', 'life-goal-chart');
+        card.appendChild(host);
+        goalCharts.push([host, buildGoalSpec(group), index]);
+        const list = el('div', items.length > 4 ? 'life-goal-list is-two-col' : 'life-goal-list');
+        items.forEach((item) => {
+          const row = el('label', item.done ? 'life-goal-item is-done' : 'life-goal-item');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'life-goal-checkbox';
+          cb.checked = Boolean(item.done);
+          cb.setAttribute('data-goal-group', group.key);
+          cb.setAttribute('data-goal-id', item.id);
+          row.append(cb, el('span', 'life-goal-text', item.text));
+          cb.addEventListener('change', () => {
+            item.done = cb.checked;
+            row.classList.toggle('is-done', item.done);
+            persistState();
+            syncGoalProgress(index);
+            syncTodayFromState();
+            if (group.key === 'school') {
+              renderSchoolPanel();
+            }
+          });
+          list.appendChild(row);
+        });
+        card.appendChild(list);
+      }
       goals.appendChild(card);
     });
     const summary = el('section', 'life-widget life-goal-summary');
     summary.appendChild(el('h2', 'life-widget-title', 'Progress summary'));
     const summaryItems = el('div', 'life-summary-items');
-    goalData.forEach(g => {
+    goalGroups.forEach((group, index) => {
+      const spec = buildGoalSpec(group);
       const item = el('div', 'life-summary-item');
-      item.append(el('strong', '', g.value + ' / ' + g.target), el('span', 'life-muted', g.label));
+      const strong = el('strong', '', spec.value + ' / ' + spec.target);
+      summaryValNodes[index] = strong;
+      item.append(strong, el('span', 'life-muted', group.label));
       summaryItems.appendChild(item);
     });
     summary.appendChild(summaryItems); goals.appendChild(summary);
@@ -1903,7 +2024,9 @@
     if (window.VetaSchoolQuickLook) row.appendChild(window.VetaSchoolQuickLook.thumb(item, color, due));
     action.addEventListener('click', () => {
       item.done = !item.done;
+      persistState();
       renderSchoolPanel();
+      renderLifePanel();
     });
     return row;
   }
@@ -3260,31 +3383,8 @@
   }
 
   function importSnapshot(snap) {
-    if (!snap || typeof snap !== 'object') return false;
-    if (typeof snap.lifeDay === 'string') state.lifeDay = snap.lifeDay;
-    if (typeof snap.lifeHeatmapIdx === 'number') state.lifeHeatmapIdx = snap.lifeHeatmapIdx;
-    if (typeof snap.schoolCourse === 'string') state.schoolCourse = snap.schoolCourse;
-    if (typeof snap.brightspaceCourse === 'string') state.brightspaceCourse = snap.brightspaceCourse;
-    if (typeof snap.brightspaceSelectedId === 'string') state.brightspaceSelectedId = snap.brightspaceSelectedId;
-    if (typeof snap.brightspaceLastSent === 'string') state.brightspaceLastSent = snap.brightspaceLastSent;
-    if (typeof snap.schoolWindow === 'string') state.schoolWindow = snap.schoolWindow;
-    if (typeof snap.schoolVaultDoc === 'string') state.schoolVaultDoc = snap.schoolVaultDoc;
-    if (typeof snap.fitnessDay === 'string') state.fitnessDay = snap.fitnessDay;
-    if (typeof snap.fitnessZone === 'string') state.fitnessZone = snap.fitnessZone;
-    if (typeof snap.moneyFilter === 'string') state.moneyFilter = snap.moneyFilter;
-    if (snap.fitnessMacros && typeof snap.fitnessMacros === 'object') {
-      state.fitnessMacros = { ...state.fitnessMacros, ...snap.fitnessMacros };
-    }
-    if (snap.hevyState && typeof snap.hevyState === 'object') {
-      state.hevyState = { ...state.hevyState, ...snap.hevyState };
-    }
-    if (Array.isArray(snap.lifeTasks)) state.lifeTasks = cloneList(snap.lifeTasks);
-    if (Array.isArray(snap.routineAnchors)) state.routineAnchors = cloneList(snap.routineAnchors);
-    if (Array.isArray(snap.schoolDueItems)) state.schoolDueItems = cloneList(snap.schoolDueItems);
-    if (Array.isArray(snap.fitnessExercises)) state.fitnessExercises = cloneList(snap.fitnessExercises);
-    if (Array.isArray(snap.primalChecklist)) state.primalChecklist = cloneList(snap.primalChecklist);
-    if (Array.isArray(snap.moneyPositions)) state.moneyPositions = cloneList(snap.moneyPositions);
-    if (Array.isArray(snap.moneyGuardrails)) state.moneyGuardrails = cloneList(snap.moneyGuardrails);
+    if (!applySnapshotFields(snap)) return false;
+    persistState();
     renderAll();
     return true;
   }
@@ -3711,6 +3811,7 @@
     runPillarMacro
   };
 
+  hydrateState();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', renderAll);
   } else {

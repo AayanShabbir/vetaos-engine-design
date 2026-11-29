@@ -484,3 +484,141 @@
   padding: 16px;
   min-height: 224px;
 }
+
+#panel-life.v4-tab-panel .veta-station-window .life-goals {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  align-items: start;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  #panel-life.v4-tab-panel .veta-station-window .life-goals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 16px;
+  container-type: inline-size;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-summary {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  padding: 16px;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-summary-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  #panel-life.v4-tab-panel .veta-station-window .life-summary-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-chart,
+#panel-life.v4-tab-panel .veta-station-window .life-goal-chart .chart-frame {
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-list {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  overflow: visible;
+}
+
+@container (min-width: 528px) {
+  #panel-life.v4-tab-panel .veta-station-window .life-goal-list.is-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 4px;
+    align-items: start;
+  }
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-item {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 40px;
+  padding: 10px 4px;
+  box-sizing: border-box;
+  font-size: 13px;
+  line-height: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-checkbox {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  margin: 1px 0 0;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-outline-inactive, rgba(255, 255, 255, 0.44));
+  background: transparent;
+  cursor: pointer;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-checkbox:checked {
+  background-color: var(--apple-system-green, #30D158);
+  border-color: var(--apple-system-green, #30D158);
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #05070c;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-checkbox:focus-visible {
+  outline: 2px solid var(--apple-system-blue, #0A84FF);
+  outline-offset: 2px;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--apple-label);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-goal-item.is-done .life-goal-text {
+  color: var(--apple-secondary-label);
+  text-decoration: line-through;
+}
