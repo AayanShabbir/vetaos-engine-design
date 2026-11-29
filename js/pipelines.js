@@ -1004,16 +1004,14 @@ function syncModeButtonsDom() {
 function renderTruthAndStatus() {
   const statusPill = document.getElementById('pipeline-status-indicator');
   if (!statusPill) return;
-  const label = statusPill.querySelector('span:last-child');
-
   if (pipelineState.mode === 'demo') {
     statusPill.className = 'sr-only';
     statusPill.setAttribute('data-source', 'demo');
-    if (label) label.textContent = 'Active Flow';
+    statusPill.textContent = 'Active Flow';
   } else {
     statusPill.className = 'sr-only';
     statusPill.setAttribute('data-source', 'offline');
-    if (label) label.textContent = 'Offline Preview';
+    statusPill.textContent = 'Offline Preview';
   }
 }
 
@@ -1522,6 +1520,10 @@ function renderPipelineGraph() {
       points: `${ch},0 ${w},0 ${w},${h - ch} ${w - ch},${h} 0,${h} 0,${ch}`,
       class: 'pipeline-node-box'
     }));
+    g.appendChild(createSvgEl('polygon', {
+      points: `${ch},0 ${w},0 ${w},${h - ch} ${w - ch},${h} 0,${h} 0,${ch}`,
+      class: 'pipeline-node-pulse', 'aria-hidden': 'true'
+    }));
     g.appendChild(createSvgEl('line', { x1: ch + 4, y1: 1, x2: w - 6, y2: 1, class: 'pipeline-node-specular' }));
     g.appendChild(createSvgEl('rect', {
       x: 0,
@@ -1641,6 +1643,11 @@ function renderPipelineGraph() {
         return;
       }
       selectTask(tid);
+      const pulse = g.querySelector('.pipeline-node-pulse');
+      if (pulse && typeof pulse.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (typeof pulse.getAnimations === 'function') pulse.getAnimations().forEach((animation) => animation.cancel());
+        pulse.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 300, easing: 'ease-out' });
+      }
     });
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
