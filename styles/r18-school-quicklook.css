@@ -124,6 +124,33 @@
   border-bottom: 1px solid var(--apple-separator, rgba(84, 84, 88, 0.65));
 }
 
+#panel-school .school-footer {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#panel-school .school-undo-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+  border-radius: 999px;
+  background: var(--apple-fill-tertiary, rgba(118, 118, 128, 0.24));
+  color: var(--apple-blue-label, #6bc4ff);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#panel-school .school-undo-btn[hidden] {
+  display: none;
+}
+
+#panel-school .school-undo-btn:focus-visible {
+  outline: 2px solid var(--apple-system-blue, #0a84ff);
+  outline-offset: 2px;
+}
+
 @media (min-width: 1600px) {
   #panel-school .school-board {
     grid-template-columns: repeat(4, minmax(0, 1fr)) clamp(240px, 17vw, 320px);

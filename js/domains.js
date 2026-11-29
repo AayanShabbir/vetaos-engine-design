@@ -1736,10 +1736,92 @@
     return svg;
   }
 
+  const schoolRowCache = new Map();
+  const schoolUndoStack = [];
+  let schoolUndoKeyBound = false;
+
+  function restoreSchoolRowFocus(panel, itemId, colKey) {
+    if (!panel || typeof panel.querySelector !== 'function') return;
+    const rowAction = itemId ? panel.querySelector('[data-row-id="' + itemId + '"] .school-row-action') : null;
+    if (rowAction && !rowAction.closest('[hidden]') && typeof rowAction.focus === 'function') {
+      rowAction.focus({ preventScroll: false });
+      return;
+    }
+    const colHeading = colKey ? panel.querySelector('.school-col[data-column="' + colKey + '"] .school-col-title') : null;
+    const fallback = colHeading || panel.querySelector('.school-col-title');
+    if (fallback && typeof fallback.focus === 'function') {
+      fallback.focus({ preventScroll: false });
+    }
+  }
+
+  function undoSchoolAction() {
+    if (!schoolUndoStack.length) return null;
+    const entry = schoolUndoStack.pop();
+    const item = schoolAllItems().find((it) => it.id === entry.id);
+    const panel = document.getElementById('panel-school');
+    if (!item) {
+      renderSchoolPanel();
+      if (panel) restoreSchoolRowFocus(panel, null, entry.prevCol);
+      return null;
+    }
+    item.done = Boolean(entry.prevDone);
+    renderSchoolPanel();
+    if (panel) {
+      const colKey = schoolColumnKey(item, new Date());
+      restoreSchoolRowFocus(panel, item.id, colKey);
+    }
+    return item;
+  }
+
+  function ensureSchoolUndoKeyListener() {
+    if (schoolUndoKeyBound || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    schoolUndoKeyBound = true;
+    window.addEventListener('keydown', (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      if (String(e.key || '').toLowerCase() !== 'z') return;
+      if (!schoolUndoStack.length) return;
+      const panel = document.getElementById('panel-school');
+      const vShell = document.getElementById('v4-viewport-shell');
+      const isSchoolActive = panel && !panel.hidden && (!vShell || vShell.getAttribute('data-active-tab') === 'school' || vShell.getAttribute('data-domain') === 'school');
+      if (!isSchoolActive) return;
+      if (document.querySelector && document.querySelector('.school-ql-scrim')) return;
+      const activeEl = document.activeElement;
+      const tag = activeEl ? String(activeEl.tagName || '').toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (activeEl && activeEl.isContentEditable)) return;
+      e.preventDefault();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      undoSchoolAction();
+    }, true);
+  }
+
   function schoolRow(item, today, columnKey) {
     const due = schoolDueDate(item, today);
     const late = columnKey === 'overdue' || Boolean(!item.done && due && due < schoolStart(today));
     const color = schoolCourseColor(item.course);
+    const dueText = due ? schoolFormatDue(due) : 'No date';
+
+    const cached = schoolRowCache.get(item.id);
+    if (cached && cached.course === item.course && cached.text === item.text && cached.itemRef === item) {
+      if (cached.done !== Boolean(item.done)) {
+        cached.done = Boolean(item.done);
+        cached.row.className = cached.done ? 'school-row is-done' : 'school-row';
+        cached.action.setAttribute('aria-pressed', cached.done ? 'true' : 'false');
+        cached.action.setAttribute('aria-label', (cached.done ? 'Mark incomplete: ' : 'Mark complete: ') + item.text);
+        if (cached.done) {
+          if (!cached.check.childNodes.length) cached.check.appendChild(createSvgCheckIcon());
+        } else {
+          cached.check.replaceChildren();
+        }
+      }
+      if (cached.late !== late || cached.dueText !== dueText) {
+        cached.late = late;
+        cached.dueText = dueText;
+        cached.dueEl.className = late ? 'school-due is-late' : 'school-due';
+        cached.dueEl.textContent = dueText;
+      }
+      return cached.row;
+    }
+
     const row = el('div', item.done ? 'school-row is-done' : 'school-row');
     const action = el('button', 'school-row-action');
     action.type = 'button';
@@ -1758,15 +1840,38 @@
     tag.style.backgroundColor = schoolTint(color);
     tag.style.color = color;
     tagWrap.appendChild(tag);
-    const dueEl = el('span', late ? 'school-due is-late' : 'school-due', due ? schoolFormatDue(due) : 'No date');
+    const dueEl = el('span', late ? 'school-due is-late' : 'school-due', dueText);
     const copy = el('span', 'school-row-copy');
     copy.append(title, tagWrap, dueEl);
     action.append(check, copy);
     row.appendChild(action);
-    if (window.VetaSchoolQuickLook) row.appendChild(window.VetaSchoolQuickLook.thumb(item, color, due));
+    let thumbEl = null;
+    if (window.VetaSchoolQuickLook) {
+      thumbEl = window.VetaSchoolQuickLook.thumb(item, color, due);
+      row.appendChild(thumbEl);
+    }
     action.addEventListener('click', () => {
+      const now = new Date();
+      schoolUndoStack.push({ id: item.id, prevDone: Boolean(item.done), prevCol: schoolColumnKey(item, now) });
+      while (schoolUndoStack.length > 30) schoolUndoStack.shift();
       item.done = !item.done;
+      const nextCol = schoolColumnKey(item, now);
       renderSchoolPanel();
+      restoreSchoolRowFocus(document.getElementById('panel-school'), item.id, nextCol);
+    });
+    schoolRowCache.set(item.id, {
+      row,
+      action,
+      check,
+      titleEl: title,
+      dueEl,
+      thumbEl,
+      itemRef: item,
+      course: item.course,
+      text: item.text,
+      done: Boolean(item.done),
+      late,
+      dueText
     });
     return row;
   }
@@ -1832,6 +1937,23 @@
     }
   }
 
+  function populateSchoolColumnList(colEl, spec, items, today) {
+    const countNum = colEl.querySelector('.school-col-count-num');
+    if (countNum) countNum.textContent = String(items.length);
+    const list = colEl.querySelector('.school-col-list');
+    if (!list) return;
+    if (!items.length) {
+      const empty = el('div', 'school-col-empty');
+      const mark = el('span', 'school-col-empty-icon');
+      mark.appendChild(schoolGlyph('done'));
+      empty.append(mark, el('span', 'school-col-empty-label', spec.empty));
+      list.replaceChildren(empty);
+    } else {
+      list.replaceChildren(...items.map((item) => schoolRow(item, today, spec.key)));
+    }
+    bindSchoolListScroll(list);
+  }
+
   function schoolColumn(spec, items, today) {
     const col = el('section', 'school-col');
     col.setAttribute('data-column', spec.key);
@@ -1847,27 +1969,12 @@
     head.append(icon, titleEl, countWrap);
     const list = el('div', 'school-col-list');
     list.setAttribute('role', 'list');
-    if (!items.length) {
-      const empty = el('div', 'school-col-empty');
-      const mark = el('span', 'school-col-empty-icon');
-      mark.appendChild(schoolGlyph('done'));
-      empty.append(mark, el('span', 'school-col-empty-label', spec.empty));
-      list.appendChild(empty);
-    } else {
-      items.forEach((item) => list.appendChild(schoolRow(item, today, spec.key)));
-    }
-    bindSchoolListScroll(list);
     col.append(head, list);
+    populateSchoolColumnList(col, spec, items, today);
     return col;
   }
 
-  function schoolUpNext(items, today) {
-    const panel = el('aside', 'school-upnext');
-    panel.setAttribute('aria-label', 'Up next');
-    panel.appendChild(schoolPlate());
-    const head = el('header', 'school-col-head');
-    head.appendChild(el('h2', 'school-col-title', 'Up next'));
-    const list = el('div', 'school-upnext-list');
+  function populateSchoolUpNextList(list, items, today) {
     const start = schoolStart(today);
     const ranked = items
       .filter((item) => !item.done && schoolDueDate(item, today))
@@ -1886,26 +1993,45 @@
     if (!next.length) {
       const empty = el('div', 'school-col-empty');
       empty.appendChild(el('span', 'school-col-empty-label', 'Nothing scheduled'));
-      list.appendChild(empty);
-    } else {
-      next.forEach((item) => {
-        const due = schoolDueDate(item, today);
-        const days = Math.round((due - start) / 86400000);
-        const color = schoolCourseColor(item.course);
-        const card = el('button', 'school-next');
-        card.type = 'button';
-        card.style.setProperty('--course', color);
-        const copy = el('span', 'school-next-copy');
-        copy.append(el('span', 'school-next-title', item.text), el('span', 'school-next-meta', item.course));
-        const daysWrap = el('span', 'school-next-days');
-        daysWrap.append(
-          el('span', days < 0 ? 'school-next-num is-late' : 'school-next-num', String(days)),
-          el('span', 'school-next-unit', days === 0 ? 'today' : (Math.abs(days) === 1 ? 'day' : 'days'))
-        );
-        card.append(copy, daysWrap);
-        list.appendChild(card);
-      });
+      list.replaceChildren(empty);
+      return;
     }
+    const cards = next.map((item) => {
+      const due = schoolDueDate(item, today);
+      const days = Math.round((due - start) / 86400000);
+      const color = schoolCourseColor(item.course);
+      const card = el('button', 'school-next');
+      card.type = 'button';
+      card.dataset.qlId = item.id;
+      card.dataset.testid = 'school-upnext-' + item.id;
+      card.style.setProperty('--course', color);
+      const copy = el('span', 'school-next-copy');
+      copy.append(el('span', 'school-next-title', item.text), el('span', 'school-next-meta', item.course));
+      const daysWrap = el('span', 'school-next-days');
+      daysWrap.append(
+        el('span', days < 0 ? 'school-next-num is-late' : 'school-next-num', String(days)),
+        el('span', 'school-next-unit', days === 0 ? 'today' : (Math.abs(days) === 1 ? 'day' : 'days'))
+      );
+      card.append(copy, daysWrap);
+      card.addEventListener('click', () => {
+        if (window.VetaSchoolQuickLook && typeof window.VetaSchoolQuickLook.open === 'function') {
+          window.VetaSchoolQuickLook.open(item, color, due, card);
+        }
+      });
+      return card;
+    });
+    list.replaceChildren(...cards);
+    bindSchoolListScroll(list);
+  }
+
+  function schoolUpNext(items, today) {
+    const panel = el('aside', 'school-upnext');
+    panel.setAttribute('aria-label', 'Up next');
+    panel.appendChild(schoolPlate());
+    const head = el('header', 'school-col-head');
+    head.appendChild(el('h2', 'school-col-title', 'Up next'));
+    const list = el('div', 'school-upnext-list');
+    populateSchoolUpNextList(list, items, today);
     panel.append(head, list);
     return panel;
   }
@@ -1925,6 +2051,7 @@
   function renderSchoolPanel() {
     const panel = document.getElementById('panel-school');
     if (!panel) return;
+    ensureSchoolUndoKeyListener();
 
     const today = new Date();
     const pane = currentSchoolPane();
@@ -1951,6 +2078,47 @@
     grouped.later.sort(byDue);
     grouped.done.sort(byDue);
 
+    const columns = [
+      { key: 'overdue', kind: 'overdue', title: 'Overdue', color: '#FF453A', empty: 'Nothing overdue' },
+      { key: 'week', kind: 'week', title: 'This Week', color: '#0A84FF', empty: 'Nothing this week' },
+      { key: 'later', kind: 'later', title: 'Later', color: 'rgba(235,235,245,0.6)', empty: 'Nothing later' },
+      { key: 'done', kind: 'done', title: 'Done', color: '#30D158', empty: 'Nothing done' }
+    ];
+    const openCount = visible.filter((item) => !item.done).length;
+    const weekCount = grouped.week.length;
+    const doneCount = grouped.done.length;
+    const countsText = openCount + ' open · ' + weekCount + ' due this week · ' + doneCount + ' done';
+
+    const existingShell = panel.querySelector('.school-shell');
+    if (existingShell) {
+      existingShell.querySelectorAll('.school-chip').forEach((chip) => {
+        const id = chip.dataset ? chip.dataset.courseId : chip.getAttribute('data-course-id');
+        const active = state.schoolCourse === id;
+        chip.classList.toggle('is-active', active);
+        chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const searchInput = existingShell.querySelector('#school-search');
+      if (searchInput && document.activeElement !== searchInput && searchInput.value !== (state.schoolQuery || '')) {
+        searchInput.value = state.schoolQuery || '';
+      }
+      columns.forEach((spec) => {
+        const colEl = existingShell.querySelector('.school-col[data-column="' + spec.key + '"]');
+        if (colEl) populateSchoolColumnList(colEl, spec, grouped[spec.key], today);
+      });
+      const upNextList = existingShell.querySelector('.school-upnext-list');
+      if (upNextList) populateSchoolUpNextList(upNextList, visible, today);
+      const countsEl = existingShell.querySelector('.school-footer-counts');
+      if (countsEl) countsEl.textContent = countsText;
+      const undoBtn = existingShell.querySelector('[data-testid="school-undo"]');
+      if (undoBtn) undoBtn.hidden = schoolUndoStack.length === 0;
+      updateAllSchoolScrollFades(panel);
+      ensureSchoolFadeObservers(panel);
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => updateAllSchoolScrollFades(panel));
+      }
+      return;
+    }
+
     const shell = el('div', 'veta-pillar-shell school-shell');
     shell.dataset.pane = pane;
 
@@ -1964,6 +2132,8 @@
     KNOWN_COURSES.forEach((id) => {
       const chip = el('button', state.schoolCourse === id ? 'school-chip is-active' : 'school-chip');
       chip.type = 'button';
+      chip.dataset.courseId = id;
+      chip.setAttribute('data-course-id', id);
       chip.dataset.testid = 'school-chip-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       chip.setAttribute('aria-pressed', state.schoolCourse === id ? 'true' : 'false');
       if (id !== 'all') {
@@ -1986,12 +2156,6 @@
     searchInput.addEventListener('input', () => {
       state.schoolQuery = searchInput.value;
       renderSchoolPanel();
-      const next = document.getElementById('school-search');
-      if (next) {
-        next.focus();
-        const pos = next.value.length;
-        if (next.setSelectionRange) next.setSelectionRange(pos, pos);
-      }
     });
     search.appendChild(searchInput);
 
@@ -2015,26 +2179,25 @@
         done: false,
         dueOffset: 1
       });
+      addInput.value = '';
       renderSchoolPanel();
     });
     add.appendChild(addInput);
     toolbar.append(chips, search, add);
 
     const grid = el('div', 'school-board');
-    const columns = [
-      { key: 'overdue', kind: 'overdue', title: 'Overdue', color: '#FF453A', empty: 'Nothing overdue' },
-      { key: 'week', kind: 'week', title: 'This Week', color: '#0A84FF', empty: 'Nothing this week' },
-      { key: 'later', kind: 'later', title: 'Later', color: 'rgba(235,235,245,0.6)', empty: 'Nothing later' },
-      { key: 'done', kind: 'done', title: 'Done', color: '#30D158', empty: 'Nothing done' }
-    ];
     columns.forEach((spec) => grid.appendChild(schoolColumn(spec, grouped[spec.key], today)));
     grid.appendChild(schoolUpNext(visible, today));
 
-    const openCount = visible.filter((item) => !item.done).length;
-    const weekCount = grouped.week.length;
-    const doneCount = grouped.done.length;
-    const footer = el('div', 'school-footer', openCount + ' open · ' + weekCount + ' due this week · ' + doneCount + ' done');
+    const footer = el('div', 'school-footer');
     footer.setAttribute('aria-label', 'Assignment counts');
+    const footerCounts = el('span', 'school-footer-counts', countsText);
+    const undoBtn = el('button', 'school-undo-btn', 'Undo');
+    undoBtn.type = 'button';
+    undoBtn.dataset.testid = 'school-undo';
+    undoBtn.hidden = schoolUndoStack.length === 0;
+    undoBtn.addEventListener('click', () => undoSchoolAction());
+    footer.append(footerCounts, undoBtn);
 
     board.append(toolbar, grid, footer);
     const calendar = schoolEmptyPane('calendar', 'No dates on the calendar yet.', 'calendar');
@@ -3184,6 +3347,7 @@
       lifeTasks: cloneList(state.lifeTasks),
       routineAnchors: cloneList(state.routineAnchors),
       schoolDueItems: cloneList(state.schoolDueItems),
+      schoolBoardExtras: cloneList(state.schoolBoardExtras || []),
       fitnessExercises: cloneList(state.fitnessExercises),
       primalChecklist: cloneList(state.primalChecklist),
       moneyPositions: cloneList(state.moneyPositions),
@@ -3213,6 +3377,7 @@
     if (Array.isArray(snap.lifeTasks)) state.lifeTasks = cloneList(snap.lifeTasks);
     if (Array.isArray(snap.routineAnchors)) state.routineAnchors = cloneList(snap.routineAnchors);
     if (Array.isArray(snap.schoolDueItems)) state.schoolDueItems = cloneList(snap.schoolDueItems);
+    if (Array.isArray(snap.schoolBoardExtras)) state.schoolBoardExtras = cloneList(snap.schoolBoardExtras);
     if (Array.isArray(snap.fitnessExercises)) state.fitnessExercises = cloneList(snap.fitnessExercises);
     if (Array.isArray(snap.primalChecklist)) state.primalChecklist = cloneList(snap.primalChecklist);
     if (Array.isArray(snap.moneyPositions)) state.moneyPositions = cloneList(snap.moneyPositions);
