@@ -1,0 +1,102 @@
+{
+  "name": "p11-all",
+  "route": "/?tab=life",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "action": "click",
+      "target": "[data-testid=\"life-tab-week\"]",
+      "expect": { "visible": ".life-week" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"life-tab-goals\"]",
+      "expect": { "visible": ".life-goals" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-school\"]",
+      "expect": { "visible": "#panel-school.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-ql-thumb-sch-1\"]",
+      "expect": { "visible": ".school-ql-card" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-ql-close\"]",
+      "expect": { "hidden": ".school-ql-card" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-fitness\"]",
+      "expect": { "visible": "#panel-fitness.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"fitness-tab-workouts\"]",
+      "expect": { "visible": "[data-fitness-pane=\"workouts\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-money\"]",
+      "expect": { "visible": "#panel-money.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"AAPL\")",
+      "expect": { "textIncludes": { "sel": ".money-id-symbol", "text": "AAPL" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-knowledge\"]",
+      "expect": { "visible": "#panel-knowledge.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"knowledge-tab-outline\"]",
+      "expect": { "visible": "#knowledge-outline" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-settings\"]",
+      "expect": { "visible": "#panel-settings.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"about\"]",
+      "expect": { "textIncludes": { "sel": ".settings-title", "text": "About" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-engine\"]",
+      "expect": { "visible": "#panel-orbital.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"engine-tab-pipelines\"]",
+      "expect": { "visible": "#panel-pipelines.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"engine-tab-fleet\"]",
+      "expect": { "visible": "#panel-fleet.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"engine-tab-overview\"]",
+      "expect": { "visible": "#panel-overview.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"engine-tab-system\"]",
+      "expect": { "visible": "#panel-system.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"engine-back\"]",
+      "expect": { "visible": "#panel-life.is-active" }
+    }
+  ]
+}

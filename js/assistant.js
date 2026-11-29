@@ -279,6 +279,7 @@
         closeBtn.id = 'veta-ai-close-btn';
         closeBtn.setAttribute('type', 'button');
         closeBtn.setAttribute('data-ai-close', '1');
+        closeBtn.setAttribute('data-testid', 'athena-close');
         closeBtn.setAttribute('aria-label', 'Close VetaOS Athena drawer');
       }
       header.append(lockup, closeBtn);

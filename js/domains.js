@@ -1899,6 +1899,7 @@
     KNOWN_COURSES.forEach((id) => {
       const chip = el('button', state.schoolCourse === id ? 'school-chip is-active' : 'school-chip');
       chip.type = 'button';
+      chip.dataset.testid = 'school-chip-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       chip.setAttribute('aria-pressed', state.schoolCourse === id ? 'true' : 'false');
       if (id !== 'all') {
         const dot = el('span', 'school-dot');
@@ -2038,6 +2039,7 @@
     ['1W', '1M', '3M'].forEach((id) => {
       const button = el('button', state.fitnessWeightRange === id ? 'fitness-range-btn is-active' : 'fitness-range-btn');
       button.type = 'button';
+      button.dataset.testid = 'fitness-range-' + id.toLowerCase();
       button.setAttribute('aria-pressed', state.fitnessWeightRange === id ? 'true' : 'false');
       button.appendChild(fitnessText('fitness-range-label', id));
       button.addEventListener('click', () => {
@@ -2614,6 +2616,7 @@
     DEMO_MONEY_RANGES.forEach((id) => {
       const button = el('button', state.moneyRange === id ? 'money-range-btn is-active' : 'money-range-btn');
       button.type = 'button';
+      button.dataset.testid = 'money-range-' + id.toLowerCase();
       button.setAttribute('aria-pressed', state.moneyRange === id ? 'true' : 'false');
       button.appendChild(moneyWrap('money-range-label', id));
       button.addEventListener('click', () => {

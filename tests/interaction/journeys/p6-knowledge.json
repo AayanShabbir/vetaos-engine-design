@@ -1,0 +1,59 @@
+{
+  "name": "p6-knowledge",
+  "route": "/?tab=knowledge",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "action": "wait",
+      "target": "#knowledge-graph-canvas svg",
+      "expect": {
+        "visible": ["#knowledge-reader", "#knowledge-graph-canvas svg"],
+        "countAtLeast": { "sel": "#knowledge-list .kn-file", "n": 5 }
+      }
+    },
+    {
+      "action": "click",
+      "target": "#knowledge-list [data-knowledge-type=\"specs\"]",
+      "expect": { "visible": "#knowledge-list [data-knowledge-doc=\"kahn-dag-ordering\"]" }
+    },
+    {
+      "action": "click",
+      "target": "#knowledge-list [data-knowledge-type=\"all\"]"
+    },
+    {
+      "action": "click",
+      "target": "#knowledge-list [data-knowledge-doc=\"liquid-glass-formula\"]",
+      "strip": true,
+      "expect": { "textIncludes": { "sel": "#knowledge-article-body", "text": "Apple Liquid Glass" } }
+    },
+    {
+      "action": "click",
+      "target": "#knowledge-graph-canvas .kg-node:not(.is-selected)",
+      "expect": { "visible": "#knowledge-article-body" }
+    },
+    {
+      "action": "click",
+      "target": "#knowledge-backlinks .kn-back",
+      "expect": { "visible": "#knowledge-article-body" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"knowledge-tab-outline\"]",
+      "expect": { "visible": "#knowledge-outline", "hidden": "#knowledge-graph-canvas" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"knowledge-tab-properties\"]",
+      "expect": { "visible": "#knowledge-properties" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"knowledge-tab-graph\"]",
+      "expect": { "visible": "#knowledge-graph-canvas" }
+    },
+    {
+      "action": "hover",
+      "target": "#knowledge-list .kn-file"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "name": "p1-shell",
+  "route": "/?tab=life",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "action": "hover",
+      "target": "[data-testid=\"dock-life\"]",
+      "expect": { "visible": "#veta-dock", "noOverlap": ["#veta-menubar", "#veta-dock"] }
+    },
+    {
+      "action": "hover",
+      "target": "[data-testid=\"dock-school\"]"
+    },
+    {
+      "action": "hover",
+      "target": "[data-testid=\"dock-money\"]",
+      "strip": true,
+      "expect": { "visible": "[data-testid=\"dock-money\"]" }
+    },
+    {
+      "action": "hover",
+      "target": "[data-testid=\"dock-settings\"]"
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-school\"]",
+      "strip": true,
+      "expect": {
+        "visible": "#panel-school.is-active",
+        "textIncludes": { "sel": "#veta-station-name", "text": "School" }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-fitness\"]",
+      "expect": {
+        "visible": "#panel-fitness.is-active",
+        "textIncludes": { "sel": "#veta-station-name", "text": "Fitness" }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-money\"]",
+      "expect": {
+        "visible": "#panel-money.is-active",
+        "textIncludes": { "sel": "#veta-station-name", "text": "Money" }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-knowledge\"]",
+      "expect": {
+        "visible": "#panel-knowledge.is-active",
+        "textIncludes": { "sel": "#veta-station-name", "text": "Knowledge" }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-settings\"]",
+      "expect": {
+        "visible": "#panel-settings.is-active",
+        "textIncludes": { "sel": "#veta-station-name", "text": "Settings" }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-life\"]",
+      "fpsMs": 220,
+      "expect": { "visible": "#panel-life.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-school\"]",
+      "fpsMs": 220,
+      "strip": true,
+      "expect": { "visible": "#panel-school.is-active", "hidden": "#panel-life.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-life\"]",
+      "fpsMs": 220,
+      "strip": true,
+      "expect": { "visible": "#panel-life.is-active", "hidden": "#panel-school.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-money\"]",
+      "fpsMs": 220,
+      "expect": { "visible": "#panel-money.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-life\"]",
+      "fpsMs": 220,
+      "expect": { "visible": "#panel-life.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-engine\"]",
+      "strip": true,
+      "expect": {
+        "visible": ["#panel-orbital.is-active", "[data-testid=\"engine-back\"]"],
+        "hidden": "#veta-dock"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"engine-back\"]",
+      "strip": true,
+      "expect": {
+        "visible": ["#panel-life.is-active", "#veta-dock"],
+        "hidden": "#panel-orbital.is-active"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"menubar-athena\"]",
+      "expect": { "visible": "#veta-ai-drawer" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"athena-close\"]",
+      "expect": { "hidden": "#veta-ai-drawer" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"menubar-search\"]",
+      "expect": { "visible": "#command-palette", "focusOn": "#command-palette-input" }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": { "hidden": "#command-palette" }
+    },
+    {
+      "action": "key",
+      "value": "Control+k",
+      "expect": { "visible": "#command-palette", "focusOn": "#command-palette-input" }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": { "hidden": "#command-palette" }
+    },
+    {
+      "action": "resize",
+      "value": [1280, 800],
+      "expect": { "visible": ["#veta-menubar", "#veta-dock"], "noOverlap": ["#veta-menubar", "#veta-dock"] }
+    },
+    {
+      "action": "resize",
+      "value": [1920, 1080],
+      "expect": { "visible": ["#veta-menubar", "#veta-dock"], "noOverlap": ["#veta-menubar", "#veta-dock"] }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <title>Interaction Harness Fixture</title>
+  <style>
+    body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background: #0f131a; color: #eef2f7; }
+    .row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 24px; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #3c4b62; background: #1c2432; color: #eef2f7; cursor: pointer; }
+    .box { width: 120px; height: 48px; border-radius: 8px; background: #2667ff; display: flex; align-items: center; justify-content: center; will-change: transform; }
+    .box.smooth { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); transform: translateX(120px); }
+    .clip-wrap { width: 64px; overflow: hidden; border: 1px solid #444; }
+    .clip-title { white-space: nowrap; display: block; width: max-content; }
+    .overlap-a, .overlap-b { position: fixed; top: 200px; left: 24px; width: 120px; height: 40px; }
+    .overlap-b { left: 80px; }
+    .clean-a { width: 120px; height: 40px; background: #1e3a5f; }
+    .clean-b { width: 120px; height: 40px; background: #1e5f3a; }
+    .thrash-item { width: 40px; height: 12px; background: #ff5c8a; margin: 2px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <button id="btn-smooth" type="button">Smooth Animate</button>
+    <button id="btn-jank" type="button">Janky Loop</button>
+    <div id="anim-box" class="box">Box</div>
+  </div>
+  <div id="status" aria-live="polite">ready</div>
+  <div class="row">
+    <div class="clip-wrap"><span id="clipped-label" class="clip-title">This long card title is clipped by overflow hidden</span></div>
+  </div>
+  <div class="row">
+    <div id="clean-a" class="clean-a">Clean A</div>
+    <div id="clean-b" class="clean-b">Clean B</div>
+  </div>
+  <div id="overlap-a" class="overlap-a">Overlap A</div>
+  <div id="overlap-b" class="overlap-b">Overlap B</div>
+  <div id="thrash-stage"></div>
+  <script>
+    const stage = document.getElementById('thrash-stage');
+    for (let i = 0; i < 60; i++) {
+      const d = document.createElement('div');
+      d.className = 'thrash-item';
+      stage.appendChild(d);
+    }
+    document.getElementById('btn-smooth').addEventListener('click', () => {
+      document.getElementById('anim-box').classList.toggle('smooth');
+      document.getElementById('status').textContent = 'smooth-clicked';
+    });
+    document.getElementById('btn-jank').addEventListener('click', () => {
+      document.getElementById('status').textContent = 'jank-clicked';
+      const start = performance.now();
+      function frame(now) {
+        // Deliberately thrash layout for ~320ms
+        const tEnd = performance.now() + 34;
+        let i = 0;
+        while (performance.now() < tEnd) {
+          const el = stage.children[i % stage.children.length];
+          el.style.width = (20 + (i % 40)) + 'px';
+          void el.offsetWidth;
+          i++;
+        }
+        if (now - start < 320) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  </script>
+</body>
+</html>

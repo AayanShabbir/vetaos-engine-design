@@ -1080,6 +1080,7 @@ function renderWorkspaceList() {
     btn.className = 'pipeline-ws-btn';
     btn.setAttribute('role', 'option');
     btn.setAttribute('data-workspace-id', ws.workspace_id);
+    btn.setAttribute('data-testid', 'pipeline-ws-' + ws.workspace_id);
     btn.setAttribute('aria-selected', String(ws.workspace_id === pipelineState.selectedWorkspaceId));
 
     const top = document.createElement('span');

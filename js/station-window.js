@@ -53,7 +53,11 @@
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', 'Life sections');
     var names = ['Today', 'Week', 'Goals'];
-    var buttons = names.map(function (name) { return tab(name, false); });
+    var buttons = names.map(function (name) {
+      var b = tab(name, false);
+      b.dataset.testid = 'life-tab-' + name.toLowerCase();
+      return b;
+    });
     function select(name, update) {
       buttons.forEach(function (button) { button.setAttribute('aria-selected', button.textContent.toLowerCase() === name ? 'true' : 'false'); });
       shell.dataset.pane = name;
@@ -72,7 +76,11 @@
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', 'School sections');
     var names = ['Board', 'Calendar', 'Courses'];
-    var buttons = names.map(function (name) { return tab(name, false); });
+    var buttons = names.map(function (name) {
+      var b = tab(name, false);
+      b.dataset.testid = 'school-tab-' + name.toLowerCase();
+      return b;
+    });
     function select(name, update) {
       var pane = name === 'calendar' || name === 'courses' ? name : 'board';
       buttons.forEach(function (button) {
@@ -106,7 +114,11 @@
       { id: 'workouts', label: 'Workouts' },
       { id: 'trends', label: 'Trends' }
     ];
-    var buttons = names.map(function (item) { return tab(item.label, false); });
+    var buttons = names.map(function (item) {
+      var b = tab(item.label, false);
+      b.dataset.testid = 'fitness-tab-' + item.id;
+      return b;
+    });
     function select(name, update) {
       var pane = name === 'workouts' || name === 'trends' ? name : 'summary';
       buttons.forEach(function (button, index) {
@@ -143,7 +155,11 @@
       { id: 'budget', label: 'Budget' },
       { id: 'paper', label: 'Paper trade' }
     ];
-    var buttons = names.map(function (item) { return tab(item.label, false); });
+    var buttons = names.map(function (item) {
+      var b = tab(item.label, false);
+      b.dataset.testid = 'money-tab-' + item.id;
+      return b;
+    });
     function select(name, update) {
       var pane = name === 'budget' || name === 'paper' ? name : 'stocks';
       buttons.forEach(function (button, index) {
