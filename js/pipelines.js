@@ -403,6 +403,23 @@ function formatTimestamp(raw) {
   return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 }
 
+let datasetRevision = 0;
+let cachedWorkspaceStats = { dataset: null, revision: -1, result: null };
+let lastRenderedWsListKey = '';
+const wrappedTitleCache = new Map();
+const classBaseFontPxCache = new Map();
+let activeGraphEntranceAnim = null;
+let hasRenderedPipelineGraph = false;
+let pendingRenderRaf = 0;
+let pendingRenderFlags = { truth: false, list: false, graph: false, emit: false };
+
+if (typeof document !== 'undefined' && document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+  document.fonts.ready.then(() => {
+    wrappedTitleCache.clear();
+    classBaseFontPxCache.clear();
+  }).catch(() => {});
+}
+
 function activeDataset() {
   return pipelineState.mode === 'demo' ? DEMO_SNAPSHOT : null;
 }
@@ -410,6 +427,9 @@ function activeDataset() {
 function computeWorkspaceStats(dataset) {
   if (!dataset || !Array.isArray(dataset.workspaces)) {
     return { workspaces: [], tasksByWs: new Map(), edgesByWs: new Map() };
+  }
+  if (cachedWorkspaceStats.dataset === dataset && cachedWorkspaceStats.revision === datasetRevision && cachedWorkspaceStats.result) {
+    return cachedWorkspaceStats.result;
   }
   const tasksByWs = new Map();
   const edgesByWs = new Map();
@@ -447,7 +467,9 @@ function computeWorkspaceStats(dataset) {
     return String(a.name || '').localeCompare(String(b.name || ''));
   });
 
-  return { workspaces, tasksByWs, edgesByWs };
+  const result = { workspaces, tasksByWs, edgesByWs };
+  cachedWorkspaceStats = { dataset, revision: datasetRevision, result };
+  return result;
 }
 
 function emitSnapshotSync() {
@@ -881,15 +903,30 @@ function buildZeroEdgeConstellationLayout(allWsTasks) {
    ========================================================================== */
 
 // Keep DAG text at or above the 11px type floor on screen when fit-to-view scales the world down.
+function baseFontPxForNode(node) {
+  const cls = node.getAttribute('class') || '';
+  if (classBaseFontPxCache.has(cls)) return classBaseFontPxCache.get(cls);
+  let fallback = 11;
+  if (cls.includes('pipeline-node-title')) fallback = 13;
+  else if (cls.includes('pipeline-node-harness-chip')) fallback = 12;
+  if (typeof getComputedStyle === 'function') {
+    const parsed = parseFloat(getComputedStyle(node).fontSize);
+    if (Number.isFinite(parsed) && parsed > 0) fallback = parsed;
+  }
+  classBaseFontPxCache.set(cls, fallback);
+  return fallback;
+}
+
 function applyTextFloor(group, scale) {
   if (!group || !(scale > 0)) return;
+  if (group._lastTextFloorScale === scale) return;
+  group._lastTextFloorScale = scale;
   group.querySelectorAll('text').forEach((node) => {
-    if (!node.dataset.baseFontPx) {
-      node.style.fontSize = '';
-      node.dataset.baseFontPx = String(parseFloat(getComputedStyle(node).fontSize) || 11);
+    const base = baseFontPxForNode(node);
+    const nextSize = base * scale < 11 ? `${(11 / scale).toFixed(2)}px` : '';
+    if (node.style.fontSize !== nextSize) {
+      node.style.fontSize = nextSize;
     }
-    const base = Number(node.dataset.baseFontPx);
-    node.style.fontSize = base * scale < 11 ? `${(11 / scale).toFixed(2)}px` : '';
   });
 }
 
@@ -1076,9 +1113,10 @@ function renderWorkspaceList() {
   }
 
   if (!listEl) return;
-  listEl.replaceChildren();
 
   if (pipelineState.mode !== 'demo') {
+    lastRenderedWsListKey = '';
+    listEl.replaceChildren();
     if (countEl) countEl.textContent = '0';
     if (subtitleEl) subtitleEl.textContent = 'Offline preview · Zero network calls';
     if (emptyEl) emptyEl.hidden = true;
@@ -1095,6 +1133,8 @@ function renderWorkspaceList() {
   if (subtitleEl) subtitleEl.textContent = '10-harness workflow';
 
   if (!filtered.length) {
+    lastRenderedWsListKey = '';
+    listEl.replaceChildren();
     if (emptyEl) emptyEl.hidden = false;
     if (emptyTextEl) {
       emptyTextEl.textContent = 'No workspaces match this filter.';
@@ -1102,6 +1142,16 @@ function renderWorkspaceList() {
     return;
   }
   if (emptyEl) emptyEl.hidden = true;
+
+  const listKey = `${pipelineState.mode}|${pipelineState.workspaceFilter}|${pipelineState.searchQuery.trim()}|${datasetRevision}|${filtered.map((w) => `${w.workspace_id}:${w.taskCount}:${w.edgeCount}`).join(',')}`;
+  if (listKey === lastRenderedWsListKey) {
+    listEl.querySelectorAll('.pipeline-ws-btn').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.getAttribute('data-workspace-id') === pipelineState.selectedWorkspaceId));
+    });
+    return;
+  }
+  lastRenderedWsListKey = listKey;
+  listEl.replaceChildren();
 
   filtered.forEach((ws) => {
     const li = document.createElement('li');
@@ -1300,6 +1350,10 @@ function renderPipelineGraph() {
   const legendEl = document.getElementById('pipeline-stage-legend');
 
   if (!svg) return;
+  if (activeGraphEntranceAnim) {
+    try { activeGraphEntranceAnim.cancel(); } catch {}
+    activeGraphEntranceAnim = null;
+  }
   svg.replaceChildren();
   if (utilityBar) utilityBar.hidden = true;
   if (legendEl) legendEl.hidden = true;
@@ -1721,25 +1775,29 @@ function renderPipelineGraph() {
   viewportGroup.appendChild(nodesLayer);
   svg.appendChild(viewportGroup);
 
-  // Measure in the live SVG so proportional fonts and long words cannot escape cards.
+  // Measure in the live SVG so proportional fonts and long words cannot escape cards (cached per title).
   nodesLayer.querySelectorAll('.pipeline-node-title').forEach((first) => {
-    if (typeof first.getComputedTextLength !== 'function') return;
-    const words = (first.getAttribute('data-full-title') || '').split(/\s+/);
-    const lines = ['', ''];
-    let row = 0;
-    for (const word of words) {
-      const candidate = lines[row] ? `${lines[row]} ${word}` : word;
-      first.textContent = candidate;
-      if (first.getComputedTextLength() <= NODE_W - 20) { lines[row] = candidate; continue; }
-      if (row === 0 && lines[0]) { row = 1; lines[1] = word; }
-      else { lines[row] = candidate; break; }
-    }
-    const consumed = lines.join(' ').trim();
     const full = first.getAttribute('data-full-title') || '';
-    if (consumed !== full || (first.textContent = lines[row], first.getComputedTextLength() > NODE_W - 20)) {
-      let last = lines[row];
-      do { first.textContent = `${last}…`; if (first.getComputedTextLength() <= NODE_W - 20) break; last = last.slice(0, -1); } while (last);
-      lines[row] = `${last}…`;
+    let lines = wrappedTitleCache.get(full);
+    if (!lines) {
+      if (typeof first.getComputedTextLength !== 'function') return;
+      const words = full.split(/\s+/);
+      lines = ['', ''];
+      let row = 0;
+      for (const word of words) {
+        const candidate = lines[row] ? `${lines[row]} ${word}` : word;
+        first.textContent = candidate;
+        if (first.getComputedTextLength() <= NODE_W - 20) { lines[row] = candidate; continue; }
+        if (row === 0 && lines[0]) { row = 1; lines[1] = word; }
+        else { lines[row] = candidate; break; }
+      }
+      const consumed = lines.join(' ').trim();
+      if (consumed !== full || (first.textContent = lines[row], first.getComputedTextLength() > NODE_W - 20)) {
+        let last = lines[row];
+        do { first.textContent = `${last}…`; if (first.getComputedTextLength() <= NODE_W - 20) break; last = last.slice(0, -1); } while (last);
+        lines[row] = `${last}…`;
+      }
+      wrappedTitleCache.set(full, lines);
     }
     first.textContent = lines[0];
     if (lines[1]) {
@@ -1751,6 +1809,25 @@ function renderPipelineGraph() {
 
   highlightSelectionOnSvg();
   fitView();
+
+  const shouldAnimateEntrance = hasRenderedPipelineGraph && layout.nodes.length > 0 && !isPipelineReducedMotion() && typeof svg.animate === 'function';
+  hasRenderedPipelineGraph = true;
+  if (shouldAnimateEntrance) {
+    const anim = svg.animate(
+      [
+        { opacity: 0.01, transform: 'translate3d(0, 4px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+      ],
+      { duration: 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
+    );
+    activeGraphEntranceAnim = anim;
+    anim.onfinish = () => {
+      if (activeGraphEntranceAnim === anim) activeGraphEntranceAnim = null;
+    };
+    anim.oncancel = () => {
+      if (activeGraphEntranceAnim === anim) activeGraphEntranceAnim = null;
+    };
+  }
 
   const selectedTask = filteredTasks.find((t) => String(t.task_id) === pipelineState.selectedTaskId) || null;
   renderTaskInspector(ws, selectedTask, allWsTasks);
@@ -1932,6 +2009,33 @@ function toggleWorkspacePopover(forceOpen) {
   }
 }
 
+function flushPipelineRender(flags = pendingRenderFlags) {
+  const { truth, list, graph, emit } = flags;
+  pendingRenderFlags = { truth: false, list: false, graph: false, emit: false };
+  if (truth) renderTruthAndStatus();
+  if (list) renderWorkspaceList();
+  if (graph) renderPipelineGraph();
+  if (emit) emitSnapshotSync();
+}
+
+function schedulePipelineRender({ truth = false, list = false, graph = true, emit = false } = {}) {
+  pendingRenderFlags.truth = pendingRenderFlags.truth || truth;
+  pendingRenderFlags.list = pendingRenderFlags.list || list;
+  pendingRenderFlags.graph = pendingRenderFlags.graph || graph;
+  pendingRenderFlags.emit = pendingRenderFlags.emit || emit;
+  if (typeof requestAnimationFrame !== 'function') {
+    flushPipelineRender();
+    return;
+  }
+  if (pendingRenderRaf && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(pendingRenderRaf);
+  }
+  pendingRenderRaf = requestAnimationFrame(() => {
+    pendingRenderRaf = 0;
+    flushPipelineRender();
+  });
+}
+
 function selectWorkspace(workspaceId) {
   const targetId = String(workspaceId || '');
   const prevId = pipelineState.selectedWorkspaceId;
@@ -1951,7 +2055,7 @@ function selectWorkspace(workspaceId) {
     pipelineState.unlinkedExpanded = false;
   }
   renderWorkspaceList();
-  renderPipelineGraph();
+  schedulePipelineRender({ graph: true });
 }
 
 function selectTask(taskId) {
@@ -1984,8 +2088,7 @@ function setMode(nextMode) {
   syncModeButtonsDom();
   renderTruthAndStatus();
   renderWorkspaceList();
-  renderPipelineGraph();
-  emitSnapshotSync();
+  schedulePipelineRender({ graph: true, emit: true });
 }
 
 function setScope(nextScope) {
@@ -2003,10 +2106,13 @@ function setScope(nextScope) {
 function refresh() {
   pipelineState.status = pipelineState.mode === 'demo' ? 'ready' : 'error';
   syncModeButtonsDom();
+  if (!hasRenderedPipelineGraph) {
+    flushPipelineRender({ truth: true, list: true, graph: true, emit: true });
+    return;
+  }
   renderTruthAndStatus();
   renderWorkspaceList();
-  renderPipelineGraph();
-  emitSnapshotSync();
+  schedulePipelineRender({ graph: true, emit: true });
 }
 
 function setupCanvasInteractions() {
@@ -2126,7 +2232,7 @@ function setupPipelineControls() {
         pipelineState.workspaceFilter = filter;
         syncModeButtonsDom();
         renderWorkspaceList();
-        renderPipelineGraph();
+        schedulePipelineRender({ graph: true });
       }
     });
   });
@@ -2138,7 +2244,7 @@ function setupPipelineControls() {
       if (pipelineState.statusFilters.has(key)) pipelineState.statusFilters.delete(key);
       else pipelineState.statusFilters.add(key);
       syncModeButtonsDom();
-      renderPipelineGraph();
+      schedulePipelineRender({ graph: true });
     });
   });
 
@@ -2149,7 +2255,7 @@ function setupPipelineControls() {
       if (pipelineState.priorityFilters.has(key)) pipelineState.priorityFilters.delete(key);
       else pipelineState.priorityFilters.add(key);
       syncModeButtonsDom();
-      renderPipelineGraph();
+      schedulePipelineRender({ graph: true });
     });
   });
 
@@ -2181,7 +2287,7 @@ function setupPipelineControls() {
     searchInput.addEventListener('input', () => {
       pipelineState.searchQuery = searchInput.value;
       renderWorkspaceList();
-      renderPipelineGraph();
+      schedulePipelineRender({ graph: true });
     });
   }
 
@@ -2195,7 +2301,7 @@ function setupPipelineControls() {
       if (searchInput) searchInput.value = '';
       syncModeButtonsDom();
       renderWorkspaceList();
-      renderPipelineGraph();
+      schedulePipelineRender({ graph: true });
     });
   }
 
@@ -2343,9 +2449,9 @@ function approveSelectedTask() {
   task.stepLog.push(`${stamp} [sim:approve] Verified & marked done by ${task.verifier || 'Codex'}`);
   if (task.stepLog.length > 8) task.stepLog = task.stepLog.slice(-8);
 
+  datasetRevision += 1;
   renderWorkspaceList();
-  renderPipelineGraph();
-  emitSnapshotSync();
+  schedulePipelineRender({ graph: true, emit: true });
   return { ...task };
 }
 
@@ -2365,8 +2471,8 @@ function reassignSelectedTask() {
   task.stepLog.push(`${stamp} [sim:reassign] Routed to ${nextHarness} (${task.workspaceMode || 'inherit'})`);
   if (task.stepLog.length > 8) task.stepLog = task.stepLog.slice(-8);
 
-  renderPipelineGraph();
-  emitSnapshotSync();
+  datasetRevision += 1;
+  schedulePipelineRender({ graph: true, emit: true });
   return { ...task };
 }
 

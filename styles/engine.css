@@ -354,12 +354,12 @@ html[data-space='apple'] #prism-dock-wrap {
 }
 
 .v4-viewport-shell[data-active-tab='pipelines'] #sky-backdrop {
-  filter: brightness(0.55) blur(1px);
+  filter: brightness(0.55);
 }
 
 .v4-viewport-shell[data-active-tab='pipelines'] .earth-stage {
-  opacity: 0.48;
-  filter: brightness(0.65) blur(1px);
+  opacity: 0.42;
+  filter: brightness(0.65);
 }
 
 :root[data-motion='reduced'] .hv-wing-left,
@@ -2982,7 +2982,6 @@ button.v4-badge,
   fill: var(--surface-node-selected);
   stroke: var(--hv-edge);
   stroke-width: 2;
-  filter: drop-shadow(var(--hv-selection-glow));
 }
 
 .pipeline-node-status-glyph { color: var(--status-neutral); }
