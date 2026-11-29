@@ -861,6 +861,8 @@ function transitionPanels(oldPanel, newPanel) {
   };
 }
 
+let leavingEngineTimer = null;
+
 function applyDomainShellChrome(domainId, panelId, updateHash = false) {
   const root = document.documentElement;
   const shell = document.getElementById('v4-viewport-shell');
@@ -868,6 +870,21 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
   const inspectorBtn = document.getElementById('btn-topbar-inspector');
   const oldPanel = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active');
   const newPanel = document.querySelector(`#v4-stage-viewport [data-v4-panel="${panelId}"]`);
+  const prevDomain = tabsState.activeDomain;
+
+  if (leavingEngineTimer) {
+    clearTimeout(leavingEngineTimer);
+    leavingEngineTimer = null;
+  }
+  if (prevDomain === 'engine' && domainId !== 'engine' && !prefersReducedMotion()) {
+    root.classList.add('is-leaving-engine');
+    leavingEngineTimer = setTimeout(() => {
+      leavingEngineTimer = null;
+      root.classList.remove('is-leaving-engine');
+    }, 270);
+  } else {
+    root.classList.remove('is-leaving-engine');
+  }
 
   tabsState.activeDomain = domainId;
   tabsState.activeTab = panelId;
@@ -963,7 +980,8 @@ function finishStationPrewarm() {
   }
   document.documentElement.classList.remove(
     'is-prewarming-engine',
-    'is-prewarming-school'
+    'is-prewarming-school',
+    'is-prewarming-fitness'
   );
 }
 
@@ -981,92 +999,109 @@ function scheduleStationPrewarm() {
         if (typeof img.decode === 'function') img.decode().catch(() => {});
       });
     }
-    const startPrewarmPhases = () => {
-      if (tabsState.activeDomain === 'engine') return;
+    const fitPanel = document.getElementById('panel-fitness');
+    if (fitPanel) {
+      fitPanel.querySelectorAll('img').forEach((img) => {
+        if (typeof img.decode === 'function') img.decode().catch(() => {});
+      });
+    }
+
+    const root = document.documentElement;
+    let appleCancelled = false;
+    let engineCancelled = false;
+    let engineRaf = 0;
+
+    const getSpareWp = () => {
       const wpLayers = document.querySelectorAll('#apple-wallpaper .wallpaper-layer');
-      const spareWp = Array.from(wpLayers).find((l) => !l.classList.contains('is-visible'));
-      const schoolPanel = document.getElementById('panel-school');
-      const phases = [
-        { cls: 'is-prewarming-engine', wp: null, panel: orbPanel, frames: 6 }
-      ];
-      if (tabsState.activeDomain !== 'school' && schoolPanel) {
-        phases.push({ cls: 'is-prewarming-school', wp: 'school', panel: schoolPanel, frames: 6 });
+      return Array.from(wpLayers).find((l) => !l.classList.contains('is-visible')) || null;
+    };
+    const resetSpareWp = (spareWp) => {
+      if (!spareWp) return;
+      spareWp.style.zIndex = '1';
+      spareWp.style.opacity = '0';
+    };
+
+    prewarmCleanup = () => {
+      appleCancelled = true;
+      engineCancelled = true;
+      if (engineRaf) {
+        cancelAnimationFrame(engineRaf);
+        engineRaf = 0;
       }
-      let phaseIdx = 0;
-      let frameInPhase = 0;
-      let cancelled = false;
-      const root = document.documentElement;
-      const clearPanels = () => {
-        if (orbPanel && tabsState.activeDomain !== 'engine') {
-          orbPanel.classList.remove('is-active');
-        }
-        if (schoolPanel && tabsState.activeDomain !== 'school') {
-          schoolPanel.classList.remove('is-active');
-        }
-      };
-      const applyPhase = (p) => {
-        root.classList.remove('is-prewarming-engine', 'is-prewarming-school');
-        clearPanels();
+      resetSpareWp(getSpareWp());
+    };
+
+    // Phase A: Prewarm School + Fitness immediately (1 painted frame each behind opaque #apple-wallpaper).
+    const applePhases = [];
+    if (tabsState.activeDomain !== 'school' && document.getElementById('panel-school')) {
+      applePhases.push({ cls: 'is-prewarming-school', wp: 'school' });
+    }
+    if (tabsState.activeDomain !== 'fitness' && document.getElementById('panel-fitness')) {
+      applePhases.push({ cls: 'is-prewarming-fitness', wp: 'fitness' });
+    }
+    if (applePhases.length) {
+      let idx = 0;
+      const applyApplePhase = (p) => {
+        root.classList.remove('is-prewarming-school', 'is-prewarming-fitness');
+        const spareWp = getSpareWp();
         if (p) {
           root.classList.add(p.cls);
-          if (
-            p.panel &&
-            ((p.panel === schoolPanel && tabsState.activeDomain !== 'school') ||
-              (p.panel === orbPanel && tabsState.activeDomain !== 'engine'))
-          ) {
-            p.panel.classList.add('is-active');
-          }
-        }
-        if (spareWp) {
-          if (p && p.wp) {
+          if (spareWp && p.wp) {
             spareWp.style.backgroundImage = `url("./assets/generated/wallpapers/${p.wp}.webp")`;
-            spareWp.style.zIndex = '3';
-            spareWp.style.opacity = '0.01';
-          } else {
-            spareWp.style.zIndex = '1';
-            spareWp.style.opacity = '0';
+            spareWp.style.zIndex = '0';
+            spareWp.style.opacity = '1';
           }
+        } else {
+          resetSpareWp(spareWp);
         }
       };
-      prewarmCleanup = () => {
-        cancelled = true;
-        clearPanels();
-        if (spareWp) {
-          spareWp.style.zIndex = '1';
-          spareWp.style.opacity = '0';
-        }
+      const runApplePhase = () => {
+        if (appleCancelled) return;
+        applyApplePhase(applePhases[idx]);
+        // Wait 2 rAFs so the browser actually paints/commits 1 full frame before advancing.
+        requestAnimationFrame(() => {
+          if (appleCancelled) return;
+          requestAnimationFrame(() => {
+            if (appleCancelled) return;
+            idx += 1;
+            if (idx >= applePhases.length) {
+              applyApplePhase(null);
+              return;
+            }
+            runApplePhase();
+          });
+        });
       };
-      applyPhase(phases[0]);
-      const stepFrame = () => {
-        if (cancelled) return;
-        frameInPhase += 1;
-        if (frameInPhase >= phases[phaseIdx].frames) {
-          if (phaseIdx === 0) pauseEarthIfHidden();
-          phaseIdx += 1;
-          frameInPhase = 0;
-          if (phaseIdx >= phases.length) {
-            finishStationPrewarm();
-            return;
-          }
-          applyPhase(phases[phaseIdx]);
-        }
-        requestAnimationFrame(stepFrame);
-      };
-      requestAnimationFrame(stepFrame);
+      runApplePhase();
+    }
+
+    // Phase B: Prewarm Engine for 1 painted frame behind #apple-wallpaper once Earth textures load (<= 24 frames), then pause Earth rAF.
+    const startEnginePrewarm = () => {
+      if (engineCancelled || tabsState.activeDomain === 'engine') return;
+      root.classList.add('is-prewarming-engine');
+      requestAnimationFrame(() => {
+        if (engineCancelled) return;
+        requestAnimationFrame(() => {
+          if (engineCancelled) return;
+          pauseEarthIfHidden();
+          root.classList.remove('is-prewarming-engine');
+        });
+      });
     };
 
     if (tabsState.activeDomain !== 'engine') {
       let tries = 0;
       const waitTexturesThenWarm = () => {
-        if (tabsState.activeDomain === 'engine') return;
+        engineRaf = 0;
+        if (engineCancelled || tabsState.activeDomain === 'engine') return;
         const eng = window.__vetaEngine;
         const st = eng && typeof eng.getState === 'function' ? eng.getState() : null;
-        if (!st || st.mode !== 'webgl' || st.texturesLoaded || tries >= 25) {
-          startPrewarmPhases();
+        if (!st || st.mode !== 'webgl' || st.texturesLoaded || tries >= 24) {
+          startEnginePrewarm();
           return;
         }
         tries += 1;
-        setTimeout(waitTexturesThenWarm, 40);
+        engineRaf = requestAnimationFrame(waitTexturesThenWarm);
       };
       waitTexturesThenWarm();
     }

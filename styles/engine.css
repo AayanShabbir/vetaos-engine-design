@@ -508,7 +508,7 @@ html[data-space='apple'] #prism-dock-wrap {
   position: relative;
   width: 100%;
   height: 100%;
-  z-index: 4;
+  z-index: auto;
   pointer-events: none;
 }
 
@@ -520,11 +520,11 @@ html[data-space='apple'] #prism-dock-wrap {
   visibility: hidden;
   pointer-events: none;
   contain: strict;
-  z-index: 0;
+  z-index: -1;
 }
 
-html:not(.is-prewarming-school) .v4-tab-panel:not(.is-active):not(.is-exiting) > .veta-station-window,
-html:not(.is-prewarming-school) .v4-tab-panel:not(.is-active):not(.is-exiting) > #settings-root > .settings-window,
+html:not(.is-prewarming-school):not(.is-prewarming-fitness) .v4-tab-panel:not(.is-active):not(.is-exiting) > .veta-station-window,
+html:not(.is-prewarming-school):not(.is-prewarming-fitness) .v4-tab-panel:not(.is-active):not(.is-exiting) > #settings-root > .settings-window,
 .v4-tab-panel.is-exiting > .veta-station-window,
 .v4-tab-panel.is-exiting > #settings-root > .settings-window {
   backdrop-filter: none !important;
@@ -536,7 +536,7 @@ html:not(.is-prewarming-school) .v4-tab-panel:not(.is-active):not(.is-exiting) >
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  z-index: 2;
+  z-index: 5;
 }
 
 .v4-tab-panel.is-entering,
@@ -548,7 +548,7 @@ html:not(.is-prewarming-school) .v4-tab-panel:not(.is-active):not(.is-exiting) >
   display: block;
   visibility: visible;
   pointer-events: none;
-  z-index: 1;
+  z-index: 4;
 }
 
 .v4-tab-panel[data-v4-panel='orbital'].is-active {
@@ -4914,7 +4914,7 @@ button.v4-badge,
   overflow-x: hidden;
   padding-top: calc(clamp(48px, 3.6vh, 58px) + var(--space-1));
   padding-bottom: clamp(24px, 2.8vh, 44px);
-  z-index: 1;
+  z-index: -1;
 }
 
 .veta-pillar-panel.is-active {
@@ -4922,7 +4922,7 @@ button.v4-badge,
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  z-index: 2;
+  z-index: 5;
 }
 
 .veta-pillar-shell {

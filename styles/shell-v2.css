@@ -28,7 +28,15 @@ body {
 html[data-space="apple"] #v4-viewport-shell #sky-backdrop,
 html:not([data-space="engine"]) #v4-viewport-shell #sky-backdrop {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition: none;
+}
+
+html.is-leaving-engine #v4-viewport-shell #sky-backdrop,
+html.is-leaving-engine #earth-stage {
+  visibility: visible;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.is-earth-paused-hidden #earth-webgl-canvas[hidden] {
@@ -39,48 +47,57 @@ html.is-earth-paused-hidden #earth-fallback {
   display: none !important;
 }
 
+/* Prewarm runs for 1 painted frame behind opaque #apple-wallpaper (z-index: 0) -> 0 pixels leak. */
 html.is-prewarming-engine #v4-viewport-shell #sky-backdrop {
   background-image: var(--hv-sky-hubble-overlay), var(--hv-backdrop-image);
   background-size: cover;
   background-position: center;
-  opacity: 0.01;
+  z-index: -2;
+  visibility: visible;
+  opacity: 1;
+  transition: none;
   pointer-events: none;
 }
 
 html.is-prewarming-engine #earth-stage {
-  opacity: 0.01;
+  z-index: -1;
+  visibility: visible;
+  opacity: 1;
+  transition: none;
   pointer-events: none;
 }
 
 html.is-prewarming-engine #panel-orbital,
-html.is-prewarming-engine #panel-orbital.is-active,
 html.is-prewarming-school #panel-school,
-html.is-prewarming-school #panel-school.is-active {
+html.is-prewarming-fitness #panel-fitness {
   display: block;
   visibility: visible;
-  opacity: 0.01;
-  z-index: 3;
-  transform: scale(1.001);
+  opacity: 1;
+  z-index: -1;
   will-change: transform, opacity;
   pointer-events: none;
 }
 
 html.is-prewarming-engine #prism-dock-wrap[hidden] {
   display: block !important;
+  z-index: -1;
   visibility: visible;
-  opacity: 0.01;
+  opacity: 1;
   pointer-events: none;
 }
 
 html.is-prewarming-engine #engine-back {
   display: inline-flex;
-  opacity: 0.01;
+  z-index: -1;
+  visibility: visible;
+  opacity: 1;
   pointer-events: none;
 }
 
 html.is-prewarming-engine .engine-statusbar {
+  z-index: -1;
   visibility: visible;
-  opacity: 0.01;
+  opacity: 1;
   pointer-events: none;
 }
 
@@ -93,18 +110,22 @@ html:not([data-space="engine"]) #tether-svg {
 
 html:not([data-space="engine"]) #earth-stage {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition: none;
 }
 
 #sky-backdrop {
   z-index: 1;
-  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden;
+  transition: none;
 }
 
 #earth-stage {
   z-index: 2;
   contain: strict;
-  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden;
+  transition: none;
 }
 
 #tether-svg {
@@ -113,12 +134,16 @@ html:not([data-space="engine"]) #earth-stage {
 
 html[data-space="engine"] #sky-backdrop {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-space="engine"] #earth-stage {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .veta-menubar::before {

@@ -723,7 +723,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 #panel-fitness .fitness-scan-stage { flex: 1 1 auto; min-height: 0; display: flex; }
 #panel-fitness .fitness-scan-svg { width: 100%; height: 100%; display: block; overflow: hidden; }
 #panel-fitness .fitness-scan-line { animation: none; }
-#panel-fitness.is-active .fitness-scan-line { animation: fitness-scan 2.8s linear infinite; }
+#panel-fitness.is-active:not(.is-entering) .fitness-scan-line { animation: fitness-scan 2.8s linear infinite; }
 @keyframes fitness-scan {
   from { transform: translateY(0); }
   to { transform: translateY(240px); }
