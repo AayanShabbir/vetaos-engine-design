@@ -6915,10 +6915,6 @@ text.veta-body-callout {
 .earth-stage { z-index: 3; }
 
 /* Pipelines shares the Map frame; the Pipeline-local grid layout contract lives in r18-engine-pipelines.css. */
-.pipeline-ws-btn { border-radius:0; gap:1px; padding:4px; min-height:40px; }
-.pipeline-ws-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.pipeline-ws-top { align-items:baseline; }
-.pipeline-ws-status { border:0; padding:0; font:inherit; font-weight:400; }
 .pipeline-ws-progress-bar { background:var(--hv-accent); }
 .pipeline-ws-btn[aria-selected='true'] { background:color-mix(in srgb, var(--hv-accent) 16%, transparent); }
 .pipeline-node[data-stage='blocked'] .pipeline-node-box { stroke:var(--apple-red); }
@@ -6942,11 +6938,6 @@ text.veta-body-callout {
 .pipeline-stage-canvas { isolation:isolate; }
 .pipeline-nav-scroll { display:flex; flex-direction:column; }
 .pipeline-project-list { flex:none; gap:0; }
-.pipeline-ws-btn { height:52px; min-height:52px; gap:2px; padding:4px; overflow:hidden; }
-.pipeline-ws-top { width:100%; min-width:0; align-items:center; }
-.pipeline-ws-name { min-width:0; }
-.pipeline-ws-status { font:11px var(--font-mono); color:var(--text-secondary); border:1px solid var(--border-hairline); padding:1px 4px; }
-.pipeline-ws-meta { justify-content:flex-start; gap:4px; white-space:nowrap; font-size:11px; }
 .pipeline-ws-progress { height:2px; flex:none; }
 .pipeline-sample-tag { color:var(--text-secondary); font:11px var(--font-mono); }
 .pipeline-recent-runs { margin-top:16px; }
@@ -6975,12 +6966,6 @@ text.veta-body-callout {
 .pipeline-time-axis { display:flex; justify-content:space-between; white-space:nowrap; overflow:visible; }
 #pipeline-inspector-body .obs-btn.is-primary, #pipeline-inspector-body .pipeline-run-actions .obs-btn { border:1px solid var(--hv-accent); color:var(--hv-accent); background:color-mix(in srgb, var(--hv-accent) 16%, transparent); border-radius:0; clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); }
 #pipeline-inspector-body .pipeline-run-actions .obs-btn:disabled { opacity:.4; }
-
-.pipeline-ws-top { align-items:baseline; }
-
-
-.pipeline-ws-top { align-items:center; }
-.pipeline-ws-status { font-family:var(--font-ui); font-size:var(--text-cockpit-body); line-height:inherit; padding:0 4px; }
 
 .pipeline-node-gate-text, .pipeline-node-dep-text { font-size:11px; }
 .pipeline-orb-disc { fill:var(--text-primary); }

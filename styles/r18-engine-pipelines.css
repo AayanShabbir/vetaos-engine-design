@@ -1,9 +1,9 @@
 /* Pipeline-specific HUD refinement. */
 #panel-pipelines .pipeline-project-list { gap: 6px; }
 #panel-pipelines .pipeline-ws-btn {
-  position: relative; height: auto; min-height: 62px; padding: 10px 12px;
+  position: relative; height: auto; min-height: 78px; padding: 10px 12px;
   gap: 6px; border: 1px solid var(--border-hairline); border-radius: 0;
-  background: var(--surface-content-regular); box-shadow: none; outline: none;
+  background: var(--surface-content-regular); box-shadow: none; outline: none; overflow: visible;
 }
 #panel-pipelines .pipeline-ws-btn::before {
   content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
@@ -17,10 +17,19 @@
 #panel-pipelines .pipeline-ws-btn[aria-selected='true']::before { transform: scaleY(1); }
 #panel-pipelines .pipeline-ws-btn:hover { border-color: var(--hv-edge); }
 #panel-pipelines .pipeline-ws-btn:focus-visible { outline: 2px solid var(--hv-focus-ring); outline-offset: -2px; }
-#panel-pipelines .pipeline-ws-top { display: flex; width: 100%; min-width: 0; align-items: baseline; gap: 6px; }
-#panel-pipelines .pipeline-ws-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px var(--font-ui); }
-#panel-pipelines .pipeline-ws-status { flex: none; min-width: 48px; text-align: center; font: 500 11px/16px var(--font-ui); letter-spacing: .04em; position: relative; top: 1px; /* 11px chip text box sits 1px above the 13px title's; align the boxes */ color: var(--text-secondary); border: 1px solid var(--border-hairline); border-radius: 0; padding: 0 4px; }
-#panel-pipelines .pipeline-ws-meta { justify-content: flex-start; gap: 4px; white-space: nowrap; font: 11px var(--font-mono); }
+#panel-pipelines .pipeline-ws-top { display: flex; width: 100%; min-width: 0; align-items: baseline; justify-content: space-between; gap: 8px; }
+#panel-pipelines .pipeline-ws-name {
+  flex: 1 1 auto; min-width: 0; min-height: 36px;
+  overflow: visible; text-overflow: clip; white-space: normal;
+  overflow-wrap: normal; word-break: normal;
+  font: 600 13px/18px var(--font-ui);
+}
+#panel-pipelines .pipeline-ws-status {
+  flex: none; min-width: 48px; text-align: center;
+  font: 500 11px/16px var(--font-ui); letter-spacing: .04em;
+  color: var(--text-secondary); border: 1px solid var(--border-hairline); border-radius: 0; padding: 0 4px;
+}
+#panel-pipelines .pipeline-ws-meta { justify-content: flex-start; gap: 4px; white-space: nowrap; font: 11px/16px var(--font-mono); }
 #panel-pipelines .filter-group-label { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; opacity: .6; }
 #panel-pipelines :is(.pipeline-filter-row, .pipeline-filter-chips, .mode-switch-group) {
   display: flex; flex-wrap: nowrap; gap: 0; border: 1px solid var(--border-hairline);

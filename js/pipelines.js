@@ -1905,6 +1905,7 @@ function toggleWorkspacePopover(forceOpen) {
 
 function selectWorkspace(workspaceId) {
   const targetId = String(workspaceId || '');
+  const prevId = pipelineState.selectedWorkspaceId;
   const dataset = activeDataset();
   const { workspaces, tasksByWs } = computeWorkspaceStats(dataset);
   const filtered = getFilteredWorkspaces(workspaces, tasksByWs);
@@ -1916,8 +1917,10 @@ function selectWorkspace(workspaceId) {
     syncModeButtonsDom();
   }
   pipelineState.selectedWorkspaceId = targetId;
-  pipelineState.selectedTaskId = null;
-  pipelineState.unlinkedExpanded = false;
+  if (targetId !== prevId) {
+    pipelineState.selectedTaskId = null;
+    pipelineState.unlinkedExpanded = false;
+  }
   renderWorkspaceList();
   renderPipelineGraph();
 }

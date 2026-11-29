@@ -277,7 +277,7 @@
               <div class="pipeline-filter-group" role="group" aria-label="Status filter">
                 <span class="filter-group-label">Status</span>
                 <div class="pipeline-filter-chips">
-                  <button class="obs-btn obs-btn-pill is-active" type="button" data-pipeline-status="active" aria-pressed="true">● Active</button>
+                  <button class="obs-btn obs-btn-pill" type="button" data-pipeline-status="active" aria-pressed="false">● Active</button>
                   <button class="obs-btn obs-btn-pill" type="button" data-pipeline-status="blocked" aria-pressed="false">▲ Blocked</button>
                   <button class="obs-btn obs-btn-pill" type="button" data-pipeline-status="done" aria-pressed="false">✓ Done</button>
                 </div>
@@ -293,28 +293,7 @@
             </div>
 
             <div class="pipeline-nav-scroll">
-              <ul id="pipeline-project-list" class="pipeline-project-list" role="listbox" aria-label="Pipeline workspaces">
-                <li role="presentation">
-                  <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-observatory" data-testid="pipeline-ws-demo-ws-observatory" aria-selected="true">
-                    <span class="pipeline-ws-top">
-                      <span class="pipeline-ws-name">Harness Orchestration</span>
-                      <span class="pipeline-ws-status">Draft</span>
-                    </span>
-                    <span class="pipeline-ws-meta"><span>7 tasks</span><span>10 edges</span></span>
-                    <span class="pipeline-ws-progress"><span class="pipeline-ws-progress-bar"></span></span>
-                  </button>
-                </li>
-                <li role="presentation">
-                  <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-shader" data-testid="pipeline-ws-demo-ws-shader" aria-selected="false">
-                    <span class="pipeline-ws-top">
-                      <span class="pipeline-ws-name">Earth Shader Calibration</span>
-                      <span class="pipeline-ws-status">Draft</span>
-                    </span>
-                    <span class="pipeline-ws-meta"><span>3 tasks</span><span>2 edges</span></span>
-                    <span class="pipeline-ws-progress"><span class="pipeline-ws-progress-bar"></span></span>
-                  </button>
-                </li>
-              </ul>
+              <ul id="pipeline-project-list" class="pipeline-project-list" role="listbox" aria-label="Pipeline workspaces"></ul>
               <!-- Demo data: illustrative recent runs, not recorded history. -->
               <section class="pipeline-recent-runs" aria-label="Recent sample runs">
                 <h3>Recent runs</h3>
