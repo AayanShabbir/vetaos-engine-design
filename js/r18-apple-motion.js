@@ -15,9 +15,11 @@
         indicator.setAttribute('aria-hidden', 'true');
         track.insertBefore(indicator, track.firstChild);
       }
-      indicator.style.width = active.offsetWidth + 'px';
-      indicator.style.height = active.offsetHeight + 'px';
-      indicator.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)';
+      var trackRect = track.getBoundingClientRect();
+      var activeRect = active.getBoundingClientRect();
+      indicator.style.width = activeRect.width + 'px';
+      indicator.style.height = activeRect.height + 'px';
+      indicator.style.transform = 'translate(' + (activeRect.left - trackRect.left - track.clientLeft) + 'px,' + (activeRect.top - trackRect.top - track.clientTop) + 'px)';
       track.classList.add('motion-segmented');
     });
   }
