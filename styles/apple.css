@@ -622,3 +622,104 @@
   color: var(--apple-secondary-label);
   text-decoration: line-through;
 }
+
+#panel-life.v4-tab-panel .veta-station-window .life-widget,
+#panel-life.v4-tab-panel .veta-station-window .life-widget:hover,
+#panel-life.v4-tab-panel .veta-station-window .life-widget:active {
+  transform: none;
+  transition: none;
+  border-color: var(--station-card-border, rgba(255, 255, 255, 0.14));
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-widget-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-widget-head .life-widget-title {
+  margin: 0;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-widget-action {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--apple-blue-label, #6bc4ff);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1)), opacity 140ms ease;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-widget-action:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--apple-label);
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-widget-action:active {
+  transform: scale(0.96);
+  opacity: 0.8;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-widget-action:focus-visible {
+  outline: 2px solid var(--apple-system-blue, #0A84FF);
+  outline-offset: 2px;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-ask,
+#panel-life.v4-tab-panel .veta-station-window .life-agenda-cue {
+  transition: transform 140ms var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1)), opacity 140ms ease;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-ask:hover,
+#panel-life.v4-tab-panel .veta-station-window .life-agenda-cue:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-ask:active,
+#panel-life.v4-tab-panel .veta-station-window .life-agenda-cue:active {
+  transform: scale(0.96);
+  opacity: 0.8;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-ask:focus-visible {
+  outline: 2px solid var(--apple-system-blue, #0A84FF);
+  outline-offset: 2px;
+}
+
+@keyframes life-pane-enter {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+#panel-life.v4-tab-panel .veta-station-window [data-life-pane]:not([hidden]) {
+  animation: life-pane-enter 140ms var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+:root[data-motion="reduced"] #panel-life.v4-tab-panel .veta-station-window [data-life-pane]:not([hidden]),
+:root[data-motion="reduced"] #panel-life.v4-tab-panel .veta-station-window .life-widget-action,
+:root[data-motion="reduced"] #panel-life.v4-tab-panel .veta-station-window .life-ask,
+:root[data-motion="reduced"] #panel-life.v4-tab-panel .veta-station-window .life-agenda-cue {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #panel-life.v4-tab-panel .veta-station-window [data-life-pane]:not([hidden]),
+  #panel-life.v4-tab-panel .veta-station-window .life-widget-action,
+  #panel-life.v4-tab-panel .veta-station-window .life-ask,
+  #panel-life.v4-tab-panel .veta-station-window .life-agenda-cue {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
