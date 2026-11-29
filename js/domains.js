@@ -1735,7 +1735,7 @@
       recent.appendChild(row);
     });
     grid.dataset.lifePane = 'today'; contentArea.appendChild(grid);
-    const week = el('section', 'life-week'); week.dataset.lifePane = 'week';
+    const week = el('section', 'life-week'); week.dataset.lifePane = 'week'; week.setAttribute('data-audit-area', 'life');
     const agendaWrap = el('div', 'life-agenda-wrap');
     const agendaCue = el('button', 'life-agenda-cue', 'More days →');
     agendaCue.type = 'button';
@@ -1791,7 +1791,7 @@
     agendaWrap.append(agendaCue, agenda);
     const chartCard = el('section', 'life-widget life-week-chart'); chartCard.appendChild(el('h2', 'life-widget-title', 'Focus hours'));
     const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agendaWrap, chartCard); contentArea.appendChild(week);
-    const goals = el('section', 'life-goals'); goals.dataset.lifePane = 'goals';
+    const goals = el('section', 'life-goals'); goals.dataset.lifePane = 'goals'; goals.setAttribute('data-audit-area', 'life');
     const goalGroups = [
       { key: 'school', label: 'School priorities', items: state.schoolDueItems },
       { key: 'life', label: 'Life priorities', items: state.lifeTasks },
@@ -1873,6 +1873,12 @@
     if (typeof ResizeObserver === 'function') {
       const agendaRo = new ResizeObserver(syncAgendaCue);
       agendaRo.observe(agenda);
+    }
+    if (typeof MutationObserver === 'function') {
+      const weekMo = new MutationObserver(() => {
+        if (!week.hidden) syncAgendaCue();
+      });
+      weekMo.observe(week, { attributes: true, attributeFilter: ['hidden'] });
     }
     syncAgendaCue();
     if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',lifeFocus:true,goal:7.0,digits:1,labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => Math.round((d.school + d.code) * 10) / 10)});

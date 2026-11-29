@@ -14,29 +14,67 @@
           ".life-activity .life-widget-title",
           ".life-stocks .life-widget-title",
           ".life-athena .life-widget-title",
-          ".life-agents .life-widget-title"
+          ".life-agents .life-widget-title",
+          ".life-calendar .life-widget-title",
+          ".life-recent .life-widget-title",
+          ".life-move-week",
+          ".life-wide-detail",
+          ".life-rings svg",
+          ".life-rings .chart-ring-values"
         ],
-        "noOverlap": [[".life-class", ".life-due"], ["#veta-menubar", ".life-hero"]]
+        "noOverlap": [
+          [".life-class", ".life-due"],
+          ["#veta-menubar", ".life-hero"],
+          [".life-activity", ".life-stocks"],
+          [".life-athena", ".life-agents"],
+          [".life-rings svg", ".life-rings .chart-ring-values"]
+        ],
+        "js": [
+          "(() => { const g = document.querySelector('.life-grid'); const h = document.querySelector('.life-hero'); if (!g || !h) return false; const gs = getComputedStyle(g); const gr = g.getBoundingClientRect(); const hr = h.getBoundingClientRect(); const gapOk = parseFloat(gs.columnGap) === 16 && parseFloat(gs.rowGap) === 16; const heroGap = Math.round(gr.top - hr.bottom); const dueRow = document.querySelector('.life-due-row'); const rowH = dueRow ? dueRow.getBoundingClientRect().height : 0; return gapOk && heroGap >= 22 && heroGap <= 26 && rowH >= 32 && rowH <= 56 && gr.height < window.innerHeight - 180; })()",
+          "(() => { const card = document.querySelector('.life-activity'); const svg = document.querySelector('.life-rings svg'); const ul = document.querySelector('.life-rings .chart-ring-values'); const vals = [...document.querySelectorAll('.life-rings .chart-ring-value')]; if (!card || !svg || !ul || vals.length !== 3) return false; const cr = card.getBoundingClientRect(); const sr = svg.getBoundingClientRect(); const ur = ul.getBoundingClientRect(); const us = getComputedStyle(ul); const clearanceOk = vals.every(v => { const vr = v.getBoundingClientRect(); return vr.width > 0 && (cr.right - vr.right) >= 16 && getComputedStyle(v).textAlign === 'right'; }); return sr.width <= 112 && (ur.left - sr.right) >= 15 && parseFloat(us.fontSize) === 12 && parseFloat(us.lineHeight) === 16 && clearanceOk; })()",
+          "(() => { const clsFoot = document.querySelector('.life-class .life-widget-foot'); const calTitle = document.querySelector('.life-calendar .life-widget-title'); if (!clsFoot || !calTitle) return false; const ft = clsFoot.textContent || ''; const ct = calTitle.textContent || ''; const isToday = ct === \"Today's classes\"; const isNext = ct.startsWith('Next classes · '); if (!isToday && !isNext) return false; if (isNext) { const wd = ct.replace('Next classes · ', '').trim(); const hint = document.querySelector('.life-calendar-hint'); return Boolean(hint && hint.textContent.includes('No classes today') && ft.includes(wd)); } return ft.includes('Today'); })()"
+        ]
       }
     },
     {
       "action": "hover",
       "target": ".life-activity",
-      "expect": { "visible": ".life-activity .life-widget-title" }
+      "expect": {
+        "visible": ".life-activity .life-widget-title",
+        "js": "getComputedStyle(document.querySelector('.life-activity')).transform === 'none'"
+      }
     },
     {
       "action": "hover",
       "target": ".life-stocks",
-      "expect": { "visible": ".life-stocks .life-widget-title" }
+      "expect": {
+        "visible": ".life-stocks .life-widget-title",
+        "js": "getComputedStyle(document.querySelector('.life-stocks')).transform === 'none'"
+      }
     },
     {
       "action": "click",
       "target": "[data-testid=\"life-tab-week\"]",
       "strip": true,
       "expect": {
-        "visible": [".life-week", ".life-focus-chart"],
+        "visible": [".life-week", ".life-focus-chart", ".life-focus-chart svg"],
         "hidden": ".life-grid",
-        "urlIncludes": "life=week"
+        "urlIncludes": "life=week",
+        "countExactly": { "sel": ".life-day", "n": 7 },
+        "js": [
+          "(() => { const days = [...document.querySelectorAll('.life-day')]; if (days.length !== 7) return false; return days.every(d => d.getBoundingClientRect().width >= 176); })()",
+          "(() => { const ev = document.querySelector('.life-day-event'); const timeEl = document.querySelector('.life-day-event .life-muted'); if (!ev || !timeEl) return false; const ts = getComputedStyle(timeEl); return ev.getBoundingClientRect().height >= 32 && parseFloat(ts.fontSize) >= 12 && parseFloat(ts.lineHeight) >= 16; })()",
+          "(() => { const svg = document.querySelector('.life-focus-chart svg'); const sum = document.querySelector('.life-focus-chart .chart-summary'); if (!svg || !sum) return false; const texts = [...svg.querySelectorAll('text')].map(n => n.textContent.trim()); const expected = ['5.4', '7.2', '6.1', '7.6', '4.8', '3.2', '5.9']; const hasVals = expected.every(v => texts.includes(v)); const hasTarget = texts.includes('7.0 h target'); const targetLine = [...svg.querySelectorAll('line')].find(l => l.getAttribute('stroke-dasharray')); const targetText = [...svg.querySelectorAll('text')].find(t => t.textContent.trim() === '7.0 h target'); if (!hasVals || !hasTarget || !targetLine || !targetText) return false; const tr = targetText.getBoundingClientRect(); const barVals = [...svg.querySelectorAll('text')].filter(t => expected.includes(t.textContent.trim())); const noLabelOverlap = barVals.every(bv => { const br = bv.getBoundingClientRect(); return tr.left >= br.right || tr.right <= br.left || tr.top >= br.bottom || tr.bottom <= br.top; }); const heroVal = document.querySelector('.life-glance-value'); return noLabelOverlap && heroVal && heroVal.textContent.includes('40.2') && expected.every(v => sum.textContent.includes(v)) && sum.textContent.includes('7.0 h target'); })()"
+        ]
+      }
+    },
+    {
+      "action": "scroll",
+      "target": ".life-shell",
+      "value": { "top": 240 },
+      "expect": {
+        "textIncludes": { "sel": ".life-agenda", "text": "45m conditioning" },
+        "js": "(() => { const el = [...document.querySelectorAll('.life-day-event')].find(n => n.textContent.includes('45m conditioning')); if (!el) return false; const r = el.getBoundingClientRect(); const day = el.closest('.life-day').getBoundingClientRect(); return r.height > 0 && r.bottom <= day.bottom + 1; })()"
       }
     },
     {
@@ -44,18 +82,99 @@
       "target": "[data-testid=\"life-tab-goals\"]",
       "strip": true,
       "expect": {
-        "visible": [".life-goals", ".life-goal .life-widget-title"],
+        "visible": [".life-goals", ".life-goal .life-widget-title", ".life-goal-summary"],
         "hidden": ".life-week",
         "urlIncludes": "life=goals",
-        "countAtLeast": { "sel": ".life-goal", "n": 4 }
+        "countExactly": { "sel": ".life-goal", "n": 4 },
+        "js": [
+          "(() => { const cards = [...document.querySelectorAll('.life-goal')]; if (cards.length !== 4) return false; const r0 = cards[0].getBoundingClientRect(); const r1 = cards[1].getBoundingClientRect(); const charts = [...document.querySelectorAll('.life-goal .chart-frame')]; const checks = [...document.querySelectorAll('.life-goal input[type=\"checkbox\"].life-goal-checkbox')]; const rows = [...document.querySelectorAll('.life-goal-item')]; return Math.abs(r0.top - r1.top) < 4 && Math.round(r1.left - r0.right) === 16 && charts.every(c => c.getBoundingClientRect().width <= 480) && checks.length === 20 && rows.every(r => r.getBoundingClientRect().height >= 40) && checks.every(c => { const b = c.getBoundingClientRect(); return Math.round(b.width) === 16 && Math.round(b.height) === 16; }); })()"
+        ]
       }
     },
     {
       "action": "click",
+      "target": "input[type=\"checkbox\"][data-goal-id=\"sch-1\"]",
+      "expect": {
+        "focusOn": "input[type=\"checkbox\"][data-goal-id=\"sch-1\"]",
+        "js": "(() => { const s = window.__vetaDomains.getState(); const item = s.schoolDueItems.find(i => i.id === 'sch-1'); const hero = [...document.querySelectorAll('.life-glance-stat')].find(x => x.textContent.includes('School items open')); const sum = document.querySelector('.life-goal-summary'); return Boolean(item && item.done === true && hero && hero.textContent.includes('6') && sum && sum.textContent.includes('1 / 7')); })()"
+      }
+    },
+    {
+      "action": "click",
+      "target": "input[type=\"checkbox\"][data-goal-id=\"routine-2\"]",
+      "expect": {
+        "focusOn": "input[type=\"checkbox\"][data-goal-id=\"routine-2\"]",
+        "js": "(() => { const s = window.__vetaDomains.getState(); const item = s.routineAnchors.find(i => i.id === 'routine-2'); const sum = document.querySelector('.life-goal-summary'); return Boolean(item && item.done === false && sum && sum.textContent.includes('1 / 4')); })()"
+      }
+    },
+    {
+      "action": "click",
+      "target": "input[type=\"checkbox\"][data-goal-id=\"diet-1\"]",
+      "expect": {
+        "focusOn": "input[type=\"checkbox\"][data-goal-id=\"diet-1\"]",
+        "js": "(() => { const s = window.__vetaDomains.getState(); const item = s.primalChecklist.find(i => i.id === 'diet-1'); return Boolean(item && item.done === false); })()"
+      }
+    },
+    {
+      "action": "key",
+      "target": "input[type=\"checkbox\"][data-goal-id=\"life-1\"]",
+      "value": " ",
+      "expect": {
+        "focusOn": "input[type=\"checkbox\"][data-goal-id=\"life-1\"]",
+        "js": "(() => { const s = window.__vetaDomains.getState(); const item = s.lifeTasks.find(i => i.id === 'life-1'); const sum = document.querySelector('.life-goal-summary'); return Boolean(item && item.done === true && sum && sum.textContent.includes('1 / 5')); })()"
+      }
+    },
+    {
+      "action": "click",
+      "target": "input[type=\"checkbox\"][data-goal-id=\"sch-1\"]",
+      "expect": {
+        "js": "window.__vetaDomains.getState().schoolDueItems.find(i => i.id === 'sch-1').done === false"
+      }
+    },
+    {
+      "action": "click",
+      "target": "input[type=\"checkbox\"][data-goal-id=\"routine-2\"]",
+      "expect": {
+        "js": "window.__vetaDomains.getState().routineAnchors.find(i => i.id === 'routine-2').done === true"
+      }
+    },
+    {
+      "action": "click",
+      "target": "input[type=\"checkbox\"][data-goal-id=\"diet-1\"]",
+      "expect": {
+        "js": "window.__vetaDomains.getState().primalChecklist.find(i => i.id === 'diet-1').done === true"
+      }
+    },
+    {
+      "action": "key",
+      "target": "input[type=\"checkbox\"][data-goal-id=\"life-1\"]",
+      "value": " ",
+      "expect": {
+        "js": "window.__vetaDomains.getState().lifeTasks.find(i => i.id === 'life-1').done === false"
+      }
+    },
+    {
+      "action": "key",
       "target": "[data-testid=\"life-tab-today\"]",
+      "value": "Enter",
       "expect": {
         "visible": ".life-grid",
         "hidden": ".life-goals"
+      }
+    },
+    {
+      "action": "rapidClicks",
+      "targets": [
+        "[data-testid=\"life-tab-week\"]",
+        "[data-testid=\"life-tab-goals\"]",
+        "[data-testid=\"life-tab-today\"]"
+      ],
+      "intervalMs": 90,
+      "settleMs": 260,
+      "strip": true,
+      "expect": {
+        "visible": ".life-grid",
+        "hidden": [".life-week", ".life-goals"]
       }
     },
     {
@@ -69,11 +188,139 @@
       "expect": { "hidden": "#veta-ai-drawer" }
     },
     {
+      "action": "click",
+      "target": ".life-class .life-widget-action",
+      "expect": {
+        "visible": ["#panel-school.is-active", "#panel-school [data-school-pane=\"calendar\"]"],
+        "urlIncludes": "#school"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#veta-dock [data-veta-domain=\"life\"]",
+      "expect": {
+        "visible": ["#panel-life.is-active", ".life-grid"]
+      }
+    },
+    {
+      "action": "click",
+      "target": ".life-calendar .life-widget-action",
+      "expect": {
+        "visible": ["#panel-school.is-active", "#panel-school [data-school-pane=\"calendar\"]"],
+        "urlIncludes": "#school"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#veta-dock [data-veta-domain=\"life\"]",
+      "expect": {
+        "visible": ["#panel-life.is-active", ".life-grid"]
+      }
+    },
+    {
+      "action": "click",
+      "target": ".life-due .life-widget-action",
+      "expect": {
+        "visible": ["#panel-school.is-active", "#panel-school [data-school-pane=\"board\"]"],
+        "urlIncludes": "#school"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#veta-dock [data-veta-domain=\"life\"]",
+      "expect": {
+        "visible": ["#panel-life.is-active", ".life-grid"]
+      }
+    },
+    {
+      "action": "click",
+      "target": ".life-activity .life-widget-action",
+      "expect": {
+        "visible": ["#panel-fitness.is-active", "#panel-fitness [data-fitness-pane=\"summary\"]"],
+        "urlIncludes": "#fitness"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#veta-dock [data-veta-domain=\"life\"]",
+      "expect": {
+        "visible": ["#panel-life.is-active", ".life-grid"]
+      }
+    },
+    {
+      "action": "click",
+      "target": ".life-recent .life-widget-action",
+      "expect": {
+        "visible": ["#panel-fitness.is-active", "#panel-fitness [data-fitness-pane=\"workouts\"]"],
+        "urlIncludes": "#fitness"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#veta-dock [data-veta-domain=\"life\"]",
+      "expect": {
+        "visible": ["#panel-life.is-active", ".life-grid"]
+      }
+    },
+    {
+      "action": "click",
+      "target": ".life-stocks .life-widget-action",
+      "expect": {
+        "visible": ["#panel-money.is-active", "#panel-money [data-money-pane=\"paper\"]"],
+        "urlIncludes": "#money"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#veta-dock [data-veta-domain=\"life\"]",
+      "expect": {
+        "visible": ["#panel-life.is-active", ".life-grid"]
+      }
+    },
+    {
+      "action": "click",
+      "target": ".life-agents .life-widget-action",
+      "expect": {
+        "visible": "#panel-fleet.is-active",
+        "urlIncludes": "#fleet"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#engine-back",
+      "expect": {
+        "visible": ["#panel-life.is-active", ".life-grid"]
+      }
+    },
+    {
+      "action": "resize",
+      "value": [1280, 800],
+      "expect": {
+        "visible": [".life-grid", ".life-activity", ".life-rings svg", ".life-rings .chart-ring-values"],
+        "noOverlap": [[".life-rings svg", ".life-rings .chart-ring-values"]]
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"life-tab-week\"]",
+      "expect": {
+        "visible": [".life-week", ".life-agenda", ".life-agenda-cue"],
+        "js": "(() => { const ag = document.querySelector('.life-agenda'); return Boolean(ag && ag.scrollWidth > ag.clientWidth && ag.tabIndex >= 0); })()"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"life-tab-today\"]",
+      "expect": {
+        "visible": ".life-grid"
+      }
+    },
+    {
       "action": "resize",
       "value": [1920, 1080],
       "expect": {
-        "visible": [".life-grid", ".life-class .life-widget-title"],
-        "noOverlap": [".life-class", ".life-due"]
+        "visible": [".life-grid", ".life-class .life-widget-title", ".life-move-week", ".life-recent"],
+        "noOverlap": [[".life-class", ".life-due"], [".life-rings svg", ".life-rings .chart-ring-values"]]
       }
     }
   ]
