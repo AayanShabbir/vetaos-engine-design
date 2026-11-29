@@ -1478,6 +1478,66 @@
    * Panel 1: #panel-life (Personal Command Cockpit)
    * -------------------------------------------------------------------------- */
 
+  function resolveLifeSchedule(now = new Date(), timetable = SCHOOL_TIMETABLE) {
+    const dayKeys = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const fullNames = {
+      Sun: 'Sunday',
+      Mon: 'Monday',
+      Tue: 'Tuesday',
+      Wed: 'Wednesday',
+      Thu: 'Thursday',
+      Fri: 'Friday',
+      Sat: 'Saturday'
+    };
+    const baseInput = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
+    const baseDate = new Date(baseInput.getFullYear(), baseInput.getMonth(), baseInput.getDate(), 12, 0, 0, 0);
+    const entries = Array.isArray(timetable)
+      ? timetable.filter((d) => d && typeof d.day === 'string' && Array.isArray(d.blocks) && d.blocks.length > 0)
+      : [];
+    if (!entries.length) {
+      return {
+        isToday: false,
+        offset: -1,
+        day: null,
+        date: baseDate,
+        weekday: '',
+        dateLabel: '',
+        heading: 'Next classes',
+        blocks: []
+      };
+    }
+    for (let offset = 0; offset < 7; offset += 1) {
+      const candidate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + offset, 12, 0, 0, 0);
+      const key = dayKeys[candidate.getDay()];
+      const match = entries.find((d) => d.day === key);
+      if (match) {
+        const isToday = offset === 0;
+        const weekday = fullNames[key] || key;
+        const dateLabel = candidate.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        return {
+          isToday,
+          offset,
+          day: match,
+          date: candidate,
+          weekday,
+          dateLabel,
+          heading: isToday ? "Today's classes" : `Next classes · ${weekday}`,
+          blocks: match.blocks
+        };
+      }
+    }
+    return {
+      isToday: false,
+      offset: -1,
+      day: null,
+      date: baseDate,
+      weekday: '',
+      dateLabel: '',
+      heading: 'Next classes',
+      blocks: []
+    };
+  }
+
   function renderLifePanel() {
     const panel = document.getElementById('panel-life');
     if (!panel) return;
@@ -1519,17 +1579,22 @@
       node.appendChild(el('h2', 'life-widget-title', title));
       grid.appendChild(node); return node;
     }
-    const todayKey = new Date().toLocaleDateString('en-US', {weekday:'short'});
-    const todaySchedule = SCHOOL_TIMETABLE.find(d => d.day === todayKey);
-    // On days without classes, show the next school day rather than pretending it is today.
-    const day = todaySchedule || SCHOOL_TIMETABLE[0];
-    const dayNames = {Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday'};
-    const next = day.blocks[0];
+    const schedule = resolveLifeSchedule(new Date(), SCHOOL_TIMETABLE);
     const cls = widget('Next class', 'class');
-    cls.append(el('div', 'life-course', next.course), el('div', 'life-class-kind', next.kind), el('div', 'life-muted', next.time + ' · ' + next.room), el('div', 'life-widget-foot', todaySchedule ? 'Today' : (dayNames[day.day] || day.day)));
-    const nextClasses = el('div', 'life-wide-detail');
-    day.blocks.slice(1, 3).forEach(block => nextClasses.appendChild(el('div', 'life-detail-row', block.time + ' · ' + block.course + ' · ' + block.room)));
-    cls.appendChild(nextClasses);
+    if (!schedule.day || !schedule.blocks.length) {
+      cls.append(el('div', 'life-muted', 'No scheduled classes'), el('div', 'life-widget-foot', 'Check School Calendar'));
+    } else {
+      const next = schedule.blocks[0];
+      cls.append(
+        el('div', 'life-course', next.course),
+        el('div', 'life-class-kind', next.kind),
+        el('div', 'life-muted', next.time + ' · ' + next.room),
+        el('div', 'life-widget-foot', (schedule.isToday ? 'Today' : schedule.weekday) + ' · ' + schedule.dateLabel)
+      );
+      const nextClasses = el('div', 'life-wide-detail');
+      schedule.blocks.slice(1, 3).forEach(block => nextClasses.appendChild(el('div', 'life-detail-row', block.time + ' · ' + block.course + ' · ' + block.room)));
+      cls.appendChild(nextClasses);
+    }
     const due = widget('Due soon', 'due');
     state.schoolDueItems.filter(item => !item.done).slice(0,4).forEach(item => {
       const row = el('div', 'life-due-row');
@@ -1565,9 +1630,24 @@
     const agents = widget('Running agents', 'agents');
     const agentGrid = el('div', 'life-agent-grid');
     (window.VetaOrbs ? window.VetaOrbs.harnesses : []).forEach(harness => { const fixture = window.VetaV3Shell && window.VetaV3Shell.getHarnesses().find(item => item.id === harness.id); const status = fixture ? fixture.holoStatus : 'idle'; const orbState = status; const label = status === 'working' ? 'Running' : status === 'attention' ? 'Error' : status === 'offline' ? 'Offline' : 'Idle'; const cell = el('div', 'life-agent'); cell.append(window.VetaOrbs.createOrb(harness, orbState, 32), el('span', 'life-agent-name', harness.name), el('span', 'life-agent-status', label)); agentGrid.appendChild(cell); }); agents.appendChild(agentGrid);
-    const calendar = widget('Today calendar', 'calendar');
-    if (!todaySchedule) calendar.appendChild(el('div', 'life-muted', 'No classes today. Next: ' + (dayNames[day.day] || day.day)));
-    day.blocks.slice(0, todaySchedule ? 3 : 2).forEach(block => { const row = el('div', 'life-calendar-row'); row.append(el('span', 'life-muted', block.time), el('span', '', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room)); calendar.appendChild(row); });
+    const calendar = widget(schedule.heading, 'calendar');
+    if (!schedule.day || !schedule.blocks.length) {
+      calendar.appendChild(el('div', 'life-muted', 'No classes scheduled'));
+    } else {
+      if (!schedule.isToday) {
+        calendar.appendChild(el('div', 'life-muted life-calendar-hint', 'No classes today'));
+      }
+      const calGroup = el('div', 'life-calendar-group');
+      calGroup.setAttribute('role', 'group');
+      calGroup.setAttribute('aria-label', schedule.heading + (schedule.dateLabel ? ' ' + schedule.dateLabel : ''));
+      calGroup.appendChild(el('div', 'life-calendar-group-date life-muted', (schedule.isToday ? 'Today · ' : schedule.weekday + ' · ') + schedule.dateLabel));
+      schedule.blocks.slice(0, 4).forEach(block => {
+        const row = el('div', 'life-calendar-row');
+        row.append(el('span', 'life-muted', block.time), el('span', 'life-row-text', block.course + ' · ' + block.kind), el('span', 'life-muted', block.room));
+        calGroup.appendChild(row);
+      });
+      calendar.appendChild(calGroup);
+    }
     const recent = widget('Recent activity', 'recent');
     DEMO_FITNESS_HISTORY.slice(0, 4).forEach(item => {
       const row = el('div', 'life-recent-row');
@@ -3567,6 +3647,7 @@
     selectSchoolWindow,
     selectSchoolVaultDoc,
     selectLifeDay,
+    resolveLifeSchedule,
     exportSnapshot,
     importSnapshot,
     getSelectableIds,
