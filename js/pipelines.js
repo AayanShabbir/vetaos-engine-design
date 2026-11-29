@@ -939,8 +939,15 @@ let lastFittedFrame = { w: 0, h: 0 };
 let pendingFitRaf = 0;
 
 function scheduleFitOnFrameChange() {
+  const maybeFit = () => {
+    if (pipelineState.layoutCache.nodes.length <= 0) return;
+    const { cw, ch } = getCanvasFrameMetrics();
+    if (Math.abs(cw - lastFittedFrame.w) >= 1 || Math.abs(ch - lastFittedFrame.h) >= 1) {
+      fitView();
+    }
+  };
   if (typeof requestAnimationFrame !== 'function') {
-    if (pipelineState.layoutCache.nodes.length > 0) fitView();
+    maybeFit();
     return;
   }
   if (pendingFitRaf && typeof cancelAnimationFrame === 'function') {
@@ -948,7 +955,7 @@ function scheduleFitOnFrameChange() {
   }
   pendingFitRaf = requestAnimationFrame(() => {
     pendingFitRaf = 0;
-    if (pipelineState.layoutCache.nodes.length > 0) fitView();
+    maybeFit();
   });
 }
 
@@ -1201,6 +1208,33 @@ function renderStageGlyph(stageKey, x, y) {
     g.appendChild(createSvgEl('circle', { cx: x + 6, cy: y + 6, r: 5, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.4' }));
   }
   return g;
+}
+
+function isPipelineReducedMotion() {
+  if (typeof document !== 'undefined' && document.documentElement?.getAttribute('data-motion') === 'reduced') {
+    return true;
+  }
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function triggerNodeSelectionPulse(tid) {
+  if (isPipelineReducedMotion()) return;
+  const nodeEl = document.querySelector(`#pipeline-svg .pipeline-node[data-task-node="${tid}"]`);
+  const pulse = nodeEl && nodeEl.querySelector('.pipeline-node-pulse');
+  if (pulse && typeof pulse.animate === 'function') {
+    if (typeof pulse.getAnimations === 'function') {
+      pulse.getAnimations().forEach((animation) => animation.cancel());
+    }
+    pulse.animate(
+      [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.08)' }],
+      { duration: 300, easing: 'ease-out' }
+    );
+  }
+}
+
+function activateTaskNode(tid) {
+  selectTask(tid);
+  triggerNodeSelectionPulse(tid);
 }
 
 function highlightSelectionOnSvg() {
@@ -1671,18 +1705,13 @@ function renderPipelineGraph() {
         suppressNextClick = false;
         return;
       }
-      selectTask(tid);
-      const pulse = g.querySelector('.pipeline-node-pulse');
-      if (pulse && typeof pulse.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        if (typeof pulse.getAnimations === 'function') pulse.getAnimations().forEach((animation) => animation.cancel());
-        pulse.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 300, easing: 'ease-out' });
-      }
+      activateTaskNode(tid);
     });
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
-        selectTask(tid);
+        activateTaskNode(tid);
       }
     });
 
@@ -1935,7 +1964,13 @@ function selectTask(taskId) {
   if (!task) return;
 
   pipelineState.selectedTaskId = String(taskId);
-  if (window.innerWidth < 1600) setInspectorCollapsed(false);
+  const inspPanel = document.getElementById('pipeline-task-inspector');
+  if (inspPanel && inspPanel.getAttribute('data-collapsed') === 'true') {
+    setInspectorCollapsed(false);
+    if (typeof ResizeObserver !== 'function') {
+      scheduleFitOnFrameChange();
+    }
+  }
   highlightSelectionOnSvg();
   renderTaskInspector(ws, task, allWsTasks);
 }
@@ -2188,17 +2223,53 @@ function setupPipelineControls() {
       if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
         window.dispatchEvent(new CustomEvent('veta:inspector-toggle', { detail: { panelId: 'pipeline-task-inspector', collapsed: next } }));
       }
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitView);
+      scheduleFitOnFrameChange();
     });
   }
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && window.innerWidth < 1600 && inspPanel && inspPanel.getAttribute('data-collapsed') !== 'true') {
-      setInspectorCollapsed(true);
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape') return;
+      if (window.innerWidth >= 1600) return;
+      if (!inspPanel || inspPanel.getAttribute('data-collapsed') === 'true') return;
+
+      const cmdPalette = document.getElementById('command-palette');
+      if (cmdPalette && cmdPalette.open) return;
+      const spotlight = document.getElementById('veta-spotlight');
+      if (spotlight && !spotlight.hidden) return;
+      const aiDrawer = document.getElementById('veta-ai-drawer');
+      if (aiDrawer && aiDrawer.getAttribute('data-open') === 'true') return;
+      if (typeof document.querySelector === 'function' && document.querySelector('.school-ql-scrim')) return;
+
+      const shell = document.getElementById('v4-viewport-shell');
+      const panel = document.getElementById('panel-pipelines');
+      if (
+        shell &&
+        panel &&
+        !panel.classList.contains('is-active') &&
+        (shell.getAttribute('data-domain') === 'engine' ||
+          (window.__vetaBatch && typeof window.__vetaBatch.getSelectedCount === 'function' && window.__vetaBatch.getSelectedCount() > 0))
+      ) {
+        return;
+      }
+
+      event.preventDefault();
       event.stopPropagation();
-      inspToggle.focus();
-    }
-  });
+      if (typeof event.stopImmediatePropagation === 'function') {
+        event.stopImmediatePropagation();
+      }
+      setInspectorCollapsed(true);
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('veta:inspector-toggle', { detail: { panelId: 'pipeline-task-inspector', collapsed: true } }));
+      }
+      scheduleFitOnFrameChange();
+      if (inspToggle && typeof inspToggle.focus === 'function') {
+        inspToggle.focus();
+      }
+    },
+    { capture: true }
+  );
 
   const approveBtn = document.getElementById('btn-pipeline-approve');
   if (approveBtn) {
@@ -2220,7 +2291,7 @@ function setupPipelineControls() {
           compactInspector = compact;
           setInspectorCollapsed(compact);
         }
-        if (pipelineState.layoutCache.nodes.length > 0) fitView();
+        scheduleFitOnFrameChange();
       },
       { passive: true }
     );
@@ -2313,13 +2384,22 @@ function setNodePosition(taskId, x, y) {
 function setInspectorCollapsed(collapsed) {
   const stage = document.getElementById('v4-pipelines-stage');
   const panel = document.getElementById('pipeline-task-inspector');
+  const body = document.getElementById('pipeline-inspector-body');
   const toggle = document.getElementById('btn-toggle-pipeline-inspector');
   if (!panel || !toggle) return;
-  if (stage) stage.setAttribute('data-inspector-collapsed', String(collapsed));
-  panel.setAttribute('data-collapsed', String(collapsed));
-  toggle.setAttribute('aria-expanded', String(!collapsed));
-  toggle.setAttribute('aria-label', collapsed ? 'Open task inspector' : 'Collapse task inspector');
-  toggle.textContent = collapsed ? 'Show' : 'Hide';
+  const isCollapsed = Boolean(collapsed);
+  if (stage) stage.setAttribute('data-inspector-collapsed', String(isCollapsed));
+  panel.setAttribute('data-collapsed', String(isCollapsed));
+  toggle.setAttribute('aria-expanded', String(!isCollapsed));
+  toggle.setAttribute('aria-controls', 'pipeline-inspector-body');
+  toggle.setAttribute('aria-label', isCollapsed ? 'Open task inspector' : 'Collapse task inspector');
+  toggle.textContent = isCollapsed ? 'Show' : 'Hide';
+  if (body) {
+    body.hidden = isCollapsed;
+    body.setAttribute('aria-hidden', String(isCollapsed));
+    if (isCollapsed) body.setAttribute('inert', '');
+    else body.removeAttribute('inert');
+  }
 }
 
 function initPipelines() {

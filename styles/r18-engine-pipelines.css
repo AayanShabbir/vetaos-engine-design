@@ -206,6 +206,10 @@
   min-width: var(--hit-target-min);
   min-height: var(--hit-target-min);
 }
+#panel-pipelines .pipeline-node:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
+}
 #panel-pipelines .pipeline-node-pulse { fill: none; stroke: var(--hv-accent); stroke-width: 2; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
 #panel-pipelines button:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) {
