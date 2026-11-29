@@ -161,6 +161,7 @@ dialog.v4-liquid-glass,
 .pipeline-workspace-popover,
 .pipeline-canvas-notice,
 .pipeline-unlinked-bar,
+.pipeline-stage-legend,
 .pipeline-utility-bar,
 .earth-fallback-banner {
   backdrop-filter: blur(var(--hv-glass-blur-fast)) saturate(1.15);
@@ -2760,12 +2761,12 @@ button.v4-badge,
 }
 
 .pipeline-top-capsule {
-  position: absolute;
-  top: var(--hv-safe-top);
-  left: calc(var(--hv-safe-left) + 264px);
+  position: relative;
   z-index: 16;
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-1);
   padding: var(--space-hairline) var(--space-1);
   clip-path: polygon(
@@ -2776,7 +2777,7 @@ button.v4-badge,
     0 100%,
     0 var(--hv-chamfer-md)
   );
-  max-width: calc(100vw - var(--hv-safe-left) - 264px - 344px - var(--space-2));
+  max-width: none;
 }
 
 .pipeline-ws-trigger {
@@ -2822,9 +2823,7 @@ button.v4-badge,
 }
 
 .pipeline-workspace-popover {
-  position: absolute;
-  top: calc(var(--hv-safe-top) + 48px);
-  left: calc(var(--hv-safe-left) + 264px);
+  position: relative;
   z-index: 24;
   padding: var(--space-2);
   border-radius: var(--radius-panel);
@@ -3034,8 +3033,8 @@ button.v4-badge,
 
 .pipeline-canvas-notice {
   position: absolute;
-  top: calc(var(--hv-safe-top) + 48px);
-  left: calc(var(--hv-safe-left) + 264px);
+  top: var(--space-12px);
+  left: var(--space-12px);
   z-index: 14;
   padding: var(--space-hairline) var(--space-2);
   border-radius: var(--radius-pill);
@@ -3045,8 +3044,8 @@ button.v4-badge,
 
 .pipeline-unlinked-ribbon {
   position: absolute;
-  left: calc(var(--hv-safe-left) + 264px);
-  bottom: var(--hv-safe-bottom);
+  left: var(--space-12px);
+  bottom: 52px;
   z-index: 15;
   display: flex;
   flex-direction: column-reverse;
@@ -3096,10 +3095,8 @@ button.v4-badge,
 
 .pipeline-utility-bar {
   position: absolute;
-  bottom: var(--hv-safe-bottom);
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100vw - var(--hv-safe-left) - var(--hv-safe-right) - 580px);
+  bottom: var(--space-12px);
+  right: var(--space-12px);
   z-index: 16;
   display: inline-flex;
   align-items: center;
@@ -4857,10 +4854,6 @@ button.v4-badge,
   .fleet-inspector {
     width: 100%;
     height: auto;
-  }
-
-  .pipeline-left-nav {
-    width: 220px;
   }
 
   .orbital-bottom-cluster {
@@ -6921,11 +6914,7 @@ text.veta-body-callout {
 
 .earth-stage { z-index: 3; }
 
-/* Pipelines shares the Map frame; the graph starts below the global back control. */
-.pipeline-stage-canvas { top:48px; }
-.pipeline-left-nav { top:64px; bottom:44px; left:88px; width:var(--engine-roster); height:auto; max-height:none; }
-.pipeline-inspector-panel:not([data-collapsed="true"]) { top:64px; bottom:44px; right:16px; width:var(--engine-inspector); height:auto; max-height:none; }
-.pipeline-top-capsule, .pipeline-workspace-popover { left:384px; }
+/* Pipelines shares the Map frame; the Pipeline-local grid layout contract lives in r18-engine-pipelines.css. */
 .pipeline-ws-btn { border-radius:0; gap:1px; padding:4px; min-height:40px; }
 .pipeline-ws-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pipeline-ws-top { align-items:baseline; }
@@ -6949,7 +6938,7 @@ text.veta-body-callout {
 
 /* Pipeline readability and sample navigation. */
 .v4-viewport-shell:not([data-active-tab="orbital"]) .engine-unmapped-cluster { display:none; }
-.pipeline-stage-canvas::before { content:""; position:absolute; z-index:-1; left:384px; right:368px; top:80px; bottom:80px; background:color-mix(in srgb, var(--hv-surface-obsidian) 72%, transparent); border:1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent); clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px); pointer-events:none; }
+.pipeline-stage-canvas::before { content:""; position:absolute; z-index:-1; inset:0; background:color-mix(in srgb, var(--hv-surface-obsidian) 72%, transparent); border:1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent); clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px); pointer-events:none; }
 .pipeline-stage-canvas { isolation:isolate; }
 .pipeline-nav-scroll { display:flex; flex-direction:column; }
 .pipeline-project-list { flex:none; gap:0; }
@@ -7175,11 +7164,7 @@ html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engi
 .pipeline-node-harness-chip { font:12px var(--font-mono); }
 .pipeline-node-gate-text, .pipeline-node-dep-text { font:11px var(--font-mono); }
 #pipeline-inspector-body #pipeline-task-isolation { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:normal; }
-@media (max-width:1599px) {
-  .pipeline-stage-canvas::before { right:16px; }
-  .pipeline-inspector-panel[data-collapsed="true"] { top:64px; right:0; padding:0; }
-  .pipeline-inspector-panel[data-collapsed="true"] .panel-heading-group { display:none; }
-}
+.pipeline-inspector-panel[data-collapsed="true"] .panel-heading-group { display:none; }
 
 
 /* Product System surface */

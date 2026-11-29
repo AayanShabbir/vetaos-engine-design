@@ -242,23 +242,7 @@
            ================================================================ -->
       <section id="panel-pipelines" class="v4-tab-panel" data-v4-panel="pipelines" role="tabpanel" aria-labelledby="tab-btn-pipelines" aria-hidden="true" inert>
         <div id="v4-pipelines-stage" class="v4-pipelines-stage spatial-pipeline-stage">
-          <!-- Spatial Dot-Field & Topological SVG Canvas Over Persistent Earth -->
-          <div id="pipeline-flow-canvas" class="pipeline-stage-canvas" tabindex="0" role="region" aria-label="Interactive dependency-first topological pipeline canvas">
-            <svg id="pipeline-svg" class="pipeline-svg" role="group" aria-label="Dependency-first task topology graph"></svg>
-
-            <div id="pipeline-canvas-overlay" class="pipeline-canvas-overlay" hidden>
-              <div class="pipeline-overlay-card v4-liquid-glass hv-glass-island">
-                <h2 id="pipeline-overlay-title" class="pipeline-canvas-empty-title">Loading workspace snapshot…</h2>
-                <p id="pipeline-overlay-body" class="pipeline-canvas-empty-body">Preparing topological pipeline graph for display.</p>
-                <div id="pipeline-overlay-actions" class="pipeline-truth-actions" hidden>
-                  <button id="btn-overlay-retry" class="obs-btn obs-btn-pill is-primary" type="button">Retry snapshot</button>
-                  <button id="btn-overlay-demo" class="obs-btn obs-btn-ghost obs-btn-pill" type="button">Switch to Simulated Demo</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Left Navigator Wing (252px) -->
+          <!-- Left Navigator Wing -->
           <aside id="pipeline-left-nav" class="pipeline-left-nav v4-liquid-glass hv-glass-island hv-wing-left" aria-label="Pipeline workspace navigator">
             <header class="panel-header">
               <div class="panel-heading-group">
@@ -372,34 +356,53 @@
             <p class="panel-meta">Use the left navigator to filter and pick workspaces.</p>
           </div>
 
-          <div id="pipeline-canvas-notice" class="pipeline-canvas-notice v4-liquid-glass" hidden role="status" aria-live="polite">
-            <span id="pipeline-canvas-notice-text"></span>
-          </div>
+          <!-- DAG Visible Frame & Topological SVG Canvas -->
+          <div id="pipeline-flow-canvas" class="pipeline-stage-canvas" tabindex="0" role="region" aria-label="Interactive dependency-first topological pipeline canvas">
+            <svg id="pipeline-svg" class="pipeline-svg" role="group" aria-label="Dependency-first task topology graph"></svg>
 
-          <div id="pipeline-unlinked-ribbon" class="pipeline-unlinked-ribbon" data-expanded="false" hidden>
-            <div class="pipeline-unlinked-bar v4-liquid-glass">
-              <button id="btn-toggle-unlinked" class="pipeline-unlinked-toggle" type="button" aria-expanded="false" aria-controls="pipeline-unlinked-list">
-                <span id="pipeline-unlinked-summary">Unlinked tasks (0)</span>
-                <span class="pipeline-unlinked-hint">Isolated from dependency chain</span>
-                <svg class="pipeline-unlinked-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M4 10L8 6L12 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </button>
+            <div id="pipeline-canvas-notice" class="pipeline-canvas-notice v4-liquid-glass" hidden role="status" aria-live="polite">
+              <span id="pipeline-canvas-notice-text"></span>
             </div>
-            <div id="pipeline-unlinked-list" class="pipeline-unlinked-drawer" hidden role="list" aria-label="Unlinked workspace tasks"></div>
-          </div>
 
-          <div id="pipeline-utility-bar" class="pipeline-utility-bar v4-liquid-glass" role="toolbar" aria-label="Pipeline canvas controls">
-            <button id="btn-pipeline-fit" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" data-graph-action="fit" aria-label="Center and auto-frame workflow graph" title="Center graph (0)">
-              Center graph
-            </button>
-            <span id="pipeline-zoom-readout" class="pipeline-zoom-readout" aria-live="polite">100%</span>
-            <button id="btn-pipeline-scope" class="obs-btn obs-btn-pill" type="button" hidden>Show all</button>
-            <span class="pipeline-utility-legend" id="pipeline-stage-legend" title="Drag tasks to reposition. Arrow keys pan. Plus and minus keys zoom. 0 centers.">
-              <span class="legend-dot is-amber" aria-hidden="true"></span> Critical
-              <span class="legend-dot is-blue" aria-hidden="true"></span> Ready
-              <span class="legend-dot is-green" aria-hidden="true"></span> Done
-            </span>
+            <div id="pipeline-unlinked-ribbon" class="pipeline-unlinked-ribbon" data-expanded="false" hidden>
+              <div class="pipeline-unlinked-bar v4-liquid-glass">
+                <button id="btn-toggle-unlinked" class="pipeline-unlinked-toggle" type="button" aria-expanded="false" aria-controls="pipeline-unlinked-list">
+                  <span id="pipeline-unlinked-summary">Unlinked tasks (0)</span>
+                  <span class="pipeline-unlinked-hint">Isolated from dependency chain</span>
+                  <svg class="pipeline-unlinked-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 10L8 6L12 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div id="pipeline-unlinked-list" class="pipeline-unlinked-drawer" hidden role="list" aria-label="Unlinked workspace tasks"></div>
+            </div>
+
+            <div id="pipeline-stage-legend" class="pipeline-stage-legend v4-liquid-glass" title="Drag tasks to reposition. Arrow keys pan. Plus and minus keys zoom. 0 centers.">
+              <span class="pipeline-legend-item"><span class="legend-dot is-amber" aria-hidden="true"></span><span>Critical</span></span>
+              <span class="pipeline-legend-item"><span class="legend-dot is-blue" aria-hidden="true"></span><span>Ready</span></span>
+              <span class="pipeline-legend-item"><span class="legend-dot is-green" aria-hidden="true"></span><span>Done</span></span>
+            </div>
+
+            <div id="pipeline-utility-bar" class="pipeline-utility-bar v4-liquid-glass" role="toolbar" aria-label="Pipeline canvas controls">
+              <button id="btn-pipeline-zoom-out" class="obs-btn obs-btn-icon obs-btn-ghost" type="button" data-graph-action="zoom-out" aria-label="Zoom out" title="Zoom out (-)">−</button>
+              <span id="pipeline-zoom-readout" class="pipeline-zoom-readout" aria-live="polite">100%</span>
+              <button id="btn-pipeline-zoom-in" class="obs-btn obs-btn-icon obs-btn-ghost" type="button" data-graph-action="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+              <button id="btn-pipeline-fit" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" data-graph-action="fit" aria-label="Center and auto-frame workflow graph" title="Center graph (0)">
+                Center graph
+              </button>
+              <button id="btn-pipeline-scope" class="obs-btn obs-btn-pill" type="button" hidden>Show all</button>
+            </div>
+
+            <div id="pipeline-canvas-overlay" class="pipeline-canvas-overlay" hidden>
+              <div class="pipeline-overlay-card v4-liquid-glass hv-glass-island">
+                <h2 id="pipeline-overlay-title" class="pipeline-canvas-empty-title">Loading workspace snapshot…</h2>
+                <p id="pipeline-overlay-body" class="pipeline-canvas-empty-body">Preparing topological pipeline graph for display.</p>
+                <div id="pipeline-overlay-actions" class="pipeline-truth-actions" hidden>
+                  <button id="btn-overlay-retry" class="obs-btn obs-btn-pill is-primary" type="button">Retry snapshot</button>
+                  <button id="btn-overlay-demo" class="obs-btn obs-btn-ghost obs-btn-pill" type="button">Switch to Simulated Demo</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Right Tilted Glass Inspector Wing (328px): Task & Dependencies -->

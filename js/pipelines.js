@@ -906,36 +906,61 @@ function applyViewportTransform() {
   }
 }
 
-function getSafeCanvasRect() {
+function getCanvasFrameMetrics() {
   const canvasEl = document.getElementById('pipeline-flow-canvas');
-  const cw = (canvasEl && canvasEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 1440;
-  const ch = (canvasEl && canvasEl.clientHeight) || (typeof window !== 'undefined' && window.innerHeight) || 900;
+  const rect = canvasEl && typeof canvasEl.getBoundingClientRect === 'function' ? canvasEl.getBoundingClientRect() : null;
+  const cw = (canvasEl && canvasEl.clientWidth) || (rect && rect.width) || Math.max(360, ((typeof window !== 'undefined' && window.innerWidth) || 1440) - 420);
+  const ch = (canvasEl && canvasEl.clientHeight) || (rect && rect.height) || Math.max(260, ((typeof window !== 'undefined' && window.innerHeight) || 900) - 180);
+  return { cw, ch };
+}
 
-  const inspector = document.getElementById('pipeline-task-inspector');
-  const inspCollapsed = inspector && inspector.getAttribute('data-collapsed') === 'true';
-  const inspWidth = (window.innerWidth < 1600 || inspCollapsed) ? 0 : ((inspector && inspector.offsetWidth) || 328) + 24;
+function getSafeCanvasRect() {
+  const { cw, ch } = getCanvasFrameMetrics();
+  const noticeEl = document.getElementById('pipeline-canvas-notice');
+  const noticeVisible = Boolean(noticeEl && !noticeEl.hidden);
+  const hasUnlinked = pipelineState.layoutCache.unlinkedTasks.length > 0;
 
-  const safeLeft = 384;
-  const safeRight = cw - inspWidth;
-  const safeTop = 66;
-  const safeBottom = ch - (pipelineState.layoutCache.unlinkedTasks.length > 0 ? 118 : 94);
+  const safeLeft = 16;
+  const safeTop = noticeVisible ? 52 : 16;
+  const safeRight = Math.max(safeLeft + 240, cw - 16);
+  const safeBottom = Math.max(safeTop + 180, ch - (hasUnlinked ? 96 : 56));
 
   return {
     cw,
     ch,
     left: safeLeft,
     top: safeTop,
-    width: Math.max(320, safeRight - safeLeft),
-    height: Math.max(240, safeBottom - safeTop)
+    width: Math.max(240, safeRight - safeLeft),
+    height: Math.max(180, safeBottom - safeTop)
   };
+}
+
+let lastFittedFrame = { w: 0, h: 0 };
+let pendingFitRaf = 0;
+
+function scheduleFitOnFrameChange() {
+  if (typeof requestAnimationFrame !== 'function') {
+    if (pipelineState.layoutCache.nodes.length > 0) fitView();
+    return;
+  }
+  if (pendingFitRaf && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(pendingFitRaf);
+  }
+  pendingFitRaf = requestAnimationFrame(() => {
+    pendingFitRaf = 0;
+    if (pipelineState.layoutCache.nodes.length > 0) fitView();
+  });
 }
 
 function fitView() {
   const safe = getSafeCanvasRect();
+  lastFittedFrame = { w: safe.cw, h: safe.ch };
   const { width, height } = pipelineState.worldBounds;
-  const scaleX = (safe.width - 64) / Math.max(1, width);
-  const scaleY = (safe.height - 64) / Math.max(1, height);
-  const scale = Math.max(0.42, Math.min(1.4, Math.min(scaleX, scaleY)));
+  const padX = Math.min(48, Math.max(16, Math.round(safe.width * 0.05)));
+  const padY = Math.min(40, Math.max(16, Math.round(safe.height * 0.06)));
+  const scaleX = (safe.width - padX) / Math.max(1, width);
+  const scaleY = (safe.height - padY) / Math.max(1, height);
+  const scale = Math.max(0.32, Math.min(1.4, Math.min(scaleX, scaleY)));
   const tx = safe.left + (safe.width - width * scale) / 2;
   const ty = safe.top + Math.max(0, (safe.height - height * scale) / 2);
 
@@ -1238,10 +1263,12 @@ function renderPipelineGraph() {
   const overlayActions = document.getElementById('pipeline-overlay-actions');
   const scopeBtn = document.getElementById('btn-pipeline-scope');
   const utilityBar = document.getElementById('pipeline-utility-bar');
+  const legendEl = document.getElementById('pipeline-stage-legend');
 
   if (!svg) return;
   svg.replaceChildren();
   if (utilityBar) utilityBar.hidden = true;
+  if (legendEl) legendEl.hidden = true;
   if (scopeBtn) scopeBtn.hidden = true;
 
   if (pipelineState.mode !== 'demo') {
@@ -1354,6 +1381,7 @@ function renderPipelineGraph() {
   renderUnlinkedRibbon(layout.unlinkedTasks);
 
   if (utilityBar) utilityBar.hidden = false;
+  if (legendEl) legendEl.hidden = false;
 
   if (noticeEl && noticeText) {
     if (ws.edgeCount === 0) {
@@ -2030,6 +2058,19 @@ function setupCanvasInteractions() {
       else if (action === 'fit') fitView();
     });
   });
+
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const w = Math.round(entry.contentRect.width);
+        const h = Math.round(entry.contentRect.height);
+        if (w > 0 && h > 0 && (Math.abs(w - lastFittedFrame.w) >= 1 || Math.abs(h - lastFittedFrame.h) >= 1)) {
+          scheduleFitOnFrameChange();
+        }
+      }
+    });
+    ro.observe(canvasEl);
+  }
 }
 
 function setupPipelineControls() {
@@ -2267,9 +2308,11 @@ function setNodePosition(taskId, x, y) {
 }
 
 function setInspectorCollapsed(collapsed) {
+  const stage = document.getElementById('v4-pipelines-stage');
   const panel = document.getElementById('pipeline-task-inspector');
   const toggle = document.getElementById('btn-toggle-pipeline-inspector');
   if (!panel || !toggle) return;
+  if (stage) stage.setAttribute('data-inspector-collapsed', String(collapsed));
   panel.setAttribute('data-collapsed', String(collapsed));
   toggle.setAttribute('aria-expanded', String(!collapsed));
   toggle.setAttribute('aria-label', collapsed ? 'Open task inspector' : 'Collapse task inspector');
