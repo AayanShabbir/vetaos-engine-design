@@ -21,10 +21,18 @@ html[data-space="apple"] body {
   background-image: var(--apple-wallpaper-fallback);
   background-size: cover;
   background-position: center;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
 }
 
-html[data-space="engine"] #apple-wallpaper,
-html[data-space="engine"] #sky-backdrop,
+html[data-space="engine"] #apple-wallpaper {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 260ms;
+}
+
 html[data-space="apple"] #sky-backdrop,
 html:not([data-space="engine"]) #sky-backdrop,
 html:not([data-space="engine"]) #earth-stage,
@@ -35,10 +43,18 @@ html:not([data-space="engine"]) #tether-svg {
   pointer-events: none;
 }
 
+#sky-backdrop {
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 260ms;
+}
+
 html[data-space="engine"] #sky-backdrop,
 html[data-space="engine"] #earth-stage {
   opacity: 1;
   visibility: visible;
+}
+
+html[data-space="engine"] #sky-backdrop {
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
 }
 
 .veta-menubar::before {
@@ -218,6 +234,11 @@ html[data-space="engine"] #earth-stage {
   overflow: auto;
 }
 
+.veta-menubar,
+.veta-dock {
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 html[data-space="engine"] .veta-menubar,
 html[data-space="engine"] .veta-dock {
   opacity: 0;
@@ -228,8 +249,6 @@ html[data-space="engine"] #v4-stage-viewport {
   top: 0;
   bottom: 0;
 }
-
-html[data-space="engine"] #apple-wallpaper { display: none; }
 
 #engine-back {
   position: fixed;
@@ -276,21 +295,6 @@ html[data-space="engine"] #apple-wallpaper { display: none; }
 }
 
 html:not([data-space="engine"]) #engine-back { display: none; }
-
-@media (prefers-reduced-motion: no-preference) {
-  html.is-space-in #v4-viewport-shell {
-    animation: veta-space-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  html.is-space-out .veta-menubar,
-  html.is-space-out .veta-dock {
-    transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
-@keyframes veta-space-in {
-  from { transform: scale(0.96); filter: saturate(1.2); }
-  to { transform: scale(1); filter: none; }
-}
 
 .veta-spotlight {
   position: fixed;
@@ -420,7 +424,10 @@ html[data-space="engine"] #veta-ai-drawer {
 
 @media (prefers-reduced-motion: reduce) {
   .dock-station-icon,
-  html.is-space-in #v4-viewport-shell {
+  #apple-wallpaper,
+  #sky-backdrop,
+  .veta-menubar,
+  .veta-dock {
     animation: none;
     transition: none;
   }

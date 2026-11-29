@@ -1,6 +1,5 @@
 /* Settings: a single macOS-style glass window over the station backdrop. */
 #settings-root { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif; color:#f5f5f7; }
-#settings-root::before { content:''; position:fixed; inset:28px 0 0; background:rgba(0,0,0,.35); pointer-events:none; }
 .settings-window { position:relative; display:flex; width:min(960px,100%); height:min(640px,100%); overflow:hidden; border-radius:24px; border:1px solid rgba(255,255,255,.18); background:rgba(37,37,44,.83); backdrop-filter:blur(24px) saturate(150%); box-shadow:0 24px 64px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.15); }
 .settings-sidebar { width:240px; flex:none; padding:24px 16px; background:rgba(24,24,29,.32); border-right:1px solid rgba(255,255,255,.09); overflow:auto; }
 .settings-heading { margin:0 8px 16px; font-size:22px; line-height:28px; font-weight:700; }

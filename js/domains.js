@@ -3543,7 +3543,11 @@
     window.addEventListener('veta:domain-change', (event) => {
       if (!event || !event.detail || event.detail.domain !== 'money') return;
       const panel = document.getElementById('panel-money');
-      if (panel) mountMoneyCharts(panel);
+      if (!panel) return;
+      const needsMount = Array.from(panel.querySelectorAll('[data-chart]')).some((host) => !host.querySelector('.chart-frame'));
+      if (needsMount) {
+        requestAnimationFrame(() => mountMoneyCharts(panel));
+      }
     });
   }
 

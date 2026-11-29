@@ -39,21 +39,13 @@
     if (id !== 'engine') previousStation = currentDomain() === 'engine' ? previousStation : currentDomain();
     if (id === 'engine' && currentDomain() !== 'engine') {
       previousStation = currentDomain();
-      document.documentElement.classList.add('is-space-in');
-      window.setTimeout(function () {
-        document.documentElement.classList.remove('is-space-in');
-      }, 300);
     }
     api.selectVetaDomain(id);
     sync();
   }
 
   function leaveEngine() {
-    document.documentElement.classList.add('is-space-out');
     go(previousStation && previousStation !== 'engine' ? previousStation : 'life');
-    window.setTimeout(function () {
-      document.documentElement.classList.remove('is-space-out');
-    }, 300);
   }
 
   function sync() {
@@ -79,6 +71,10 @@
 
   var wallpaperLayers = [];
   var wallpaperDomain = '';
+  function isReducedMotion() {
+    if (document.documentElement.getAttribute('data-motion') === 'reduced') return true;
+    return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
   function updateWallpaper(domain) {
     if (!STATIONS.some(function (station) { return station.id === domain && domain !== 'engine'; }) || wallpaperDomain === domain) return;
     var root = document.getElementById('apple-wallpaper');
@@ -87,16 +83,60 @@
       for (var i = 0; i < 2; i += 1) {
         var layer = document.createElement('div');
         layer.className = 'wallpaper-layer';
+        layer.style.opacity = '0';
+        layer.style.zIndex = String(i + 1);
         root.appendChild(layer);
         wallpaperLayers.push(layer);
       }
     }
-    var next = wallpaperLayers.shift();
-    next.style.backgroundImage = 'url("./assets/generated/wallpapers/' + domain + '.webp")';
-    next.classList.add('is-visible');
-    wallpaperLayers[0].classList.remove('is-visible');
-    wallpaperLayers.push(next);
+    var url = 'url("./assets/generated/wallpapers/' + domain + '.webp")';
+    var isFirst = !wallpaperDomain;
     wallpaperDomain = domain;
+
+    var prev = wallpaperLayers[1];
+    var next = wallpaperLayers[0];
+    if (next._wpAnim) { try { next._wpAnim.cancel(); } catch (e) {} next._wpAnim = null; }
+    if (prev._wpAnim) { try { prev._wpAnim.cancel(); } catch (e) {} prev._wpAnim = null; }
+
+    if (isFirst || isReducedMotion() || typeof next.animate !== 'function') {
+      next.style.backgroundImage = url;
+      next.style.zIndex = '2';
+      next.style.opacity = '1';
+      next.classList.add('is-visible');
+      prev.style.zIndex = '1';
+      prev.style.opacity = '0';
+      prev.classList.remove('is-visible');
+      wallpaperLayers = [prev, next];
+      return;
+    }
+
+    // Keep outgoing layer opaque underneath while incoming layer fades 0 -> 1 on top over 260ms
+    prev.style.zIndex = '1';
+    prev.style.opacity = '1';
+    prev.classList.add('is-visible');
+    next.style.backgroundImage = url;
+    next.style.zIndex = '2';
+    next.style.opacity = '0';
+    next.classList.add('is-visible');
+    wallpaperLayers = [prev, next];
+
+    var anim = next.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 260,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'forwards'
+    });
+    next._wpAnim = anim;
+    anim.onfinish = function () {
+      if (next._wpAnim !== anim) return;
+      next._wpAnim = null;
+      next.style.opacity = '1';
+      try { anim.cancel(); } catch (e) {}
+      prev.style.opacity = '0';
+      prev.classList.remove('is-visible');
+    };
+    anim.oncancel = function () {
+      if (next._wpAnim === anim) next._wpAnim = null;
+    };
   }
 
   function tick() {

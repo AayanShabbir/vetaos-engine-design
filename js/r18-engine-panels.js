@@ -8,6 +8,20 @@
     system: '.system-product-grid > .v4-system-card'
   };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lastSpace = document.documentElement.getAttribute('data-space') || 'apple';
+  window.addEventListener('veta:domain-change', (e) => {
+    const nextDomain = e && e.detail ? e.detail.domain : '';
+    const nextSpace = nextDomain === 'engine' ? 'engine' : 'apple';
+    const spaceChanged = nextSpace !== lastSpace;
+    lastSpace = nextSpace;
+    if (spaceChanged) {
+      // Engine entry/exit uses the shell crossfade & zoom; skip inner stagger on space transition
+      ids.forEach((id) => {
+        const p = document.getElementById(`panel-${id}`);
+        if (p) p.querySelectorAll(selectors[id]).forEach((el) => el.classList.remove('r18-enter'));
+      });
+    }
+  });
   for (const id of ids) {
     const panel = document.getElementById(`panel-${id}`);
     if (!panel) continue;
@@ -18,7 +32,12 @@
         item.style.setProperty('--r18-index', Math.min(index, 7));
       });
       if (panel.getAttribute('aria-hidden') !== 'false' || reduced.matches) return;
-      requestAnimationFrame(() => items.forEach(item => item.classList.add('r18-enter')));
+      if (panel.classList.contains('is-entering')) return;
+      requestAnimationFrame(() => {
+        if (!panel.classList.contains('is-entering')) {
+          items.forEach(item => item.classList.add('r18-enter'));
+        }
+      });
     };
     new MutationObserver(enter).observe(panel, { attributes: true, attributeFilter: ['aria-hidden'] });
     enter();

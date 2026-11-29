@@ -536,6 +536,13 @@ html[data-domain]:not([data-domain='engine']) .v4-ambient-field {
   z-index: 2;
 }
 
+.v4-tab-panel.is-exiting {
+  display: block;
+  visibility: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .v4-tab-panel[data-v4-panel='orbital'].is-active {
   pointer-events: none;
 }

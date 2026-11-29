@@ -24,17 +24,7 @@
     });
   }
   function schedule() { window.requestAnimationFrame(updateTracks); }
-  function station(event) {
-    var domain = event.detail && event.detail.domain;
-    if (!domain || domain === previous) { schedule(); return; }
-    previous = domain;
-    var panel = document.getElementById('panel-' + domain);
-    var win = panel && panel.querySelector('.veta-station-window, .settings-window');
-    if (win) {
-      win.classList.remove('motion-station-enter');
-      void win.offsetWidth;
-      win.classList.add('motion-station-enter');
-    }
+  function station() {
     schedule();
   }
   document.addEventListener('click', function (event) {
