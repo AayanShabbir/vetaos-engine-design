@@ -2591,10 +2591,13 @@
   function moneyWatchRow(quote, selected) {
     const row = el('button', selected ? 'money-row is-selected' : 'money-row');
     row.type = 'button';
+    row.dataset.symbol = quote.symbol;
     row.setAttribute('aria-pressed', selected ? 'true' : 'false');
     row.setAttribute('aria-label', quote.symbol + ' ' + quote.price.toFixed(2) + ' ' + moneyPct(quote.changePct));
     const copy = el('span', 'money-copy');
-    copy.append(el('span', 'money-symbol', quote.symbol), el('span', 'money-company', quote.company));
+    const companyEl = el('span', 'money-company', quote.company);
+    companyEl.title = quote.company;
+    copy.append(el('span', 'money-symbol', quote.symbol), companyEl);
     const series = demoMoneySeries(quote, '1D');
     const quoteCol = el('span', 'money-quote');
     quoteCol.append(
@@ -2694,7 +2697,10 @@
     const main = el('div', 'money-main');
     const head = el('div', 'money-head');
     const id = el('div', 'money-id');
-    id.append(moneyWrap('money-id-symbol', selected.symbol), moneyWrap('money-id-company', selected.company));
+    const idCompany = moneyWrap('money-id-company', selected.company);
+    const idCompanyText = idCompany.querySelector('span');
+    if (idCompanyText) idCompanyText.title = selected.company;
+    id.append(moneyWrap('money-id-symbol', selected.symbol), idCompany);
     head.append(id, el('p', 'money-venue', selected.venue + ' · USD · ' + moneySessionLabel()));
     const changeAbs = range === '1D' ? selected.change : selected.price - selected.price / (1 + series.pct / 100);
     const priceRow = el('div', 'money-price-row');
@@ -2844,6 +2850,9 @@
     return pane;
   }
 
+  const MONEY_CHART_AXIS_COLOR = 'rgba(235, 235, 245, 0.84)';
+  const MONEY_CHART_AXIS_FONT = '12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+
   function mountMoneyCharts(root) {
     if (!window.VetaCharts || !root) return;
     root.querySelectorAll('[data-chart="price"]').forEach((host) => {
@@ -2859,6 +2868,12 @@
         ticks: series.ticks,
         accent: series.pct < 0 ? '#FF453A' : '#30D158',
         digits: 2,
+        axisFont: MONEY_CHART_AXIS_FONT,
+        axisColor: MONEY_CHART_AXIS_COLOR,
+        padding: [12, 12, 8, 24],
+        xAxisSize: 32,
+        xAxisGap: 8,
+        yAxisGap: 10,
         tickLabel: (ts) => moneyTickLabel(ts, range)
       });
     });
@@ -2869,6 +2884,8 @@
         labels: DEMO_MONEY_BUDGET.months.map((month) => month.label),
         values: DEMO_MONEY_BUDGET.months.map((month) => month.spent),
         accent: '#30D158',
+        axisColor: MONEY_CHART_AXIS_COLOR,
+        axisGap: 10,
         ticks: [0, 1000, 2000, 3000, 4000],
         highlightIndex: DEMO_MONEY_BUDGET.months.length - 1,
         fill: true
@@ -2882,6 +2899,10 @@
         labels: MONEY_EQUITY_SERIES.map((point) => point.label),
         values: MONEY_EQUITY_SERIES.map((point) => point.equity),
         accent: '#30D158',
+        axisColor: MONEY_CHART_AXIS_COLOR,
+        axisGap: 10,
+        padR: 16,
+        padB: 32,
         fillColor: 'rgba(48,209,88,0.18)',
         digits: 0,
         fill: true,

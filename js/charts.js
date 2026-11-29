@@ -61,19 +61,19 @@
     return out;
   }
 
-  function measure(text) {
+  function measure(text, font) {
     if (!measure.ctx) {
       measure.ctx = document.createElement('canvas').getContext('2d');
     }
-    measure.ctx.font = AXIS_FONT;
+    measure.ctx.font = font || AXIS_FONT;
     return Math.ceil(measure.ctx.measureText(String(text)).width);
   }
 
-  function axisSize(values, floor) {
+  function axisSize(values, floor, font) {
     var max = floor || 48;
     (values || []).forEach(function (value) {
       var text = Array.isArray(value) ? value.filter(Boolean).join(' ') : String(value == null ? '' : value);
-      max = Math.max(max, measure(text) + 16);
+      max = Math.max(max, measure(text, font) + 16);
     });
     return max;
   }
@@ -155,12 +155,15 @@
       for (var tick = min; tick <= max + tickStep * 0.01 && guard < 8; tick += tickStep, guard += 1) {
         tickNums.push(Math.round(tick * 1000) / 1000);
       }
+      var axisColor = spec.axisColor || MUTED;
+      var gridColor = spec.gridColor || GRID;
       var ySize = axisSize(tickNums.map(function (value) { return formatNum(value, digits); }).concat([spec.unit || 'lb']), 48);
       var width = Math.max(containerWidth, 240);
       var padL = ySize;
-      var padR = 12;
-      var padT = 16;
-      var padB = 28;
+      var padR = spec.padR != null ? spec.padR : 12;
+      var padT = spec.padT != null ? spec.padT : 16;
+      var padB = spec.padB != null ? spec.padB : 28;
+      var axisGap = spec.axisGap != null ? spec.axisGap : 8;
       var plotW = Math.max(32, width - padL - padR);
       var plotH = Math.max(32, height - padT - padB);
       var svg = svgEl('svg', {
@@ -179,11 +182,11 @@
       }
       tickNums.forEach(function (value) {
         var y = yAt(value);
-        svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
+        svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: gridColor }));
         var tickText = svgEl('text', {
-          x: padL - 8,
+          x: padL - axisGap,
           y: y + 4,
-          fill: MUTED,
+          fill: axisColor,
           'text-anchor': 'end',
           'font-size': '12',
           'font-family': 'Geist, system-ui, sans-serif'
@@ -203,7 +206,7 @@
         var name = svgEl('text', {
           x: x,
           y: height - 8,
-          fill: MUTED,
+          fill: axisColor,
           'text-anchor': anchor,
           'font-size': '12',
           'font-family': 'Geist, system-ui, sans-serif'
@@ -382,6 +385,9 @@
         role: 'img',
         'aria-label': (spec.label || 'Bar chart') + (unit ? ', ' + unit : '')
       });
+      var axisColor = spec.axisColor || MUTED;
+      var gridColor = spec.gridColor || GRID;
+      var axisGap = spec.axisGap != null ? spec.axisGap : 8;
       var plotW = width - padL - padR;
       var plotH = height - padT - padB;
       var gap = 8;
@@ -390,11 +396,11 @@
       function position(value) { return padT + plotH - ((value - min) / (max - min)) * plotH; }
       (spec.lifeFocus ? [0,2,4,6,8] : tickNums).forEach(function (tick) {
         var y = position(tick);
-        svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
+        svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: gridColor }));
         var tickText = svgEl('text', {
-          x: padL - 8,
+          x: padL - axisGap,
           y: y + 4,
-          fill: MUTED,
+          fill: axisColor,
           'text-anchor': 'end',
           'font-size': '12',
           'font-family': 'Geist, system-ui, sans-serif'
@@ -408,7 +414,7 @@
         var name = svgEl('text', {
           x: x + barW / 2,
           y: height - 22,
-          fill: MUTED,
+          fill: axisColor,
           'text-anchor': 'middle',
           'font-size': '12',
           'font-family': 'Geist, system-ui, sans-serif'
@@ -743,6 +749,14 @@
     var fill = spec.fill || (accent === '#FF453A' ? 'rgba(255,69,58,0.20)' : 'rgba(48,209,88,0.20)');
     var digits = spec.digits == null ? 2 : spec.digits;
 
+    var axisFont = spec.axisFont || '11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    var axisColor = spec.axisColor || MUTED;
+    var gridColor = spec.gridColor || GRID;
+    var pad = Array.isArray(spec.padding) ? spec.padding : [12, 8, 0, 24];
+    var xAxisSize = spec.xAxisSize != null ? spec.xAxisSize : 28;
+    var xAxisGap = spec.xAxisGap != null ? spec.xAxisGap : 8;
+    var yAxisGap = spec.yAxisGap != null ? spec.yAxisGap : 8;
+
     function formatTick(ts) {
       if (typeof spec.tickLabel === 'function') return spec.tickLabel(ts);
       return new Date(ts * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
@@ -754,37 +768,38 @@
       if (host._chart && typeof host._chart.destroy === 'function') host._chart.destroy();
       var known = values.filter(function (value) { return value != null; });
       var yPreview = known.concat(prevClose == null ? [] : [prevClose]);
-      var ySize = axisSize(yPreview.map(function (value) { return '$' + Number(value).toFixed(digits); }), 56);
+      var ySize = axisSize(yPreview.map(function (value) { return '$' + Number(value).toFixed(digits); }), 56, axisFont);
       host._chart = new global.uPlot({
         width: containerWidth,
         height: height,
         cursor: { show: true, x: true, y: true, points: { show: true, size: 8, fill: accent, stroke: accent } },
         legend: { show: false },
-        padding: [12, 8, 0, 24],
+        padding: pad,
         series: [
           {},
           { label: spec.label || 'Price', stroke: accent, fill: fill, width: 1.75, points: { show: false }, spanGaps: false },
-          { label: 'Previous close', stroke: 'rgba(235,235,245,0.55)', width: 1, dash: [4, 4], points: { show: false }, spanGaps: true }
+          { label: 'Previous close', stroke: 'rgba(235,235,245,0.62)', width: 1, dash: [4, 4], points: { show: false }, spanGaps: true }
         ],
         axes: [
           {
-            stroke: MUTED,
-            font: '11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
+            stroke: axisColor,
+            font: axisFont,
             grid: { show: false },
-            ticks: { stroke: MUTED, size: 4, width: 1 },
-            size: 28,
+            ticks: { stroke: axisColor, size: 4, width: 1 },
+            size: xAxisSize,
+            gap: xAxisGap,
             space: 72,
             splits: spec.ticks ? function () { return spec.ticks; } : undefined,
             values: function (u, vals) { return vals.map(formatTick); }
           },
           {
             side: 1,
-            stroke: MUTED,
-            font: '11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
-            grid: { stroke: GRID, width: 1 },
+            stroke: axisColor,
+            font: axisFont,
+            grid: { stroke: gridColor, width: 1 },
             ticks: { show: false },
             size: ySize,
-            gap: 8,
+            gap: yAxisGap,
             values: function (u, vals) {
               return vals.map(function (value) { return value == null ? '' : '$' + Number(value).toFixed(digits); });
             }

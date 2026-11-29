@@ -804,6 +804,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 
 /* Money: Apple Stocks dark station. Green up, red down. */
 #panel-money .money-shell {
+  --money-secondary: rgba(235, 235, 245, 0.84);
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -835,7 +836,15 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   display: flex;
   flex-direction: column;
 }
-#panel-money .money-watch { gap: 8px; }
+#panel-money .money-watch {
+  gap: 8px;
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: rgba(10, 12, 18, 0.36);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 #panel-money .money-search {
   flex: none;
   height: 32px;
@@ -854,8 +863,16 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   background-position: 8px 50%;
   background-size: 14px 14px;
 }
-#panel-money .money-search::placeholder { color: var(--apple-secondary-label); }
-#panel-money .money-watch-list,
+#panel-money .money-search::placeholder { color: var(--money-secondary); }
+#panel-money .money-watch-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px;
+}
 #panel-money .money-position-rows,
 #panel-money .money-news-list,
 #panel-money .money-budget-list,
@@ -865,7 +882,25 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   display: flex;
   flex-direction: column;
 }
-#panel-money .money-row,
+#panel-money .money-row {
+  flex: 0 0 64px;
+  height: 64px;
+  min-height: 64px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 8px;
+  min-width: 0;
+}
+#panel-money .money-row[hidden] { display: none !important; }
 #panel-money .money-pair,
 #panel-money .money-news-item,
 #panel-money .money-budget-row,
@@ -886,6 +921,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   padding: 0 8px;
   min-width: 0;
 }
+#panel-money .money-news-item { flex: 0 0 auto; min-height: 80px; padding: 8px; }
 #panel-money .money-row.is-selected { background: rgba(255, 255, 255, 0.10); border-radius: 8px; }
 #panel-money .money-copy,
 #panel-money .money-news-copy {
@@ -906,7 +942,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 #panel-money .money-pair-label,
 #panel-money .money-budget-note,
 #panel-money .money-paper-cash {
-  color: var(--apple-secondary-label);
+  color: var(--money-secondary);
   font-size: 12px;
   line-height: 16px;
   font-weight: 400;
@@ -931,7 +967,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-#panel-money .money-source { font-size: 11px; line-height: 14px; }
+#panel-money .money-source { font-size: 12px; line-height: 16px; }
 #panel-money .money-spark { flex: none; width: 56px; height: 24px; }
 #panel-money .money-quote {
   flex: none;
@@ -958,8 +994,8 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -999,7 +1035,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: rgba(235, 235, 245, 0.72);
+  color: var(--money-secondary);
   font: inherit;
   font-size: 12px;
   line-height: 16px;
@@ -1010,6 +1046,11 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: rgba(10, 12, 18, 0.44);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 #panel-money .money-chart {
   position: absolute;
@@ -1044,14 +1085,18 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 }
 #panel-money .money-stats {
   flex: none;
-  height: 72px;
+  width: 100%;
+  max-width: 800px;
+  align-self: flex-start;
+  height: 76px;
+  margin-top: 4px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-template-rows: 36px 36px;
-  gap: 0 8px;
+  gap: 4px 16px;
 }
-#panel-money .money-stat { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-#panel-money .money-stat-label { font-size: 11px; line-height: 14px; }
+#panel-money .money-stat { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+#panel-money .money-stat-label { font-size: 12px; line-height: 16px; }
 #panel-money .money-stat-value { font-size: 13px; line-height: 16px; font-weight: 600; }
 #panel-money .money-rail { gap: 16px; }
 #panel-money .money-card {
@@ -1073,7 +1118,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   font-size: 13px;
   line-height: 24px;
   font-weight: 600;
-  color: rgba(235, 235, 245, 0.8);
+  color: rgba(235, 235, 245, 0.88);
 }
 #panel-money .money-position { flex: 0.42 1 0; }
 #panel-money .money-news { flex: 0.58 1 0; }
@@ -1089,7 +1134,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#panel-money .money-pair-label { font-size: 13px; line-height: 16px; color: var(--apple-secondary-label); }
+#panel-money .money-pair-label { font-size: 13px; line-height: 16px; color: var(--money-secondary); }
 #panel-money .money-pair-value { margin-left: auto; font-size: 13px; line-height: 16px; font-weight: 600; }
 #panel-money .money-news-img {
   flex: none;
@@ -1107,7 +1152,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 }
 #panel-money .money-budget { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 #panel-money .money-paper { grid-template-rows: auto minmax(0, 1fr) minmax(0, 0.9fr); }
-#panel-money .money-budget-assigned { font-size: 13px; line-height: 16px; color: var(--apple-secondary-label); }
+#panel-money .money-budget-assigned { font-size: 13px; line-height: 16px; color: var(--money-secondary); }
 #panel-money .money-budget-name { flex: none; width: 88px; font-size: 15px; line-height: 20px; font-weight: 600; }
 #panel-money .money-budget-track {
   flex: 1 1 auto;
@@ -1125,7 +1170,14 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 #panel-money .money-pnl { position: relative; }
 #panel-money .money-budget-chart-card .money-chart,
 #panel-money .money-pnl .money-chart { top: 40px; left: 8px; right: 8px; bottom: 8px; }
-#panel-money .money-paper-head { min-width: 0; }
+#panel-money .money-paper-head {
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(10, 12, 18, 0.36);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 #panel-money .money-paper-equity { margin: 0; font-size: 34px; line-height: 40px; font-weight: 600; }
 #panel-money .money-paper-table {
   min-height: 0;
@@ -1138,20 +1190,26 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   padding: 8px 12px;
 }
 #panel-money .money-paper-header,
+#panel-money .money-paper-body {
+  width: 100%;
+  max-width: 1040px;
+}
+#panel-money .money-paper-header,
 #panel-money .money-paper-row {
   display: grid;
   grid-template-columns: 72px 64px 96px 80px minmax(0, 1fr) 104px;
   gap: 8px;
 }
 #panel-money .money-paper-header { flex: none; height: 24px; align-items: center; }
-#panel-money .money-paper-h { font-size: 11px; line-height: 14px; color: var(--apple-secondary-label); }
+#panel-money .money-paper-h { font-size: 12px; line-height: 16px; color: var(--money-secondary); }
 #panel-money .money-paper-row { border-radius: 0; }
+#panel-money .money-paper-cell { font-size: 13px; line-height: 16px; }
 #panel-money button:focus-visible,
 #panel-money input:focus-visible {
   outline: 2px solid var(--apple-system-blue);
   outline-offset: 2px;
 }
-@media (min-width: 1700px) {
+@media (min-width: 1600px) {
   #panel-money .money-stocks { grid-template-columns: 320px minmax(0, 1fr) 380px; }
 }
 

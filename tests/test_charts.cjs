@@ -44,4 +44,26 @@ assert.equal(options.axes[1].side, 1, 'price axis sits on the right');
 assert.deepEqual(data[2], [9.5, 9.5, 9.5], 'previous close is a dashed series');
 assert.equal(options.series[2].dash[0], 4);
 assert.equal(options.cursor.show, true);
+assert.match(options.axes[0].font, /^11px/, 'default price axis font stays unchanged when option omitted');
+host = new Node('div');
+host.clientHeight = 240;
+chart.mountPrice(host, {
+  label: 'NVDA',
+  times: [1, 2, 3],
+  values: [10, 11, 12],
+  prevClose: 9.5,
+  ticks: [1, 3],
+  accent: '#30D158',
+  axisFont: '12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
+  axisColor: 'rgba(235, 235, 245, 0.84)',
+  padding: [12, 12, 8, 24],
+  xAxisSize: 32,
+  xAxisGap: 8,
+  yAxisGap: 10
+});
+assert.match(options.axes[0].font, /^12px/, 'Money option overrides x-axis font to 12px');
+assert.match(options.axes[1].font, /^12px/, 'Money option overrides y-axis font to 12px');
+assert.equal(options.axes[1].stroke, 'rgba(235, 235, 245, 0.84)');
+assert.equal(options.axes[0].gap, 8);
+assert.equal(options.axes[1].gap, 10);
 console.log('chart edge cases passed');
