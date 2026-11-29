@@ -177,9 +177,54 @@ web/src/
    - CI green;
    - a script confirms every file in `web/src` is imported (no dead files).
 
+### K — Design kit in Penpot, saved to the vault (designer → engineer → verifier; Aayan approves)
+This is a reusable design scheme: sample tabs, sidebars and other parts, in exactly two styles. Every later design phase builds its mocks from it.
+- **Where:** Penpot 2.18 on the rig (`thedon:~/penpot/docker-compose.yaml`, `PENPOT_PUBLIC_URI=http://127.0.0.1:9001`, the `penpot-mcp` container with `enable-mcp`).
+- **Step 0 (Root):**
+  - **Start it.** On 2026-11-29 all 8 Penpot containers were *stopped*, exited about 01:20. Ask Aayan before starting them with `ssh thedon 'cd ~/penpot && docker compose up -d'`.
+  - **Reach it.** From the Mac, use `ssh -N -L 9001:127.0.0.1:9001 thedon`. The Savant tunnel doesn't cover port 9001.
+  - **Prove the agent route.** Confirm how agents drive Penpot (the Penpot MCP server, or a browser on the Penpot UI) and that one test shape can be created and exported. If neither works, stop and report.
+- **Two libraries** in one Penpot project, `VetaOS Design Kit`. Both use colours, type, radii and spacing imported from `/tokens.json` as Penpot design tokens, so they match the code.
+  1. **Apple:** made to look like macOS Tahoe dark.
+     - window with title bar and traffic lights;
+     - **sidebar**: source list with sections, icons, selected and hover states;
+     - **tabs**: segmented control, toolbar tabs, and tab bar;
+     - toolbar and search field;
+     - list rows with disclosure and switches;
+     - grouped settings rows;
+     - cards and Liquid Glass panel;
+     - buttons: primary, secondary, destructive, borderless;
+     - switch, checkbox, stepper, slider;
+     - popover, sheet/dialog, Quick Look frame;
+     - menu bar, Dock, and empty states.
+  2. **Engine HUD:** taken from the current Engine sci-fi look: Geist / Geist Mono, 45° chamfers, `#6FE3FF`, rim and glass.
+     - chamfered panel and inspector drawer;
+     - **sidebar**: roster with status glyphs;
+     - **tabs**: HUD tab strip and capsule nav;
+     - buttons and toggles;
+     - status chips (the four three-cue states);
+     - data table, chart frame with axis, and KPI tile;
+     - console log and the top capsule.
+  - **Sample screens:** each library also gets 3 sample screens built only from its parts, for example a sidebar + tabs + content layout, a settings-style screen, and a dashboard.
+- **Save to Obsidian (engineer):** `/Users/aayan/Documents/VetaVault/VetaOS/VetaOS Design/Design Kit/` `[CREATE]`:
+  - `Apple/` and `Engine/`, with one note per component (`<Component>.md`). Each note holds the image, when to use it, its states, the tokens used, and do/don't.
+  - Each component image exported as PNG (2x) and SVG.
+  - `Samples/` with the sample screens.
+  - `Design Kit.md`, an index with all images embedded.
+  - `VetaOS-Design-Kit.penpot`: the exported Penpot file, as a backup so the kit can be reopened.
+- **Verifier:**
+  - every listed component exists, with all its states;
+  - colours and sizes match `tokens.json` (sample at least 20 values);
+  - nothing is under 11 px;
+  - Apple parts use no cyan and Engine parts use no iOS blue;
+  - every note's image link resolves in the vault;
+  - the `.penpot` file re-imports into Penpot.
+- **Owner:** Aayan approves the kit images before D1 starts.
+- **When:** after R6 and before D1. K touches no app code, so it can also run while waiting on CI or quota.
+
 ### D1–D7 — Design, one station per PR (Life, School, Fitness, Money, Knowledge, Settings, Engine)
 Each station runs this loop:
-1. **Designer:** writes `docs/design/<station>.md` with numbered items, and mock stills at 1440 and 1920.
+1. **Designer:** writes `docs/design/<station>.md` with numbered items. Mock stills at 1440 and 1920 are **made in Penpot from the K kit**, and exported to the vault at `Design Kit/Stations/<station>/`. Any new part a station needs is added to the kit first.
    - **Inputs:**
      - the owner's words (`/Users/aayan/Documents/VetaVault/VetaOS/VetaOS Design/Phases/PHASE-LEAD-BRIEF.md`);
      - `P0-baseline-scorecard.md`;
@@ -221,7 +266,8 @@ Each station runs this loop:
 | R4 ×6 | station checklist | station port | station parity | `rr/r4-<station>` | — |
 | R5 ×3 | Engine checklist | Engine port | parity, Earth resumes | `rr/r5-<part>` | — |
 | R6 | — | switch over + delete old | 15 routes, parity, no dead files | `rr/r6-cutover` | hosting choice |
-| D1–D7 | spec + mocks | build | spec items + look rubric ≥ 4 | `rr/d-<station>` | mocks + finals |
+| K | Penpot kit (Apple + Engine) | vault export + notes | parts, tokens, 11 px, links, `.penpot` re-imports | — (vault) | kit images |
+| D1–D7 | spec + Penpot mocks | build | spec items + look rubric ≥ 4 | `rr/d-<station>` | mocks + finals |
 | Z | — | journey port | clicks, speed, rubric ≥ 4 | `rr/z-final` | walkthrough |
 
 **Start trigger:** in a new session, say **"run the React rebuild plan"**. Root starts at G0's remaining step 1.
@@ -236,3 +282,4 @@ Each station runs this loop:
   - fixed the false assumption that `server.py` could host the build;
   - recorded the existing 403s on wallpapers and uPlot;
   - repo cleaned: 16 branches and 6 worktrees reduced to `main` plus `archive/*` tags.
+- **v2.1:** added phase K, a Penpot design kit on the rig with two libraries (Apple, Engine HUD) plus sample screens, saved to the vault. D-phase mocks are built from it.
