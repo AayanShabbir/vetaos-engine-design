@@ -38,11 +38,6 @@
     schedule();
   }
   document.addEventListener('click', function (event) {
-    var dock = event.target.closest('#veta-dock .dock-station');
-    if (dock) {
-      var icon = dock.querySelector('.dock-station-icon');
-      if (icon) { icon.classList.remove('motion-dock-bounce'); void icon.offsetWidth; icon.classList.add('motion-dock-bounce'); }
-    }
     if (event.target.closest(tracks)) schedule();
   });
   window.addEventListener('veta:domain-change', station);

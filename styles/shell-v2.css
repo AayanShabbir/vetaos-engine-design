@@ -162,18 +162,10 @@ html[data-space="engine"] #earth-stage {
 }
 
 .dock-station-icon {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   display: block;
   border-radius: 12px;
-  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1), height 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.dock-station:hover .dock-station-icon,
-.dock-station:focus-visible .dock-station-icon,
-.dock-station.is-magnified .dock-station-icon {
-  width: 64px;
-  height: 64px;
 }
 
 .dock-station-dot {
@@ -194,17 +186,19 @@ html[data-space="engine"] #earth-stage {
   content: attr(data-label);
   position: absolute;
   left: 50%;
-  bottom: 64px;
+  bottom: calc(100% + 22px);
   transform: translateX(-50%);
-  padding: 4px 8px;
+  padding: 4px 10px;
   border-radius: 6px;
-  background: var(--apple-material-opaque);
-  color: var(--apple-label);
-  font-size: 11px;
-  line-height: 16px;
+  background: rgba(24, 24, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font: 500 12px/16px var(--apple-font);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
+  transition: none;
 }
 
 .dock-station:hover::after,
@@ -212,12 +206,12 @@ html[data-space="engine"] #earth-stage {
 
 #v4-stage-viewport {
   position: absolute;
-  top: 28px;
+  top: 0;
   right: 0;
-  bottom: calc(8px + 72px + 12px);
+  bottom: 0;
   left: 0;
   height: auto;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .v4-tab-panel.is-active {
@@ -391,7 +385,7 @@ html:not([data-space="engine"]) #engine-back { display: none; }
 #veta-ai-drawer {
   top: 28px;
   right: 0;
-  bottom: calc(8px + 72px + 12px);
+  bottom: 108px;
   width: 400px;
   border-radius: 0;
   border: 0;

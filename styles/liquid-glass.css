@@ -111,14 +111,24 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 }
 
 html[data-space="apple"] #v4-stage-viewport {
-  top: calc(28px + 24px);
-  bottom: calc(0.4rem + 5.2rem + 24px);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
 }
 
 html[data-space="apple"] .veta-pillar-panel {
   padding: 0;
   overflow: hidden;
   background: transparent;
+}
+
+#v4-stage-viewport > .veta-pillar-panel,
+#v4-stage-viewport > #panel-knowledge {
+  top: 46px;
+  right: 16px;
+  bottom: 108px;
+  left: 16px;
 }
 
 #apple-wallpaper {
@@ -209,7 +219,7 @@ html[data-space="apple"] .veta-pillar-panel {
 .life-goal-check { color:rgba(235,235,245,.65); }
 .life-goal-check.is-done { color:#30d158; }
 
-html[data-space="apple"] #v4-stage-viewport { left:24px; right:24px; overflow:visible; }
+html[data-space="apple"] #v4-stage-viewport { left:0; right:0; overflow:visible; }
 .veta-station-window.liquid-glass { background:rgba(38,38,42,.72); border:1px solid rgba(255,255,255,.14); box-shadow:0 24px 64px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.16); }
 .life-due-date { margin-left:auto; text-align:right; }
 
@@ -1705,7 +1715,7 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 @media (max-width: 1599px) { .life-glance-stat { min-width:140px; padding:12px 16px; } .life-glance-value { font-size:28px; line-height:34px; } }
 
 /* Tahoe shell: one backdrop per surface; cards never add another blur. */
-html[data-space="apple"] #v4-stage-viewport { left:16px; right:16px; }
+html[data-space="apple"] #v4-stage-viewport { left:0; right:0; }
 #apple-wallpaper { filter:none; transform:none; background:none; overflow:hidden; }
 #apple-wallpaper::after { background:rgba(0,0,0,.12); }
 .wallpaper-layer { position:absolute; inset:0; background-position:center; background-size:cover; opacity:0; transition:opacity 600ms ease; }
@@ -1723,16 +1733,66 @@ html[data-space="apple"] #v4-stage-viewport { left:16px; right:16px; }
 .veta-menubar .veta-menu-btn:hover { background:rgba(255,255,255,.16); }
 .veta-menubar .veta-menu-btn svg { width:16px; height:16px; display:block; }
 .veta-menubar .veta-status-dot { width:6px; height:6px; }
-.veta-dock.liquid-glass { border-radius:26px; padding:6px; gap:6px; background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06)); border:1px solid rgba(255,255,255,.24); box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.35); backdrop-filter:blur(24px) saturate(190%); -webkit-backdrop-filter:blur(24px) saturate(190%); }
+.veta-dock.liquid-glass {
+  bottom: 14px;
+  min-height: 0;
+  padding: 8px;
+  gap: 8px;
+  border-radius: 24px;
+  background: linear-gradient(165deg, rgba(255,255,255,.17), rgba(255,255,255,.035) 55%, rgba(255,255,255,.1));
+  border: 1px solid rgba(255,255,255,.38);
+  box-shadow: inset 0 1px rgba(255,255,255,.65), inset 0 -1px rgba(255,255,255,.18), 0 12px 32px rgba(0,0,0,.3);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+}
 .veta-dock.liquid-glass > .glass-warp { backdrop-filter:none; -webkit-backdrop-filter:none; filter:none; }
 .veta-dock::before { content:""; position:absolute; inset:1px 8px auto; height:30%; border-radius:24px 24px 50% 50%; background:linear-gradient(rgba(255,255,255,.17),transparent); pointer-events:none; }
-.veta-dock .dock-station { width:52px; height:58px; }
-.veta-dock .dock-station-icon { width:52px; height:52px; transition:transform 160ms ease; }
-.veta-dock .dock-station:hover .dock-station-icon, .veta-dock .dock-station:focus-visible .dock-station-icon { transform:translateY(-10px) scale(1.3); }
-.veta-dock .dock-station:has(+ .dock-station:hover) .dock-station-icon, .veta-dock .dock-station:hover + .dock-station .dock-station-icon { transform:translateY(-3px) scale(1.12); }
-.veta-dock .dock-station:active .dock-station-icon { animation:dock-bounce 500ms ease; }
-@keyframes dock-bounce { 40% { transform:translateY(-14px) scale(1.15); } 100% { transform:translateY(0) scale(1); } }
-@media (prefers-reduced-motion:reduce) { .wallpaper-layer, .veta-dock .dock-station-icon { transition:none !important; animation:none !important; } .veta-dock .dock-station:hover .dock-station-icon, .veta-dock .dock-station:focus-visible .dock-station-icon, .veta-dock .dock-station:has(+ .dock-station:hover) .dock-station-icon, .veta-dock .dock-station:hover + .dock-station .dock-station-icon { transform:none; } }
+.veta-dock .dock-station {
+  width: 52px;
+  height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: visible;
+}
+.veta-dock .dock-station-stage {
+  width: 52px;
+  height: 52px;
+  display: block;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+.veta-dock .dock-station-icon {
+  width: 52px;
+  height: 52px;
+  display: block;
+  border-radius: 12px;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.36));
+  transform-origin: center bottom;
+  transition: transform 80ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.veta-dock .dock-station-icon.is-pressing {
+  transform: scale(0.9);
+}
+.veta-dock .dock-station-icon.is-bouncing {
+  animation: veta-dock-bounce 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.veta-dock .dock-station:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+@keyframes veta-dock-bounce {
+  0%   { transform: translateY(0) scale(1); }
+  22%  { transform: translateY(-16px) scale(1.04); }
+  45%  { transform: translateY(0) scale(0.98); }
+  66%  { transform: translateY(-8px) scale(1.02); }
+  86%  { transform: translateY(0) scale(1); }
+  100% { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .wallpaper-layer, .veta-dock .dock-station-icon, .veta-dock .dock-station-stage { transition:none !important; animation:none !important; transform:none !important; }
+}
 
 html.has-liquid-filter .veta-dock.liquid-glass > .glass-warp { filter:none; }
-.veta-dock .dock-station:hover .dock-station-icon, .veta-dock .dock-station:focus-visible .dock-station-icon { width:52px; height:52px; }
