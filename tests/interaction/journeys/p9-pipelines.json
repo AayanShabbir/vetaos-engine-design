@@ -80,6 +80,73 @@
       "action": "click",
       "target": "#btn-toggle-pipeline-inspector",
       "expect": { "visible": "#pipeline-task-title" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"pipeline-ws-demo-ws-inventory\"]",
+      "expect": { "textIncludes": { "sel": "#pipeline-active-ws-name", "text": "Inventory cleanup" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"pipeline-ws-demo-ws-observatory\"]",
+      "expect": { "textIncludes": { "sel": "#pipeline-active-ws-name", "text": "Harness Orchestration" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-pipeline-status=\"active\"]"
+    },
+    {
+      "action": "click",
+      "target": "[data-pipeline-status=\"done\"]"
+    },
+    {
+      "action": "click",
+      "target": "[data-pipeline-priority=\"critical\"]"
+    },
+    {
+      "action": "click",
+      "target": "[data-pipeline-priority=\"high\"]"
+    },
+    {
+      "action": "click",
+      "target": "#btn-pipeline-ws-reset",
+      "expect": { "countAtLeast": { "sel": "#pipeline-svg .pipeline-node", "n": 3 } }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"pipeline-mode-live\"]",
+      "expect": { "visible": "#pipeline-canvas-overlay" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"pipeline-mode-demo\"]",
+      "expect": { "countAtLeast": { "sel": "#pipeline-svg .pipeline-node", "n": 3 } }
+    },
+    {
+      "action": "resize",
+      "value": [1280, 800]
+    },
+    {
+      "action": "resize",
+      "value": [1600, 900]
+    },
+    {
+      "action": "resize",
+      "value": [1920, 1080]
+    },
+    {
+      "action": "resize",
+      "value": [2560, 1440]
+    },
+    {
+      "action": "key",
+      "target": "#pipeline-svg .pipeline-node",
+      "value": "Enter",
+      "expect": { "visible": "#pipeline-task-title" }
+    },
+    {
+      "action": "key",
+      "value": "Escape"
     }
   ]
 }

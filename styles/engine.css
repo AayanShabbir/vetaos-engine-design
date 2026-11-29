@@ -2612,6 +2612,8 @@ button.v4-badge,
   width: 100%;
   height: 100%;
   display: block;
+  position: relative;
+  z-index: 1;
 }
 
 .pipeline-left-nav {
@@ -6920,12 +6922,13 @@ text.veta-body-callout {
 .pipeline-harness-orb { fill:var(--hv-surface); stroke:var(--hv-accent); stroke-width:1; }
 .pipeline-edge-group[data-edge-state='critical'] .pipeline-edge-core { stroke:var(--hv-accent); }
 .pipeline-timeline-note, .pipeline-time-axis { color:var(--text-secondary); font:11px var(--font-mono); }
-.pipeline-timeline { display:grid; gap:4px; margin-top:8px; }
-.pipeline-timeline-row { display:grid; grid-template-columns:80px 1fr; align-items:center; gap:8px; min-height:16px; }
+.pipeline-timeline { display:grid; gap:0; margin-top:8px; }
+.pipeline-timeline-row { display:grid; grid-template-columns:80px 1fr; align-items:center; gap:8px; min-height:24px; }
 .pipeline-timeline-label { font-size:var(--type-min, 11px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.pipeline-timeline-track { height:8px; background:var(--surface-recessed-bg); }
-.pipeline-timeline-bar { display:block; height:100%; background:var(--hv-accent); }
-.pipeline-timeline-bar.is-blocked { background:var(--apple-red); }
+.pipeline-timeline-track { height:8px; background:var(--surface-recessed-bg); display:block; }
+.pipeline-timeline-svg { display:block; width:100%; height:100%; }
+.pipeline-timeline-bar { fill:var(--hv-accent); }
+.pipeline-timeline-bar.is-blocked { fill:var(--apple-red); }
 .pipeline-time-axis { padding-left:88px; white-space:pre; overflow:hidden; }
 .pipeline-run-actions .obs-btn { border:1px solid var(--hv-accent); color:var(--hv-accent); border-radius:0; clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); background:transparent; }
 .pipeline-run-actions .is-primary { background:color-mix(in srgb, var(--hv-accent) 16%, transparent); }
@@ -6957,7 +6960,9 @@ text.veta-body-callout {
 .pipeline-harness-orb.is-harness-antigravity { stroke:var(--hv-harness-antigravity); }
 .pipeline-harness-orb.is-harness-hermes { stroke:var(--hv-harness-hermes); }
 #pipeline-inspector-body { overflow:hidden; }
-#pipeline-inspector-body .v4-inspector-scroll { overflow-y:auto; mask-image:none; -webkit-mask-image:none; }
+#pipeline-inspector-body .v4-inspector-scroll { overflow-y:auto; mask-image:none; -webkit-mask-image:none; display:flex; flex-direction:column; }
+#pipeline-inspector-body .v4-inspector-sections { flex:1 1 auto; display:flex; flex-direction:column; }
+#pipeline-inspector-body .v4-inspector-sections > .inspector-well:last-child { flex:1 1 auto; }
 #pipeline-inspector-body .v4-inspector-bottom { flex:none; }
 #pipeline-inspector-body .inspector-dd { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #pipeline-inspector-body .inspector-dl-row { min-width:0; }

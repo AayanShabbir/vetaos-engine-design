@@ -1918,12 +1918,24 @@ function renderTaskInspector(ws, task, allWsTasks) {
       label.textContent = item.harness ? window.VetaOrbs.canonicalHarnessName(item.harness) : item.title;
       const track = document.createElement('span');
       track.className = 'pipeline-timeline-track';
-      const bar = document.createElement('span');
-      bar.className = `pipeline-timeline-bar is-${mapTaskStage(item.status)}`;
-      bar.style.marginLeft = `${offset / total * 100}%`;
-      bar.style.width = `${duration / total * 100}%`;
-      bar.title = `${item.title}: ${duration}s`;
-      track.appendChild(bar);
+      track.title = `${item.title}: ${duration}s`;
+      const svgBar = createSvgEl('svg', {
+        class: 'pipeline-timeline-svg',
+        viewBox: '0 0 100 8',
+        preserveAspectRatio: 'none',
+        role: 'img',
+        'aria-label': `${item.title}: ${duration}s`
+      });
+      svgBar.appendChild(
+        createSvgEl('rect', {
+          x: ((offset / total) * 100).toFixed(2),
+          y: '0',
+          width: Math.max(0.5, (duration / total) * 100).toFixed(2),
+          height: '8',
+          class: `pipeline-timeline-bar is-${mapTaskStage(item.status)}`
+        })
+      );
+      track.appendChild(svgBar);
       row.append(label, track);
       timeline.appendChild(row);
       offset += duration;

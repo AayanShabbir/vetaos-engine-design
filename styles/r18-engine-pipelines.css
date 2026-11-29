@@ -27,6 +27,7 @@
 #panel-pipelines .pipeline-ws-status {
   flex: none; min-width: 48px; text-align: center;
   font: 500 11px/16px var(--font-ui); letter-spacing: .04em;
+  position: relative; top: 1px; /* align 11px chip text box with 13px workspace title */
   color: var(--text-secondary); border: 1px solid var(--border-hairline); border-radius: 0; padding: 0 4px;
 }
 #panel-pipelines .pipeline-ws-meta { justify-content: flex-start; gap: 4px; white-space: nowrap; font: 11px/16px var(--font-mono); }
@@ -52,9 +53,10 @@
 }
 #panel-pipelines .v4-pipelines-stage {
   position: relative;
-  width: 100%;
-  height: 100%;
-  padding: 64px 16px 44px 88px;
+  width: auto;
+  height: calc(100dvh - 108px);
+  margin: 64px 16px 44px 88px;
+  padding: 0;
   display: grid;
   grid-template-columns: var(--pipeline-rail-w) minmax(0, 1fr) var(--pipeline-inspector-w);
   grid-template-rows: auto minmax(0, 1fr);
@@ -122,6 +124,15 @@
   min-height: 0;
   overflow: hidden;
 }
+#panel-pipelines .pipeline-canvas-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--hv-accent) 28%, transparent);
+}
 #panel-pipelines .pipeline-stage-legend {
   position: absolute;
   left: var(--pipeline-frame-inset);
@@ -183,9 +194,11 @@
   grid-row: 1 / -1;
   position: relative;
   top: auto; right: auto; bottom: auto; left: auto;
+  align-self: stretch;
   max-height: none;
   min-height: 0;
-  justify-self: end;
+  height: 100%;
+  justify-self: stretch;
   transition: opacity var(--motion-fast) var(--ease-settle), border-color var(--motion-fast) ease;
 }
 #panel-pipelines .pipeline-inspector-panel:not([data-collapsed='true']) {
@@ -209,6 +222,22 @@
 #panel-pipelines .pipeline-node:focus-visible {
   outline: 2px solid var(--hv-focus-ring);
   outline-offset: 2px;
+}
+#panel-pipelines .pipeline-nav-scroll {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+#panel-pipelines .pipeline-recent-runs {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#panel-pipelines #btn-pipeline-ws-reset {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 8px;
 }
 #panel-pipelines .pipeline-node-pulse { fill: none; stroke: var(--hv-accent); stroke-width: 2; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
 #panel-pipelines button:active { transform: scale(.97); }
