@@ -1482,6 +1482,8 @@
     const panel = document.getElementById('panel-life');
     if (!panel) return;
     const shell = el('div', 'veta-pillar-shell life-shell');
+    const contentArea = el('div', 'life-content-area');
+    contentArea.setAttribute('data-audit-area', 'life');
     const clock = el('div', 'life-clock');
     const time = el('div', 'life-clock-time');
     const date = el('div', 'life-clock-date');
@@ -1503,14 +1505,14 @@
       stat.append(el('div', 'life-glance-value', value), el('div', 'life-glance-label', label));
       glance.appendChild(stat);
     });
-    hero.append(clock, glance); shell.appendChild(hero);
+    hero.append(clock, glance); contentArea.appendChild(hero);
     const sectionHeader = el('header', 'life-section-header');
     const sectionTitle = el('h1', 'life-section-title');
     const sectionDate = el('div', 'life-section-date');
     const today = new Date(); const start = new Date(today); start.setDate(today.getDate() - (today.getDay() + 6) % 7);
     const end = new Date(start); end.setDate(start.getDate() + 6);
     sectionDate.textContent = start.toLocaleDateString([], {month:'short', day:'numeric'}) + ' – ' + end.toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'});
-    sectionHeader.append(sectionTitle, sectionDate); shell.appendChild(sectionHeader);
+    sectionHeader.append(sectionTitle, sectionDate); contentArea.appendChild(sectionHeader);
     const grid = el('div', 'life-grid');
     function widget(title, name) {
       const node = el('section', 'life-widget life-' + name);
@@ -1537,7 +1539,7 @@
     });
     const activity = widget('Activity', 'activity');
     const rings = el('div', 'life-rings'); activity.appendChild(rings);
-    if (window.VetaCharts) window.VetaCharts.mountRings(rings, {rings: DEMO_ACTIVITY});
+    if (window.VetaCharts) window.VetaCharts.mountRings(rings, { rings: DEMO_ACTIVITY, lifeActivity: true });
     const moveWeek = el('div', 'life-move-week');
     moveWeek.appendChild(el('span', 'life-muted', '7-day Move'));
     const bars = el('div', 'life-move-bars');
@@ -1572,12 +1574,12 @@
       row.append(el('span', 'life-row-text', item.title), el('span', 'life-muted', item.meta));
       recent.appendChild(row);
     });
-    grid.dataset.lifePane = 'today'; shell.appendChild(grid);
+    grid.dataset.lifePane = 'today'; contentArea.appendChild(grid);
     const week = el('section', 'life-week'); week.dataset.lifePane = 'week';
     const agenda = el('div', 'life-agenda');
     LIFE_WEEK_DAYS.forEach(d => { const col = el('article', 'life-widget life-day'); col.appendChild(el('h2', 'life-widget-title', d.label)); const schedule = SCHOOL_TIMETABLE.find(day => day.day === d.label); if (schedule) schedule.blocks.forEach(block => { const row = el('div', 'life-day-event'); const [startT, endT = ''] = block.time.split('–'); const start = /[ap]$/.test(startT) ? startT : startT + (endT.slice(-1) || ''); row.append(el('span', 'life-muted', start), el('span', 'life-row-text', block.kind === 'Lecture' ? block.course : block.course + ' · ' + block.kind)); col.appendChild(row); }); d.focus.split(' · ').forEach(text => col.appendChild(el('div', 'life-day-event life-row-text', text))); agenda.appendChild(col); });
     const chartCard = el('section', 'life-widget life-week-chart'); chartCard.appendChild(el('h2', 'life-widget-title', 'Focus hours'));
-    const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agenda, chartCard); shell.appendChild(week);
+    const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agenda, chartCard); contentArea.appendChild(week);
     const goals = el('section', 'life-goals'); goals.dataset.lifePane = 'goals';
     const goalData = [
       {label:'School priorities',value:state.schoolDueItems.filter(i => i.done).length,target:state.schoolDueItems.length,unit:'items'},
@@ -1602,7 +1604,7 @@
       summaryItems.appendChild(item);
     });
     summary.appendChild(summaryItems); goals.appendChild(summary);
-    shell.appendChild(goals); panel.replaceChildren(shell); updateClock();
+    contentArea.appendChild(goals); shell.appendChild(contentArea); panel.replaceChildren(shell); updateClock();
     if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',lifeFocus:true,labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
     if (window.VetaCharts) goalCharts.forEach(([host,g]) => window.VetaCharts.mountBullet(host,g));
     if (window.lifeClockTimer) clearInterval(window.lifeClockTimer);

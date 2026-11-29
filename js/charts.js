@@ -663,9 +663,13 @@
       var swatch = el('span', { className: 'chart-swatch' });
       swatch.style.background = colors[index] || APPLE_BLUE;
       item.appendChild(swatch);
-      item.appendChild(document.createTextNode(
-        (ring.label || 'Ring') + ' ' + formatNum(ring.value, 0) + ' / ' + formatNum(ring.goal, 0) + (ring.unit ? ' ' + ring.unit : '')
-      ));
+      var valueText = formatNum(ring.value, 0) + ' / ' + formatNum(ring.goal, 0) + (ring.unit ? ' ' + ring.unit : '');
+      if (spec && spec.lifeActivity) {
+        item.appendChild(el('span', { className: 'chart-ring-label' }, ring.label || 'Ring'));
+        item.appendChild(el('span', { className: 'chart-ring-value tabular-nums' }, valueText));
+      } else {
+        item.appendChild(document.createTextNode((ring.label || 'Ring') + ' ' + valueText));
+      }
       list.appendChild(item);
     });
     frame.appendChild(list);
