@@ -1759,8 +1759,9 @@
     tag.style.color = color;
     tagWrap.appendChild(tag);
     const dueEl = el('span', late ? 'school-due is-late' : 'school-due', due ? schoolFormatDue(due) : 'No date');
-    if (late) dueEl.style.color = '#FF453A';
-    action.append(check, title, tagWrap, dueEl);
+    const copy = el('span', 'school-row-copy');
+    copy.append(title, tagWrap, dueEl);
+    action.append(check, copy);
     row.appendChild(action);
     if (window.VetaSchoolQuickLook) row.appendChild(window.VetaSchoolQuickLook.thumb(item, color, due));
     action.addEventListener('click', () => {
@@ -1768,6 +1769,67 @@
       renderSchoolPanel();
     });
     return row;
+  }
+
+  function updateSchoolListFade(list) {
+    if (!list || !list.classList) return;
+    const sh = Number(list.scrollHeight) || 0;
+    const ch = Number(list.clientHeight) || 0;
+    const st = Number(list.scrollTop) || 0;
+    const hasOverflow = sh > ch + 1;
+    const top = hasOverflow && st > 1;
+    const bottom = hasOverflow && (st + ch < sh - 1);
+    list.classList.toggle('has-fade-top', top);
+    list.classList.toggle('has-fade-bottom', bottom);
+    if (list.dataset) {
+      list.dataset.fadeTop = top ? 'true' : 'false';
+      list.dataset.fadeBottom = bottom ? 'true' : 'false';
+    }
+  }
+
+  function bindSchoolListScroll(list) {
+    if (!list || (list.dataset && list.dataset.fadeBound === '1')) return;
+    if (list.dataset) list.dataset.fadeBound = '1';
+    if (typeof list.addEventListener === 'function') {
+      list.addEventListener('scroll', () => updateSchoolListFade(list), { passive: true });
+    }
+  }
+
+  function updateAllSchoolScrollFades(panel) {
+    if (!panel || typeof panel.querySelectorAll !== 'function') return;
+    panel.querySelectorAll('.school-col-list, .school-upnext-list').forEach((list) => {
+      bindSchoolListScroll(list);
+      updateSchoolListFade(list);
+    });
+  }
+
+  let schoolFadeResizeBound = false;
+  let schoolFadeObserver = null;
+
+  function ensureSchoolFadeObservers(panel) {
+    if (!panel) return;
+    if (typeof ResizeObserver === 'function') {
+      const boardEl = panel.querySelector('.school-board');
+      if (boardEl) {
+        if (!schoolFadeObserver) {
+          schoolFadeObserver = new ResizeObserver(() => {
+            const p = document.getElementById('panel-school');
+            if (p) updateAllSchoolScrollFades(p);
+          });
+        }
+        if (!boardEl.dataset || boardEl.dataset.fadeObserved !== '1') {
+          if (boardEl.dataset) boardEl.dataset.fadeObserved = '1';
+          schoolFadeObserver.observe(boardEl);
+        }
+      }
+    }
+    if (!schoolFadeResizeBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      schoolFadeResizeBound = true;
+      window.addEventListener('resize', () => {
+        const p = document.getElementById('panel-school');
+        if (p) updateAllSchoolScrollFades(p);
+      });
+    }
   }
 
   function schoolColumn(spec, items, today) {
@@ -1780,7 +1842,9 @@
     icon.appendChild(schoolGlyph(spec.kind));
     const countWrap = el('span', spec.key === 'overdue' ? 'school-col-count is-alert' : 'school-col-count');
     countWrap.appendChild(el('span', 'school-col-count-num', String(items.length)));
-    head.append(icon, el('h2', 'school-col-title', spec.title), countWrap);
+    const titleEl = el('h2', 'school-col-title', spec.title);
+    titleEl.tabIndex = -1;
+    head.append(icon, titleEl, countWrap);
     const list = el('div', 'school-col-list');
     list.setAttribute('role', 'list');
     if (!items.length) {
@@ -1792,6 +1856,7 @@
     } else {
       items.forEach((item) => list.appendChild(schoolRow(item, today, spec.key)));
     }
+    bindSchoolListScroll(list);
     col.append(head, list);
     return col;
   }
@@ -1979,6 +2044,11 @@
     courses.hidden = pane !== 'courses';
     shell.append(board, calendar, courses);
     panel.replaceChildren(shell);
+    updateAllSchoolScrollFades(panel);
+    ensureSchoolFadeObservers(panel);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => updateAllSchoolScrollFades(panel));
+    }
     if (!isRenderingAll) dispatchDomainsRendered('school');
   }
 
