@@ -1,7 +1,6 @@
 /* VetaOS Apple layer. Dark mode only. No font files. Stations other than Engine. */
 
-:root,
-[data-space="apple"] {
+:root {
   color-scheme: dark;
 
   --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;

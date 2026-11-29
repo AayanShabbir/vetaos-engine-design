@@ -877,12 +877,6 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
     shell.setAttribute('data-active-tab', panelId);
     shell.setAttribute('data-backdrop', domainId === 'engine' ? 'engine' : 'calm');
   }
-  if (domainId === 'engine') {
-    const sky = root.getAttribute('data-sky');
-    if (!sky || sky === 'studio' || sky === 'aurora') {
-      root.setAttribute('data-sky', 'hubble');
-    }
-  }
 
   document.querySelectorAll('#veta-dock [data-veta-domain], #veta-domain-nav [data-veta-domain]').forEach((btn) => {
     const active = btn.getAttribute('data-veta-domain') === domainId;
@@ -955,7 +949,6 @@ function selectVetaDomain(domainId, optionsOrSubTab = {}) {
   }
 
   window.dispatchEvent(new CustomEvent('veta:domain-change', { detail: { domain, activeTab: domain } }));
-  window.dispatchEvent(new CustomEvent('veta:tab-change', { detail: { domain, activeTab: domain } }));
   return domain;
 }
 
@@ -1033,7 +1026,15 @@ function selectTab(tabId, options = {}) {
   updateTopbarTruthPill();
   syncTopbarInspectorButton();
   if (domain === 'engine' && next === 'orbital') {
-    renderTethers();
+    if (!options.forceEngine || typeof setTimeout !== 'function') {
+      renderTethers();
+    } else {
+      setTimeout(() => {
+        if (tabsState.activeDomain === 'engine' && tabsState.activeTab === 'orbital') {
+          renderTethers();
+        }
+      }, 280);
+    }
   } else {
     const tetherSvg = document.getElementById('tether-svg');
     if (tetherSvg && tetherSvg.childNodes && tetherSvg.childNodes.length) {
@@ -1067,7 +1068,9 @@ function selectTab(tabId, options = {}) {
   }
 
   window.dispatchEvent(new CustomEvent('veta:domain-change', { detail: { domain, activeTab: next } }));
-  window.dispatchEvent(new CustomEvent('veta:tab-change', { detail: { domain, activeTab: next } }));
+  if (domain === 'engine' && !options.forceEngine) {
+    window.dispatchEvent(new CustomEvent('veta:tab-change', { detail: { domain, activeTab: next } }));
+  }
   return next;
 }
 

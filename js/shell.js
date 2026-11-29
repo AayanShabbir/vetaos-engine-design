@@ -995,14 +995,16 @@ function syncPrismDockLens(tabName) {
 
   const lens = document.getElementById('dock-lens');
   const fan = document.getElementById('dock-fan');
-  const left = Number(target.offsetLeft || 0);
-  const width = Number(target.offsetWidth || 0);
-  if (lens && width > 0) {
-    lens.style.left = `${left}px`;
-    lens.style.width = `${width}px`;
-  }
-  if (fan && width > 0) {
-    fan.style.left = `${Math.round(left + width / 2 - 75)}px`;
+  if (lens || fan) {
+    const left = Number(target.offsetLeft || 0);
+    const width = Number(target.offsetWidth || 0);
+    if (lens && width > 0) {
+      lens.style.left = `${left}px`;
+      lens.style.width = `${width}px`;
+    }
+    if (fan && width > 0) {
+      fan.style.left = `${Math.round(left + width / 2 - 75)}px`;
+    }
   }
 }
 
@@ -1313,6 +1315,9 @@ function setupEngineGlobeAnnotations() {
   });
   (layer.parentElement || layer).appendChild(cluster);
   function layoutLabels() {
+    if (document.documentElement.getAttribute('data-domain') !== 'engine') return;
+    var orbPanel = document.getElementById('panel-orbital');
+    if (orbPanel && orbPanel.classList.contains('is-entering')) return;
     const boxes = [];
     layer.querySelectorAll('.earth-marker-btn').forEach((btn) => {
       btn.style.translate = '';
@@ -1336,6 +1341,7 @@ function setupEngineGlobeAnnotations() {
     const previous = new WeakMap();
     let pending = false;
     const observer = new MutationObserver((records) => {
+      if (document.documentElement.getAttribute('data-domain') !== 'engine') return;
       const changed = records.some((record) => {
         if (record.type === 'childList') return true;
         const btn = record.target;

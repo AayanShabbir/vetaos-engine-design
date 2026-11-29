@@ -110,10 +110,11 @@
 }
 
 /* --- S3 backdrop: Hubble and Earth only in Engine ---------------------- */
-#v4-viewport-shell[data-backdrop="calm"] #earth-stage,
 #v4-viewport-shell[data-backdrop="calm"] #tether-svg,
 #v4-viewport-shell[data-backdrop="calm"] .v4-ambient-field {
-  display: none !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 #v4-viewport-shell[data-backdrop="calm"] #sky-backdrop {

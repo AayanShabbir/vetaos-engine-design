@@ -9,6 +9,12 @@
     './assets/generated/wallpapers/money.webp',
     './assets/generated/wallpapers/knowledge.webp',
     './assets/generated/wallpapers/settings.webp',
+    './assets/generated/workout-run.webp',
+    './assets/generated/workout-strength.webp',
+    './assets/generated/workout-yoga.webp',
+    './assets/generated/news-ev.webp',
+    './assets/generated/news-markets.webp',
+    './assets/generated/news-chips.webp',
     './assets/hubble-backdrop.jpg'
   ];
 

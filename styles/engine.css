@@ -347,13 +347,8 @@ html[data-sky='studio'] #bg-backdrop::before,
   opacity: 0.24;
 }
 
-html[data-domain]:not([data-domain='engine']) #earth-stage,
-html[data-domain]:not([data-domain='engine']) #v4-tether-layer,
-html[data-domain]:not([data-domain='engine']) #tether-svg,
-html[data-domain]:not([data-domain='engine']) #v4-prism-dock,
-html[data-domain]:not([data-domain='engine']) #prism-dock-wrap,
-html[data-domain]:not([data-domain='engine']) .orbital-bottom-cluster,
-html[data-domain]:not([data-domain='engine']) .v4-ambient-field {
+html[data-space='apple'] #v4-prism-dock,
+html[data-space='apple'] #prism-dock-wrap {
   display: none !important;
 }
 
@@ -520,12 +515,20 @@ html[data-domain]:not([data-domain='engine']) .v4-ambient-field {
 .v4-tab-panel {
   position: absolute;
   inset: 0;
-  display: none;
+  display: block;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  contain: layout style;
-  z-index: 1;
+  contain: strict;
+  z-index: 0;
+}
+
+.v4-tab-panel:not(.is-active):not(.is-exiting) > .veta-station-window,
+.v4-tab-panel:not(.is-active):not(.is-exiting) > #settings-root > .settings-window,
+.v4-tab-panel.is-exiting > .veta-station-window,
+.v4-tab-panel.is-exiting > #settings-root > .settings-window {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .v4-tab-panel.is-active {
@@ -534,6 +537,11 @@ html[data-domain]:not([data-domain='engine']) .v4-ambient-field {
   visibility: visible;
   pointer-events: auto;
   z-index: 2;
+}
+
+.v4-tab-panel.is-entering,
+.v4-tab-panel.is-exiting {
+  will-change: transform, opacity;
 }
 
 .v4-tab-panel.is-exiting {
@@ -553,7 +561,7 @@ html[data-domain]:not([data-domain='engine']) .v4-ambient-field {
   padding: calc(clamp(48px, 3.6vh, 58px) + var(--space-2)) clamp(16px, 1.8vw, 32px) var(--hv-safe-bottom);
 }
 
-html[data-domain]:not([data-domain='engine']) .v4-scroll-panel {
+.v4-scroll-panel {
   padding-bottom: clamp(20px, 2.2vw, 36px);
 }
 
@@ -3966,8 +3974,8 @@ button.v4-badge,
   overflow: hidden;
 }
 
-html[data-domain]:not([data-domain='engine']) .v4-knowledge-split,
-html[data-domain]:not([data-domain='engine']) .v4-knowledge-layout {
+.v4-knowledge-split,
+.v4-knowledge-layout {
   padding-bottom: clamp(20px, 2.2vw, 36px);
 }
 
@@ -4816,9 +4824,9 @@ html[data-domain]:not([data-domain='engine']) .v4-knowledge-layout {
     padding-bottom: 76px;
   }
 
-  html[data-domain]:not([data-domain='engine']) .v4-scroll-panel,
-  html[data-domain]:not([data-domain='engine']) .v4-knowledge-split,
-  html[data-domain]:not([data-domain='engine']) .v4-knowledge-layout {
+  .v4-scroll-panel,
+  .v4-knowledge-split,
+  .v4-knowledge-layout {
     padding-bottom: clamp(20px, 2.2vw, 36px);
   }
 }
@@ -6868,26 +6876,26 @@ text.veta-body-callout {
 :is(#harness-inspector, #fleet-inspector) .inspector-action-grid .is-primary::before, #btn-harness-comm-send::before { background:color-mix(in srgb, var(--hv-accent) 16%, var(--hv-surface)); }
 
 /* Shared Engine frame: all three columns end 16px above the 28px status bar. */
-[data-space="engine"] { --engine-roster: 280px; --engine-inspector: 340px; }
-@media (min-width: 1920px) { [data-space="engine"] { --engine-roster: 320px; --engine-inspector: 400px; } }
-[data-space="engine"] #prism-dock-wrap:not([hidden]) { top:64px; bottom:44px; }
-[data-space="engine"] #harness-dock:not([data-collapsed="true"]),
-[data-space="engine"] #harness-inspector:not([data-collapsed="true"]) { top:64px; bottom:44px; max-height:none; height:auto; }
-[data-space="engine"] #harness-dock:not([data-collapsed="true"]) { left:88px; width:var(--engine-roster); }
-[data-space="engine"] #harness-inspector:not([data-collapsed="true"]) { right:16px; width:var(--engine-inspector); }
-[data-space="engine"] .orbital-bottom-cluster { left:calc(88px + var(--engine-roster) + 16px); right:calc(16px + var(--engine-inspector) + 16px); bottom:44px; width:auto; max-width:none; transform:none; }
-[data-space="engine"] .harness-comm-dock { width:min(720px, calc(100% - 32px)); }
-[data-space="engine"] .harness-comm-stream { max-height:60px; overflow:hidden; padding:0 0 4px; mask-image:none; -webkit-mask-image:none; }
-[data-space="engine"] .harness-comm-line { flex:none; min-height:0; }
-[data-space="engine"] .harness-comm-line:nth-last-child(n+4) { display:none; }
-[data-space="engine"] .harness-comm-text { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-[data-space="engine"] .engine-runs { display:flex; flex-direction:column; min-height:0; }
-[data-space="engine"] .engine-run { flex:1 0 26px; }
-[data-space="engine"] .engine-run:nth-of-type(n+9) { display:none; }
-@media (min-width:1920px) { [data-space="engine"] .engine-run:nth-of-type(n+9) { display:grid; } }
+#panel-orbital, #panel-pipelines, #panel-fleet, #panel-overview, #panel-system { --engine-roster: 280px; --engine-inspector: 340px; }
+@media (min-width: 1920px) { #panel-orbital, #panel-pipelines, #panel-fleet, #panel-overview, #panel-system { --engine-roster: 320px; --engine-inspector: 400px; } }
+#prism-dock-wrap:not([hidden]) { top:64px; bottom:44px; }
+#harness-dock:not([data-collapsed="true"]),
+#harness-inspector:not([data-collapsed="true"]) { top:64px; bottom:44px; max-height:none; height:auto; }
+#harness-dock:not([data-collapsed="true"]) { left:88px; width:var(--engine-roster); }
+#harness-inspector:not([data-collapsed="true"]) { right:16px; width:var(--engine-inspector); }
+.orbital-bottom-cluster { left:calc(88px + var(--engine-roster) + 16px); right:calc(16px + var(--engine-inspector) + 16px); bottom:44px; width:auto; max-width:none; transform:none; }
+.harness-comm-dock { width:min(720px, calc(100% - 32px)); }
+.harness-comm-stream { max-height:60px; overflow:hidden; padding:0 0 4px; mask-image:none; -webkit-mask-image:none; }
+.harness-comm-line { flex:none; min-height:0; }
+.harness-comm-line:nth-last-child(n+4) { display:none; }
+.harness-comm-text { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.engine-runs { display:flex; flex-direction:column; min-height:0; }
+.engine-run { flex:1 0 26px; }
+.engine-run:nth-of-type(n+9) { display:none; }
+@media (min-width:1920px) { .engine-run:nth-of-type(n+9) { display:grid; } }
 .engine-facts dd.is-empty { color:var(--text-secondary); }
-.engine-statusbar { display:none; }
-[data-space="engine"] .engine-statusbar { position:fixed; z-index:55; left:0; right:0; bottom:0; height:28px; display:flex; align-items:center; padding:0 16px; border-radius:0; font:11px var(--font-mono); font-variant-numeric:tabular-nums; color:var(--text-secondary); overflow:hidden; white-space:nowrap; }
+.engine-statusbar { position:fixed; z-index:55; left:0; right:0; bottom:0; height:28px; display:flex; align-items:center; padding:0 16px; border-radius:0; font:11px var(--font-mono); font-variant-numeric:tabular-nums; color:var(--text-secondary); overflow:hidden; white-space:nowrap; opacity:0; visibility:hidden; pointer-events:none; }
+[data-space="engine"] .engine-statusbar { opacity:1; visibility:visible; pointer-events:auto; }
 .engine-statusbar > span { padding:0 12px; border-right:1px solid var(--hv-edge-dim); }
 .engine-statusbar > span:first-child { padding-left:0; }
 .engine-statusbar time { margin-left:auto; padding-left:12px; color:var(--text-primary); }
@@ -6897,27 +6905,27 @@ text.veta-body-callout {
 
 /* Engine readability and truthful globe annotation. */
 :is(#harness-dock-list, .fleet-roster-list) .harness-row-top { align-items: baseline; }
-[data-space="engine"] .harness-comm-sender { display: inline-flex; align-items: center; }
-[data-space="engine"] .harness-comm-line { min-height: 16px; align-items: center; }
-html[data-space="engine"] .earth-marker-btn { background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent); border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent); }
-html[data-space="engine"] .earth-marker-btn::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: var(--label-offset, 0px); width: 1px; background: color-mix(in srgb, var(--hv-accent-ice) 40%, transparent); pointer-events: none; }
+.harness-comm-sender { display: inline-flex; align-items: center; }
+.harness-comm-line { min-height: 16px; align-items: center; }
+.earth-marker-btn { background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent); border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent); }
+.earth-marker-btn::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: var(--label-offset, 0px); width: 1px; background: color-mix(in srgb, var(--hv-accent-ice) 40%, transparent); pointer-events: none; }
 .engine-unmapped-cluster { z-index: 4; position: absolute; left: 30%; bottom: 22%; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent); color: var(--text-secondary); font-size: 11px; }
 @media (min-width: 1920px) { #harness-dock-list .harness-row-btn { height:70px; min-height:70px; } }
 
 :is(#harness-dock-list, .fleet-roster-list) .harness-row-top .status-glyph { font-family: var(--font-ui); font-size: 13px; line-height: normal; }
-[data-space="engine"] .harness-comm-stream { max-height: 72px; }
+.harness-comm-stream { max-height: 72px; }
 
 .engine-usage-heading { align-items: baseline; }
 .engine-usage-heading span:last-child { font: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }
-[data-space="engine"] .harness-comm-stream .harness-active-orb { animation: none; }
+.harness-comm-stream .harness-active-orb { animation: none; }
 
-html[data-space="engine"] .earth-stage { z-index: 3; }
+.earth-stage { z-index: 3; }
 
 /* Pipelines shares the Map frame; the graph starts below the global back control. */
-[data-space="engine"] .pipeline-stage-canvas { top:48px; }
-[data-space="engine"] .pipeline-left-nav { top:64px; bottom:44px; left:88px; width:var(--engine-roster); height:auto; max-height:none; }
-[data-space="engine"] .pipeline-inspector-panel:not([data-collapsed="true"]) { top:64px; bottom:44px; right:16px; width:var(--engine-inspector); height:auto; max-height:none; }
-[data-space="engine"] .pipeline-top-capsule, [data-space="engine"] .pipeline-workspace-popover { left:384px; }
+.pipeline-stage-canvas { top:48px; }
+.pipeline-left-nav { top:64px; bottom:44px; left:88px; width:var(--engine-roster); height:auto; max-height:none; }
+.pipeline-inspector-panel:not([data-collapsed="true"]) { top:64px; bottom:44px; right:16px; width:var(--engine-inspector); height:auto; max-height:none; }
+.pipeline-top-capsule, .pipeline-workspace-popover { left:384px; }
 .pipeline-ws-btn { border-radius:0; gap:1px; padding:4px; min-height:40px; }
 .pipeline-ws-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pipeline-ws-top { align-items:baseline; }
@@ -6941,7 +6949,7 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 
 /* Pipeline readability and sample navigation. */
 .v4-viewport-shell:not([data-active-tab="orbital"]) .engine-unmapped-cluster { display:none; }
-[data-space="engine"] .pipeline-stage-canvas::before { content:""; position:absolute; z-index:-1; left:384px; right:368px; top:80px; bottom:80px; background:color-mix(in srgb, var(--hv-surface-obsidian) 72%, transparent); border:1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent); clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px); pointer-events:none; }
+.pipeline-stage-canvas::before { content:""; position:absolute; z-index:-1; left:384px; right:368px; top:80px; bottom:80px; background:color-mix(in srgb, var(--hv-surface-obsidian) 72%, transparent); border:1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent); clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px); pointer-events:none; }
 .pipeline-stage-canvas { isolation:isolate; }
 .pipeline-nav-scroll { display:flex; flex-direction:column; }
 .pipeline-project-list { flex:none; gap:0; }
@@ -6990,7 +6998,7 @@ html[data-space="engine"] .earth-stage { z-index: 3; }
 
 /* Fleet shares the Map frame and row anatomy. */
 @media (min-width:1281px) {
-  [data-space="engine"] .v4-fleet-layout { grid-template-columns:var(--engine-roster) minmax(0,1fr) var(--engine-inspector); }
+  .v4-fleet-layout { grid-template-columns:var(--engine-roster) minmax(0,1fr) var(--engine-inspector); }
 }
 #fleet-table-wrap tr.fleet-row::before, #fleet-table-wrap tr.fleet-row::after { content:none; display:none; }
 #fleet-table-wrap tr.fleet-row { clip-path:none; height:36px; }
@@ -7168,8 +7176,8 @@ html[data-space='engine'] .veta-station-tab:focus-visible, html[data-space='engi
 .pipeline-node-gate-text, .pipeline-node-dep-text { font:11px var(--font-mono); }
 #pipeline-inspector-body #pipeline-task-isolation { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:normal; }
 @media (max-width:1599px) {
-  [data-space="engine"] .pipeline-stage-canvas::before { right:16px; }
-  [data-space="engine"] .pipeline-inspector-panel[data-collapsed="true"] { top:64px; right:0; padding:0; }
+  .pipeline-stage-canvas::before { right:16px; }
+  .pipeline-inspector-panel[data-collapsed="true"] { top:64px; right:0; padding:0; }
   .pipeline-inspector-panel[data-collapsed="true"] .panel-heading-group { display:none; }
 }
 

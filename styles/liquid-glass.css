@@ -110,14 +110,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   display: none;
 }
 
-html[data-space="apple"] #v4-stage-viewport {
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-}
-
-html[data-space="apple"] .veta-pillar-panel {
+.v4-pillar-panel {
   padding: 0;
   overflow: hidden;
   background: transparent;
@@ -219,7 +212,6 @@ html[data-space="apple"] .veta-pillar-panel {
 .life-goal-check { color:rgba(235,235,245,.65); }
 .life-goal-check.is-done { color:#30d158; }
 
-html[data-space="apple"] #v4-stage-viewport { left:0; right:0; overflow:visible; }
 .veta-station-window.liquid-glass { background:rgba(38,38,42,.72); border:1px solid rgba(255,255,255,.14); box-shadow:0 24px 64px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.16); }
 .life-due-date { margin-left:auto; text-align:right; }
 
@@ -229,7 +221,6 @@ html[data-space="apple"] #v4-stage-viewport { left:0; right:0; overflow:visible;
 .life-stock-change.is-down { color:#ff6961; background:rgba(255,69,58,.12); }
 .life-stock-row .life-row-text { font-variant-numeric:tabular-nums; }
 
-html[data-space="apple"] #v4-stage-viewport { width:auto; }
 .life-section-header { flex-direction:column; align-items:flex-start !important; gap:4px; }
 .life-stock-change { font-size:12px; line-height:normal; padding:0 8px; }
 .life-day { display:flex; flex-direction:column; }
@@ -1716,7 +1707,6 @@ html[data-space="apple"] #v4-stage-viewport { width:auto; }
 @media (max-width: 1599px) { .life-glance-stat { min-width:140px; padding:12px 16px; } .life-glance-value { font-size:28px; line-height:34px; } }
 
 /* Tahoe shell: one backdrop per surface; cards never add another blur. */
-html[data-space="apple"] #v4-stage-viewport { left:0; right:0; }
 #apple-wallpaper { filter:none; transform:none; background:none; overflow:hidden; }
 #apple-wallpaper::after { background:rgba(0,0,0,.12); }
 .wallpaper-layer { position:absolute; inset:0; background-position:center; background-size:cover; opacity:0; }
