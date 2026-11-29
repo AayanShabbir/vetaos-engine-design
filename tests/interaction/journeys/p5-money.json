@@ -7,63 +7,435 @@
       "action": "wait",
       "target": "[data-money-pane=\"stocks\"]",
       "expect": {
-        "visible": "[data-money-pane=\"stocks\"]",
-        "countAtLeast": { "sel": "#panel-money .money-row", "n": 5 }
+        "visible": [
+          "[data-money-pane=\"stocks\"]",
+          "#panel-money [data-chart=\"price\"]",
+          "#panel-money .money-stats",
+          "#panel-money .money-position",
+          "#panel-money .money-news"
+        ],
+        "countExactly": [
+          { "sel": "#panel-money .money-row", "n": 10 },
+          { "sel": "#panel-money .money-range-btn", "n": 8 },
+          { "sel": "#panel-money .money-news-item", "n": 3 }
+        ],
+        "noOverlap": [
+          ["#panel-money .money-watch", "#panel-money .money-main"],
+          ["#panel-money .money-main", "#panel-money .money-rail"],
+          ["#panel-money .money-position", "#panel-money .money-news"],
+          ["#panel-money [data-chart=\"price\"]", "#panel-money .money-stats"]
+        ],
+        "js": [
+          "(() => { const s = document.querySelector('#panel-money .money-stocks'); const cols = getComputedStyle(s).gridTemplateColumns.split(' ').map(parseFloat); const gap = parseFloat(getComputedStyle(s).columnGap); const watchOk = window.innerWidth >= 1600 ? Math.abs(cols[0] - 320) < 2 : Math.abs(cols[0] - 280) < 2; const railOk = window.innerWidth >= 1600 ? Math.abs(cols[2] - 380) < 2 : Math.abs(cols[2] - 320) < 2; return cols.length === 3 && Math.abs(gap - 16) < 1 && watchOk && railOk; })()",
+          "(() => { const rows = [...document.querySelectorAll('#panel-money .money-row')]; return rows.every(r => Math.abs(r.getBoundingClientRect().height - 64) <= 1); })()",
+          "(() => { const stats = document.querySelector('#panel-money .money-stats'); const cs = getComputedStyle(stats); const r = stats.getBoundingClientRect(); const lbl = getComputedStyle(document.querySelector('#panel-money .money-stat-label')); const val = getComputedStyle(document.querySelector('#panel-money .money-stat-value')); const src = getComputedStyle(document.querySelector('#panel-money .money-source')); const hl = getComputedStyle(document.querySelector('#panel-money .money-headline')); return r.width <= 800.5 && Math.abs(parseFloat(cs.columnGap) - 16) < 1 && lbl.fontSize === '12px' && lbl.lineHeight === '16px' && val.fontSize === '13px' && val.lineHeight === '16px' && src.fontSize === '12px' && src.lineHeight === '16px' && hl.fontSize === '13px' && hl.lineHeight === '18px'; })()",
+          "(() => { window.__p5Refs = { range1d: document.querySelector('#panel-money [data-testid=\"money-range-1d\"]'), rowAapl: [...document.querySelectorAll('#panel-money .money-row')].find(r => r.textContent.includes('AAPL')), budgetPane: document.querySelector('#panel-money [data-money-pane=\"budget\"]'), paperPane: document.querySelector('#panel-money [data-money-pane=\"paper\"]') }; return document.documentElement.scrollWidth <= window.innerWidth; })()"
+        ]
       }
     },
     {
       "action": "click",
       "target": "#panel-money .money-row:has-text(\"AAPL\")",
-      "expect": { "textIncludes": { "sel": ".money-id-symbol", "text": "AAPL" } }
-    },
-    {
-      "action": "click",
-      "target": "#panel-money .money-row:has-text(\"TSLA\")",
-      "expect": { "textIncludes": { "sel": ".money-id-symbol", "text": "TSLA" } }
+      "expect": {
+        "textIncludes": [
+          { "sel": ".money-id-symbol", "text": "AAPL" },
+          { "sel": ".money-position-rows", "text": "No paper position" }
+        ],
+        "js": [
+          "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'AAPL'",
+          "document.querySelector('#panel-money .money-row.is-selected .money-symbol').textContent.trim() === 'AAPL'",
+          "document.querySelector('#panel-money [data-testid=\"money-range-1d\"]') === window.__p5Refs.range1d",
+          "document.querySelector('#panel-money [data-money-pane=\"budget\"]') === window.__p5Refs.budgetPane",
+          "document.querySelector('#panel-money [data-money-pane=\"paper\"]') === window.__p5Refs.paperPane",
+          "!document.querySelector('#panel-money .money-trace-overlay')"
+        ]
+      }
     },
     {
       "action": "click",
       "target": "#panel-money .money-row:has-text(\"NVDA\")",
-      "expect": { "textIncludes": { "sel": ".money-id-symbol", "text": "NVDA" } }
+      "expect": {
+        "textIncludes": [
+          { "sel": ".money-id-symbol", "text": "NVDA" },
+          { "sel": ".money-position-rows", "text": "$14,613.00" }
+        ],
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'NVDA'"
+      }
     },
     {
       "action": "click",
-      "target": "[data-testid=\"money-range-1w\"]"
+      "target": "#panel-money .money-row:has-text(\"TSLA\")",
+      "expect": {
+        "textIncludes": [
+          { "sel": ".money-id-symbol", "text": "TSLA" },
+          { "sel": ".money-position-rows", "text": "No paper position" }
+        ],
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'TSLA'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"MSFT\")",
+      "expect": {
+        "textIncludes": [
+          { "sel": ".money-id-symbol", "text": "MSFT" },
+          { "sel": ".money-position-rows", "text": "$25,941.42" }
+        ],
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'MSFT'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"SPY\")",
+      "expect": {
+        "textIncludes": { "sel": ".money-id-symbol", "text": "SPY" },
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'SPY'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"QQQ\")",
+      "expect": {
+        "textIncludes": [
+          { "sel": ".money-id-symbol", "text": "QQQ" },
+          { "sel": ".money-position-rows", "text": "$27,476.80" }
+        ],
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'QQQ'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"AMD\")",
+      "expect": {
+        "textIncludes": { "sel": ".money-id-symbol", "text": "AMD" },
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'AMD'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"AMZN\")",
+      "expect": {
+        "textIncludes": { "sel": ".money-id-symbol", "text": "AMZN" },
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'AMZN'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"GOOGL\")",
+      "expect": {
+        "textIncludes": { "sel": ".money-id-symbol", "text": "GOOGL" },
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'GOOGL'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"SMH\")",
+      "expect": {
+        "textIncludes": { "sel": ".money-id-symbol", "text": "SMH" },
+        "js": [
+          "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.symbol === 'SMH'",
+          "document.querySelector('#panel-money .money-row.is-selected .money-symbol').textContent.trim() === 'SMH'",
+          "[...document.querySelectorAll('#panel-money .money-row')].find(r => r.textContent.includes('AAPL')) === window.__p5Refs.rowAapl"
+        ]
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-range-1w\"]",
+      "expect": {
+        "js": [
+          "document.querySelector('#panel-money [data-testid=\"money-range-1w\"]').getAttribute('aria-pressed') === 'true'",
+          "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === '1W'"
+        ]
+      }
     },
     {
       "action": "click",
       "target": "[data-testid=\"money-range-1m\"]",
       "strip": true,
-      "expect": { "visible": "#panel-money [data-chart=\"price\"]" }
+      "expect": {
+        "visible": "#panel-money [data-chart=\"price\"]",
+        "js": [
+          "document.querySelector('#panel-money [data-testid=\"money-range-1m\"]').getAttribute('aria-pressed') === 'true'",
+          "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === '1M'",
+          "!document.querySelector('#panel-money .money-trace-overlay')"
+        ]
+      }
     },
     {
       "action": "click",
-      "target": "[data-testid=\"money-range-1d\"]"
+      "target": "[data-testid=\"money-range-3m\"]",
+      "expect": {
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === '3M'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-range-6m\"]",
+      "expect": {
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === '6M'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-range-ytd\"]",
+      "expect": {
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === 'YTD'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-range-1y\"]",
+      "expect": {
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === '1Y'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-range-all\"]",
+      "expect": {
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === 'ALL'"
+      }
+    },
+    {
+      "action": "rapidClicks",
+      "targets": [
+        "[data-testid=\"money-range-1d\"]",
+        "[data-testid=\"money-range-1m\"]",
+        "[data-testid=\"money-range-1w\"]",
+        "[data-testid=\"money-range-1d\"]"
+      ],
+      "intervalMs": 40,
+      "settleMs": 300,
+      "strip": true,
+      "expect": {
+        "js": [
+          "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === '1D'",
+          "document.querySelector('#panel-money [data-testid=\"money-range-1d\"]').getAttribute('aria-pressed') === 'true'",
+          "document.querySelectorAll('#panel-money .money-trace-overlay').length === 0",
+          "document.querySelectorAll('#panel-money .money-trace-incoming').length === 0"
+        ]
+      }
     },
     {
       "action": "hover",
       "target": "#panel-money [data-chart=\"price\"]",
-      "expect": { "visible": "#panel-money [data-chart=\"price\"]" }
+      "expect": {
+        "visible": "#panel-money [data-chart=\"price\"]",
+        "js": "document.querySelector('#panel-money .chart-readout').textContent.includes('$')"
+      }
     },
     {
       "action": "hover",
-      "target": "#panel-money .money-news-item",
-      "expect": { "visible": "#panel-money .money-news-item" }
+      "target": "#panel-money .money-row:has-text(\"AAPL\")",
+      "expect": {
+        "visible": "#panel-money .money-row:has-text(\"AAPL\")",
+        "js": "(() => { const row = [...document.querySelectorAll('#panel-money .money-row')].find(r => r.textContent.includes('AAPL')); const cs = getComputedStyle(row); const bef = getComputedStyle(row, '::before'); return cs.transitionProperty.includes('transform') && bef.transitionProperty.includes('opacity'); })()"
+      }
+    },
+    {
+      "action": "hover",
+      "target": "#panel-money [data-testid=\"money-range-1m\"]",
+      "expect": {
+        "visible": "#panel-money [data-testid=\"money-range-1m\"]",
+        "js": "(() => { const btn = document.querySelector('#panel-money [data-testid=\"money-range-1m\"]'); const cs = getComputedStyle(btn); const bef = getComputedStyle(btn, '::before'); return cs.transitionProperty.includes('transform') && bef.transitionProperty.includes('opacity'); })()"
+      }
+    },
+    {
+      "action": "key",
+      "target": "#panel-money .money-row:has-text(\"AAPL\")",
+      "value": "Enter",
+      "expect": {
+        "focusOn": "#panel-money .money-row:has-text(\"AAPL\")",
+        "textIncludes": { "sel": ".money-id-symbol", "text": "AAPL" },
+        "js": "(() => { const el = document.activeElement; const cs = getComputedStyle(el); return parseFloat(cs.outlineWidth) >= 2 && parseFloat(cs.outlineOffset) === 2; })()"
+      }
+    },
+    {
+      "action": "key",
+      "target": "#panel-money .money-row:has-text(\"TSLA\")",
+      "value": "Space",
+      "expect": {
+        "focusOn": "#panel-money .money-row:has-text(\"TSLA\")",
+        "textIncludes": { "sel": ".money-id-symbol", "text": "TSLA" }
+      }
+    },
+    {
+      "action": "key",
+      "target": "[data-testid=\"money-range-1w\"]",
+      "value": "Enter",
+      "expect": {
+        "focusOn": "[data-testid=\"money-range-1w\"]",
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === '1W'"
+      }
+    },
+    {
+      "action": "key",
+      "target": "[data-testid=\"money-range-1m\"]",
+      "value": "Space",
+      "expect": {
+        "focusOn": "[data-testid=\"money-range-1m\"]",
+        "js": "document.querySelector('#panel-money [data-chart=\"price\"]').dataset.range === '1M'"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-news-item:nth-child(1)",
+      "expect": {
+        "visible": "#panel-money dialog.money-news-detail[open]",
+        "textIncludes": [
+          { "sel": "#panel-money dialog.money-news-detail", "text": "Briefing" },
+          { "sel": "#panel-money dialog.money-news-detail", "text": "Chip foundries stay bid" }
+        ]
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money [data-testid=\"money-news-close\"]",
+      "expect": {
+        "hidden": "#panel-money dialog.money-news-detail[open]",
+        "focusOn": "#panel-money .money-news-item:nth-child(1)"
+      }
+    },
+    {
+      "action": "key",
+      "target": "#panel-money .money-news-item:nth-child(2)",
+      "value": "Enter",
+      "expect": {
+        "visible": "#panel-money dialog.money-news-detail[open]",
+        "textIncludes": { "sel": "#panel-money dialog.money-news-detail", "text": "City lights track" }
+      }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": {
+        "hidden": "#panel-money dialog.money-news-detail[open]",
+        "focusOn": "#panel-money .money-news-item:nth-child(2)"
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-news-item:nth-child(3)",
+      "expect": {
+        "visible": "#panel-money dialog.money-news-detail[open]",
+        "textIncludes": { "sel": "#panel-money dialog.money-news-detail", "text": "Charging networks draw" }
+      }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": {
+        "hidden": "#panel-money dialog.money-news-detail[open]",
+        "focusOn": "#panel-money .money-news-item:nth-child(3)",
+        "js": "[...document.querySelectorAll('#panel-money .money-position-rows .money-pair')].every(el => el.tagName !== 'BUTTON' && el.tabIndex < 0)"
+      }
     },
     {
       "action": "click",
       "target": "[data-testid=\"money-tab-budget\"]",
-      "expect": { "visible": "[data-money-pane=\"budget\"]", "hidden": "[data-money-pane=\"stocks\"]" }
+      "expect": {
+        "visible": "[data-money-pane=\"budget\"]",
+        "hidden": "[data-money-pane=\"stocks\"]",
+        "js": "[...document.querySelectorAll('#panel-money .money-budget-row')].every(el => el.tagName !== 'BUTTON' && el.tabIndex < 0)"
+      }
     },
     {
       "action": "click",
       "target": "[data-testid=\"money-tab-paper\"]",
-      "expect": { "visible": "[data-money-pane=\"paper\"]", "textIncludes": { "sel": ".money-paper-head", "text": "Paper account" } }
+      "expect": {
+        "visible": "[data-money-pane=\"paper\"]",
+        "textIncludes": [
+          { "sel": ".money-paper-head", "text": "Paper account" },
+          { "sel": ".money-paper-equity", "text": "$147,350.86" },
+          { "sel": ".money-paper-cash", "text": "$68,031.22" },
+          { "sel": ".money-paper-cash", "text": "$79,319.64" }
+        ],
+        "js": [
+          "document.querySelector('#panel-money .money-paper-header').getBoundingClientRect().width <= 1040.5",
+          "document.querySelector('#panel-money .money-paper-body').getBoundingClientRect().width <= 1040.5",
+          "[...document.querySelectorAll('#panel-money .money-paper-body .money-pair')].every(el => el.tagName !== 'BUTTON' && el.tabIndex < 0)"
+        ]
+      }
     },
     {
       "action": "click",
-      "target": "[data-testid=\"money-tab-stocks\"]",
-      "expect": { "visible": "[data-money-pane=\"stocks\"]" }
+      "target": "#panel-money .money-paper-row:has-text(\"NVDA\")",
+      "expect": {
+        "visible": "[data-money-pane=\"stocks\"]",
+        "textIncludes": { "sel": ".money-id-symbol", "text": "NVDA" },
+        "focusOn": "#panel-money .money-row:has-text(\"NVDA\")"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-tab-paper\"]",
+      "expect": { "visible": "[data-money-pane=\"paper\"]" }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-paper-row:has-text(\"MSFT\")",
+      "expect": {
+        "visible": "[data-money-pane=\"stocks\"]",
+        "textIncludes": { "sel": ".money-id-symbol", "text": "MSFT" },
+        "focusOn": "#panel-money .money-row:has-text(\"MSFT\")"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-tab-paper\"]",
+      "expect": { "visible": "[data-money-pane=\"paper\"]" }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-paper-row:has-text(\"QQQ\")",
+      "expect": {
+        "visible": "[data-money-pane=\"stocks\"]",
+        "textIncludes": { "sel": ".money-id-symbol", "text": "QQQ" },
+        "focusOn": "#panel-money .money-row:has-text(\"QQQ\")"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-life\"]",
+      "expect": {
+        "visible": "#panel-life.is-active .life-stocks",
+        "textIncludes": [
+          { "sel": "#panel-life .life-stocks", "text": "100 sh · $14,613.00" },
+          { "sel": "#panel-life .life-stocks", "text": "62 sh · $25,941.42" },
+          { "sel": "#panel-life .life-stocks", "text": "52 sh · $27,476.80" },
+          { "sel": "#panel-life .life-stocks", "text": "$68,031.22" },
+          { "sel": "#panel-life .life-stocks", "text": "+$952.06" }
+        ]
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-money\"]",
+      "expect": {
+        "visible": "#panel-money.is-active [data-money-pane=\"stocks\"]"
+      }
+    },
+    {
+      "action": "resize",
+      "value": [1280, 800],
+      "expect": {
+        "js": "document.documentElement.scrollWidth <= window.innerWidth"
+      }
+    },
+    {
+      "action": "resize",
+      "value": [1600, 900],
+      "expect": {
+        "js": "(() => { const s = document.querySelector('#panel-money .money-stocks'); const cols = getComputedStyle(s).gridTemplateColumns.split(' ').map(parseFloat); return document.documentElement.scrollWidth <= window.innerWidth && Math.abs(cols[0] - 320) < 2 && Math.abs(cols[2] - 380) < 2; })()"
+      }
+    },
+    {
+      "action": "resize",
+      "value": [2560, 1440],
+      "expect": {
+        "js": "document.documentElement.scrollWidth <= window.innerWidth"
+      }
     }
   ]
 }

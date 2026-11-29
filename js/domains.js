@@ -2693,6 +2693,7 @@
 
   function moneyPairParts(label, value, valueClass) {
     const row = el('div', 'money-pair');
+    row.tabIndex = -1;
     const left = el('span', 'money-pair-label');
     left.appendChild(el('span', '', label));
     const right = el('span', valueClass ? 'money-pair-value ' + valueClass : 'money-pair-value');
@@ -2742,6 +2743,103 @@
     if (refs.emptyRow) refs.emptyRow.hidden = visibleCount > 0;
   }
 
+  function buildMoneyNewsDialog() {
+    const dialog = el('dialog', 'money-news-dialog money-news-detail');
+    dialog.id = 'money-news-dialog';
+    dialog.setAttribute('aria-labelledby', 'money-news-dialog-title');
+
+    const card = el('div', 'money-news-dialog-card');
+    const head = el('header', 'money-news-dialog-head');
+    const badge = el('span', 'money-news-briefing-badge', 'Briefing');
+    const meta = el('span', 'money-news-dialog-meta', '');
+    const closeBtn = el('button', 'money-news-close');
+    closeBtn.type = 'button';
+    closeBtn.dataset.testid = 'money-news-close';
+    closeBtn.setAttribute('aria-label', 'Close news briefing');
+    closeBtn.textContent = '×';
+    head.append(badge, meta, closeBtn);
+
+    const bodyWrap = el('div', 'money-news-dialog-body');
+    const img = el('img', 'money-news-dialog-img');
+    img.setAttribute('alt', '');
+    img.width = 96;
+    img.height = 96;
+    const textCol = el('div', 'money-news-dialog-copy');
+    const title = el('h2', 'money-news-dialog-headline');
+    title.id = 'money-news-dialog-title';
+    const bodyText = el('p', 'money-news-dialog-content');
+    bodyText.hidden = true;
+    textCol.append(title, bodyText);
+    bodyWrap.append(img, textCol);
+
+    card.append(head, bodyWrap);
+    dialog.appendChild(card);
+
+    let opener = null;
+    function restoreFocus() {
+      if (opener && opener.isConnected !== false && typeof opener.focus === 'function') {
+        opener.focus();
+      }
+      opener = null;
+    }
+    function closeDialog() {
+      if (dialog.open) {
+        if (typeof dialog.close === 'function') {
+          dialog.close();
+        } else {
+          dialog.removeAttribute('open');
+          dialog.open = false;
+        }
+      }
+      restoreFocus();
+    }
+    closeBtn.addEventListener('click', closeDialog);
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeDialog();
+    });
+    dialog.addEventListener('cancel', (event) => {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      closeDialog();
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        closeDialog();
+      }
+    });
+
+    return {
+      dialog,
+      open(item, origin) {
+        opener = origin || document.activeElement;
+        const hasContent = Boolean(item && (item.content || item.body));
+        badge.textContent = hasContent ? 'Report' : 'Briefing';
+        meta.textContent = (item.source || '') + (item.time ? ' · ' + item.time : '');
+        title.textContent = item.headline || '';
+        if (item.image) {
+          img.setAttribute('src', item.image);
+          img.hidden = false;
+        } else {
+          img.hidden = true;
+        }
+        if (hasContent) {
+          bodyText.textContent = item.content || item.body;
+          bodyText.hidden = false;
+        } else {
+          bodyText.textContent = '';
+          bodyText.hidden = true;
+        }
+        if (typeof dialog.showModal === 'function') {
+          if (!dialog.open) dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+          dialog.open = true;
+        }
+        if (typeof closeBtn.focus === 'function') closeBtn.focus();
+      }
+    };
+  }
+
   function moneyStocksPane(refs) {
     const pane = el('div', 'money-pane money-stocks');
     pane.setAttribute('data-money-pane', 'stocks');
@@ -2763,7 +2861,7 @@
       watchRows.set(quote.symbol, row);
       list.appendChild(row);
     });
-    const empty = el('div', 'money-row money-empty');
+    const empty = el('div', 'money-empty');
     empty.appendChild(moneyWrap('money-company', 'No matches'));
     empty.hidden = true;
     list.appendChild(empty);
@@ -2853,6 +2951,9 @@
       const copy = el('span', 'money-news-copy');
       copy.append(el('span', 'money-source', item.source + ' · ' + item.time), el('span', 'money-headline', item.headline));
       button.append(img, copy);
+      button.addEventListener('click', () => {
+        if (typeof refs.openNews === 'function') refs.openNews(item, button);
+      });
       newsList.appendChild(button);
     });
     news.appendChild(newsList);
@@ -2869,8 +2970,8 @@
     listCard.appendChild(el('p', 'money-budget-assigned', 'Assigned ' + moneyUsd(DEMO_MONEY_BUDGET.income) + ' · Spent ' + moneyUsd(spent)));
     const list = el('div', 'money-budget-list');
     DEMO_MONEY_BUDGET.categories.forEach((cat) => {
-      const row = el('button', 'money-budget-row');
-      row.type = 'button';
+      const row = el('div', 'money-budget-row');
+      row.tabIndex = -1;
       const name = el('span', 'money-budget-name');
       name.appendChild(el('span', '', cat.name));
       const track = el('span', 'money-budget-track');
@@ -3118,7 +3219,8 @@
     if (!panel) return;
     const pane = moneyPaneName();
     const shell = el('div', 'veta-pillar-shell money-shell');
-    const refs = {};
+    const newsDialog = buildMoneyNewsDialog();
+    const refs = { openNews: newsDialog.open };
     shell.dataset.pane = pane;
     shell._moneyRefs = refs;
     const stocks = moneyStocksPane(refs);
@@ -3127,7 +3229,7 @@
     stocks.hidden = pane !== 'stocks';
     budget.hidden = pane !== 'budget';
     paper.hidden = pane !== 'paper';
-    shell.append(stocks, budget, paper);
+    shell.append(stocks, budget, paper, newsDialog.dialog);
     panel.replaceChildren(shell);
     mountMoneyCharts(shell);
     if (!isRenderingAll) dispatchDomainsRendered('money');

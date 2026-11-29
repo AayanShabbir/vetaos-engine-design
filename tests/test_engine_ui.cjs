@@ -1501,5 +1501,35 @@ test('P5-02: Money coherent selection writer preserves mounted controls and matc
   assert.match(paperHeadText, /\+\$952\.06/);
 });
 
+test('P5-04: Money news cards open local briefing dialog with focus restore, and static rows are non-buttons', () => {
+  const { context, document } = createBrowserEnv();
+  loadScripts(context);
+
+  document.getElementById('domain-btn-money').click();
+  const posRows = [...document.querySelectorAll('#panel-money .money-position-rows .money-pair')];
+  const budgetRows = [...document.querySelectorAll('#panel-money .money-budget-row')];
+  const cashRows = [...document.querySelectorAll('#panel-money .money-paper-body .money-pair')];
+  assert.equal(posRows.length, 4);
+  assert.equal(budgetRows.length, 7);
+  assert.equal(cashRows.length, 1);
+  assert.ok(posRows.every(el => el.tagName !== 'BUTTON' && el.tabIndex < 0), 'paper position rows must not be buttons or tab stops');
+  assert.ok(budgetRows.every(el => el.tagName !== 'BUTTON' && el.tabIndex < 0), 'budget rows must not be buttons or tab stops');
+  assert.ok(cashRows.every(el => el.tagName !== 'BUTTON' && el.tabIndex < 0), 'paper cash row must not be a button or tab stop');
+
+  const newsBtn = document.querySelector('#panel-money .money-news-item');
+  const dialog = document.getElementById('money-news-dialog');
+  const closeBtn = document.querySelector('#panel-money [data-testid="money-news-close"]');
+  assert.ok(newsBtn && dialog && closeBtn);
+  assert.equal(dialog.localName, 'dialog');
+  newsBtn.focus();
+  newsBtn.click();
+  assert.equal(dialog.open, true, 'news dialog must open on news item click');
+  assert.match(dialog.textContent, /Briefing/);
+  assert.match(dialog.textContent, /Chip foundries stay bid/);
+  closeBtn.click();
+  assert.equal(dialog.open, false, 'news dialog must close on close button click');
+  assert.ok(document.activeElement === newsBtn, 'focus must return to triggering news item');
+});
+
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exitCode = 1;
