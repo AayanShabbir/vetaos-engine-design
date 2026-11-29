@@ -111,8 +111,8 @@
     {
       id: 'Mon',
       label: 'Mon',
-      school: 4.5,
-      code: 2.5,
+      school: 3.4,
+      code: 2.0,
       fitness: 1.5,
       money: 0.8,
       focus: 'CHEM-107 lecture + lab · Upper Push · Muay Thai rounds'
@@ -120,8 +120,8 @@
     {
       id: 'Tue',
       label: 'Tue',
-      school: 3.8,
-      code: 3.2,
+      school: 4.1,
+      code: 3.1,
       fitness: 1.2,
       money: 1.0,
       focus: 'PHYS-131 ACT + lecture · VetaOS design work · Papertrade scan'
@@ -129,8 +129,8 @@
     {
       id: 'Wed',
       label: 'Wed',
-      school: 4.2,
-      code: 2.8,
+      school: 3.7,
+      code: 2.4,
       fitness: 1.6,
       money: 0.7,
       focus: 'CHEM · MATH · PHYS DIS · Upper Pull & clinch'
@@ -138,8 +138,8 @@
     {
       id: 'Thu',
       label: 'Thu',
-      school: 4.6,
-      code: 2.4,
+      school: 4.8,
+      code: 2.8,
       fitness: 1.4,
       money: 0.9,
       focus: 'PHYS-131 · PHIL-150 · CHEM evening · Wrestling shots'
@@ -147,8 +147,8 @@
     {
       id: 'Fri',
       label: 'Fri',
-      school: 4.0,
-      code: 3.1,
+      school: 3.2,
+      code: 1.6,
       fitness: 1.8,
       money: 1.1,
       focus: 'CHEM · MATH · PHYS · Lower Power · 45m conditioning'
@@ -156,8 +156,8 @@
     {
       id: 'Sat',
       label: 'Sat',
-      school: 2.2,
-      code: 4.2,
+      school: 1.0,
+      code: 2.2,
       fitness: 2.0,
       money: 0.6,
       focus: 'FRESH WAX build · Savant KG sync · Combat sparring'
@@ -165,8 +165,8 @@
     {
       id: 'Sun',
       label: 'Sun',
-      school: 3.4,
-      code: 3.5,
+      school: 2.9,
+      code: 3.0,
       fitness: 1.0,
       money: 0.8,
       focus: 'Exam sheet review · CNS recovery · Weekly ledger'
@@ -1656,10 +1656,61 @@
     });
     grid.dataset.lifePane = 'today'; contentArea.appendChild(grid);
     const week = el('section', 'life-week'); week.dataset.lifePane = 'week';
+    const agendaWrap = el('div', 'life-agenda-wrap');
+    const agendaCue = el('button', 'life-agenda-cue', 'More days →');
+    agendaCue.type = 'button';
+    agendaCue.hidden = true;
     const agenda = el('div', 'life-agenda');
-    LIFE_WEEK_DAYS.forEach(d => { const col = el('article', 'life-widget life-day'); col.appendChild(el('h2', 'life-widget-title', d.label)); const schedule = SCHOOL_TIMETABLE.find(day => day.day === d.label); if (schedule) schedule.blocks.forEach(block => { const row = el('div', 'life-day-event'); const [startT, endT = ''] = block.time.split('–'); const start = /[ap]$/.test(startT) ? startT : startT + (endT.slice(-1) || ''); row.append(el('span', 'life-muted', start), el('span', 'life-row-text', block.kind === 'Lecture' ? block.course : block.course + ' · ' + block.kind)); col.appendChild(row); }); d.focus.split(' · ').forEach(text => col.appendChild(el('div', 'life-day-event life-row-text', text))); agenda.appendChild(col); });
+    agenda.setAttribute('tabindex', '0');
+    agenda.setAttribute('role', 'region');
+    agenda.setAttribute('aria-label', 'Weekly schedule');
+    LIFE_WEEK_DAYS.forEach(d => {
+      const col = el('article', 'life-widget life-day');
+      col.appendChild(el('h2', 'life-widget-title', d.label));
+      const scheduleDay = SCHOOL_TIMETABLE.find(day => day.day === d.label);
+      if (scheduleDay) {
+        scheduleDay.blocks.forEach(block => {
+          const row = el('div', 'life-day-event');
+          const [startT, endT = ''] = block.time.split('–');
+          const start = /[ap]$/.test(startT) ? startT : startT + (endT.slice(-1) || '');
+          row.append(el('span', 'life-muted', start), el('span', 'life-row-text', block.kind === 'Lecture' ? block.course : block.course + ' · ' + block.kind));
+          col.appendChild(row);
+        });
+      }
+      d.focus.split(' · ').forEach(text => {
+        const row = el('div', 'life-day-event');
+        row.appendChild(el('span', 'life-row-text', text));
+        col.appendChild(row);
+      });
+      agenda.appendChild(col);
+    });
+    function syncAgendaCue() {
+      if (!agenda.isConnected) return;
+      const overflows = agenda.scrollWidth > agenda.clientWidth + 2;
+      agendaCue.hidden = !overflows;
+      if (overflows) {
+        const atEnd = agenda.scrollLeft + agenda.clientWidth >= agenda.scrollWidth - 4;
+        agendaCue.textContent = atEnd ? '← Earlier days' : 'More days →';
+      }
+    }
+    agendaCue.addEventListener('click', () => {
+      const atEnd = agenda.scrollLeft + agenda.clientWidth >= agenda.scrollWidth - 4;
+      agenda.scrollLeft = atEnd ? 0 : Math.min(agenda.scrollWidth, agenda.scrollLeft + 240);
+      syncAgendaCue();
+    });
+    agenda.addEventListener('scroll', syncAgendaCue);
+    agenda.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        agenda.scrollLeft += 192;
+        e.preventDefault();
+      } else if (e.key === 'ArrowLeft') {
+        agenda.scrollLeft -= 192;
+        e.preventDefault();
+      }
+    });
+    agendaWrap.append(agendaCue, agenda);
     const chartCard = el('section', 'life-widget life-week-chart'); chartCard.appendChild(el('h2', 'life-widget-title', 'Focus hours'));
-    const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agenda, chartCard); contentArea.appendChild(week);
+    const bar = el('div', 'life-focus-chart'); chartCard.appendChild(bar); week.append(agendaWrap, chartCard); contentArea.appendChild(week);
     const goals = el('section', 'life-goals'); goals.dataset.lifePane = 'goals';
     const goalData = [
       {label:'School priorities',value:state.schoolDueItems.filter(i => i.done).length,target:state.schoolDueItems.length,unit:'items'},
@@ -1685,7 +1736,12 @@
     });
     summary.appendChild(summaryItems); goals.appendChild(summary);
     contentArea.appendChild(goals); shell.appendChild(contentArea); panel.replaceChildren(shell); updateClock();
-    if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',lifeFocus:true,labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => d.school + d.code)});
+    if (typeof ResizeObserver === 'function') {
+      const agendaRo = new ResizeObserver(syncAgendaCue);
+      agendaRo.observe(agenda);
+    }
+    syncAgendaCue();
+    if (window.VetaCharts) window.VetaCharts.mountBar(bar, {label:'Focus hours',unit:'h',lifeFocus:true,goal:7.0,digits:1,labels:LIFE_WEEK_DAYS.map(d => d.label),values:LIFE_WEEK_DAYS.map(d => Math.round((d.school + d.code) * 10) / 10)});
     if (window.VetaCharts) goalCharts.forEach(([host,g]) => window.VetaCharts.mountBullet(host,g));
     if (window.lifeClockTimer) clearInterval(window.lifeClockTimer);
     if (window.setInterval) window.lifeClockTimer = window.setInterval(updateClock, 1000);

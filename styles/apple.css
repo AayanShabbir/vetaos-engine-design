@@ -384,3 +384,103 @@
   margin-bottom: 4px;
   font-weight: 600;
 }
+
+#panel-life.v4-tab-panel .veta-station-window .life-week {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-agenda-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-agenda-cue {
+  align-self: flex-end;
+  min-height: 28px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--apple-label);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-agenda-cue[hidden] {
+  display: none;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-agenda-cue:focus-visible,
+#panel-life.v4-tab-panel .veta-station-window .life-agenda:focus-visible {
+  outline: 2px solid var(--apple-system-blue, #0A84FF);
+  outline-offset: 2px;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-agenda {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(176px, 1fr));
+  gap: 16px;
+  flex: 0 0 auto;
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 4px;
+  border-radius: 16px;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 16px;
+  overflow: visible;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-day .life-widget-title {
+  margin: 0 0 4px;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-day-event {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  min-height: 32px;
+  padding: 4px 0;
+  box-sizing: border-box;
+  gap: 8px;
+  overflow: visible;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-day-event .life-muted {
+  flex: 0 0 auto;
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--apple-secondary-label);
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-day-event .life-row-text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  -webkit-line-clamp: unset;
+  overflow-wrap: break-word;
+}
+
+#panel-life.v4-tab-panel .veta-station-window .life-week-chart {
+  flex: 0 0 auto;
+  padding: 16px;
+  min-height: 224px;
+}

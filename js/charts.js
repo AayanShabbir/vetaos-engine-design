@@ -350,11 +350,15 @@
       var max = 0;
       values.forEach(function (v) { if (v != null) { min = Math.min(min, v); max = Math.max(max, v); } });
       if (min === max) max = 1;
+      var goalVal = spec.lifeFocus ? (spec.goal != null ? Number(spec.goal) : 7.0) : (spec.goal != null ? Number(spec.goal) : null);
+      var goalLabel = spec.lifeFocus ? formatNum(goalVal, 1) + ' ' + (unit || 'h') + ' target' : '';
+      var axisInk = spec.lifeFocus ? 'var(--text-secondary, #d6e0ee)' : MUTED;
+      var gridInk = spec.lifeFocus ? 'rgba(255,255,255,0.16)' : GRID;
       if (spec.lifeFocus) max = Math.max(8, Math.ceil(max / 2) * 2);
-      if (spec.goal != null && !spec.lifeFocus) max = Math.max(max, Number(spec.goal));
-      var plotHeight = spec.fill && frame.clientHeight > 80 ? frame.clientHeight : 168;
+      if (goalVal != null && !spec.lifeFocus) max = Math.max(max, goalVal);
+      var plotHeight = spec.lifeFocus ? Math.max(220, spec.fill && frame.clientHeight > 80 ? frame.clientHeight : 220) : (spec.fill && frame.clientHeight > 80 ? frame.clientHeight : 168);
       var padB = 36;
-      var padT = spec.hideUnit ? 12 : 20;
+      var padT = spec.lifeFocus ? 24 : (spec.hideUnit ? 12 : 20);
       var room = plotHeight - padT - padB;
       var tickCount = room < 96 ? 3 : room < 140 ? 4 : 5;
       var tickNums = spec.lifeFocus ? [0, 2, 4, 6, 8] : yTicks(min, max, 4);
@@ -373,14 +377,14 @@
       var width = box.width;
       var height = box.height;
       var padL = ySize;
-      var padR = 8;
+      var padR = spec.lifeFocus ? Math.max(96, measure(goalLabel) + 20) : 8;
       var svg = svgEl('svg', {
         viewBox: '0 0 ' + width + ' ' + height,
         width: '100%',
         height: String(height),
-        preserveAspectRatio: 'none',
+        preserveAspectRatio: spec.lifeFocus ? 'xMidYMid meet' : 'none',
         role: 'img',
-        'aria-label': (spec.label || 'Bar chart') + (unit ? ', ' + unit : '')
+        'aria-label': (spec.label || 'Bar chart') + (unit ? ', ' + unit : '') + (goalLabel ? ', ' + goalLabel : '')
       });
       var plotW = width - padL - padR;
       var plotH = height - padT - padB;
@@ -390,11 +394,11 @@
       function position(value) { return padT + plotH - ((value - min) / (max - min)) * plotH; }
       (spec.lifeFocus ? [0,2,4,6,8] : tickNums).forEach(function (tick) {
         var y = position(tick);
-        svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: GRID }));
+        svg.appendChild(svgEl('line', { x1: padL, x2: width - padR, y1: y, y2: y, stroke: gridInk }));
         var tickText = svgEl('text', {
           x: padL - 8,
           y: y + 4,
-          fill: MUTED,
+          fill: axisInk,
           'text-anchor': 'end',
           'font-size': '12',
           'font-family': 'Geist, system-ui, sans-serif'
@@ -408,7 +412,7 @@
         var name = svgEl('text', {
           x: x + barW / 2,
           y: height - 22,
-          fill: MUTED,
+          fill: axisInk,
           'text-anchor': 'middle',
           'font-size': '12',
           'font-family': 'Geist, system-ui, sans-serif'
@@ -428,13 +432,13 @@
             x2: x + barW - 4,
             y1: position(0),
             y2: position(0),
-            stroke: MUTED,
+            stroke: axisInk,
             'stroke-width': '1'
           }));
           var missing = svgEl('text', {
             x: x + barW / 2,
             y: height - 6,
-            fill: MUTED,
+            fill: axisInk,
             'text-anchor': 'middle',
             'font-size': '10',
             'font-family': 'Geist, system-ui, sans-serif'
@@ -452,29 +456,55 @@
             rx: spec.lifeFocus ? '6' : '4',
             'fill-opacity': spec.lifeFocus ? '.7' : (typeof spec.highlightIndex === 'number' && i !== spec.highlightIndex ? '0.42' : '1')
           }));
-          if (spec.lifeFocus) { var valueText = svgEl('text', {x:x + barW / 2, y:position(value) - 5, fill:INK, 'text-anchor':'middle', 'font-size':'12'}); valueText.textContent = formatNum(value, 1); svg.appendChild(valueText); }
+          if (spec.lifeFocus) {
+            var valY = position(value) - 5;
+            if (goalVal != null) {
+              var gY = position(goalVal);
+              if (valY > gY && valY - 12 < gY + 2) {
+                valY = gY + 14;
+              }
+            }
+            var valueText = svgEl('text', { x: x + barW / 2, y: valY, fill: INK, 'text-anchor': 'middle', 'font-size': '12' });
+            valueText.textContent = formatNum(value, 1);
+            svg.appendChild(valueText);
+          }
         }
       });
-      if (spec.goal != null && !spec.lifeFocus) {
-        var goalY = position(Number(spec.goal));
+      if (goalVal != null) {
+        var goalY = position(goalVal);
         svg.appendChild(svgEl('line', {
           x1: padL,
           x2: width - padR,
           y1: goalY,
           y2: goalY,
-          stroke: 'rgba(255,255,255,0.72)',
-          'stroke-dasharray': '4 4',
-          'stroke-width': '1'
+          stroke: spec.lifeFocus ? axisInk : 'rgba(255,255,255,0.72)',
+          'stroke-dasharray': spec.lifeFocus ? '5 4' : '4 4',
+          'stroke-width': spec.lifeFocus ? '1.5' : '1'
         }));
+        if (spec.lifeFocus && goalLabel) {
+          var goalText = svgEl('text', {
+            x: width - padR + 8,
+            y: goalY + 4,
+            fill: axisInk,
+            'text-anchor': 'start',
+            'font-size': '12',
+            'font-weight': '500',
+            'font-family': 'Geist, system-ui, sans-serif'
+          });
+          goalText.textContent = goalLabel;
+          svg.appendChild(goalText);
+        }
       }
       frame.appendChild(svg);
     }
 
     watch(frame, draw);
+    var summaryDigits = spec.digits != null ? spec.digits : (spec.lifeFocus ? 1 : 0);
+    var summaryGoalLabel = spec.lifeFocus ? formatNum(spec.goal != null ? Number(spec.goal) : 7.0, 1) + ' ' + (unit || 'h') + ' target' : '';
     var parts = labels.map(function (label, i) {
-      return label + ' ' + (values[i] == null ? 'No data' : formatNum(values[i], 0) + (unit ? ' ' + unit : ''));
+      return label + ' ' + (values[i] == null ? 'No data' : formatNum(values[i], summaryDigits) + (unit ? ' ' + unit : ''));
     });
-    summary(host, (spec.label || 'Bars') + (unit ? ' (' + unit + ')' : '') + ', zero baseline. ' + parts.join('; ') + '.');
+    summary(host, (spec.label || 'Bars') + (unit ? ' (' + unit + ')' : '') + ', zero baseline. ' + parts.join('; ') + '.' + (summaryGoalLabel ? ' Target ' + summaryGoalLabel + '.' : ''));
     return host;
   }
 
