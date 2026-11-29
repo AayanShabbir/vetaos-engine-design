@@ -458,7 +458,8 @@
 
     const preview = document.createElement('div');
     preview.className = 'school-ql-preview';
-    preview.appendChild(artwork(item, color));
+    const originSvg = origin && typeof origin.querySelector === 'function' ? origin.querySelector('svg') : null;
+    preview.appendChild(originSvg ? originSvg.cloneNode(true) : artwork(item, color));
 
     const body = document.createElement('p');
     body.className = 'school-ql-prompt';
@@ -477,18 +478,19 @@
 
     const reduced = isReducedMotion();
     const originRect = origin && typeof origin.getBoundingClientRect === 'function' ? origin.getBoundingClientRect() : null;
-    const cardRect = typeof card.getBoundingClientRect === 'function' ? card.getBoundingClientRect() : null;
+    // Card is centered by the scrim flex; skip a forced layout read on the open frame.
+    const cardW = Math.min(520, (window.innerWidth || 0) - 32);
+    const cardH = Math.min(520, (window.innerHeight || 0) - 32);
 
-    if (!reduced && originRect && cardRect && originRect.width > 0 && originRect.height > 0 && cardRect.width > 0) {
-      const dx = (originRect.left + originRect.width / 2) - (cardRect.left + cardRect.width / 2);
-      const dy = (originRect.top + originRect.height / 2) - (cardRect.top + cardRect.height / 2);
-      const scale = Math.max(0.12, Math.min(0.96, originRect.width / cardRect.width, originRect.height / cardRect.height));
+    if (!reduced && originRect && originRect.width > 0 && originRect.height > 0 && cardW > 0 && cardH > 0) {
+      const dx = (originRect.left + originRect.width / 2) - (window.innerWidth / 2);
+      const dy = (originRect.top + originRect.height / 2) - (window.innerHeight / 2);
+      const scale = Math.max(0.12, Math.min(0.96, originRect.width / cardW, originRect.height / cardH));
       scrim.style.transition = 'none';
       scrim.style.opacity = '0';
       card.style.transition = 'none';
       card.style.opacity = '0';
       card.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0) scale(' + scale.toFixed(3) + ')';
-      void card.offsetWidth;
       if (typeof requestAnimationFrame === 'function') {
         openRaf = requestAnimationFrame(() => {
           openRaf = null;
