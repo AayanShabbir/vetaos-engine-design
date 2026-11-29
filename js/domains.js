@@ -1802,7 +1802,13 @@
     const dueText = due ? schoolFormatDue(due) : 'No date';
 
     const cached = schoolRowCache.get(item.id);
-    if (cached && cached.course === item.course && cached.text === item.text && cached.itemRef === item) {
+    // Rows built before VetaSchoolQuickLook loaded have thumbEl null; skip cache so thumbs attach.
+    if (cached && !cached.thumbEl && window.VetaSchoolQuickLook) {
+      if (cached.row.parentNode && typeof cached.row.parentNode.removeChild === 'function') {
+        cached.row.parentNode.removeChild(cached.row);
+      }
+      schoolRowCache.delete(item.id);
+    } else if (cached && cached.course === item.course && cached.text === item.text && cached.itemRef === item) {
       if (cached.row.parentNode && typeof cached.row.parentNode.removeChild === 'function') {
         cached.row.parentNode.removeChild(cached.row);
       }
