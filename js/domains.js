@@ -1740,13 +1740,15 @@
     const due = schoolDueDate(item, today);
     const late = columnKey === 'overdue' || Boolean(!item.done && due && due < schoolStart(today));
     const color = schoolCourseColor(item.course);
-    const row = el('button', item.done ? 'school-row is-done' : 'school-row');
-    row.type = 'button';
+    const row = el('div', item.done ? 'school-row is-done' : 'school-row');
+    const action = el('button', 'school-row-action');
+    action.type = 'button';
     row.setAttribute('role', 'listitem');
     row.setAttribute('data-row-id', item.id);
     row.setAttribute('data-row-domain', 'school');
     row.style.setProperty('--course', color);
-    row.setAttribute('aria-pressed', item.done ? 'true' : 'false');
+    action.setAttribute('aria-pressed', item.done ? 'true' : 'false');
+    action.setAttribute('aria-label', (item.done ? 'Mark incomplete: ' : 'Mark complete: ') + item.text);
     const check = el('span', 'school-check');
     check.setAttribute('aria-hidden', 'true');
     if (item.done) check.appendChild(createSvgCheckIcon());
@@ -1758,8 +1760,10 @@
     tagWrap.appendChild(tag);
     const dueEl = el('span', late ? 'school-due is-late' : 'school-due', due ? schoolFormatDue(due) : 'No date');
     if (late) dueEl.style.color = '#FF453A';
-    row.append(check, title, tagWrap, dueEl);
-    row.addEventListener('click', () => {
+    action.append(check, title, tagWrap, dueEl);
+    row.appendChild(action);
+    if (window.VetaSchoolQuickLook) row.appendChild(window.VetaSchoolQuickLook.thumb(item, color, due));
+    action.addEventListener('click', () => {
       item.done = !item.done;
       renderSchoolPanel();
     });
