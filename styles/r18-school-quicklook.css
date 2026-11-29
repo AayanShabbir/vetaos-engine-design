@@ -132,19 +132,16 @@
 }
 
 .school-ql-thumb svg { display: block; width: 100%; height: 100%; }
-.school-ql-thumb:focus-visible, .school-row-action:focus-visible, .school-ql-close:focus-visible { outline: 2px solid var(--apple-system-blue, #0a84ff); outline-offset: 2px; }
-.school-ql-scrim { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.45); animation: school-ql-fade 280ms cubic-bezier(.32, .72, 0, 1) both; }
-.school-ql-card { position: relative; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; border-radius: 12px; background: #fff; color: #1d1d1f; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3); animation: school-ql-open 280ms cubic-bezier(.32, .72, 0, 1) both; }
-.school-ql-header { position: relative; padding: 24px 56px 16px 24px; }
+.school-ql-thumb:focus-visible, .school-row-action:focus-visible, .school-ql-close:focus-visible, .school-next:focus-visible { outline: 2px solid var(--apple-system-blue, #0a84ff); outline-offset: 2px; }
+.school-ql-scrim { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.45); }
+.school-ql-scrim.is-closing { pointer-events: none; }
+.school-ql-card { position: relative; width: min(520px, calc(100vw - 32px)); max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: var(--apple-material-thick-fill, rgba(22, 22, 24, 0.88)); border: var(--station-window-border, 1px solid rgba(255, 255, 255, 0.2)); color: var(--apple-label, rgba(255, 255, 255, 0.92)); box-shadow: var(--station-window-shadow, 0 24px 64px rgba(0, 0, 0, 0.48)); backdrop-filter: none; -webkit-backdrop-filter: none; font-family: var(--apple-font, system-ui, sans-serif); }
+.school-ql-header { position: relative; padding: 0 48px 0 0; flex: 0 0 auto; }
 .school-ql-chip { display: inline-block; padding: 4px 8px; border-radius: 6px; color: #101214; font-size: 11px; line-height: 16px; font-weight: 600; }
-.school-ql-header h2 { margin: 8px 0; font-size: 17px; line-height: 22px; font-weight: 600; color: #1d1d1f; }
-.school-ql-date { font-size: 12px; color: #64646a; }
-.school-ql-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #eeeef0; color: #3a3a3c; font-size: 24px; cursor: pointer; }
-.school-ql-preview { height: 272px; display: flex; justify-content: center; background: #ededeb; padding: 16px; }
-.school-ql-preview svg { height: 100%; width: auto; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16); }
-.school-ql-prompt { margin: 0; padding: 24px; font-size: 14px; line-height: 21px; color: #1d1d1f; }
-.school-ql-scrim.is-closing { animation: school-ql-out 160ms ease both; pointer-events: none; }
-@keyframes school-ql-open { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
-@keyframes school-ql-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes school-ql-out { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .school-ql-scrim, .school-ql-card { animation: none !important; } }
+.school-ql-header h2 { margin: 8px 0 4px; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--apple-label, rgba(255, 255, 255, 0.92)); }
+.school-ql-date { font-size: 12px; line-height: 16px; color: var(--apple-secondary-label, rgba(235, 235, 245, 0.72)); font-variant-numeric: tabular-nums; }
+.school-ql-close { position: absolute; top: 0; right: 0; width: 36px; height: 36px; border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)); border-radius: 50%; background: var(--apple-fill, rgba(120, 120, 128, 0.36)); color: var(--apple-label, rgba(255, 255, 255, 0.92)); font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.school-ql-preview { height: min(320px, 38vh); max-height: 320px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 16px; border-radius: 12px; background: var(--surface-recessed-bg, rgba(7, 10, 16, 0.66)); border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)); }
+.school-ql-preview svg { height: 100%; max-height: 288px; width: auto; aspect-ratio: 56 / 72; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+.school-ql-prompt { margin: 0; padding: 0; font-size: 14px; line-height: 20px; color: var(--apple-label, rgba(255, 255, 255, 0.92)); }
+@media (prefers-reduced-motion: reduce) { .school-ql-scrim, .school-ql-card { transition: none !important; animation: none !important; } }
