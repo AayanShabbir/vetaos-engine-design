@@ -1459,5 +1459,47 @@ test('fleet gate badges agree with each harness pipeline node, and cluster chips
   assert.equal(chip('mapped'), 'Mapped · ' + mapped);
 });
 
+test('P5-02: Money coherent selection writer preserves mounted controls and matches Life paper numbers', () => {
+  const { context, document } = createBrowserEnv();
+  loadScripts(context);
+
+  document.getElementById('domain-btn-money').click();
+  const range1d = document.querySelector('[data-testid="money-range-1d"]');
+  const range1m = document.querySelector('[data-testid="money-range-1m"]');
+  const rowAapl = document.querySelector('#panel-money .money-row[data-symbol="AAPL"]');
+  const rowTsla = document.querySelector('#panel-money .money-row[data-symbol="TSLA"]');
+  const budgetPane = document.querySelector('[data-money-pane="budget"]');
+  const paperPane = document.querySelector('[data-money-pane="paper"]');
+  assert.ok(range1d && range1m && rowAapl && rowTsla && budgetPane && paperPane);
+
+  rowAapl.click();
+  assert.equal(document.querySelector('.money-id-symbol').textContent.trim(), 'AAPL');
+  assert.equal(document.querySelector('#panel-money [data-chart="price"]').dataset.symbol, 'AAPL');
+  assert.match(document.querySelector('#panel-money .money-position-rows').textContent, /No paper position/);
+  assert.equal(document.querySelector('[data-testid="money-range-1d"]'), range1d, 'range control must stay mounted');
+  assert.equal(document.querySelector('[data-money-pane="budget"]'), budgetPane, 'hidden budget pane must not rebuild');
+  assert.equal(document.querySelector('[data-money-pane="paper"]'), paperPane, 'hidden paper pane must not rebuild');
+
+  range1m.click();
+  assert.equal(document.querySelector('#panel-money [data-chart="price"]').dataset.range, '1M');
+  assert.equal(range1m.getAttribute('aria-pressed'), 'true');
+  assert.equal(document.querySelector('#panel-money .money-row[data-symbol="AAPL"]'), rowAapl, 'watchlist row must stay mounted');
+
+  const paperMsft = document.querySelector('#panel-money .money-paper-row[data-symbol="MSFT"]');
+  assert.ok(paperMsft);
+  paperMsft.click();
+  assert.equal(document.querySelector('.money-id-symbol').textContent.trim(), 'MSFT');
+  assert.match(document.querySelector('#panel-money .money-position-rows').textContent, /\$25,941\.42/);
+
+  const lifeStocksText = document.querySelector('#panel-life .life-stocks').textContent;
+  const paperHeadText = document.querySelector('#panel-money .money-paper-head').textContent;
+  assert.match(lifeStocksText, /\$68,031\.22/);
+  assert.match(lifeStocksText, /\+\$952\.06/);
+  assert.match(paperHeadText, /\$147,350\.86/);
+  assert.match(paperHeadText, /\$68,031\.22/);
+  assert.match(paperHeadText, /\$79,319\.64/);
+  assert.match(paperHeadText, /\+\$952\.06/);
+});
+
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exitCode = 1;

@@ -66,4 +66,42 @@ assert.match(options.axes[1].font, /^12px/, 'Money option overrides y-axis font 
 assert.equal(options.axes[1].stroke, 'rgba(235, 235, 245, 0.84)');
 assert.equal(options.axes[0].gap, 8);
 assert.equal(options.axes[1].gap, 10);
+
+// Range transition hook attaches only on same-symbol range change when canvas/ctx/bbox exist and reducedMotion is off
+let drawCalls = 0;
+window.uPlot = function (o, d, p) {
+  options = o;
+  data = d;
+  drawCalls += 1;
+  this.ctx = {
+    canvas: {},
+    clearRect() {},
+    drawImage() {}
+  };
+  this.bbox = { left: 10, top: 10, width: 200, height: 100 };
+  this.over = { style: { left: '10px', top: '10px', width: '200px', height: '100px' }, parentElement: p };
+  this.destroy = () => {};
+};
+host = new Node('div');
+host.clientHeight = 240;
+host._priceFrame = null;
+const mkEl = global.document.createElement;
+global.document.createElement = function (tag) {
+  const n = mkEl(tag);
+  if (tag === 'canvas') {
+    n.getContext = () => ({ drawImage() {} });
+  }
+  n.insertBefore = (c) => { n.children.unshift(c); return c; };
+  n.removeChild = (c) => { const idx = n.children.indexOf(c); if (idx >= 0) n.children.splice(idx, 1); };
+  return n;
+};
+chart.mountPrice(host, { symbol: 'NVDA', range: '1D', label: 'NVDA', times: [1, 2], values: [10, 12], prevClose: 9.5, ticks: [1, 2], accent: '#30D158' });
+assert.equal(Boolean(options.hooks.drawAxes), false, 'initial mount has no trace transition');
+chart.mountPrice(host, { symbol: 'NVDA', range: '1M', label: 'NVDA', times: [1, 2], values: [10, 14], prevClose: 10, ticks: [1, 2], accent: '#30D158' });
+assert.equal(Boolean(options.hooks.drawAxes), true, 'same-symbol range change attaches trace-only transition hooks');
+chart.mountPrice(host, { symbol: 'AAPL', range: '1M', label: 'AAPL', times: [1, 2], values: [180, 189], prevClose: 180, ticks: [1, 2], accent: '#30D158' });
+assert.equal(Boolean(options.hooks.drawAxes), false, 'symbol change never overlays previous ticker trace');
+chart.mountPrice(host, { symbol: 'AAPL', range: '1W', label: 'AAPL', times: [1, 2], values: [185, 189], prevClose: 185, ticks: [1, 2], accent: '#30D158', reducedMotion: true });
+assert.equal(Boolean(options.hooks.drawAxes), false, 'reducedMotion bypasses range transition');
+global.document.createElement = mkEl;
 console.log('chart edge cases passed');

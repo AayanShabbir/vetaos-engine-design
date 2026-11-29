@@ -1202,12 +1202,92 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 }
 #panel-money .money-paper-header { flex: none; height: 24px; align-items: center; }
 #panel-money .money-paper-h { font-size: 12px; line-height: 16px; color: var(--money-secondary); }
-#panel-money .money-paper-row { border-radius: 0; }
+#panel-money .money-paper-row { border-radius: 8px; }
 #panel-money .money-paper-cell { font-size: 13px; line-height: 16px; }
+#panel-money .money-shell .money-row,
+#panel-money .money-shell .money-range-btn,
+#panel-money .money-shell .money-news-item,
+#panel-money .money-shell .money-paper-row {
+  position: relative;
+  border-radius: 8px;
+  transition: transform 100ms ease, opacity 80ms ease;
+}
+#panel-money .money-shell .money-range-btn { border-radius: 6px; }
+#panel-money .money-shell .money-row::before,
+#panel-money .money-shell .money-range-btn::before,
+#panel-money .money-shell .money-news-item::before,
+#panel-money .money-shell .money-paper-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 80ms ease;
+}
+#panel-money .money-shell .money-row:hover::before,
+#panel-money .money-shell .money-range-btn:hover::before,
+#panel-money .money-shell .money-news-item:hover::before,
+#panel-money .money-shell .money-paper-row:hover::before {
+  opacity: 1;
+}
+#panel-money .money-shell .money-row:active,
+#panel-money .money-shell .money-range-btn:active,
+#panel-money .money-shell .money-news-item:active,
+#panel-money .money-shell .money-paper-row:active {
+  transform: scale(0.98);
+}
+#panel-money .money-shell .money-card,
+#panel-money .money-shell .money-card:hover,
+#panel-money .money-shell .money-card:active {
+  transform: none;
+  transition: none;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+#panel-money .u-over { z-index: 2; }
+@keyframes money-trace-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes money-trace-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+#panel-money .money-trace-incoming {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  animation: money-trace-in 120ms ease-out both;
+}
+#panel-money .money-trace-overlay {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  animation: money-trace-out 120ms ease-out both;
+}
 #panel-money button:focus-visible,
 #panel-money input:focus-visible {
   outline: 2px solid var(--apple-system-blue);
   outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel-money .money-shell *,
+  #panel-money .money-shell *::before,
+  #panel-money .money-shell *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  #panel-money .money-shell :active { transform: none !important; }
+}
+:root[data-motion="reduced"] #panel-money .money-shell *,
+:root[data-motion="reduced"] #panel-money .money-shell *::before,
+:root[data-motion="reduced"] #panel-money .money-shell *::after {
+  transition: none !important;
+  animation: none !important;
+}
+:root[data-motion="reduced"] #panel-money .money-shell :active {
+  transform: none !important;
 }
 @media (min-width: 1600px) {
   #panel-money .money-stocks { grid-template-columns: 320px minmax(0, 1fr) 380px; }

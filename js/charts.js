@@ -731,16 +731,101 @@
     });
   }
 
+  function isReducedMotion() {
+    if (typeof document !== 'undefined' && document.documentElement && typeof document.documentElement.getAttribute === 'function') {
+      if (document.documentElement.getAttribute('data-motion') === 'reduced') return true;
+    }
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      } catch (_err) {
+        // ignore matchMedia errors in minimal environments
+      }
+    }
+    return false;
+  }
+
+  function clearPriceOverlays(host) {
+    if (host._traceTimer) {
+      clearTimeout(host._traceTimer);
+      host._traceTimer = null;
+    }
+    if (host._traceOverlay && host._traceOverlay.parentNode) {
+      host._traceOverlay.parentNode.removeChild(host._traceOverlay);
+    }
+    if (host._traceIncoming && host._traceIncoming.parentNode) {
+      host._traceIncoming.parentNode.removeChild(host._traceIncoming);
+    }
+    host._traceOverlay = null;
+    host._traceIncoming = null;
+  }
+
+  function capturePlotCanvas(sourceCanvas, sx, sy, sw, sh, className) {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+    var out = document.createElement('canvas');
+    if (!out || typeof out.getContext !== 'function') return null;
+    out.className = className;
+    out.setAttribute('aria-hidden', 'true');
+    out.width = Math.max(1, Math.round(sw));
+    out.height = Math.max(1, Math.round(sh));
+    var ctx = out.getContext('2d');
+    if (!ctx || typeof ctx.drawImage !== 'function') return null;
+    ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
+    return out;
+  }
+
   function mountPrice(host, spec) {
-    clear(host);
-    host.classList.add('chart-host');
-    var frame = el('div', { className: 'chart-frame chart-price-frame' });
-    var plot = el('div', { className: 'chart-plot', role: 'img', 'aria-label': spec.label || 'Price' });
-    var readout = el('div', { className: 'chart-readout' });
-    readout.setAttribute('aria-live', 'polite');
-    frame.appendChild(plot);
-    frame.appendChild(readout);
-    host.appendChild(frame);
+    var reduced = Boolean(spec.reducedMotion || isReducedMotion());
+    var prevMeta = host._priceMeta || null;
+    var prevChart = host._chart || null;
+    var isRangeChange = Boolean(
+      !reduced &&
+      prevMeta &&
+      spec.symbol != null &&
+      spec.range != null &&
+      prevMeta.symbol === spec.symbol &&
+      prevMeta.range !== spec.range
+    );
+
+    var oldOverlay = null;
+    if (isRangeChange && prevChart && prevChart.ctx && prevChart.ctx.canvas && prevChart.bbox && prevChart.bbox.width > 0 && prevChart.bbox.height > 0 && prevChart.over) {
+      var sourceCanvas = host._traceIncoming || prevChart.ctx.canvas;
+      var sx = host._traceIncoming ? 0 : prevChart.bbox.left;
+      var sy = host._traceIncoming ? 0 : prevChart.bbox.top;
+      var sw = host._traceIncoming ? host._traceIncoming.width : prevChart.bbox.width;
+      var sh = host._traceIncoming ? host._traceIncoming.height : prevChart.bbox.height;
+      oldOverlay = capturePlotCanvas(sourceCanvas, sx, sy, sw, sh, 'money-trace-overlay');
+    }
+
+    clearPriceOverlays(host);
+
+    var frame = host._priceFrame;
+    var plot = host._pricePlot;
+    var readout = host._priceReadout;
+    var summaryNode = host._priceSummary;
+    if (!frame || !plot || !readout) {
+      clear(host);
+      host.classList.add('chart-host');
+      frame = el('div', { className: 'chart-frame chart-price-frame' });
+      plot = el('div', { className: 'chart-plot', role: 'img', 'aria-label': spec.label || 'Price' });
+      readout = el('div', { className: 'chart-readout' });
+      readout.setAttribute('aria-live', 'polite');
+      frame.appendChild(plot);
+      frame.appendChild(readout);
+      host.appendChild(frame);
+      summaryNode = el('p', { className: 'chart-summary' }, '');
+      host.appendChild(summaryNode);
+      host._priceFrame = frame;
+      host._pricePlot = plot;
+      host._priceReadout = readout;
+      host._priceSummary = summaryNode;
+    } else {
+      plot.setAttribute('aria-label', spec.label || 'Price');
+    }
+
+    host._priceMeta = { symbol: spec.symbol, range: spec.range };
+    host._priceSpec = spec;
+
     var times = spec.times || [];
     var values = (spec.values || []).slice();
     var prevClose = spec.prevClose;
@@ -762,75 +847,152 @@
       return new Date(ts * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
     }
 
-    function draw(containerWidth) {
+    function draw(containerWidth, animateRange) {
+      var activeSpec = host._priceSpec || spec;
       var height = frame.clientHeight || 0;
       if (containerWidth < 32 || height < 80 || !global.uPlot) return;
       if (host._chart && typeof host._chart.destroy === 'function') host._chart.destroy();
-      var known = values.filter(function (value) { return value != null; });
-      var yPreview = known.concat(prevClose == null ? [] : [prevClose]);
-      var ySize = axisSize(yPreview.map(function (value) { return '$' + Number(value).toFixed(digits); }), 56, axisFont);
+
+      var t = activeSpec.times || [];
+      var v = (activeSpec.values || []).slice();
+      var pc = activeSpec.prevClose;
+      var pArr = v.map(function () { return pc; });
+      var ac = activeSpec.accent || '#30D158';
+      var fl = activeSpec.fill || (ac === '#FF453A' ? 'rgba(255,69,58,0.20)' : 'rgba(48,209,88,0.20)');
+      var dg = activeSpec.digits == null ? 2 : activeSpec.digits;
+      var aFont = activeSpec.axisFont || axisFont;
+      var aColor = activeSpec.axisColor || axisColor;
+      var gColor = activeSpec.gridColor || gridColor;
+      var pPad = Array.isArray(activeSpec.padding) ? activeSpec.padding : pad;
+      var xSize = activeSpec.xAxisSize != null ? activeSpec.xAxisSize : xAxisSize;
+      var xGap = activeSpec.xAxisGap != null ? activeSpec.xAxisGap : xAxisGap;
+      var yGap = activeSpec.yAxisGap != null ? activeSpec.yAxisGap : yAxisGap;
+      var fmt = function (ts) {
+        if (typeof activeSpec.tickLabel === 'function') return activeSpec.tickLabel(ts);
+        return new Date(ts * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+      };
+
+      var known = v.filter(function (value) { return value != null; });
+      var yPreview = known.concat(pc == null ? [] : [pc]);
+      var ySize = axisSize(yPreview.map(function (value) { return '$' + Number(value).toFixed(dg); }), 56, aFont);
+      var gridSnapshot = null;
+      var transitionDone = false;
+
+      var hooks = {
+        setCursor: [function (u) {
+          var idx = u.cursor.idx;
+          var price = idx == null ? null : u.data[1][idx];
+          var ts = idx == null ? null : u.data[0][idx];
+          if (price == null || ts == null) {
+            readout.textContent = '';
+            readout.style.opacity = '0';
+            return;
+          }
+          readout.style.opacity = '1';
+          readout.textContent = '$' + Number(price).toFixed(dg) + '  ' + fmt(ts);
+          var left = (u.cursor.left || 0) + 12;
+          var top = Math.max(8, (u.cursor.top || 0) - 32);
+          if (left > u.width - 160) left = Math.max(8, (u.cursor.left || 0) - 148);
+          readout.style.left = left + 'px';
+          readout.style.top = top + 'px';
+        }]
+      };
+
+      if (animateRange && oldOverlay) {
+        hooks.drawAxes = [function (u) {
+          if (transitionDone || !u.ctx || !u.bbox || u.bbox.width <= 0 || u.bbox.height <= 0) return;
+          gridSnapshot = capturePlotCanvas(u.ctx.canvas, u.bbox.left, u.bbox.top, u.bbox.width, u.bbox.height, 'money-trace-grid');
+        }];
+        hooks.draw = [function (u) {
+          if (transitionDone || !gridSnapshot || !u.ctx || !u.bbox || !u.over || !u.over.parentElement) return;
+          transitionDone = true;
+          var incoming = capturePlotCanvas(u.ctx.canvas, u.bbox.left, u.bbox.top, u.bbox.width, u.bbox.height, 'money-trace-incoming');
+          if (!incoming) return;
+          u.ctx.clearRect(u.bbox.left, u.bbox.top, u.bbox.width, u.bbox.height);
+          u.ctx.drawImage(gridSnapshot, u.bbox.left, u.bbox.top);
+
+          var wrap = u.over.parentElement;
+          [oldOverlay, incoming].forEach(function (layer) {
+            layer.style.left = u.over.style.left;
+            layer.style.top = u.over.style.top;
+            layer.style.width = u.over.style.width;
+            layer.style.height = u.over.style.height;
+            wrap.insertBefore(layer, u.over);
+          });
+          host._traceOverlay = oldOverlay;
+          host._traceIncoming = incoming;
+          host._traceTimer = setTimeout(function () {
+            var finished = host._traceIncoming;
+            if (host._chart === u && u.ctx && u.bbox && finished) {
+              u.ctx.drawImage(finished, u.bbox.left, u.bbox.top);
+            }
+            clearPriceOverlays(host);
+          }, 130);
+        }];
+      }
+
       host._chart = new global.uPlot({
         width: containerWidth,
         height: height,
-        cursor: { show: true, x: true, y: true, points: { show: true, size: 8, fill: accent, stroke: accent } },
+        cursor: { show: true, x: true, y: true, points: { show: true, size: 8, fill: ac, stroke: ac } },
         legend: { show: false },
-        padding: pad,
+        padding: pPad,
         series: [
           {},
-          { label: spec.label || 'Price', stroke: accent, fill: fill, width: 1.75, points: { show: false }, spanGaps: false },
+          { label: activeSpec.label || 'Price', stroke: ac, fill: fl, width: 1.75, points: { show: false }, spanGaps: false },
           { label: 'Previous close', stroke: 'rgba(235,235,245,0.62)', width: 1, dash: [4, 4], points: { show: false }, spanGaps: true }
         ],
         axes: [
           {
-            stroke: axisColor,
-            font: axisFont,
+            stroke: aColor,
+            font: aFont,
             grid: { show: false },
-            ticks: { stroke: axisColor, size: 4, width: 1 },
-            size: xAxisSize,
-            gap: xAxisGap,
+            ticks: { stroke: aColor, size: 4, width: 1 },
+            size: xSize,
+            gap: xGap,
             space: 72,
-            splits: spec.ticks ? function () { return spec.ticks; } : undefined,
-            values: function (u, vals) { return vals.map(formatTick); }
+            splits: activeSpec.ticks ? function () { return activeSpec.ticks; } : undefined,
+            values: function (u, vals) { return vals.map(fmt); }
           },
           {
             side: 1,
-            stroke: axisColor,
-            font: axisFont,
-            grid: { stroke: gridColor, width: 1 },
+            stroke: aColor,
+            font: aFont,
+            grid: { stroke: gColor, width: 1 },
             ticks: { show: false },
             size: ySize,
-            gap: yAxisGap,
+            gap: yGap,
             values: function (u, vals) {
-              return vals.map(function (value) { return value == null ? '' : '$' + Number(value).toFixed(digits); });
+              return vals.map(function (value) { return value == null ? '' : '$' + Number(value).toFixed(dg); });
             }
           }
         ],
-        hooks: {
-          setCursor: [function (u) {
-            var idx = u.cursor.idx;
-            var price = idx == null ? null : u.data[1][idx];
-            var ts = idx == null ? null : u.data[0][idx];
-            if (price == null || ts == null) {
-              readout.textContent = '';
-              readout.style.opacity = '0';
-              return;
-            }
-            readout.style.opacity = '1';
-            readout.textContent = '$' + Number(price).toFixed(digits) + '  ' + formatTick(ts);
-            var left = (u.cursor.left || 0) + 12;
-            var top = Math.max(8, (u.cursor.top || 0) - 32);
-            if (left > u.width - 160) left = Math.max(8, (u.cursor.left || 0) - 148);
-            readout.style.left = left + 'px';
-            readout.style.top = top + 'px';
-          }]
-        }
-      }, [times, values, prev], plot);
+        hooks: hooks
+      }, [t, v, pArr], plot);
+      host._lastPriceWidth = containerWidth;
     }
 
-    watch(frame, draw);
+    if (!host._chartRo && typeof ResizeObserver === 'function') {
+      var ro = new ResizeObserver(function () {
+        var width = frame.clientWidth;
+        if (width < 32) return;
+        if (host._lastPriceWidth === width && host._chart) return;
+        clearPriceOverlays(host);
+        draw(width, false);
+      });
+      ro.observe(frame);
+      host._chartRo = ro;
+    }
+
+    if (frame.clientWidth >= 32) {
+      draw(frame.clientWidth, isRangeChange);
+    }
+
     var latest = null;
     values.forEach(function (value) { if (value != null) latest = value; });
-    summary(host, (spec.label || 'Price') + ': latest ' + (latest == null ? 'No data' : Number(latest).toFixed(digits)) + '. Previous close ' + (prevClose == null ? 'No data' : Number(prevClose).toFixed(digits)) + '.');
+    if (summaryNode) {
+      summaryNode.textContent = (spec.label || 'Price') + ': latest ' + (latest == null ? 'No data' : Number(latest).toFixed(digits)) + '. Previous close ' + (prevClose == null ? 'No data' : Number(prevClose).toFixed(digits)) + '.';
+    }
     return host;
   }
 
