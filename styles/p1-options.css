@@ -1,0 +1,11 @@
+/* Throwaway P1 option study. Existing SVG icons and motion remain intact. */
+html[data-dockv] #v4-stage-viewport { bottom: 120px; }
+html[data-dockv] #veta-dock { bottom: 8px; min-height: 0; padding: 8px; gap: 8px; border-radius: 24px; }
+html[data-dockv] #veta-dock .dock-station-icon { filter: drop-shadow(0 3px 4px rgba(0,0,0,.36)); }
+html[data-dockv] #veta-dock .dock-station:focus-visible { outline: 2px solid white; outline-offset: 4px; border-radius: 12px; }
+html[data-dockv="a"] #veta-dock { background:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,.035) 55%,rgba(255,255,255,.1)); border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px rgba(255,255,255,.65),inset 0 -1px rgba(255,255,255,.18),0 12px 32px rgba(0,0,0,.3); backdrop-filter:blur(12px) saturate(150%); }
+html[data-dockv="b"] #veta-dock { background:linear-gradient(180deg,rgba(46,49,56,.8),rgba(22,24,31,.76)); border:1px solid rgba(255,255,255,.25); box-shadow:inset 0 1px rgba(255,255,255,.35),0 12px 32px rgba(0,0,0,.42); backdrop-filter:blur(28px) saturate(160%); }
+html[data-dockv="c"] #veta-dock { background:none; border-color:transparent; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+html[data-dockv="c"] #veta-dock::before { display:none; }
+html[data-dockv="c"] #veta-dock .dock-station { background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.05)); border:1px solid rgba(255,255,255,.28); border-radius:18px; box-shadow:inset 0 1px rgba(255,255,255,.4),0 8px 20px rgba(0,0,0,.28); }
+html[data-dockv="c"] #veta-dock .dock-station[aria-current="page"] { box-shadow:inset 0 1px rgba(255,255,255,.5),0 8px 22px rgba(120,190,255,.38); }
