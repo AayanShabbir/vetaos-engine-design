@@ -4,8 +4,9 @@
   var tracks = '.veta-station-tabs, .fitness-range, .money-range, .settings-segment';
   var selected = '[aria-selected="true"], [aria-pressed="true"], .is-active';
   var previous = '';
-  function updateTracks() {
-    document.querySelectorAll(tracks).forEach(function (track) {
+  function updateTracks(scope) {
+    var root = scope && scope.querySelectorAll ? scope : document;
+    root.querySelectorAll(tracks).forEach(function (track) {
       var active = track.querySelector(selected);
       if (!active || !active.offsetWidth) return;
       var indicator = track.querySelector(':scope > .motion-indicator');
@@ -23,31 +24,22 @@
       track.classList.add('motion-segmented');
     });
   }
-  function schedule() { window.requestAnimationFrame(updateTracks); }
-  function station(event) {
-    var domain = event.detail && event.detail.domain;
-    if (!domain || domain === previous) { schedule(); return; }
-    previous = domain;
-    var panel = document.getElementById('panel-' + domain);
-    var win = panel && panel.querySelector('.veta-station-window, .settings-window');
-    if (win) {
-      win.classList.remove('motion-station-enter');
-      void win.offsetWidth;
-      win.classList.add('motion-station-enter');
+  function schedule() { window.requestAnimationFrame(function () { updateTracks(); }); }
+  function idleWarmup() {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(function () { updateTracks(); }, { timeout: 300 });
+    } else {
+      window.setTimeout(function () { updateTracks(); }, 100);
     }
-    schedule();
   }
   document.addEventListener('click', function (event) {
-    var dock = event.target.closest('#veta-dock .dock-station');
-    if (dock) {
-      var icon = dock.querySelector('.dock-station-icon');
-      if (icon) { icon.classList.remove('motion-dock-bounce'); void icon.offsetWidth; icon.classList.add('motion-dock-bounce'); }
-    }
-    if (event.target.closest(tracks)) schedule();
+    var track = event.target.closest(tracks);
+    if (track) window.requestAnimationFrame(function () { updateTracks(track.parentElement || document); });
+    var menuWord = event.target.closest('.veta-menu-word');
+    if (menuWord) schedule();
   });
-  window.addEventListener('veta:domain-change', station);
-  window.addEventListener('veta:domains-rendered', schedule);
+  window.addEventListener('veta:domains-rendered', idleWarmup);
   window.addEventListener('resize', schedule);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
-  else schedule();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', idleWarmup);
+  else idleWarmup();
 }());

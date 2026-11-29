@@ -1,53 +1,122 @@
-/* Dock magnification adapted from PuruVJ/macos-web, Copyright (c) 2021 Puru Vijay.
- * MIT License; full copyright and permission notice: vendor/macos-web/LICENSE. */
+/* Continuous macOS Dock magnification (transform-only, zero idle rAF). */
 (function () {
   'use strict';
 
-  var BASE = 48;
-  var LIMIT = BASE * 6;
-  var INPUT = [-LIMIT, -LIMIT / 1.25, -LIMIT / 2, 0, LIMIT / 2, LIMIT / 1.25, LIMIT];
-  var OUTPUT = [1, 1.1, 1.414, 2, 1.414, 1.1, 1].map(function (n) { return BASE * n; });
+  var MAX_SCALE = 1.32;
+  var MAX_LIFT = 10;
+  var RADIUS = 156;
+  var EASE = 0.28;
 
-  function widthFromDistance(distance) {
-    if (distance <= INPUT[0]) return OUTPUT[0];
-    if (distance >= INPUT[INPUT.length - 1]) return OUTPUT[OUTPUT.length - 1];
-    var i;
-    for (i = 1; i < INPUT.length; i += 1) {
-      if (distance <= INPUT[i]) {
-        var t = (distance - INPUT[i - 1]) / (INPUT[i] - INPUT[i - 1]);
-        return OUTPUT[i - 1] + t * (OUTPUT[i] - OUTPUT[i - 1]);
-      }
-    }
-    return BASE;
+  function scaleForDistance(distance) {
+    var abs = Math.abs(distance);
+    if (abs >= RADIUS) return 1;
+    var t = 0.5 * (1 + Math.cos((Math.PI * abs) / RADIUS));
+    return 1 + (MAX_SCALE - 1) * t;
   }
 
   function init() {
     var dock = document.getElementById('veta-dock');
     if (!dock || dock.dataset.magnify === 'on') return;
     dock.dataset.magnify = 'on';
-    var mouseX = null;
+
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var mouseX = null;
+    var rafId = 0;
+    var items = [];
+    var currentScales = [];
 
-    dock.addEventListener('mousemove', function (event) { mouseX = event.clientX; });
-    dock.addEventListener('mouseleave', function () { mouseX = null; });
-
-    function frame() {
-      var icons = dock.querySelectorAll('.dock-station-icon');
-      icons.forEach(function (icon) {
-        var target = BASE;
-        if (mouseX != null && !reduced.matches) {
-          var rect = icon.getBoundingClientRect();
-          target = widthFromDistance(mouseX - (rect.left + rect.width / 2));
-        }
-        var current = parseFloat(icon.style.width) || BASE;
-        var next = current + (target - current) * 0.22;
-        if (Math.abs(next - BASE) < 0.4 && mouseX == null) next = BASE;
-        icon.style.width = next.toFixed(2) + 'px';
-        icon.style.height = next.toFixed(2) + 'px';
+    function refreshItems() {
+      items = Array.from(dock.querySelectorAll('.dock-station')).map(function (btn) {
+        var stage = btn.querySelector('.dock-station-stage') || btn.querySelector('.dock-station-icon');
+        return { btn: btn, stage: stage, centerX: null };
       });
-      window.requestAnimationFrame(frame);
+      if (currentScales.length !== items.length) {
+        currentScales = items.map(function () { return 1; });
+      }
     }
-    window.requestAnimationFrame(frame);
+
+    function invalidateCenters() {
+      for (var i = 0; i < items.length; i += 1) {
+        items[i].centerX = null;
+      }
+    }
+
+    function ensureCenters() {
+      var missing = false;
+      for (var i = 0; i < items.length; i += 1) {
+        if (items[i].centerX === null) { missing = true; break; }
+      }
+      if (!missing) return;
+      for (var j = 0; j < items.length; j += 1) {
+        var rect = items[j].btn.getBoundingClientRect();
+        items[j].centerX = rect.left + rect.width / 2;
+      }
+    }
+
+    function applyTransforms() {
+      var settled = true;
+      var activeMouse = reduced.matches ? null : mouseX;
+      if (activeMouse !== null) ensureCenters();
+
+      for (var i = 0; i < items.length; i += 1) {
+        var item = items[i];
+        if (!item.stage) continue;
+        var target = 1;
+        if (activeMouse !== null && item.centerX !== null) {
+          target = scaleForDistance(activeMouse - item.centerX);
+        }
+        var cur = currentScales[i] || 1;
+        var next = reduced.matches ? 1 : cur + (target - cur) * EASE;
+        if (Math.abs(target - next) < 0.002) {
+          next = target;
+        } else {
+          settled = false;
+        }
+        currentScales[i] = next;
+        if (next <= 1.0005 && activeMouse === null) {
+          if (item.stage.style.transform !== '') item.stage.style.transform = '';
+        } else {
+          var lift = ((next - 1) / (MAX_SCALE - 1)) * MAX_LIFT;
+          item.stage.style.transform = 'translate3d(0, ' + (-lift.toFixed(2)) + 'px, 0) scale(' + next.toFixed(4) + ')';
+        }
+      }
+
+      if (!settled) {
+        rafId = window.requestAnimationFrame(applyTransforms);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function schedule() {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyTransforms);
+      }
+    }
+
+    refreshItems();
+
+    window.addEventListener('resize', invalidateCenters);
+    dock.addEventListener('mouseenter', invalidateCenters);
+
+    dock.addEventListener('mousemove', function (event) {
+      mouseX = event.clientX;
+      if (!reduced.matches) schedule();
+    });
+
+    dock.addEventListener('mouseleave', function () {
+      mouseX = null;
+      schedule();
+    });
+
+    if (typeof reduced.addEventListener === 'function') {
+      reduced.addEventListener('change', function () {
+        if (reduced.matches) {
+          mouseX = null;
+          schedule();
+        }
+      });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

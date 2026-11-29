@@ -1,6 +1,14 @@
 /* Pencil HUD layer. Engine Full Space only. Values match tokens.css / Vetaos.pen. */
 
-[data-space="engine"] {
+#panel-orbital,
+#panel-pipelines,
+#panel-fleet,
+#panel-overview,
+#panel-system,
+#prism-dock-wrap,
+#engine-statusbar,
+#engine-back,
+#earth-stage {
   --hv-accent: #6FE3FF;
   --hv-edge: #9FEBFF;
   --hv-edge-dim: #7FE3FF40;
@@ -26,25 +34,37 @@
   --hud-statusbar: 24px;
   font-family: var(--font-ui);
   color: var(--hv-text-primary);
-  background: var(--hv-surface);
 }
 
 @media (min-width: 1920px) {
-  [data-space="engine"] {
+  #panel-orbital,
+  #panel-pipelines,
+  #panel-fleet,
+  #panel-overview,
+  #panel-system,
+  #prism-dock-wrap,
+  #engine-statusbar,
+  #engine-back,
+  #earth-stage {
     --hud-inspector: 320px;
   }
 }
 
-[data-space="engine"] .tabular-nums {
+#panel-orbital .tabular-nums,
+#panel-pipelines .tabular-nums,
+#panel-fleet .tabular-nums,
+#panel-overview .tabular-nums,
+#panel-system .tabular-nums,
+#engine-statusbar .tabular-nums {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 /* Leave the roster clear of the persistent navigation rail. */
-[data-space="engine"] #harness-dock { left: 88px; }
+#harness-dock { left: 88px; }
 
 /* Engine sector navigation stays beneath the back control on every view. */
-[data-space="engine"] #prism-dock-wrap:not([hidden]) {
+#prism-dock-wrap:not([hidden]) {
   position: fixed;
   left: 16px;
   top: 64px;
@@ -52,8 +72,9 @@
   width: 56px;
   transform: none;
   z-index: 50;
+  contain: strict;
 }
-[data-space="engine"] #prism-dock {
+#prism-dock {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -62,7 +83,7 @@
   padding: 8px 0;
   gap: 0;
 }
-[data-space="engine"] #prism-dock .dock-tab {
+#prism-dock .dock-tab {
   position: relative;
   display: flex;
   align-items: center;
@@ -74,7 +95,7 @@
   background: transparent;
   border: 0;
 }
-[data-space="engine"] #prism-dock .dock-tab svg {
+#prism-dock .dock-tab svg {
   width: 20px;
   height: 20px;
   fill: none;
@@ -83,11 +104,11 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-[data-space="engine"] #prism-dock .dock-tab.is-active {
+#prism-dock .dock-tab.is-active {
   color: var(--hv-accent);
   background: rgba(111, 227, 255, .12);
 }
-[data-space="engine"] #prism-dock .dock-tab.is-active::before {
+#prism-dock .dock-tab.is-active::before {
   content: "";
   position: absolute;
   left: 0;
@@ -96,7 +117,7 @@
   width: 2px;
   background: var(--hv-accent);
 }
-[data-space="engine"] #prism-dock .dock-tab:focus-visible {
+#prism-dock .dock-tab:focus-visible {
   outline: 2px solid var(--hv-focus-ring);
   outline-offset: -3px;
 }

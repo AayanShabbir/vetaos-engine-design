@@ -6,7 +6,16 @@
     {
       "action": "hover",
       "target": "[data-testid=\"dock-life\"]",
-      "expect": { "visible": "#veta-dock", "noOverlap": ["#veta-menubar", "#veta-dock"] }
+      "expect": {
+        "visible": "#veta-dock",
+        "noOverlap": ["#veta-menubar", "#veta-dock"],
+        "js": [
+          "[document.getElementById('veta-dock'), ...document.querySelectorAll('#veta-dock *')].filter(el => { const s = getComputedStyle(el); const b = s.backdropFilter || s.webkitBackdropFilter || 'none'; return b && b !== 'none'; }).length === 1",
+          "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()",
+          "document.querySelectorAll('#veta-dock .dock-station-icon').length === 7 && document.querySelectorAll('#veta-dock svg text, #veta-dock img').length === 0",
+          "document.querySelectorAll('#apple-wallpaper .wallpaper-layer').length === 2"
+        ]
+      }
     },
     {
       "action": "hover",
@@ -16,7 +25,10 @@
       "action": "hover",
       "target": "[data-testid=\"dock-money\"]",
       "strip": true,
-      "expect": { "visible": "[data-testid=\"dock-money\"]" }
+      "expect": {
+        "visible": "[data-testid=\"dock-money\"]",
+        "js": "document.querySelector('[data-testid=\"dock-money\"] .dock-station-icon').getBoundingClientRect().width > document.querySelector('[data-testid=\"dock-life\"] .dock-station-icon').getBoundingClientRect().width"
+      }
     },
     {
       "action": "hover",
@@ -30,6 +42,21 @@
         "visible": "#panel-school.is-active",
         "textIncludes": { "sel": "#veta-station-name", "text": "School" }
       }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"menubar-word-calendar\"]",
+      "expect": { "visible": "#panel-school [data-school-pane=\"calendar\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"menubar-word-courses\"]",
+      "expect": { "visible": "#panel-school [data-school-pane=\"courses\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"menubar-word-board\"]",
+      "expect": { "visible": "#panel-school [data-school-pane=\"board\"]" }
     },
     {
       "action": "click",
@@ -66,34 +93,70 @@
     {
       "action": "click",
       "target": "[data-testid=\"dock-life\"]",
-      "fpsMs": 220,
+      "fpsMs": 260,
       "expect": { "visible": "#panel-life.is-active" }
     },
     {
       "action": "click",
+      "target": "[data-testid=\"menubar-word-week\"]",
+      "expect": { "visible": "#panel-life [data-life-pane=\"week\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"menubar-word-goals\"]",
+      "expect": { "visible": "#panel-life [data-life-pane=\"goals\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"menubar-word-today\"]",
+      "expect": { "visible": "#panel-life .life-grid" }
+    },
+    {
+      "action": "click",
       "target": "[data-testid=\"dock-school\"]",
-      "fpsMs": 220,
+      "fpsMs": 280,
       "strip": true,
       "expect": { "visible": "#panel-school.is-active", "hidden": "#panel-life.is-active" }
     },
     {
       "action": "click",
       "target": "[data-testid=\"dock-life\"]",
-      "fpsMs": 220,
+      "fpsMs": 280,
       "strip": true,
       "expect": { "visible": "#panel-life.is-active", "hidden": "#panel-school.is-active" }
     },
     {
       "action": "click",
       "target": "[data-testid=\"dock-money\"]",
-      "fpsMs": 220,
+      "fpsMs": 280,
       "expect": { "visible": "#panel-money.is-active" }
     },
     {
       "action": "click",
       "target": "[data-testid=\"dock-life\"]",
-      "fpsMs": 220,
+      "fpsMs": 280,
       "expect": { "visible": "#panel-life.is-active" }
+    },
+    {
+      "action": "rapidClicks",
+      "targets": [
+        "[data-testid=\"dock-school\"]",
+        "[data-testid=\"dock-fitness\"]",
+        "[data-testid=\"dock-money\"]",
+        "[data-testid=\"dock-knowledge\"]",
+        "[data-testid=\"dock-settings\"]",
+        "[data-testid=\"dock-life\"]"
+      ],
+      "intervalMs": 120,
+      "settleMs": 700,
+      "expect": {
+        "visible": "#panel-life.is-active",
+        "countExactly": { "sel": "#v4-stage-viewport > .v4-tab-panel", "n": 1 },
+        "js": [
+          "(() => { const p = document.getElementById('panel-life'); const s = getComputedStyle(p); return p.classList.contains('is-active') && s.opacity === '1' && (s.transform === 'none' || s.transform === 'matrix(1, 0, 0, 1, 0, 0)'); })()",
+          "document.querySelectorAll('#veta-dock .dock-station-icon.is-bouncing').length === 0"
+        ]
+      }
     },
     {
       "action": "click",
@@ -146,12 +209,38 @@
     {
       "action": "resize",
       "value": [1280, 800],
-      "expect": { "visible": ["#veta-menubar", "#veta-dock"], "noOverlap": ["#veta-menubar", "#veta-dock"] }
+      "expect": {
+        "visible": ["#veta-menubar", "#veta-dock"],
+        "noOverlap": ["#veta-menubar", "#veta-dock"],
+        "js": "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()"
+      }
+    },
+    {
+      "action": "resize",
+      "value": [1440, 900],
+      "expect": {
+        "visible": ["#veta-menubar", "#veta-dock"],
+        "noOverlap": ["#veta-menubar", "#veta-dock"],
+        "js": "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()"
+      }
     },
     {
       "action": "resize",
       "value": [1920, 1080],
-      "expect": { "visible": ["#veta-menubar", "#veta-dock"], "noOverlap": ["#veta-menubar", "#veta-dock"] }
+      "expect": {
+        "visible": ["#veta-menubar", "#veta-dock"],
+        "noOverlap": ["#veta-menubar", "#veta-dock"],
+        "js": "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()"
+      }
+    },
+    {
+      "action": "resize",
+      "value": [2560, 1440],
+      "expect": {
+        "visible": ["#veta-menubar", "#veta-dock"],
+        "noOverlap": ["#veta-menubar", "#veta-dock"],
+        "js": "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()"
+      }
     }
   ]
 }

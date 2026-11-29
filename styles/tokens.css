@@ -849,8 +849,18 @@
   }
 }
 
-/* Engine is a cyan HUD: remap the shared blue accent tokens so no iOS blue appears in Engine. */
-:root[data-space='engine'] {
+/* Engine is a cyan HUD: remap the shared blue accent tokens on Engine surfaces so switching space never invalidates :root. */
+#panel-orbital,
+#panel-pipelines,
+#panel-fleet,
+#panel-overview,
+#panel-system,
+#prism-dock-wrap,
+#engine-statusbar,
+#engine-back,
+#earth-stage,
+[data-space='engine'] #veta-ai-drawer,
+[data-space='engine'] #command-palette {
   --apple-blue: #6FE3FF;
   --apple-blue-label: #6FE3FF;
   --apple-blue-soft: rgba(111, 227, 255, 0.12);

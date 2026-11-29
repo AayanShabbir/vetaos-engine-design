@@ -93,13 +93,14 @@
           <span class="sr-only">VetaOS</span>
         </a>
         <span id="veta-station-name" data-align-group="menubar">Life</span>
-        <span class="veta-menu-words" aria-hidden="true">File　 Edit　 View</span>
+        <nav id="veta-menu-words" class="veta-menu-words" aria-label="Station views"></nav>
         <span id="v4-active-tab-name" class="sr-only">Life</span>
       </div>
       <div class="veta-menubar-right">
+        <span id="veta-status" class="veta-status" data-align-group="menubar" title="Ready" aria-label="Ready"><span class="veta-status-dot" aria-hidden="true"></span><svg class="veta-status-wifi" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.2 6.2a8.2 8.2 0 0 1 11.6 0M4.7 8.9a4.8 4.8 0 0 1 6.6 0M8 12.2h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
         <button id="btn-veta-ai-toggle" class="veta-menu-btn" type="button" aria-expanded="false" aria-controls="veta-ai-drawer" data-align-group="menubar" aria-label="Athena" data-testid="menubar-athena"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5 7.3 5 11 6.3 7.3 7.6 6 11.5 4.7 7.6 1 6.3 4.7 5 6 1.5ZM12.5 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></svg><span class="sr-only">Athena</span></button>
         <button id="command-palette-trigger" class="veta-menu-btn" type="button" aria-haspopup="dialog" aria-controls="command-palette" data-align-group="menubar" aria-label="Search" data-testid="menubar-search"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span></button>
-        <span id="veta-status" class="veta-status" data-align-group="menubar" title="Ready" aria-label="Ready"><span class="veta-status-dot" aria-hidden="true"></span></span>
+        <time id="veta-date" class="veta-date" data-align-group="menubar" datetime="">---</time>
         <time id="veta-clock" class="veta-clock tabular-nums" data-align-group="menubar" datetime="">--:--</time>
       </div>
     </header>
@@ -1105,32 +1106,32 @@
 
     <nav id="veta-dock" class="veta-dock liquid-glass apple-material-regular" data-shell-chrome role="navigation" aria-label="Stations">
       <button id="domain-btn-life" class="dock-station" type="button" data-veta-domain="life" data-testid="dock-life" data-label="Life" aria-label="Life" aria-current="page" title="Life">
-        <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-life" x2="0" y2="1"><stop stop-color="#50baff"/><stop offset="1" stop-color="#0068d8"/></linearGradient><linearGradient id="shine-life" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-life)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-life)"/><path d="M11 24 L24 13 37 24 H34 V35 H27 V27 H21 V35 H14 V24 Z" fill="white"/></svg>
-        <span class="dock-station-dot"></span>
+        <span class="dock-station-stage" aria-hidden="true"></span>
+        <span class="dock-station-dot" aria-hidden="true"></span>
       </button>
       <button id="domain-btn-school" class="dock-station" type="button" data-veta-domain="school" data-testid="dock-school" data-label="School" aria-label="School" title="School">
-        <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-school" x2="0" y2="1"><stop stop-color="#ffc84d"/><stop offset="1" stop-color="#d87600"/></linearGradient><linearGradient id="shine-school" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-school)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-school)"/><path d="M9 20 24 13 39 20 24 27 Z" fill="white"/><path d="M16 25 V31 Q24 37 32 31 V25 M37 21 V30" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
-        <span class="dock-station-dot"></span>
+        <span class="dock-station-stage" aria-hidden="true"></span>
+        <span class="dock-station-dot" aria-hidden="true"></span>
       </button>
       <button id="domain-btn-fitness" class="dock-station" type="button" data-veta-domain="fitness" data-testid="dock-fitness" data-label="Fitness" aria-label="Fitness" title="Fitness">
-        <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-fitness" x2="0" y2="1"><stop stop-color="#343941"/><stop offset="1" stop-color="#101217"/></linearGradient><linearGradient id="shine-fitness" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-fitness)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-fitness)"/><circle cx="24" cy="24" r="14" fill="none" stroke="#ff3a65" stroke-width="4" stroke-dasharray="78 10"/><circle cx="24" cy="24" r="9" fill="none" stroke="#b1ed35" stroke-width="4" stroke-dasharray="49 8"/><circle cx="24" cy="24" r="4" fill="none" stroke="#49def2" stroke-width="3" stroke-dasharray="21 5"/></svg>
-        <span class="dock-station-dot"></span>
+        <span class="dock-station-stage" aria-hidden="true"></span>
+        <span class="dock-station-dot" aria-hidden="true"></span>
       </button>
       <button id="domain-btn-money" class="dock-station" type="button" data-veta-domain="money" data-testid="dock-money" data-label="Money" aria-label="Money" title="Money">
-        <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-money" x2="0" y2="1"><stop stop-color="#5fe78a"/><stop offset="1" stop-color="#139148"/></linearGradient><linearGradient id="shine-money" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-money)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-money)"/><path d="M10 34 H38 M12 30 20 23 25 26 35 15 M29 15 H35 V21" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="dock-station-dot"></span>
+        <span class="dock-station-stage" aria-hidden="true"></span>
+        <span class="dock-station-dot" aria-hidden="true"></span>
       </button>
       <button id="domain-btn-knowledge" class="dock-station" type="button" data-veta-domain="knowledge" data-testid="dock-knowledge" data-label="Knowledge" aria-label="Knowledge" title="Knowledge">
-        <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-knowledge" x2="0" y2="1"><stop stop-color="#d289ff"/><stop offset="1" stop-color="#7737d1"/></linearGradient><linearGradient id="shine-knowledge" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-knowledge)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-knowledge)"/><path d="M12 14 Q19 12 24 16 Q29 12 36 14 V33 Q29 31 24 35 Q19 31 12 33 Z M24 16 V35" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>
-        <span class="dock-station-dot"></span>
+        <span class="dock-station-stage" aria-hidden="true"></span>
+        <span class="dock-station-dot" aria-hidden="true"></span>
       </button>
       <button id="domain-btn-engine" class="dock-station" type="button" data-veta-domain="engine" data-testid="dock-engine" data-label="Engine" aria-label="Engine" title="Engine">
-        <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-engine" x2="0" y2="1"><stop stop-color="#243746"/><stop offset="1" stop-color="#080b10"/></linearGradient><linearGradient id="shine-engine" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-engine)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-engine)"/><circle cx="24" cy="24" r="15" fill="#26d7ff" opacity=".15"/><circle cx="24" cy="24" r="11" fill="#142b3a" stroke="#69eaff" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="16" ry="6" fill="none" stroke="#8cefff" stroke-width="2" transform="rotate(-32 24 24)"/><circle cx="24" cy="24" r="4" fill="#c4f8ff"/></svg>
-        <span class="dock-station-dot"></span>
+        <span class="dock-station-stage" aria-hidden="true"></span>
+        <span class="dock-station-dot" aria-hidden="true"></span>
       </button>
       <button id="domain-btn-settings" class="dock-station" type="button" data-veta-domain="settings" data-testid="dock-settings" data-label="Settings" aria-label="Settings" title="Settings">
-        <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-settings" x2="0" y2="1"><stop stop-color="#b9bdc4"/><stop offset="1" stop-color="#626871"/></linearGradient><linearGradient id="shine-settings" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-settings)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-settings)"/><path d="M21 10 H27 L28 14 31 15 35 13 39 18 36 21 37 24 39 27 35 33 31 31 28 33 27 38 H21 L20 33 17 31 13 33 9 28 12 24 11 21 9 18 13 13 17 15 20 14 Z" fill="white"/><circle cx="24" cy="24" r="6" fill="#747b84"/></svg>
-        <span class="dock-station-dot"></span>
+        <span class="dock-station-stage" aria-hidden="true"></span>
+        <span class="dock-station-dot" aria-hidden="true"></span>
       </button>
     </nav>
 
@@ -1217,6 +1218,7 @@
   <script src="./js/orb.js"></script>
   <script src="./js/settings.js"></script>
   <script src="./js/nav.js"></script>
+  <script src="./js/dock-magnify.js"></script>
   <script type="module" src="./js/shell.js"></script>
   <script type="module" src="./js/earth.js"></script>
   <script type="module" src="./js/domains.js"></script>

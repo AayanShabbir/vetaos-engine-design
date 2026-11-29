@@ -12,21 +12,32 @@
     {
       "action": "click",
       "target": "[data-testid=\"dock-school\"]",
-      "expect": { "visible": "#panel-school.is-active" }
+      "strip": true,
+      "expect": {
+        "visible": "#panel-school.is-active",
+        "countExactly": { "sel": "#v4-stage-viewport > .v4-tab-panel", "n": 1 },
+        "js": "(() => { const p = document.getElementById('panel-school'); const s = getComputedStyle(p); return s.opacity === '1' && (s.transform === 'none' || s.transform === 'matrix(1, 0, 0, 1, 0, 0)'); })()"
+      }
     },
     {
       "action": "click",
       "target": "[data-testid=\"dock-life\"]",
-      "expect": { "visible": "#panel-life.is-active" }
+      "strip": true,
+      "expect": {
+        "visible": "#panel-life.is-active",
+        "countExactly": { "sel": "#v4-stage-viewport > .v4-tab-panel", "n": 1 }
+      }
     },
     {
       "action": "click",
       "target": "[data-testid=\"dock-engine\"]",
+      "strip": true,
       "expect": { "visible": ["#panel-orbital.is-active", "[data-testid=\"engine-back\"]"] }
     },
     {
       "action": "click",
       "target": "[data-testid=\"engine-back\"]",
+      "strip": true,
       "expect": { "visible": ["#panel-life.is-active", "#veta-dock"] }
     },
     {
