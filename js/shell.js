@@ -1318,12 +1318,20 @@ function setupEngineGlobeAnnotations() {
     if (document.documentElement.getAttribute('data-domain') !== 'engine') return;
     var orbPanel = document.getElementById('panel-orbital');
     if (orbPanel && orbPanel.classList.contains('is-entering')) return;
+    const btns = Array.from(layer.querySelectorAll('.earth-marker-btn'));
+    const rects = [];
+    for (let i = 0; i < btns.length; i++) {
+      const btn = btns[i];
+      if (btn.style.display === 'none') continue;
+      if (btn.style.translate) {
+        btn.style.translate = '';
+        btn.style.removeProperty('--label-offset');
+      }
+      rects.push({ btn, rect: btn.getBoundingClientRect() });
+    }
     const boxes = [];
-    layer.querySelectorAll('.earth-marker-btn').forEach((btn) => {
-      btn.style.translate = '';
-      btn.style.removeProperty('--label-offset');
-      if (getComputedStyle(btn).display === 'none') return;
-      const rect = btn.getBoundingClientRect();
+    for (let i = 0; i < rects.length; i++) {
+      const { btn, rect } = rects[i];
       let offset = 0;
       for (let attempts = 0; attempts < boxes.length + 1; attempts++) {
         const collision = boxes.find((b) => rect.left < b.right && rect.right > b.left && rect.top + offset < b.bottom + 4 && rect.bottom + offset > b.top - 4);
@@ -1334,8 +1342,8 @@ function setupEngineGlobeAnnotations() {
         btn.style.translate = `0 ${offset}px`;
         btn.style.setProperty('--label-offset', `${offset}px`);
       }
-      boxes.push({left: rect.left, right: rect.right, top: rect.top + offset, bottom: rect.bottom + offset});
-    });
+      boxes.push({ left: rect.left, right: rect.right, top: rect.top + offset, bottom: rect.bottom + offset });
+    }
   }
   if (typeof MutationObserver === 'function') {
     const previous = new WeakMap();

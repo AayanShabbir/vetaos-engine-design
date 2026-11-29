@@ -749,6 +749,8 @@ function setupTetherListeners() {
     let scheduled = false;
     const obs = new MutationObserver(() => {
       if (tabsState.activeTab !== 'orbital' || scheduled) return;
+      const orbPanel = document.getElementById('panel-orbital');
+      if (orbPanel && orbPanel.classList.contains('is-entering')) return;
       scheduled = true;
       requestAnimationFrame(() => {
         scheduled = false;
@@ -870,14 +872,6 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
   tabsState.activeDomain = domainId;
   tabsState.activeTab = panelId;
 
-  root.setAttribute('data-domain', domainId);
-  root.setAttribute('data-space', domainId === 'engine' ? 'engine' : 'apple');
-  if (shell) {
-    shell.setAttribute('data-domain', domainId);
-    shell.setAttribute('data-active-tab', panelId);
-    shell.setAttribute('data-backdrop', domainId === 'engine' ? 'engine' : 'calm');
-  }
-
   document.querySelectorAll('#veta-dock [data-veta-domain], #veta-domain-nav [data-veta-domain]').forEach((btn) => {
     const active = btn.getAttribute('data-veta-domain') === domainId;
     btn.classList.toggle('is-active', active);
@@ -890,6 +884,14 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
       btn.removeAttribute('aria-current');
     }
   });
+
+  root.setAttribute('data-domain', domainId);
+  root.setAttribute('data-space', domainId === 'engine' ? 'engine' : 'apple');
+  if (shell) {
+    shell.setAttribute('data-domain', domainId);
+    shell.setAttribute('data-active-tab', panelId);
+    shell.setAttribute('data-backdrop', domainId === 'engine' ? 'engine' : 'calm');
+  }
 
   if (dockWrap) {
     dockWrap.hidden = domainId !== 'engine';
@@ -912,6 +914,174 @@ function applyDomainShellChrome(domainId, panelId, updateHash = false) {
   }
 }
 
+let earthPausedByShell = false;
+let pauseEarthTimer = null;
+
+function cancelScheduledEarthPause() {
+  if (pauseEarthTimer) {
+    clearTimeout(pauseEarthTimer);
+    pauseEarthTimer = null;
+  }
+}
+
+function pauseEarthIfHidden() {
+  cancelScheduledEarthPause();
+  if (tabsState.activeDomain === 'engine') return;
+  const eng = window.__vetaEngine;
+  if (!eng || typeof eng.getState !== 'function' || typeof eng.simulateWebGLFallback !== 'function') return;
+  const st = eng.getState();
+  if (st && st.mode === 'webgl') {
+    earthPausedByShell = true;
+    document.documentElement.classList.add('is-earth-paused-hidden');
+    eng.simulateWebGLFallback(true);
+  }
+}
+
+function scheduleEarthPause() {
+  cancelScheduledEarthPause();
+  if (tabsState.activeDomain === 'engine') return;
+  const delay = prefersReducedMotion() ? 0 : 200;
+  pauseEarthTimer = setTimeout(pauseEarthIfHidden, delay);
+}
+
+function resumeEarthForEngine() {
+  cancelScheduledEarthPause();
+  if (!earthPausedByShell) return;
+  const eng = window.__vetaEngine;
+  if (!eng || typeof eng.simulateWebGLFallback !== 'function') return;
+  earthPausedByShell = false;
+  document.documentElement.classList.remove('is-earth-paused-hidden');
+  eng.simulateWebGLFallback(false);
+}
+
+let prewarmCleanup = null;
+
+function finishStationPrewarm() {
+  if (prewarmCleanup) {
+    prewarmCleanup();
+    prewarmCleanup = null;
+  }
+  document.documentElement.classList.remove(
+    'is-prewarming-engine',
+    'is-prewarming-school'
+  );
+}
+
+function scheduleStationPrewarm() {
+  if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') return;
+  const run = () => {
+    if (document.fonts && typeof document.fonts.load === 'function') {
+      ['400 13px "Geist"', '500 13px "Geist"', '600 16px "Geist"', '400 13px "Geist Mono"', '500 13px "Geist Mono"'].forEach((spec) => {
+        document.fonts.load(spec).catch(() => {});
+      });
+    }
+    const orbPanel = document.getElementById('panel-orbital');
+    if (orbPanel) {
+      orbPanel.querySelectorAll('img').forEach((img) => {
+        if (typeof img.decode === 'function') img.decode().catch(() => {});
+      });
+    }
+    const startPrewarmPhases = () => {
+      if (tabsState.activeDomain === 'engine') return;
+      const wpLayers = document.querySelectorAll('#apple-wallpaper .wallpaper-layer');
+      const spareWp = Array.from(wpLayers).find((l) => !l.classList.contains('is-visible'));
+      const schoolPanel = document.getElementById('panel-school');
+      const phases = [
+        { cls: 'is-prewarming-engine', wp: null, panel: orbPanel, frames: 6 }
+      ];
+      if (tabsState.activeDomain !== 'school' && schoolPanel) {
+        phases.push({ cls: 'is-prewarming-school', wp: 'school', panel: schoolPanel, frames: 6 });
+      }
+      let phaseIdx = 0;
+      let frameInPhase = 0;
+      let cancelled = false;
+      const root = document.documentElement;
+      const clearPanels = () => {
+        if (orbPanel && tabsState.activeDomain !== 'engine') {
+          orbPanel.classList.remove('is-active');
+        }
+        if (schoolPanel && tabsState.activeDomain !== 'school') {
+          schoolPanel.classList.remove('is-active');
+        }
+      };
+      const applyPhase = (p) => {
+        root.classList.remove('is-prewarming-engine', 'is-prewarming-school');
+        clearPanels();
+        if (p) {
+          root.classList.add(p.cls);
+          if (
+            p.panel &&
+            ((p.panel === schoolPanel && tabsState.activeDomain !== 'school') ||
+              (p.panel === orbPanel && tabsState.activeDomain !== 'engine'))
+          ) {
+            p.panel.classList.add('is-active');
+          }
+        }
+        if (spareWp) {
+          if (p && p.wp) {
+            spareWp.style.backgroundImage = `url("./assets/generated/wallpapers/${p.wp}.webp")`;
+            spareWp.style.zIndex = '3';
+            spareWp.style.opacity = '0.01';
+          } else {
+            spareWp.style.zIndex = '1';
+            spareWp.style.opacity = '0';
+          }
+        }
+      };
+      prewarmCleanup = () => {
+        cancelled = true;
+        clearPanels();
+        if (spareWp) {
+          spareWp.style.zIndex = '1';
+          spareWp.style.opacity = '0';
+        }
+      };
+      applyPhase(phases[0]);
+      const stepFrame = () => {
+        if (cancelled) return;
+        frameInPhase += 1;
+        if (frameInPhase >= phases[phaseIdx].frames) {
+          if (phaseIdx === 0) pauseEarthIfHidden();
+          phaseIdx += 1;
+          frameInPhase = 0;
+          if (phaseIdx >= phases.length) {
+            finishStationPrewarm();
+            return;
+          }
+          applyPhase(phases[phaseIdx]);
+        }
+        requestAnimationFrame(stepFrame);
+      };
+      requestAnimationFrame(stepFrame);
+    };
+
+    if (tabsState.activeDomain !== 'engine') {
+      let tries = 0;
+      const waitTexturesThenWarm = () => {
+        if (tabsState.activeDomain === 'engine') return;
+        const eng = window.__vetaEngine;
+        const st = eng && typeof eng.getState === 'function' ? eng.getState() : null;
+        if (!st || st.mode !== 'webgl' || st.texturesLoaded || tries >= 25) {
+          startPrewarmPhases();
+          return;
+        }
+        tries += 1;
+        setTimeout(waitTexturesThenWarm, 40);
+      };
+      waitTexturesThenWarm();
+    }
+  };
+  const scheduleIdle = () => {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 60 });
+    } else {
+      setTimeout(run, 16);
+    }
+  };
+  if (document.readyState === 'complete') scheduleIdle();
+  else window.addEventListener('load', scheduleIdle, { once: true });
+}
+
 function selectVetaDomain(domainId, optionsOrSubTab = {}) {
   const raw = String(domainId || 'life').toLowerCase();
   const normalized = raw === 'vault' ? 'knowledge' : raw === 'orbital' ? 'engine' : raw;
@@ -931,7 +1101,9 @@ function selectVetaDomain(domainId, optionsOrSubTab = {}) {
     return selectTab('knowledge', { updateHash });
   }
 
+  finishStationPrewarm();
   applyDomainShellChrome(domain, domain, updateHash);
+  scheduleEarthPause();
   const targetPanel = document.getElementById(`panel-${domain}`);
   const needsInitialRender = targetPanel && !targetPanel.querySelector('.veta-pillar-shell, .settings-window');
   if (needsInitialRender && window.__vetaDomains && typeof window.__vetaDomains.renderAll === 'function') {
@@ -1010,6 +1182,12 @@ function selectTab(tabId, options = {}) {
     tabsState.activeEngineTab = next;
   }
 
+  finishStationPrewarm();
+  if (domain === 'engine') {
+    resumeEarthForEngine();
+  } else {
+    scheduleEarthPause();
+  }
   applyDomainShellChrome(domain, next, options.updateHash !== false);
 
   document.querySelectorAll('#prism-dock [data-v4-tab]').forEach((btn) => {
@@ -3174,6 +3352,7 @@ function initV4Tabs() {
   if (initialParams.get('ai') === 'open' && window.__vetaAI && typeof window.__vetaAI.open === 'function') {
     window.__vetaAI.open();
   }
+  scheduleStationPrewarm();
 
   window.__vetaTabs = {
     get activeDomain() {

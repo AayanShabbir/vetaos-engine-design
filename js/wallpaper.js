@@ -15,7 +15,16 @@
     './assets/generated/news-ev.webp',
     './assets/generated/news-markets.webp',
     './assets/generated/news-chips.webp',
-    './assets/hubble-backdrop.jpg'
+    './assets/hubble-backdrop.jpg',
+    './assets/sprites/orbs/dark-shaping-64.png',
+    './assets/sprites/orbs/dark-solving-64.png',
+    './assets/sprites/orbs/dark-searching-64.png',
+    './assets/sprites/orbs/dark-weaving-64.png',
+    './assets/sprites/orbs/dark-working-64.png',
+    './assets/sprites/orbs/dark-composing-64.png',
+    './assets/sprites/orbs/dark-breathing-64.png',
+    './assets/sprites/mascots/clawd-idle.png',
+    './assets/sprites/mascots/clawd-typing.png'
   ];
 
   function load() {

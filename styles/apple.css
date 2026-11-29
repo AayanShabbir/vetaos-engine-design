@@ -7,8 +7,18 @@
   --apple-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --apple-label: rgba(255, 255, 255, 0.92);
-  --apple-secondary-label: rgba(235, 235, 245, 0.60);
-  --apple-tertiary-label: rgba(235, 235, 245, 0.30);
+  --apple-secondary-label: rgba(235, 235, 245, 0.72);
+  --apple-tertiary-label: rgba(235, 235, 245, 0.36);
+
+  /* Shared station liquid glass tokens (used by Life, School, Fitness, Money, Knowledge, Settings). */
+  --station-window-fill: rgba(14, 16, 22, 0.44);
+  --station-window-blur: 16px;
+  --station-window-saturate: 185%;
+  --station-window-filter: blur(var(--station-window-blur)) saturate(var(--station-window-saturate));
+  --station-window-border: 1px solid rgba(255, 255, 255, 0.20);
+  --station-window-shadow: 0 24px 64px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --station-card-fill: rgba(28, 30, 38, 0.56);
+  --station-card-border: 1px solid rgba(255, 255, 255, 0.14);
 
   --apple-system-blue: #0A84FF;
   --apple-system-green: #30D158;
@@ -107,7 +117,19 @@
   backdrop-filter: blur(var(--apple-material-thick-blur)) saturate(160%);
 }
 
+:root[data-transparency="reduced"],
+:root[data-contrast="more"] {
+  --station-window-fill: var(--apple-material-opaque);
+  --station-window-filter: none;
+  --station-card-fill: var(--apple-bg-elevated-2);
+}
+
 @media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency="full"]) {
+    --station-window-fill: var(--apple-material-opaque);
+    --station-window-filter: none;
+    --station-card-fill: var(--apple-bg-elevated-2);
+  }
   .apple-material,
   .apple-material-thin,
   .apple-material-regular,

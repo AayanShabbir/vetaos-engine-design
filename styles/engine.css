@@ -523,8 +523,8 @@ html[data-space='apple'] #prism-dock-wrap {
   z-index: 0;
 }
 
-.v4-tab-panel:not(.is-active):not(.is-exiting) > .veta-station-window,
-.v4-tab-panel:not(.is-active):not(.is-exiting) > #settings-root > .settings-window,
+html:not(.is-prewarming-school) .v4-tab-panel:not(.is-active):not(.is-exiting) > .veta-station-window,
+html:not(.is-prewarming-school) .v4-tab-panel:not(.is-active):not(.is-exiting) > #settings-root > .settings-window,
 .v4-tab-panel.is-exiting > .veta-station-window,
 .v4-tab-panel.is-exiting > #settings-root > .settings-window {
   backdrop-filter: none !important;
@@ -4905,11 +4905,11 @@ button.v4-badge,
 .veta-pillar-panel {
   position: absolute;
   inset: 0;
-  display: none;
+  display: block;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  contain: layout style;
+  contain: strict;
   overflow-y: auto;
   overflow-x: hidden;
   padding-top: calc(clamp(48px, 3.6vh, 58px) + var(--space-1));

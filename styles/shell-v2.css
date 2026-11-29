@@ -25,9 +25,62 @@ body {
   visibility: visible;
 }
 
-html[data-space="apple"] #sky-backdrop,
-html:not([data-space="engine"]) #sky-backdrop {
+html[data-space="apple"] #v4-viewport-shell #sky-backdrop,
+html:not([data-space="engine"]) #v4-viewport-shell #sky-backdrop {
   opacity: 0;
+  pointer-events: none;
+}
+
+html.is-earth-paused-hidden #earth-webgl-canvas[hidden] {
+  display: block;
+}
+
+html.is-earth-paused-hidden #earth-fallback {
+  display: none !important;
+}
+
+html.is-prewarming-engine #v4-viewport-shell #sky-backdrop {
+  background-image: var(--hv-sky-hubble-overlay), var(--hv-backdrop-image);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+html.is-prewarming-engine #earth-stage {
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+html.is-prewarming-engine #panel-orbital,
+html.is-prewarming-engine #panel-orbital.is-active,
+html.is-prewarming-school #panel-school,
+html.is-prewarming-school #panel-school.is-active {
+  display: block;
+  visibility: visible;
+  opacity: 0.01;
+  z-index: 3;
+  transform: scale(1.001);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+html.is-prewarming-engine #prism-dock-wrap[hidden] {
+  display: block !important;
+  visibility: visible;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+html.is-prewarming-engine #engine-back {
+  display: inline-flex;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+html.is-prewarming-engine .engine-statusbar {
+  visibility: visible;
+  opacity: 0.01;
   pointer-events: none;
 }
 

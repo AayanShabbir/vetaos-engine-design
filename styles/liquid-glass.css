@@ -353,8 +353,8 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   min-height: 0;
   height: 100%;
   border-radius: 16px;
-  background: rgba(60, 60, 67, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
   overflow: hidden;
   color: #fff;
 }
@@ -602,8 +602,8 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   display: flex;
   flex-direction: column;
   border-radius: 16px;
-  background: rgba(60, 60, 67, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
   overflow: hidden;
   padding: 8px 12px 4px;
   color: #fff;
@@ -749,8 +749,8 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   flex-direction: column;
   border-radius: 16px;
   overflow: hidden;
-  background: rgba(60, 60, 67, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
 }
 #panel-fitness .fitness-workout-img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: cover; display: block; }
 #panel-fitness .fitness-workout-foot {
@@ -1060,8 +1060,8 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   display: flex;
   flex-direction: column;
   border-radius: 16px;
-  background: rgba(60, 60, 67, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
   overflow: hidden;
   padding: 8px 12px;
   color: #fff;
@@ -1132,8 +1132,8 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   display: flex;
   flex-direction: column;
   border-radius: 16px;
-  background: rgba(60, 60, 67, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
   overflow: hidden;
   padding: 8px 12px;
 }
@@ -1164,7 +1164,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 #panel-knowledge .kn-window {
   font-family: var(--apple-font);
   color: var(--apple-label);
-  background: rgba(38, 38, 42, 0.72);
+  background: var(--station-window-fill);
 }
 
 #panel-knowledge .kn-shell {
@@ -1701,19 +1701,20 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
 .life-hero { display:flex; align-items:flex-end; justify-content:space-between; gap:32px; }
 .life-shell:not([data-pane="today"]) .life-hero { display:none; }
 .life-glance { display:flex; gap:12px; padding-bottom:4px; }
-.life-glance-stat { min-width:168px; padding:16px 20px; border-radius:16px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); }
+.life-glance-stat { min-width:168px; padding:16px 20px; border-radius:16px; background:var(--station-card-fill); border:var(--station-card-border); backdrop-filter:none; -webkit-backdrop-filter:none; }
 .life-glance-value { font-size:34px; line-height:40px; font-weight:300; letter-spacing:-.02em; font-variant-numeric:tabular-nums; color:white; }
-.life-glance-label { font-size:13px; line-height:16px; color:rgba(235,235,245,.6); }
+.life-glance-label { font-size:13px; line-height:16px; color:var(--apple-secondary-label); }
 @media (max-width: 1599px) { .life-glance-stat { min-width:140px; padding:12px 16px; } .life-glance-value { font-size:28px; line-height:34px; } }
 
 /* Tahoe shell: one backdrop per surface; cards never add another blur. */
 #apple-wallpaper { filter:none; transform:none; background:none; overflow:hidden; }
-#apple-wallpaper::after { background:rgba(0,0,0,.12); }
+#apple-wallpaper::after { background:rgba(0,0,0,.06); }
 .wallpaper-layer { position:absolute; inset:0; background-position:center; background-size:cover; opacity:0; }
 .wallpaper-layer.is-visible { opacity:1; }
-.veta-station-window.liquid-glass { background:rgba(28,28,32,.42); border:1px solid rgba(255,255,255,.16); box-shadow:0 24px 64px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.24); backdrop-filter:blur(36px) saturate(180%); -webkit-backdrop-filter:blur(36px) saturate(180%); }
-.veta-station-window.liquid-glass > .glass-warp { backdrop-filter:none; -webkit-backdrop-filter:none; }
-.veta-station-window .life-widget, .veta-station-window .veta-spine-card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); backdrop-filter:none; -webkit-backdrop-filter:none; }
+.veta-station-window.liquid-glass { background:var(--station-window-fill); border:var(--station-window-border); box-shadow:var(--station-window-shadow); backdrop-filter:var(--station-window-filter); -webkit-backdrop-filter:var(--station-window-filter); }
+.veta-station-window.liquid-glass > .glass-warp,
+.veta-station-window .veta-station-tabs.liquid-glass > .glass-warp { backdrop-filter:none; -webkit-backdrop-filter:none; }
+.veta-station-window .life-widget, .veta-station-window .veta-spine-card { background:var(--station-card-fill); border:var(--station-card-border); backdrop-filter:none; -webkit-backdrop-filter:none; }
 .veta-station-tab[aria-selected="true"], .veta-station-tabs .veta-course-pill.is-active { background:rgba(255,255,255,.2); box-shadow:0 1px 4px rgba(0,0,0,.25); }
 .life-day-event .life-muted { font-size:13px; }
 .veta-menubar { height:28px; background:transparent !important; box-shadow:none !important; text-shadow:0 1px 2px rgba(0,0,0,.35); font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif; }
@@ -1766,7 +1767,7 @@ html.has-liquid-filter .veta-spotlight.liquid-glass > .glass-warp {
   transform: scale(0.9);
 }
 .veta-dock .dock-station-icon.is-bouncing {
-  animation: veta-dock-bounce 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 .veta-dock .dock-station:focus-visible {
   outline: 2px solid white;

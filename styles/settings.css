@@ -1,12 +1,12 @@
 /* Settings: a single macOS-style glass window over the station backdrop. */
 #settings-root { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif; color:#f5f5f7; }
-.settings-window { position:relative; display:flex; width:min(960px,100%); height:min(640px,100%); overflow:hidden; border-radius:24px; border:1px solid rgba(255,255,255,.18); background:rgba(37,37,44,.83); backdrop-filter:blur(24px) saturate(150%); box-shadow:0 24px 64px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.15); }
-.settings-sidebar { width:240px; flex:none; padding:24px 16px; background:rgba(24,24,29,.32); border-right:1px solid rgba(255,255,255,.09); overflow:auto; }
+.settings-window { position:relative; display:flex; width:min(960px,100%); height:min(640px,100%); overflow:hidden; border-radius:24px; border:var(--station-window-border); background:var(--station-window-fill); backdrop-filter:var(--station-window-filter); -webkit-backdrop-filter:var(--station-window-filter); box-shadow:var(--station-window-shadow); }
+.settings-sidebar { width:240px; flex:none; padding:24px 16px; background:rgba(16,18,24,.22); border-right:1px solid rgba(255,255,255,.10); overflow:auto; }
 .settings-heading { margin:0 8px 16px; font-size:22px; line-height:28px; font-weight:700; }
 .settings-profile { display:flex; align-items:center; gap:12px; padding:0 8px 16px; }
-.settings-avatar { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#667789; font-size:14px; font-weight:600; }
+.settings-avatar { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#4a5968; font-size:14px; font-weight:600; }
 .settings-person,.settings-row-text { display:flex; min-width:0; flex-direction:column; gap:2px; }
-.settings-person strong { font-size:13px; } .settings-person small,.settings-row-text small { color:#b5b5bd; font-size:11px; line-height:13px; }
+.settings-person strong { font-size:13px; } .settings-person small,.settings-row-text small { color:var(--apple-secondary-label); font-size:11px; line-height:13px; }
 .settings-search { display:block; width:100%; height:28px; margin:0 0 16px; padding:0 8px; border:0; border-radius:7px; outline:none; color:#fff; background:rgba(255,255,255,.1); font:13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif; }
 .settings-nav { display:flex; flex-direction:column; gap:4px; }
 .settings-nav-row { width:100%; height:32px; display:flex; align-items:center; gap:8px; padding:0 8px; border:0; border-radius:7px; color:#f5f5f7; background:transparent; text-align:left; font:13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif; cursor:pointer; }
@@ -14,19 +14,19 @@
 .settings-chip { width:22px; height:22px; flex:none; display:grid; place-items:center; border-radius:6px; color:white; } .settings-chip svg { width:17px; height:17px; }
 .settings-content { flex:1; min-width:0; padding:24px; overflow:auto; }
 .settings-title { font-size:22px; line-height:28px; margin:0; font-weight:700; letter-spacing:-.02em; }
-.settings-description { color:#b5b5bd; font-size:12px; line-height:16px; margin:0 0 16px; }
-.settings-group { background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.07); border-radius:10px; overflow:hidden; }
+.settings-description { color:var(--apple-secondary-label); font-size:12px; line-height:16px; margin:0 0 16px; }
+.settings-group { background:var(--station-card-fill); border:var(--station-card-border); border-radius:10px; overflow:hidden; }
 .settings-row { min-height:44px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:13px; line-height:16px; }
 .settings-row + .settings-row { position:relative; } .settings-row + .settings-row::before { content:''; position:absolute; top:0; left:16px; right:0; border-top:1px solid rgba(255,255,255,.09); }
 .settings-row-label { display:flex; align-items:center; gap:12px; min-width:0; } .settings-row-label .harness-orb { flex:none; width:28px; height:28px; }
 .settings-row-text > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.settings-footer { margin:8px 16px 16px; color:#b5b5bd; font-size:12px; line-height:16px; }
+.settings-footer { margin:8px 16px 16px; color:var(--apple-secondary-label); font-size:12px; line-height:16px; }
 .settings-switch { position:relative; flex:none; width:38px; height:22px; padding:2px; border:0; border-radius:20px; background:#636366; cursor:pointer; } .settings-switch[aria-checked="true"] { background:#30d158; } .settings-switch-knob { display:block; width:18px; height:18px; border-radius:50%; background:white; box-shadow:0 1px 3px #0007; transition:transform .14s; } .settings-switch[aria-checked="true"] .settings-switch-knob { transform:translateX(16px); }
 .settings-select,.settings-segment,.settings-stepper { border:1px solid rgba(255,255,255,.13); border-radius:7px; background:rgba(255,255,255,.12); color:#f5f5f7; font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif; }
 .settings-select { max-width:180px; padding:4px 8px; } .settings-select option { color:#fff; background:#303036; }
 .settings-segment,.settings-stepper { display:flex; align-items:center; padding:2px; } .settings-segment button,.settings-stepper button { border:0; border-radius:5px; background:transparent; color:inherit; padding:3px 12px; font:inherit; cursor:pointer; } .settings-segment button[aria-pressed="true"] { background:rgba(255,255,255,.24); }
 .settings-stepper output { min-width:28px; text-align:center; } .settings-stepper button { font-size:15px; padding:0 8px; }
-.settings-slider { width:160px; accent-color:#0a84ff; } .settings-value { color:#b5b5bd; text-align:right; } .settings-row-controls { display:flex; align-items:center; gap:16px; }
+.settings-slider { width:160px; accent-color:#0a84ff; } .settings-value { color:var(--apple-secondary-label); text-align:right; } .settings-row-controls { display:flex; align-items:center; gap:16px; }
 .settings-swatches { display:flex; gap:8px; } .settings-swatch { width:20px; height:20px; border:0; border-radius:50%; cursor:pointer; } .settings-swatch[aria-pressed="true"] { outline:2px solid #fff; outline-offset:2px; }
 .settings-wallpapers { display:flex; gap:16px; padding:16px; } .settings-wallpaper { width:160px; height:90px; padding:0; border:0; border-radius:8px; overflow:hidden; cursor:pointer; background:#222; } .settings-wallpaper[aria-pressed="true"] { outline:3px solid #0a84ff; outline-offset:2px; } .settings-wallpaper img { width:100%; height:100%; object-fit:cover; }
 #settings-root :focus-visible { outline:2px solid #0a84ff; outline-offset:2px; }
@@ -53,9 +53,9 @@
 .settings-sidebar { display:flex; flex-direction:column; }
 .settings-nav { gap:12px; }
 .settings-nav-heading { color:#b5b5bd; font-size:11px; line-height:16px; padding:0 8px 4px; }
-.settings-status { margin-top:auto; padding:12px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.06); display:flex; flex-direction:column; gap:8px; font-size:12px; }
-.settings-status small { color:#b5b5bd; font-size:11px; }
-.settings-storage { display:flex; justify-content:space-between; color:#b5b5bd; font-size:11px; }
+.settings-status { margin-top:auto; padding:12px; border:var(--station-card-border); border-radius:10px; background:var(--station-card-fill); display:flex; flex-direction:column; gap:8px; font-size:12px; }
+.settings-status small { color:var(--apple-secondary-label); font-size:11px; }
+.settings-storage { display:flex; justify-content:space-between; color:var(--apple-secondary-label); font-size:11px; }
 .settings-storage-bar { height:4px; border-radius:4px; background:rgba(255,255,255,.15); }
 .settings-storage-bar span { display:block; width:42%; height:100%; border-radius:inherit; background:#64d2ff; }
 .settings-page-note { flex:none; margin:8px 16px 0; padding:0; background:none; border-radius:0; }

@@ -521,9 +521,25 @@
       if (bounceTimers.has(icon)) {
         window.clearTimeout(bounceTimers.get(icon));
       }
-      icon.classList.remove('is-bouncing');
-      void icon.getBoundingClientRect();
+      if (icon._bounceAnim) {
+        try { icon._bounceAnim.cancel(); } catch (e) {}
+        icon._bounceAnim = null;
+      }
       icon.classList.add('is-bouncing');
+      if (typeof icon.animate === 'function') {
+        var anim = icon.animate([
+          { transform: 'translateY(0) scale(1)', offset: 0 },
+          { transform: 'translateY(-16px) scale(1.04)', offset: 0.22 },
+          { transform: 'translateY(0) scale(0.98)', offset: 0.45 },
+          { transform: 'translateY(-8px) scale(1.02)', offset: 0.66 },
+          { transform: 'translateY(0) scale(1)', offset: 0.86 },
+          { transform: 'translateY(0) scale(1)', offset: 1 }
+        ], { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        icon._bounceAnim = anim;
+        anim.onfinish = function () {
+          if (icon._bounceAnim === anim) icon._bounceAnim = null;
+        };
+      }
       var tid = window.setTimeout(function () {
         icon.classList.remove('is-bouncing');
         bounceTimers.delete(icon);
