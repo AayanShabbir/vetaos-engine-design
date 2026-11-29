@@ -475,6 +475,48 @@ async function checkExpectations(page, expectObj) {
     }
   }
 
+  if (expectObj.countExactly !== undefined) {
+    const list = Array.isArray(expectObj.countExactly) ? expectObj.countExactly : [expectObj.countExactly];
+    for (const { sel, n } of list) {
+      const visibleCount = await page.locator(sel).evaluateAll((els) =>
+        els.filter((el) => {
+          if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+          const s = getComputedStyle(el);
+          if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        }).length
+      );
+      const ok = visibleCount === n;
+      results.push({
+        check: 'countExactly',
+        target: sel,
+        ok,
+        detail: `${visibleCount} === ${n}`
+      });
+    }
+  }
+
+  if (expectObj.js !== undefined) {
+    const list = Array.isArray(expectObj.js) ? expectObj.js : [expectObj.js];
+    for (const expr of list) {
+      let ok = false;
+      let detail = '';
+      try {
+        ok = await page.evaluate((code) => Boolean(new Function('return (' + code + ')')()), expr);
+        detail = ok ? 'true' : `evaluated false: ${expr.slice(0, 80)}`;
+      } catch (err) {
+        detail = `error: ${err && err.message ? err.message : String(err)}`;
+      }
+      results.push({
+        check: 'js',
+        target: expr.slice(0, 60),
+        ok,
+        detail
+      });
+    }
+  }
+
   return results;
 }
 
@@ -486,6 +528,20 @@ async function performAction(page, step, opts) {
     const loc = page.locator(target).first();
     await loc.scrollIntoViewIfNeeded({ timeout }).catch(() => {});
     await loc.click({ timeout });
+    return;
+  }
+
+  if (action === 'rapidClicks') {
+    const targets = Array.isArray(step.targets) ? step.targets : [];
+    const interval = typeof step.intervalMs === 'number' ? step.intervalMs : 120;
+    for (let idx = 0; idx < targets.length; idx += 1) {
+      const loc = page.locator(targets[idx]).first();
+      await loc.click({ timeout });
+      if (idx < targets.length - 1 && interval > 0) {
+        await page.waitForTimeout(interval);
+      }
+    }
+    await page.waitForTimeout(step.settleMs || 400);
     return;
   }
 
