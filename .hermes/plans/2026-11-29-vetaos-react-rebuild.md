@@ -1,173 +1,238 @@
-# VetaOS React Rebuild — Design-First Plan
+# VetaOS React Rebuild Plan (v2, living)
 
-> **Read this first if you're the new session.** These are Aayan's decisions from the 2026-11-28/29 session. Don't re-open them.
-> 1. **Front end only.** Rebuild the UI in **React + TypeScript + Vite**, styled with **CSS Modules**. The back end (`server.py`, Python) **stays as it is**.
-> 2. **The rewrite is part of the plan.** Every station is redesigned **and** rebuilt in one pass. Nothing is designed in the old code first.
-> 3. **Design work comes first. Click and speed tests run once, at the end** (phase Z). Per phase, only run the cheap gates: typecheck, lint, unit tests and the build.
-> 4. **One agent at a time.** Root (the session) checks every step. Don't fan out four phase teams again; that burned Codex, Claude, Cursor and Gemini quota in about 75 minutes with no verdicts.
-> 5. **Organise cleanly:**
->    - one place for each thing;
->    - no `!important`;
->    - no patch-on-patch files (like the old `shell-v2.css` and `r18-*.css`);
->    - every colour and size comes from tokens.
+> **Read this first if you're the new session.** These are Aayan's decisions (2026-11-29). Don't re-open them.
+> 1. **Order:** first switch the code to **React + TypeScript + Vite**, as a 1:1 port with no design changes. Organise and prune while doing it. **Design starts only after the switch is done.**
+> 2. **Scope:** front end only. The back end (`server.py`, Python) stays as it is.
+> 3. **Every phase has a designer, an engineer and an independent verifier.**
+> 4. **Click and speed tests run once, at the end** (phase Z). Each phase still gets proper verification: stills, parity or spec checks, and CI.
+> 5. **Work on GitHub, not locally.**
+>    - One branch and one pull request per phase.
+>    - GitHub Actions CI must be green.
+>    - The verifier's report is posted on the PR.
+>    - Root squash-merges.
+>    - `main` is the only long-lived branch.
+> 6. **Quota:** one agent at a time. Check `hermes quota status` before each phase. Never fan out phase teams; the four-team run on Nov 28 burned Codex, Claude, Cursor and Gemini quota in about 75 minutes with no verdicts.
 
-**Goal:** a clean React + TypeScript front end that replaces `index.html` + `js/` + `styles/`, station by station, with Aayan approving each station's look before it's built.
+**Goal:** VetaOS rebuilt as a clean React + TypeScript front end, then redesigned station by station, with every phase checked independently and merged through GitHub.
 
-**Architecture:**
-- `web/` is a Vite app inside the existing repo.
-- In development, Vite serves the UI and proxies `/api/*` to the unchanged `server.py` on `127.0.0.1:8474`.
-- Production builds to `web/dist/`, which `server.py` serves as static files at `/web/dist/`.
-- The old app at `/` keeps working until cutover (phase Z).
+**Repo:** `https://github.com/AayanShabbir/vetaos-engine-design` (private).
+- Local clone: `/Users/aayan/code/vetaos-engine-design`, branch `main` at `3083d32` or later. This includes the P1 shell work.
+- The old branches are archived as `archive/*` tags on GitHub, for example `archive/p1-shell` and `archive/hvp-engine`. There are no other branches or worktrees.
 
 **Stack:**
-- React 19, TypeScript (strict), Vite.
-- CSS Modules, with design tokens as CSS custom properties.
-- Vitest + React Testing Library for unit tests; ESLint + Prettier; Stylelint.
-- three.js and uPlot, vendored. Reuse the files in `vendor/`.
-- No component libraries. No Tailwind. No CDNs.
+- React 19, TypeScript (`strict`), Vite.
+- CSS Modules, with tokens as CSS custom properties.
+- Vitest + React Testing Library; ESLint + Prettier + Stylelint.
+- three.js and uPlot from `vendor/`.
+- No Tailwind, no UI kits, no CDNs.
 
-**Repo:** `/Users/aayan/code/vetaos-engine-design`.
-- Main working branch: `design/wip-2026-11-27`.
-- Do the new work on branch `react/rebuild` in worktree `/Users/aayan/code/vetaos-react` (`[CREATE]`).
-
-## Design inputs (read before designing any station)
-- **Owner's words** are the source of truth for taste. Quoted in `/Users/aayan/Documents/VetaVault/VetaOS/VetaOS Design/Phases/PHASE-LEAD-BRIEF.md` under "Owner's words".
-- **Baseline problems** per screen: `.../VetaOS Design/Phases/P0-baseline-scorecard.md`.
-- **Already-decided designs**, to reuse as specs and not re-litigate:
-  - `P1-change-list.md`: the shell. Dock variant A (clear Tahoe glass shelf with a specular rim, running dots and rich icons), the crossfade-scale station switch, and per-station menu bar words.
-  - `P2-change-list.md`: Life. Includes the owner taste call: Week focus bars with a dashed 7.0 h target line.
-  - `P3-change-list.md`: School. Board fades, distinct assignment pages, a dark-glass Quick Look, the Calendar agenda and the Courses grid.
-  - `P5-change-list.md`: Money.
-  - `P9-change-list.md`: Pipelines. Zero overlap from 1280 to 2560, names that wrap, and Esc closing the inspector.
-- **Reference implementation**, to look at but not copy code from: branch `p1/shell` at `f0aa44a`. That's the current best old app: themed wallpaper visible through glass, no ghosting.
-  - Branches `hvp/life-settings`, `hvp/school-fitness`, `hvp/money-knowledge` and `hvp/engine` hold unverified old-code experiments. Read them for ideas only. **Never merge them.**
-- **Design system:** `DESIGN-SYSTEM.md` and `tokens.json`. Two looks share one spacing quantum:
-  - **Apple stations** (Life, School, Fitness, Money, Knowledge, Settings): macOS Tahoe dark; the `-apple-system` font; rounded corners (6/10/12/16 px); Liquid Glass with the station's themed wallpaper visible through it; system blue as the only accent.
-  - **Engine:** a dense HUD; Geist / Geist Mono; 45° chamfers; cyan `#6FE3FF` only for interactive things; no iOS blue.
-- **Assets** to reuse:
-  - `assets/generated/wallpapers/{life,school,fitness,money,knowledge,settings}.webp`
-  - `assets/fonts/`, `assets/earth/`
-  - `assets/generated/*.webp` (news and workout images)
-  - `assets/hubble-backdrop.jpg`
-
-## Global constraints
-- **Never edit:** `server.py`, `js/earth.js`, `tests/test_bridge_host_static_security.py`, `tests/test_capture_security.py`.
+## Global constraints (every phase, every agent)
+- **Never edit:** `server.py`, `js/earth.js`, `tests/test_bridge_host_static_security.py`, `tests/test_capture_security.py`. CI checks them.
 - **Markup:** no `dangerouslySetInnerHTML`, `innerHTML` or `insertAdjacentHTML` in `web/`.
 - **Styling:**
-  - Every colour, radius, spacing, type size, blur and duration comes from `web/src/tokens/`.
+  - Colours, radii, spacing, type sizes, blur and durations come only from `web/src/tokens/`.
   - No `!important`. Stylelint enforces both rules.
   - At most one `backdrop-filter` per window: no per-card blur and no nested blurs.
-- **Type:** an 11 px minimum, anywhere.
+- **Type:** an 11 px minimum.
 - **Motion:** animate `transform` and `opacity` only; honour `prefers-reduced-motion`.
-- **Data:**
-  - Sample data is realistic and lives in `web/src/data/`, typed.
-  - Numbers must agree across stations: the Money paper account equals the Life money widget.
-  - No "DEMO" or "SAMPLE" badges.
+- **Two looks:**
+  - **Apple stations** (Life, School, Fitness, Money, Knowledge, Settings): macOS Tahoe dark; `-apple-system`; radii 6/10/12/16; Liquid Glass with the themed wallpaper visible through it; system blue is the only accent.
+  - **Engine:** a dense HUD; Geist / Geist Mono; 45° chamfers; cyan `#6FE3FF` only for interactive things; no iOS blue.
+- **Data:** realistic, typed, in `web/src/data/`, and consistent across stations (the Money paper account equals the Life money widget). No DEMO/SAMPLE badges.
 - **Network:** no outbound requests except `/api/*`.
+- **Keep the existing `data-testid` values,** so the old click journeys can be ported in phase Z.
 
-## Target layout `[CREATE]`
-```
-web/
-  package.json  vite.config.ts  tsconfig.json  eslint.config.js  .stylelintrc.json  index.html
-  src/
-    main.tsx  App.tsx
-    tokens/        tokens.css (generated from /tokens.json), apple.css, hud.css
-    shell/         MenuBar, Dock, Wallpaper, StationWindow, StationSwitcher, useStation.ts
-    components/    Card, Button, Switch, Segmented, List, GlassSurface, Chart (uPlot), QuickLook, Dialog
-    stations/
-      life/ school/ fitness/ money/ knowledge/ settings/   <Station>.tsx + <Station>.module.css + parts/
-      engine/      Engine.tsx, EarthStage.tsx (wraps js/earth.js unchanged), map/ system/ pipelines/ fleet/ overview/
-    data/          types.ts + one file per station + savant.ts (fetches /api/savant/snapshot)
-  tests/           *.test.tsx (Vitest)
-  scripts/         gen-tokens.ts, render.ts (Playwright stills on the Mac, headed Chrome)
-```
+## Known facts that shape the plan (verified 2026-11-29)
+- **`server.py` cannot serve a Vite build.**
+  - Its static allowlist serves only `index.html`, `js/*.js|mjs`, `styles/*.css`, `assets/*.{css,woff,woff2,svg,png,jpg,jpeg,glb}`, `shaders/*.glsl` and three vendor files.
+  - Probe results: `/web/dist/index.html` returns **404**.
+  - **The current app is already partly broken through `server.py`:** `/assets/generated/wallpapers/life.webp` returns **403**, and `/vendor/uplot/uPlot.iife.min.js` returns **403**.
+  - So development uses `vite` with `/api` proxied to `server.py --port 8474`. Production hosting is an **owner decision at R6**.
+- **`js/earth.js`:**
+  - It imports `../vendor/three.module.min.js` and `../vendor/OrbitControls.js`.
+  - It expects the DOM ids `earth-stage`, `earth-webgl-canvas`, `earth-markers-layer`, `earth-fallback` and `earth-fallback-pins`.
+  - It exposes `window.__vetaEngine`, which includes `simulateWebGLFallback(enable)`.
+- **Headless Chrome on this Mac is GPU-starved:** 22 fps idle, versus 56 headed. Stills are fine headless, but anything timed runs headed (`tests/interaction/mac/run.sh`).
 
-## Per-phase gate (cheap; run on the Mac at the end of every phase)
-- **Commands:** `cd web && npm run typecheck && npm run lint && npm run test && npm run build`. All must exit 0.
-- **Stills:** `npm run render -- <routes>` writes 1440x900 and 1920x1080 PNGs to `web/.renders/<phase>/`, using headed Chrome, because headless Chrome on this Mac is GPU-starved: 22 fps idle versus 56 headed.
-- **Look check:** Root inspects every still with `vision_analyze`.
-- **Owner approval:** Aayan approves the stills before the phase is marked done.
-- **Old suite:** `env -u PYTHONPATH uv run -q --with pytest python -m pytest -q tests/` still passes.
+## Roles in every phase
+| Role | Profile | Does | Never |
+|---|---|---|---|
+| Designer | `designer` | Writes the phase spec. Port phases: component breakdown, token mapping, parity checklist. Design phases: numbered visual spec plus mock stills. | Writes app code |
+| Engineer | `engineer` | Implements on branch `rr/<phase>`, opens the PR with `gh pr create`, makes CI green | Grades its own work |
+| Verifier | `verifier` | Fresh agent. Gets only the PR, the spec and the pass criteria. Checks independently, posts `VERIFY: PASS/FAIL` plus evidence as a PR comment with `gh pr comment` | Reads the engineer's notes; edits code |
+| Root | session | Grooms each spec, writes complete briefs, re-runs CI locally, looks at the stills, gets owner approval, squash-merges | Skips the verifier |
+
+- **Repairs:** at most 2 repair loops per phase. After that, Root brings the evidence to Aayan.
+- **Lanes:** the `engineer` primary (AGY Gemini) is exhausted until about **2026-12-03** and falls back to grok or Codex. The `verifier` and `designer` use Codex. If a lane returns 429, **stop and ask Aayan**. Don't let the verifier silently fall onto the engineer's model.
+
+## Pass criteria
+- **Port phases (R):**
+  - CI green.
+  - Every `web/INVENTORY.md` item in scope is present and works on render, with its `data-testid`.
+  - **Visual parity against the old app:** old (`/`) and new (dev server) stills of each route at 1440x900 and 1920x1080, with the same data.
+    - **Pixel threshold:** ≤ 2% of pixels differ by more than 24 levels, with clock and animated regions masked.
+    - **Differences:** each one beyond the threshold is listed and fixed, or justified as a deliberate bug fix named in the PR.
+  - 0 console errors.
+  - No design changes.
+- **Design phases (D):**
+  - CI green.
+  - Every numbered spec item is checked against stills at 1280, 1440, 1920 and 2560.
+  - Human Rubric **look lines** score ≥ 4 on every screen of the station:
+    - H1 first impression;
+    - H2 layout and spacing;
+    - H3 type;
+    - H6 consistency;
+    - H7 Apple/HUD fidelity.
+
+    Click and motion lines are scored in Z.
+  - Aayan approved the mocks before the build, and the stills after.
+
+## CI (`.github/workflows/ci.yml`, created in R1)
+- **Front end:** `cd web && npm ci && npm run typecheck && npm run lint && npm run test && npm run build`
+- **Back end:** `pip install pytest && pytest -q tests/`, which keeps the existing Python gates.
+- **Protected files:** `git diff --exit-code origin/main -- server.py js/earth.js tests/test_bridge_host_static_security.py tests/test_capture_security.py`
+- **Forbidden patterns:** `! grep -rnE "innerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|!important" web/src`
 
 ## Phases
 
-### F0 — Housekeeping (Root, ~15 min)
-- **Reference branch.** Merge `p1/shell` (`f0aa44a`) into `design/wip-2026-11-27`, so the reference app is on the main branch. Its speed is unverified, which is accepted; phase Z measures it.
-- **Mac test scripts.** Move the Mac test runner into the repo, because the scratch folder is pruned after 24 h:
-  - `~/.hermes/cache/scratch/vetaos-run/mac_journey.sh` → `tests/interaction/mac/run.sh`
-  - `mac_gpu_shim.cjs` → `tests/interaction/mac/shim.cjs`
-  - It uses `playwright-core` from `~/.hermes/cache/scratch/macpw`. Install it as a dev dependency of `web/` instead.
-- **Stale worktrees.** Remove `vetaos-p1-options`, `vetaos-p1-shell` and the four `vetaos-hvp-*` worktrees with `git worktree remove`. **Keep their branches.**
-- **New worktree.** Create the worktree `vetaos-react` on branch `react/rebuild`.
-- **Done when:** `git worktree list` shows only the main checkout and `vetaos-react`, and the pytest suite is green.
+### G0 — GitHub + housekeeping
+**Already done 2026-11-29 (Root):**
+- P1 merged into `main`.
+- 13 old branches archived as `archive/*` tags and pushed.
+- All local branches and worktrees removed; `main` pushed.
+- Mac runner saved in `tests/interaction/mac/`.
 
-### F1 — Scaffold + tooling (engineer)
-- **Project:** Vite React-TS in `web/`, with strict TS, ESLint, Prettier, Stylelint and Vitest.
-- **Stylelint rules:**
-  - `declaration-no-important`;
-  - the selector-specificity cap (`selector-max-id: 0`);
-  - a custom rule or plugin that forbids raw colours outside `src/tokens/`.
-- **Dev proxy:** `/api` → `http://127.0.0.1:8474`.
-- **Inventory:** write `web/INVENTORY.md`, listing every screen, control and data field in the old `index.html`, `js/domains.js`, `js/tabs.js`, `js/pipelines.js` and `js/settings.js`. Map each one to its new component path. This is the checklist that nothing gets lost.
-- **Done when:** the gate passes on an empty `App`, and `INVENTORY.md` covers all 7 stations.
+**Remaining:**
+1. **Issues (Root).** One GitHub issue per phase below, with the pass criteria as a checklist. Labels: `port`, `design`, `final`.
+2. **Prune (designer lists → engineer PR `rr/g0-prune` → verifier):**
+   - Move `CHECKPOINT.md`, `HANDOFF-ANTIGRAVITY.md` and `.hermes/plans/2026-11-28-vetaos-human-verified-polish.md` into `docs/archive/`.
+   - Untrack any `__pycache__/`.
+   - Keep `README.md`, `DESIGN-SYSTEM.md`, `PROVENANCE.md`, `LICENSES` and `tokens.json`.
+   - Rewrite `README.md`: what VetaOS is, how to run it, and the layout.
+   - The designer also lists anything else that is dead: unreferenced assets, test files for removed features. Each one gets a reason.
+3. **Verifier:**
+   - the tree matches the list;
+   - every `archive/*` tag resolves (`git rev-parse`);
+   - pytest is green.
 
-### F2 — Tokens + shared components + gallery (engineer; Root designs)
-- **Tokens:** `scripts/gen-tokens.ts` generates `tokens/tokens.css` from `/tokens.json`. That keeps `tests/test_design_system.py` meaningful. Apple and HUD token sets live in `apple.css` and `hud.css`.
-- **Components:** Card, Button, Switch (a real macOS switch), Segmented (arrow keys work), List row, GlassSurface (the only element allowed `backdrop-filter`), Chart (a uPlot wrapper with 11 px tabular axis labels and units in the title), Dialog, and QuickLook.
-- **Gallery:** a `/gallery` route shows every component in both looks.
-- **Owner approves:** the gallery stills.
+### R0 — Inventory (designer → verifier)
+- **Designer:** `web/INVENTORY.md`. It covers every screen, panel, control, `data-testid`, JS-referenced `id`, data field and asset in the old `index.html`, `js/*.js`, `styles/*.css` and `gallery.html`. Group them by station (plus the shell and the Athena drawer), and map each to its target component path and `data/*.ts` field.
+- **Verifier:** greps every `data-testid` and every `getElementById`/`querySelector` id in the old app. Each one must be in the inventory; missing = 0.
 
-### F3 — Shell (engineer; spec = `P1-change-list.md`)
-- **Parts:** MenuBar (per-station words), Dock (variant A, with magnify on hover), Wallpaper (per station), StationWindow (the shared glass tokens), and StationSwitcher.
-- **Switching:** the crossfade-scale switch. The outgoing station fades to 0.97 scale over 160 ms; the incoming one goes from 1.03 to 1 over 260 ms.
-- **Routing:** `?tab=` routing and keyboard support (Cmd-1…7, Esc).
-- **Inactive stations are unmounted or `hidden`.** This removes by design both the old ghosting bug and the 60 fps hidden-Earth bug.
-- **Owner approves:** stills of the empty shell for each station's wallpaper.
+### R1 — Scaffold + CI (designer → engineer → verifier)
+- **Designer:** the folder layout below, naming rules and lint rules.
+- **Engineer:**
+  - the Vite React-TS app in `web/`;
+  - ESLint, Prettier, Stylelint (`declaration-no-important`, `selector-max-id: 0`, no raw colours outside `src/tokens`) and Vitest;
+  - the dev proxy (`/api` → `127.0.0.1:8474`);
+  - `web/scripts/render.ts`: Playwright stills of any route at given sizes, for the old or the new app;
+  - `web/scripts/parity.ts`: masked old/new diff that reports % of pixels over 24 levels;
+  - the CI workflow;
+  - then turn on branch protection for `main` (PR + CI required) with `gh api repos/AayanShabbir/vetaos-engine-design/branches/main/protection`.
+- **Verifier:**
+  - CI passes on the PR;
+  - a throwaway commit adding `!important` fails lint;
+  - `render.ts` and `parity.ts` produce output on the old app;
+  - branch protection is on (`gh api .../protection`).
 
-### S1–S6 — Stations, one at a time, in this order: Life, School, Fitness, Money, Knowledge, Settings
-Each station runs the same loop:
-1. **Design (Root, with an optional single designer agent).**
-   - Write `web/design/<station>.md` with layout at 1440 and 1920, every element, type sizes, spacing and empty states.
-   - Start from the change list if one exists (P2 Life, P3 School, P5 Money) and the baseline problems.
-   - Fitness, Knowledge and Settings use the known inputs listed in `PHASE-LEAD-BRIEF`'s phase prompts, for example: Fitness "Weekly Move kcal" axis spacing; Knowledge reading width of about 680 px; Settings real switches.
-2. **Show Aayan the design** with quick stills (a static React mock with real data) and get approval or changes. **Don't build the rest until he approves.**
-3. **Build (engineer):** the full station in `stations/<station>/`, with typed data in `data/<station>.ts` and unit tests for its logic.
-   - Examples: calendar day labels; history sorted newest first; Goals checkboxes persisting.
-4. **Gate + Root look check + owner approves** the final stills.
-- **School note:** use real images per assignment if `image_generate` is available. Otherwise use rich, distinct SVG pages, and say so.
+```
+web/src/
+  main.tsx  App.tsx
+  tokens/        tokens.css (generated from /tokens.json), apple.css, hud.css
+  shell/         MenuBar, Dock, Wallpaper, StationWindow, StationSwitcher, useStation.ts
+  components/    Card, Button, Switch, Segmented, ListRow, GlassSurface, Chart, Dialog, QuickLook
+  stations/      life/ school/ fitness/ money/ knowledge/ settings/ engine/  (<Name>.tsx + <Name>.module.css + parts/)
+  data/          types.ts, one file per station, savant.ts (/api/savant/snapshot)
+```
 
-### E1 — Engine (engineer; designs from P9 + the P8/P10 known inputs)
-- **Earth:** `EarthStage` mounts the DOM `js/earth.js` expects (`#earth-stage`, `#earth-webgl-canvas`, `#earth-markers-layer`, `#earth-fallback`, `#earth-fallback-pins`) and drives it through `window.__vetaEngine`. Earth is paused while Engine is hidden. **`js/earth.js` is not edited.**
-- **Order:** Pipelines/Workspaces first (the owner's top complaint: overlaps), then Map + System, then Fleet + Overview.
-- **Gate states** come from one record in `data/engine.ts`, shared by Fleet, Overview and Pipelines.
-- **Keep the HUD look.** Don't Apple-ify it.
+### R2 — Tokens + shared components, ported 1:1
+- **Designer:** maps the old CSS variables and repeated patterns to tokens and components.
+- **Engineer:** builds the tokens, generated from `/tokens.json` so `tests/test_design_system.py` stays meaningful, plus the components and a `/gallery` route.
+- **Verifier:** checks gallery parity against the old `gallery.html`.
 
-### Z — Cutover, then all click and speed tests (Root; one session)
-1. **Port the click journeys** in `tests/interaction/journeys/*.json` to the new `data-testid`s. Keep the same IDs where possible.
-2. **Run them on the Mac** (`tests/interaction/mac/run.sh`) at 1440x900 and 1920x1080.
-   - **Budget:** idle ≥ 58 fps; during clicks ≥ 50 fps, with no frame over 50 ms.
-   - **Quiet machine first:** before measuring, check `uptime` and stop heavy jobs, or note them. Load was 15–23 on 8 cores on Nov 29, which made the numbers unreliable.
-3. **Other checks:** keyboard-only pass, reduced-motion pass, and the widths 1280 / 1600 / 2560.
-4. **Score:** the 8-line Human Rubric from the old plan (`.hermes/plans/2026-11-28-vetaos-human-verified-polish.md`) against `P0-baseline-scorecard.md`. Every line must be ≥ 4.
-5. **Cutover:** make `/` load the React app. Since `server.py` can't be edited, either move the built `web/dist` to the repo root or have the old `index.html` redirect to `/web/dist/`. **Ask Aayan which.**
-6. **Walkthrough:** Aayan's own walkthrough on his Mac.
+### R3 — Shell, ported 1:1
+- **Scope:** MenuBar, Dock (variant A, magnify), Wallpaper, StationWindow glass, the crossfade-scale switch (out: 0.97 scale over 160 ms; in: 1.03 → 1 over 260 ms), `?tab=` routing and keyboard.
+- **Inactive stations are unmounted.** The Engine Earth is paused while hidden.
+- **Verifier:** shell parity on all 7 `?tab=` routes.
 
-## How to run a session (quota rules)
-- **Check quota first:** `hermes quota status`. Gemini (AGY) was exhausted until about **2026-12-03**. The `engineer` profile's primary is AGY, so it falls back to grok or Codex until then.
-- **One delegated agent at a time,** each with a complete, self-contained brief. Keep every tool call under 3 minutes. macOS has no `timeout` command.
-- **Root verifies each phase itself** by running the gate and looking at the stills, before showing Aayan.
-- **Record progress:** one line per phase in `/Users/aayan/Documents/VetaVault/VetaOS/VetaOS Design/29-React-Rebuild-Log.md` `[CREATE]`.
+### R4 — Stations, ported 1:1 (one PR each, in order: Life, School, Fitness, Money, Knowledge, Settings)
+- **Each PR:** the designer writes a parity checklist from the inventory, the engineer ports the station from current `main`, and the verifier checks parity.
+
+### R5 — Engine, ported 1:1 (three PRs: Pipelines + Workspaces, Map + System with `EarthStage`, Fleet + Overview)
+- **`EarthStage`** renders the DOM ids `js/earth.js` expects and drives it through `window.__vetaEngine`. `js/earth.js` stays byte-identical.
+- **Verifier:** parity, the textured Earth renders and resumes after leaving and re-entering Engine, and 0 console errors.
+
+### R6 — Switch over + prune old code
+1. **Owner decision (Root asks Aayan): how to host the build.** `server.py` can't serve it. Options:
+   - (a) Serve `web/dist` statically and keep `server.py` only for `/api`.
+   - (b) Emit the build into `server.py`'s allowed layout. This needs the `.webp` images converted to PNG or JPG.
+   - (c) Aayan allows a small `server.py` allowlist change.
+2. **Engineer:**
+   - tags the last old-app commit `archive/pre-react`;
+   - makes the React app the app;
+   - deletes the old `js/` (except `earth.js`), `styles/` and `gallery.html`;
+   - updates the Python tests that read old files.
+3. **Verifier:**
+   - all 15 routes render with parity;
+   - CI green;
+   - a script confirms every file in `web/src` is imported (no dead files).
+
+### D1–D7 — Design, one station per PR (Life, School, Fitness, Money, Knowledge, Settings, Engine)
+Each station runs this loop:
+1. **Designer:** writes `docs/design/<station>.md` with numbered items, and mock stills at 1440 and 1920.
+   - **Inputs:**
+     - the owner's words (`/Users/aayan/Documents/VetaVault/VetaOS/VetaOS Design/Phases/PHASE-LEAD-BRIEF.md`);
+     - `P0-baseline-scorecard.md`;
+     - the change lists P1 (shell), P2 (Life), P3 (School), P5 (Money) and P9 (Pipelines) in that `Phases/` folder.
+   - **Ideas only:** the `archive/hvp-*` tags.
+2. **Root shows Aayan the mocks.** Build only after he approves.
+3. **Engineer:** builds the station.
+4. **Verifier:** checks the design pass criteria.
+5. **Root shows Aayan the final stills,** then merges.
+
+**Fixed per-station inputs:**
+
+| Station | Inputs |
+|---|---|
+| Fitness | Weekly Move kcal axis spacing |
+| Knowledge | Reading width about 680 px |
+| Settings | Real switches, no dead controls |
+| School | Images per assignment (via `image_generate` if available; otherwise rich SVG, stated) |
+| Engine | Fix overlaps first (Pipelines/Workspaces), then Map and System, then Fleet and Overview. Gate states come from one record. The HUD look stays. |
+
+### Z — Final: click and speed tests + walkthrough (engineer ports → verifier runs)
+1. **Port the journeys** in `tests/interaction/journeys/*.json` to the React app. The `data-testid`s were kept.
+2. **Run them on the Mac,** headed, with `tests/interaction/mac/run.sh`, at 1440x900 and 1920x1080.
+   - **Quiet machine first:** measure only when `uptime` load is under about 4, and record the load.
+   - **Budget:** idle ≥ 58 fps; during clicks ≥ 50 fps with no frame over 50 ms.
+3. **Other passes:** keyboard-only, reduced motion, and widths 1280 / 1600 / 2560.
+4. **Score:** the full 8-line rubric (`docs/archive/2026-11-28-vetaos-human-verified-polish.md`) against `P0-baseline-scorecard.md`. Every line must be ≥ 4.
+5. **Walkthrough:** Aayan's own walkthrough.
 
 ## Phase table
 
-| Phase | Owner | Deliverable | Check | Approval |
-|---|---|---|---|---|
-| F0 | Root | P1 merged; Mac runner in repo; worktrees cleaned | `git worktree list`; pytest green | — |
-| F1 | engineer | `web/` scaffold; lint rules; `INVENTORY.md` | gate exits 0 | — |
-| F2 | engineer | tokens + 9 components + `/gallery` | gate + stills | Aayan |
-| F3 | engineer | Shell | gate + stills | Aayan |
-| S1–S6 | Root design → engineer | one station per phase | gate + stills | Aayan, twice (design, then build) |
-| E1 | engineer | Engine (3 parts) | gate + stills | Aayan |
-| Z | Root | journeys, speed, rubric, cutover | Mac journeys meet the budget; rubric ≥ 4 | Aayan walkthrough |
+| Phase | Designer | Engineer | Verifier check | Branch | Owner |
+|---|---|---|---|---|---|
+| G0 | prune list | prune PR | tags intact, tree, pytest | `rr/g0-prune` | — |
+| R0 | INVENTORY.md | — | 0 missing ids | `rr/r0-inventory` | — |
+| R1 | layout + lint rules | scaffold, CI, render/parity, protection | CI, lint catches `!important`, protection on | `rr/r1-scaffold` | — |
+| R2 | token map | tokens + components | gallery parity | `rr/r2-tokens` | — |
+| R3 | shell checklist | shell | 7-route parity | `rr/r3-shell` | — |
+| R4 ×6 | station checklist | station port | station parity | `rr/r4-<station>` | — |
+| R5 ×3 | Engine checklist | Engine port | parity, Earth resumes | `rr/r5-<part>` | — |
+| R6 | — | switch over + delete old | 15 routes, parity, no dead files | `rr/r6-cutover` | hosting choice |
+| D1–D7 | spec + mocks | build | spec items + look rubric ≥ 4 | `rr/d-<station>` | mocks + finals |
+| Z | — | journey port | clicks, speed, rubric ≥ 4 | `rr/z-final` | walkthrough |
 
-**Start trigger:** in the new session, Aayan says "run the React rebuild plan". Root then begins at F0.
+**Start trigger:** in a new session, say **"run the React rebuild plan"**. Root starts at G0's remaining step 1.
+
+## Change log
+- **v1 (`7106ba5`):** design and rebuild together; local only; Root-only checks.
+- **v2:**
+  - port first, then design;
+  - designer, engineer and verifier on every phase;
+  - GitHub PRs plus CI and branch protection;
+  - pruning built in (G0, R6);
+  - fixed the false assumption that `server.py` could host the build;
+  - recorded the existing 403s on wallpapers and uPlot;
+  - repo cleaned: 16 branches and 6 worktrees reduced to `main` plus `archive/*` tags.
