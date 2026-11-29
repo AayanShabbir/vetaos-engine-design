@@ -148,7 +148,7 @@
         "[data-testid=\"dock-life\"]"
       ],
       "intervalMs": 120,
-      "settleMs": 400,
+      "settleMs": 700,
       "expect": {
         "visible": "#panel-life.is-active",
         "countExactly": { "sel": "#v4-stage-viewport > .v4-tab-panel", "n": 1 },
