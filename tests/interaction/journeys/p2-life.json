@@ -1,0 +1,80 @@
+{
+  "name": "p2-life",
+  "route": "/?tab=life",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "action": "wait",
+      "target": ".life-grid",
+      "expect": {
+        "visible": [
+          ".life-grid",
+          ".life-class .life-widget-title",
+          ".life-due .life-widget-title",
+          ".life-activity .life-widget-title",
+          ".life-stocks .life-widget-title",
+          ".life-athena .life-widget-title",
+          ".life-agents .life-widget-title"
+        ],
+        "noOverlap": [[".life-class", ".life-due"], ["#veta-menubar", ".life-hero"]]
+      }
+    },
+    {
+      "action": "hover",
+      "target": ".life-activity",
+      "expect": { "visible": ".life-activity .life-widget-title" }
+    },
+    {
+      "action": "hover",
+      "target": ".life-stocks",
+      "expect": { "visible": ".life-stocks .life-widget-title" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"life-tab-week\"]",
+      "strip": true,
+      "expect": {
+        "visible": [".life-week", ".life-focus-chart"],
+        "hidden": ".life-grid",
+        "urlIncludes": "life=week"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"life-tab-goals\"]",
+      "strip": true,
+      "expect": {
+        "visible": [".life-goals", ".life-goal .life-widget-title"],
+        "hidden": ".life-week",
+        "urlIncludes": "life=goals",
+        "countAtLeast": { "sel": ".life-goal", "n": 4 }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"life-tab-today\"]",
+      "expect": {
+        "visible": ".life-grid",
+        "hidden": ".life-goals"
+      }
+    },
+    {
+      "action": "click",
+      "target": ".life-ask",
+      "expect": { "visible": "#veta-ai-drawer" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"athena-close\"]",
+      "expect": { "hidden": "#veta-ai-drawer" }
+    },
+    {
+      "action": "resize",
+      "value": [1920, 1080],
+      "expect": {
+        "visible": [".life-grid", ".life-class .life-widget-title"],
+        "noOverlap": [".life-class", ".life-due"]
+      }
+    }
+  ]
+}

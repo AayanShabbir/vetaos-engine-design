@@ -1,0 +1,68 @@
+{
+  "name": "p7-settings",
+  "route": "/?tab=settings",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "action": "wait",
+      "target": ".settings-window",
+      "expect": {
+        "visible": ".settings-window",
+        "countAtLeast": { "sel": ".settings-nav-row", "n": 7 }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"general\"]",
+      "expect": { "textIncludes": { "sel": ".settings-title", "text": "General" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"appearance\"]",
+      "strip": true,
+      "expect": { "textIncludes": { "sel": ".settings-title", "text": "Appearance" } }
+    },
+    {
+      "action": "click",
+      "target": "#panel-settings [aria-label=\"Reduce motion\"]",
+      "expect": { "visible": "#panel-settings [aria-label=\"Reduce motion\"]" }
+    },
+    {
+      "action": "click",
+      "target": "#panel-settings [aria-label=\"Reduce motion\"]"
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"harnesses\"]",
+      "expect": { "textIncludes": { "sel": ".settings-title", "text": "Harnesses" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"stations\"]",
+      "expect": { "textIncludes": { "sel": ".settings-title", "text": "Stations" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"wallpaper\"]",
+      "expect": { "textIncludes": { "sel": ".settings-title", "text": "Wallpaper" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"notifications\"]",
+      "expect": { "textIncludes": { "sel": ".settings-title", "text": "Notifications" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"privacy\"]",
+      "expect": { "textIncludes": { "sel": ".settings-title", "text": "Privacy" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-settings-page=\"about\"]",
+      "expect": {
+        "textIncludes": { "sel": ".settings-title", "text": "About" },
+        "visible": "#panel-settings .settings-link"
+      }
+    }
+  ]
+}

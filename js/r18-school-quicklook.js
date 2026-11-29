@@ -48,13 +48,13 @@
     const chip=document.createElement('span'); chip.className='school-ql-chip'; chip.style.backgroundColor=color; chip.textContent=item.course || 'School';
     const title=document.createElement('h2'); title.id='school-ql-title'; title.textContent=item.text;
     const date=document.createElement('div'); date.className='school-ql-date'; date.textContent=due ? 'Due ' + due.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'No due date';
-    const closeButton=document.createElement('button'); closeButton.type='button'; closeButton.className='school-ql-close'; closeButton.setAttribute('aria-label','Close preview'); closeButton.textContent='×'; closeButton.addEventListener('click',close);
+    const closeButton=document.createElement('button'); closeButton.type='button'; closeButton.className='school-ql-close'; closeButton.dataset.testid='school-ql-close'; closeButton.setAttribute('aria-label','Close preview'); closeButton.textContent='×'; closeButton.addEventListener('click',close);
     head.append(chip,title,date,closeButton);
     const preview=document.createElement('div'); preview.className='school-ql-preview'; preview.appendChild(artwork(item,color));
     const body=document.createElement('p'); body.className='school-ql-prompt'; body.textContent=prompt(item);
     card.append(head,preview,body); scrim.appendChild(card); scrim.addEventListener('click',e=>{if(e.target===scrim)close();}); document.body.appendChild(scrim); overlay=scrim; document.addEventListener('keydown',onKey); closeButton.focus();
   }
-  function thumb(item,color,due) { const button=document.createElement('button'); button.type='button'; button.className='school-ql-thumb'; button.dataset.qlId=item.id; button.setAttribute('aria-label','Preview '+item.text); button.appendChild(artwork(item,color || colors[item.course] || '#8e8e93')); button.addEventListener('click',e=>{e.stopPropagation();open(item,color,due,button);}); return button; }
+  function thumb(item,color,due) { const button=document.createElement('button'); button.type='button'; button.className='school-ql-thumb'; button.dataset.qlId=item.id; button.dataset.testid='school-ql-thumb-'+item.id; button.setAttribute('aria-label','Preview '+item.text); button.appendChild(artwork(item,color || colors[item.course] || '#8e8e93')); button.addEventListener('click',e=>{e.stopPropagation();open(item,color,due,button);}); return button; }
   window.VetaSchoolQuickLook={thumb,classify,prompt};
   let deepOpened=false;
   function deepLink(){ const id=new URLSearchParams(location.search).get('ql'); if(!id || deepOpened) return; const target=Array.from(document.querySelectorAll('.school-ql-thumb')).find(n=>n.dataset.qlId===id); if(target){deepOpened=true;target.click();} }

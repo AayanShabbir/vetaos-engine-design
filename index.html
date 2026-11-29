@@ -97,8 +97,8 @@
         <span id="v4-active-tab-name" class="sr-only">Life</span>
       </div>
       <div class="veta-menubar-right">
-        <button id="btn-veta-ai-toggle" class="veta-menu-btn" type="button" aria-expanded="false" aria-controls="veta-ai-drawer" data-align-group="menubar" aria-label="Athena"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5 7.3 5 11 6.3 7.3 7.6 6 11.5 4.7 7.6 1 6.3 4.7 5 6 1.5ZM12.5 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></svg><span class="sr-only">Athena</span></button>
-        <button id="command-palette-trigger" class="veta-menu-btn" type="button" aria-haspopup="dialog" aria-controls="command-palette" data-align-group="menubar" aria-label="Search"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span></button>
+        <button id="btn-veta-ai-toggle" class="veta-menu-btn" type="button" aria-expanded="false" aria-controls="veta-ai-drawer" data-align-group="menubar" aria-label="Athena" data-testid="menubar-athena"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5 7.3 5 11 6.3 7.3 7.6 6 11.5 4.7 7.6 1 6.3 4.7 5 6 1.5ZM12.5 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></svg><span class="sr-only">Athena</span></button>
+        <button id="command-palette-trigger" class="veta-menu-btn" type="button" aria-haspopup="dialog" aria-controls="command-palette" data-align-group="menubar" aria-label="Search" data-testid="menubar-search"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span></button>
         <span id="veta-status" class="veta-status" data-align-group="menubar" title="Ready" aria-label="Ready"><span class="veta-status-dot" aria-hidden="true"></span></span>
         <time id="veta-clock" class="veta-clock tabular-nums" data-align-group="menubar" datetime="">--:--</time>
       </div>
@@ -285,9 +285,9 @@
             <div id="pipeline-filter-bar" class="pipeline-filter-bar" aria-label="Filter pipelines by workspace, status, and priority">
               <span class="filter-group-label">Show</span>
               <div class="pipeline-filter-row" role="group" aria-label="Workspace scope filter">
-                <button class="obs-btn obs-btn-pill is-active" type="button" data-workspace-filter="open" aria-pressed="true">Open</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-workspace-filter="edges" aria-pressed="false">Edges</button>
-                <button class="obs-btn obs-btn-pill" type="button" data-workspace-filter="all" aria-pressed="false">All</button>
+                <button class="obs-btn obs-btn-pill is-active" type="button" data-workspace-filter="open" data-testid="pipeline-filter-open" aria-pressed="true">Open</button>
+                <button class="obs-btn obs-btn-pill" type="button" data-workspace-filter="edges" data-testid="pipeline-filter-edges" aria-pressed="false">Edges</button>
+                <button class="obs-btn obs-btn-pill" type="button" data-workspace-filter="all" data-testid="pipeline-filter-all" aria-pressed="false">All</button>
               </div>
               <div class="pipeline-filter-group" role="group" aria-label="Status filter">
                 <span class="filter-group-label">Status</span>
@@ -310,7 +310,7 @@
             <div class="pipeline-nav-scroll">
               <ul id="pipeline-project-list" class="pipeline-project-list" role="listbox" aria-label="Pipeline workspaces">
                 <li role="presentation">
-                  <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-observatory" aria-selected="true">
+                  <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-observatory" data-testid="pipeline-ws-demo-ws-observatory" aria-selected="true">
                     <span class="pipeline-ws-top">
                       <span class="pipeline-ws-name">Harness Orchestration</span>
                       <span class="pipeline-ws-status">Draft</span>
@@ -320,7 +320,7 @@
                   </button>
                 </li>
                 <li role="presentation">
-                  <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-shader" aria-selected="false">
+                  <button class="pipeline-ws-btn" type="button" role="option" data-workspace-id="demo-ws-shader" data-testid="pipeline-ws-demo-ws-shader" aria-selected="false">
                     <span class="pipeline-ws-top">
                       <span class="pipeline-ws-name">Earth Shader Calibration</span>
                       <span class="pipeline-ws-status">Draft</span>
@@ -360,8 +360,8 @@
             </button>
 
             <div class="mode-switch-group" role="tablist" aria-label="Pipeline data source mode">
-              <button id="btn-mode-demo" class="obs-btn obs-btn-pill is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="demo">Snapshot</button>
-              <button id="btn-mode-live" class="obs-btn obs-btn-pill" type="button" role="tab" aria-selected="false" data-pipeline-mode="live">Live</button>
+              <button id="btn-mode-demo" class="obs-btn obs-btn-pill is-active" type="button" role="tab" aria-selected="true" data-pipeline-mode="demo" data-testid="pipeline-mode-demo">Snapshot</button>
+              <button id="btn-mode-live" class="obs-btn obs-btn-pill" type="button" role="tab" aria-selected="false" data-pipeline-mode="live" data-testid="pipeline-mode-live">Live</button>
             </div>
 
           </div>
@@ -522,10 +522,10 @@
             </header>
 
             <div id="fleet-filter-group" class="v4-segmented-pills" role="group" aria-label="Filter fleet harnesses">
-              <button class="obs-btn obs-btn-pill is-active" type="button" data-fleet-filter="all" aria-pressed="true">All · 10</button>
-              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="mapped" aria-pressed="false">Mapped · 6</button>
-              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="local" aria-pressed="false">Local · 1</button>
-              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="brand" aria-pressed="false">Brand · 2</button>
+              <button class="obs-btn obs-btn-pill is-active" type="button" data-fleet-filter="all" data-testid="fleet-filter-all" aria-pressed="true">All · 10</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="mapped" data-testid="fleet-filter-mapped" aria-pressed="false">Mapped · 6</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="local" data-testid="fleet-filter-local" aria-pressed="false">Local · 1</button>
+              <button class="obs-btn obs-btn-pill" type="button" data-fleet-filter="brand" data-testid="fleet-filter-brand" aria-pressed="false">Brand · 2</button>
             </div>
 
             <div class="fleet-roster-scroll">
@@ -550,8 +550,8 @@
               </div>
               <div class="v4-tab-masthead-meta">
                 <div class="mode-switch-group" role="group" aria-label="Fleet layout view">
-                  <button id="btn-fleet-view-table" class="obs-btn obs-btn-pill is-active" type="button" data-fleet-view="table" aria-pressed="true">Table</button>
-                  <button id="btn-fleet-view-cards" class="obs-btn obs-btn-pill" type="button" data-fleet-view="cards" aria-pressed="false">Cards</button>
+                  <button id="btn-fleet-view-table" class="obs-btn obs-btn-pill is-active" type="button" data-fleet-view="table" data-testid="fleet-view-table" aria-pressed="true">Table</button>
+                  <button id="btn-fleet-view-cards" class="obs-btn obs-btn-pill" type="button" data-fleet-view="cards" data-testid="fleet-view-cards" aria-pressed="false">Cards</button>
                 </div>
                 <span class="v4-badge is-blue">10 Harnesses · Control Plane</span>
               </div>
@@ -991,9 +991,9 @@
                 <rect width="100" height="100" fill="rgba(255,255,255,0.03)"></rect>
               </svg>
               <div class="kn-pills veta-station-tabs" role="tablist" aria-label="Graph, outline, and properties">
-                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="graph" aria-selected="true"><span>Graph</span></button>
-                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="outline" aria-selected="false"><span>Outline</span></button>
-                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="properties" aria-selected="false"><span>Properties</span></button>
+                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="graph" data-testid="knowledge-tab-graph" aria-selected="true"><span>Graph</span></button>
+                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="outline" data-testid="knowledge-tab-outline" aria-selected="false"><span>Outline</span></button>
+                <button type="button" class="veta-station-tab" role="tab" data-knowledge-pane="properties" data-testid="knowledge-tab-properties" aria-selected="false"><span>Properties</span></button>
               </div>
               <p id="olympus-stage-title" class="kn-stage-title"><span>Knowledge Graph</span></p>
               <div class="kn-stage">
@@ -1079,11 +1079,11 @@
     <!-- Persistent Engine navigation rail; existing tab IDs preserve panel and keyboard wiring. -->
     <div id="prism-dock-wrap" class="prism-dock-wrap" hidden>
       <nav id="prism-dock" class="prism-dock v4-liquid-glass" role="tablist" aria-label="VetaOS Engine Sectors" aria-orientation="vertical">
-        <button id="tab-btn-orbital" class="dock-tab is-active" type="button" role="tab" data-v4-tab="orbital" data-tab="orbital" aria-controls="panel-orbital" aria-selected="true" aria-current="page" aria-label="Map" title="Map" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/></svg><span class="sr-only">Map</span></button>
-        <button id="tab-btn-pipelines" class="dock-tab" type="button" role="tab" data-v4-tab="pipelines" data-tab="pipelines" aria-controls="panel-pipelines" aria-selected="false" aria-label="Pipelines" title="Pipelines" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M5 7v3h14V7M12 10v7"/></svg><span class="sr-only">Pipelines</span></button>
-        <button id="tab-btn-fleet" class="dock-tab" type="button" role="tab" data-v4-tab="fleet" data-tab="fleet" aria-controls="panel-fleet" aria-selected="false" aria-label="Fleet" title="Fleet" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7 20v-2a5 5 0 0 1 10 0v2zM2 19v-2a3 3 0 0 1 3-3M22 19v-2a3 3 0 0 0-3-3"/></svg><span class="sr-only">Fleet</span></button>
-        <button id="tab-btn-overview" class="dock-tab" type="button" role="tab" data-v4-tab="overview" data-tab="overview" aria-controls="panel-overview" aria-selected="false" aria-label="Overview" title="Overview" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6M3 20h18"/></svg><span class="sr-only">Overview</span></button>
-        <button id="tab-btn-system" class="dock-tab" type="button" role="tab" data-v4-tab="system" data-tab="system" aria-controls="panel-system" aria-selected="false" aria-label="System" title="System" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="sr-only">System</span></button>
+        <button id="tab-btn-orbital" class="dock-tab is-active" type="button" role="tab" data-v4-tab="orbital" data-tab="orbital" data-testid="engine-tab-orbital" aria-controls="panel-orbital" aria-selected="true" aria-current="page" aria-label="Map" title="Map" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/></svg><span class="sr-only">Map</span></button>
+        <button id="tab-btn-pipelines" class="dock-tab" type="button" role="tab" data-v4-tab="pipelines" data-tab="pipelines" data-testid="engine-tab-pipelines" aria-controls="panel-pipelines" aria-selected="false" aria-label="Pipelines" title="Pipelines" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M5 7v3h14V7M12 10v7"/></svg><span class="sr-only">Pipelines</span></button>
+        <button id="tab-btn-fleet" class="dock-tab" type="button" role="tab" data-v4-tab="fleet" data-tab="fleet" data-testid="engine-tab-fleet" aria-controls="panel-fleet" aria-selected="false" aria-label="Fleet" title="Fleet" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7 20v-2a5 5 0 0 1 10 0v2zM2 19v-2a3 3 0 0 1 3-3M22 19v-2a3 3 0 0 0-3-3"/></svg><span class="sr-only">Fleet</span></button>
+        <button id="tab-btn-overview" class="dock-tab" type="button" role="tab" data-v4-tab="overview" data-tab="overview" data-testid="engine-tab-overview" aria-controls="panel-overview" aria-selected="false" aria-label="Overview" title="Overview" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6M3 20h18"/></svg><span class="sr-only">Overview</span></button>
+        <button id="tab-btn-system" class="dock-tab" type="button" role="tab" data-v4-tab="system" data-tab="system" data-testid="engine-tab-system" aria-controls="panel-system" aria-selected="false" aria-label="System" title="System" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="sr-only">System</span></button>
       </nav>
     </div>
 
@@ -1095,7 +1095,7 @@
     <div id="veta-bulk-bar" class="veta-bulk-bar v4-liquid-glass" role="region" aria-label="Bulk selection actions" hidden></div>
     <div id="veta-toast-region" class="veta-toast-region" role="status" aria-live="polite"></div>
 
-    <button id="engine-back" class="chamfer ch-sm" type="button" data-shell-chrome="engine" aria-label="Back to Life">
+    <button id="engine-back" class="chamfer ch-sm" type="button" data-shell-chrome="engine" data-testid="engine-back" aria-label="Back to Life">
       <svg class="engine-back-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <path d="M7.5 2.5 L3.5 6 L7.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -1104,31 +1104,31 @@
     </button>
 
     <nav id="veta-dock" class="veta-dock liquid-glass apple-material-regular" data-shell-chrome role="navigation" aria-label="Stations">
-      <button id="domain-btn-life" class="dock-station" type="button" data-veta-domain="life" data-label="Life" aria-label="Life" aria-current="page" title="Life">
+      <button id="domain-btn-life" class="dock-station" type="button" data-veta-domain="life" data-testid="dock-life" data-label="Life" aria-label="Life" aria-current="page" title="Life">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-life" x2="0" y2="1"><stop stop-color="#50baff"/><stop offset="1" stop-color="#0068d8"/></linearGradient><linearGradient id="shine-life" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-life)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-life)"/><path d="M11 24 L24 13 37 24 H34 V35 H27 V27 H21 V35 H14 V24 Z" fill="white"/></svg>
         <span class="dock-station-dot"></span>
       </button>
-      <button id="domain-btn-school" class="dock-station" type="button" data-veta-domain="school" data-label="School" aria-label="School" title="School">
+      <button id="domain-btn-school" class="dock-station" type="button" data-veta-domain="school" data-testid="dock-school" data-label="School" aria-label="School" title="School">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-school" x2="0" y2="1"><stop stop-color="#ffc84d"/><stop offset="1" stop-color="#d87600"/></linearGradient><linearGradient id="shine-school" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-school)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-school)"/><path d="M9 20 24 13 39 20 24 27 Z" fill="white"/><path d="M16 25 V31 Q24 37 32 31 V25 M37 21 V30" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
         <span class="dock-station-dot"></span>
       </button>
-      <button id="domain-btn-fitness" class="dock-station" type="button" data-veta-domain="fitness" data-label="Fitness" aria-label="Fitness" title="Fitness">
+      <button id="domain-btn-fitness" class="dock-station" type="button" data-veta-domain="fitness" data-testid="dock-fitness" data-label="Fitness" aria-label="Fitness" title="Fitness">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-fitness" x2="0" y2="1"><stop stop-color="#343941"/><stop offset="1" stop-color="#101217"/></linearGradient><linearGradient id="shine-fitness" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-fitness)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-fitness)"/><circle cx="24" cy="24" r="14" fill="none" stroke="#ff3a65" stroke-width="4" stroke-dasharray="78 10"/><circle cx="24" cy="24" r="9" fill="none" stroke="#b1ed35" stroke-width="4" stroke-dasharray="49 8"/><circle cx="24" cy="24" r="4" fill="none" stroke="#49def2" stroke-width="3" stroke-dasharray="21 5"/></svg>
         <span class="dock-station-dot"></span>
       </button>
-      <button id="domain-btn-money" class="dock-station" type="button" data-veta-domain="money" data-label="Money" aria-label="Money" title="Money">
+      <button id="domain-btn-money" class="dock-station" type="button" data-veta-domain="money" data-testid="dock-money" data-label="Money" aria-label="Money" title="Money">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-money" x2="0" y2="1"><stop stop-color="#5fe78a"/><stop offset="1" stop-color="#139148"/></linearGradient><linearGradient id="shine-money" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-money)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-money)"/><path d="M10 34 H38 M12 30 20 23 25 26 35 15 M29 15 H35 V21" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="dock-station-dot"></span>
       </button>
-      <button id="domain-btn-knowledge" class="dock-station" type="button" data-veta-domain="knowledge" data-label="Knowledge" aria-label="Knowledge" title="Knowledge">
+      <button id="domain-btn-knowledge" class="dock-station" type="button" data-veta-domain="knowledge" data-testid="dock-knowledge" data-label="Knowledge" aria-label="Knowledge" title="Knowledge">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-knowledge" x2="0" y2="1"><stop stop-color="#d289ff"/><stop offset="1" stop-color="#7737d1"/></linearGradient><linearGradient id="shine-knowledge" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-knowledge)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-knowledge)"/><path d="M12 14 Q19 12 24 16 Q29 12 36 14 V33 Q29 31 24 35 Q19 31 12 33 Z M24 16 V35" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>
         <span class="dock-station-dot"></span>
       </button>
-      <button id="domain-btn-engine" class="dock-station" type="button" data-veta-domain="engine" data-label="Engine" aria-label="Engine" title="Engine">
+      <button id="domain-btn-engine" class="dock-station" type="button" data-veta-domain="engine" data-testid="dock-engine" data-label="Engine" aria-label="Engine" title="Engine">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-engine" x2="0" y2="1"><stop stop-color="#243746"/><stop offset="1" stop-color="#080b10"/></linearGradient><linearGradient id="shine-engine" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-engine)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-engine)"/><circle cx="24" cy="24" r="15" fill="#26d7ff" opacity=".15"/><circle cx="24" cy="24" r="11" fill="#142b3a" stroke="#69eaff" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="16" ry="6" fill="none" stroke="#8cefff" stroke-width="2" transform="rotate(-32 24 24)"/><circle cx="24" cy="24" r="4" fill="#c4f8ff"/></svg>
         <span class="dock-station-dot"></span>
       </button>
-      <button id="domain-btn-settings" class="dock-station" type="button" data-veta-domain="settings" data-label="Settings" aria-label="Settings" title="Settings">
+      <button id="domain-btn-settings" class="dock-station" type="button" data-veta-domain="settings" data-testid="dock-settings" data-label="Settings" aria-label="Settings" title="Settings">
         <svg class="dock-station-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dock-settings" x2="0" y2="1"><stop stop-color="#b9bdc4"/><stop offset="1" stop-color="#626871"/></linearGradient><linearGradient id="shine-settings" x2="0" y2="1"><stop stop-color="white" stop-opacity=".35"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".22"/></linearGradient></defs><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#dock-settings)"/><path d="M14 1 H34 C43 1 47 5 47 14 V34 C47 43 43 47 34 47 H14 C5 47 1 43 1 34 V14 C1 5 5 1 14 1 Z" fill="url(#shine-settings)"/><path d="M21 10 H27 L28 14 31 15 35 13 39 18 36 21 37 24 39 27 35 33 31 31 28 33 27 38 H21 L20 33 17 31 13 33 9 28 12 24 11 21 9 18 13 13 17 15 20 14 Z" fill="white"/><circle cx="24" cy="24" r="6" fill="#747b84"/></svg>
         <span class="dock-station-dot"></span>
       </button>
@@ -1159,7 +1159,7 @@
         </div>
         <h2 class="panel-title">Athena</h2>
         <span id="veta-ai-context-pill" class="g-chip chamfer ch-sm veta-ai-context-pill">Life</span>
-        <button id="veta-ai-close-btn" class="g-btn g-btn-ghost chamfer ch-sm" type="button" data-ai-close="1" aria-label="Close Athena">Close</button>
+        <button id="veta-ai-close-btn" class="g-btn g-btn-ghost chamfer ch-sm" type="button" data-ai-close="1" data-testid="athena-close" aria-label="Close Athena">Close</button>
       </header>
       <div id="veta-ai-chips" class="veta-ai-chips" role="group" aria-label="Station prompts"></div>
       <div id="veta-ai-messages" class="veta-ai-messages" role="log" aria-live="polite"></div>
@@ -1188,7 +1188,7 @@
       </svg>
       <label id="command-palette-label" class="sr-only" for="command-palette-input">Command palette search</label>
       <input id="command-palette-input" class="v4-cmd-input" type="search" placeholder="Jump to sector, harness, glass preset, or theme…" autocomplete="off">
-      <button id="command-palette-close" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" aria-label="Close command palette">Esc</button>
+      <button id="command-palette-close" class="obs-btn obs-btn-pill obs-btn-ghost" type="button" data-testid="search-close" aria-label="Close command palette">Esc</button>
     </div>
 
     <div class="v4-cmd-body">

@@ -1,0 +1,97 @@
+{
+  "name": "p3-school",
+  "route": "/?tab=school",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "action": "wait",
+      "target": ".school-board",
+      "expect": {
+        "visible": ".school-board",
+        "countAtLeast": { "sel": "#panel-school .school-row", "n": 5 }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-ql-thumb-sch-1\"]",
+      "strip": true,
+      "expect": {
+        "visible": ".school-ql-card",
+        "textIncludes": { "sel": "#school-ql-title", "text": "Stoichiometry" }
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-ql-close\"]",
+      "expect": {
+        "hidden": ".school-ql-card",
+        "focusOn": "[data-testid=\"school-ql-thumb-sch-1\"]"
+      }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-ql-thumb-sch-2\"]",
+      "expect": { "visible": ".school-ql-card" }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": {
+        "hidden": ".school-ql-card",
+        "focusOn": "[data-testid=\"school-ql-thumb-sch-2\"]"
+      }
+    },
+    {
+      "action": "scroll",
+      "target": ".school-col[data-column=\"overdue\"] .school-col-list",
+      "value": 200,
+      "expect": { "visible": ".school-col[data-column=\"overdue\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-chip-chem-107\"]",
+      "expect": { "visible": ".school-board" }
+    },
+    {
+      "action": "type",
+      "target": "#school-search",
+      "value": "Lab",
+      "expect": { "countAtLeast": { "sel": "#panel-school .school-row", "n": 1 } }
+    },
+    {
+      "action": "type",
+      "target": "#school-search",
+      "value": ""
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-chip-all\"]"
+    },
+    {
+      "action": "type",
+      "target": "#school-add",
+      "value": "Harness review task"
+    },
+    {
+      "action": "key",
+      "target": "#school-add",
+      "value": "Enter",
+      "expect": { "textIncludes": "Harness review task" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-tab-calendar\"]",
+      "expect": { "visible": "[data-school-pane=\"calendar\"]", "hidden": "[data-school-pane=\"board\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-tab-courses\"]",
+      "expect": { "visible": "[data-school-pane=\"courses\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"school-tab-board\"]",
+      "expect": { "visible": "[data-school-pane=\"board\"]" }
+    }
+  ]
+}

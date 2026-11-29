@@ -1,0 +1,69 @@
+{
+  "name": "p5-money",
+  "route": "/?tab=money",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "action": "wait",
+      "target": "[data-money-pane=\"stocks\"]",
+      "expect": {
+        "visible": "[data-money-pane=\"stocks\"]",
+        "countAtLeast": { "sel": "#panel-money .money-row", "n": 5 }
+      }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"AAPL\")",
+      "expect": { "textIncludes": { "sel": ".money-id-symbol", "text": "AAPL" } }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"TSLA\")",
+      "expect": { "textIncludes": { "sel": ".money-id-symbol", "text": "TSLA" } }
+    },
+    {
+      "action": "click",
+      "target": "#panel-money .money-row:has-text(\"NVDA\")",
+      "expect": { "textIncludes": { "sel": ".money-id-symbol", "text": "NVDA" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-range-1w\"]"
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-range-1m\"]",
+      "strip": true,
+      "expect": { "visible": "#panel-money [data-chart=\"price\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-range-1d\"]"
+    },
+    {
+      "action": "hover",
+      "target": "#panel-money [data-chart=\"price\"]",
+      "expect": { "visible": "#panel-money [data-chart=\"price\"]" }
+    },
+    {
+      "action": "hover",
+      "target": "#panel-money .money-news-item",
+      "expect": { "visible": "#panel-money .money-news-item" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-tab-budget\"]",
+      "expect": { "visible": "[data-money-pane=\"budget\"]", "hidden": "[data-money-pane=\"stocks\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-tab-paper\"]",
+      "expect": { "visible": "[data-money-pane=\"paper\"]", "textIncludes": { "sel": ".money-paper-head", "text": "Paper account" } }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"money-tab-stocks\"]",
+      "expect": { "visible": "[data-money-pane=\"stocks\"]" }
+    }
+  ]
+}

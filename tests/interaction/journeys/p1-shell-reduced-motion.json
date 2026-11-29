@@ -1,0 +1,53 @@
+{
+  "name": "p1-shell-reduced-motion",
+  "route": "/?tab=life",
+  "viewport": [1440, 900],
+  "reducedMotion": true,
+  "steps": [
+    {
+      "action": "hover",
+      "target": "[data-testid=\"dock-school\"]",
+      "expect": { "visible": "#veta-dock" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-school\"]",
+      "expect": { "visible": "#panel-school.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-life\"]",
+      "expect": { "visible": "#panel-life.is-active" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"dock-engine\"]",
+      "expect": { "visible": ["#panel-orbital.is-active", "[data-testid=\"engine-back\"]"] }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"engine-back\"]",
+      "expect": { "visible": ["#panel-life.is-active", "#veta-dock"] }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"menubar-athena\"]",
+      "expect": { "visible": "#veta-ai-drawer" }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": { "hidden": "#veta-ai-drawer" }
+    },
+    {
+      "action": "key",
+      "value": "Control+k",
+      "expect": { "visible": "#command-palette" }
+    },
+    {
+      "action": "key",
+      "value": "Escape",
+      "expect": { "hidden": "#command-palette" }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "p4-fitness",
+  "route": "/?tab=fitness",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "action": "wait",
+      "target": "[data-fitness-pane=\"summary\"]",
+      "expect": {
+        "visible": ["[data-fitness-pane=\"summary\"]", "#fitness-body-hud-svg", "[data-chart=\"move\"] svg"]
+      }
+    },
+    {
+      "action": "hover",
+      "target": "#panel-fitness [data-chart=\"move\"] svg",
+      "expect": { "visible": "#panel-fitness [data-chart=\"move\"] svg" }
+    },
+    {
+      "action": "hover",
+      "target": "#panel-fitness [data-chart=\"weight\"] svg",
+      "expect": { "visible": "#panel-fitness [data-chart=\"weight\"] svg" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"fitness-range-1w\"]",
+      "expect": { "visible": "#panel-fitness [data-chart=\"weight\"] svg" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"fitness-range-3m\"]",
+      "expect": { "visible": "#panel-fitness [data-chart=\"weight\"] svg" }
+    },
+    {
+      "action": "hover",
+      "target": "#fitness-body-hud-svg",
+      "expect": { "visible": "#fitness-body-hud-svg" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"fitness-tab-workouts\"]",
+      "strip": true,
+      "expect": {
+        "visible": "[data-fitness-pane=\"workouts\"]",
+        "hidden": "[data-fitness-pane=\"summary\"]",
+        "countAtLeast": { "sel": ".fitness-workout-grid .fitness-workout", "n": 2 }
+      }
+    },
+    {
+      "action": "hover",
+      "target": ".fitness-workout-grid .fitness-workout .fitness-play"
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"fitness-tab-trends\"]",
+      "expect": { "visible": "[data-fitness-pane=\"trends\"]" }
+    },
+    {
+      "action": "click",
+      "target": "[data-testid=\"fitness-tab-summary\"]",
+      "expect": { "visible": "[data-fitness-pane=\"summary\"]" }
+    }
+  ]
+}
