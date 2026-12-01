@@ -158,7 +158,7 @@ All `data-testid` attributes must be preserved 1:1 so `tests/interaction/journey
 | DOM `id` | `index.html:line` | Scope / Station | Target React Component | Target Data / Hook | Purpose |
 |---|---|---|---|---|---|
 | `v4-lg-refract` | `index.html:34` | Shell / Glass | `web/src/components/GlassSurface.tsx` | `web/src/tokens/tokens.css` (`--glass-filter-refract`) | SVG feDisplacementMap filter definition |
-| `v4-viewport-shell` | `index.html:41` | Shell | `web/src/shell/ViewportShell.tsx` | `web/src/hooks/useStation.ts` (`activeDomain`, `activeTab`) | Root shell container (`data-active-tab`, `data-domain`, `data-backdrop`) |
+| `v4-viewport-shell` | `index.html:41` | Shell | `web/src/shell/ViewportShell.tsx` | `web/src/shell/useStation.ts` (`activeDomain`, `activeTab`) | Root shell container (`data-active-tab`, `data-domain`, `data-backdrop`) |
 | `apple-wallpaper` | `index.html:42` | Shell / Wallpaper | `web/src/shell/Wallpaper.tsx` | `web/src/data/shell.ts` (`STATION_WALLPAPERS`) | Crossfading 2-layer station wallpaper host |
 | `sky-backdrop` | `index.html:44` | Shell / Wallpaper | `web/src/shell/Wallpaper.tsx` | `web/src/hooks/useOptics.ts` (`skyMode`) | Deep-space Hubble / Studio / Void sky layer |
 | `earth-stage` | `index.html:56` | Engine / Map | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` (protected contract) | 3D Earth root mount expected by `js/earth.js` |
@@ -167,18 +167,18 @@ All `data-testid` attributes must be preserved 1:1 so `tests/interaction/journey
 | `earth-fallback` | `index.html:60` | Engine / Map | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` (`simulateWebGLFallback`) | 2D SVG fallback container when WebGL disabled/unavailable |
 | `earth-fallback-svg` | `index.html:66` | Engine / Map | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` | Orthographic SVG globe |
 | `earth-fallback-pins` | `index.html:76` | Engine / Map | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` (protected contract) | SVG group for fallback harness pins |
-| `tether-svg` | `index.html:83` | Engine / Map | `web/src/stations/engine/map/parts/EarthStage.tsx` | `web/src/hooks/useStation.ts` | Living Earth-to-wing SVG tether overlay |
-| `veta-menubar` | `index.html:86` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` | Top floating macOS-style menu bar |
-| `veta-brand-logo` | `index.html:88` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` | Top-left brand link returning to `/life` |
+| `tether-svg` | `index.html:83` | Engine / Map | `web/src/stations/engine/map/parts/EarthStage.tsx` | `web/src/shell/useStation.ts` | Living Earth-to-wing SVG tether overlay |
+| `veta-menubar` | `index.html:86` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` | Top floating macOS-style menu bar |
+| `veta-brand-logo` | `index.html:88` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` | Top-left brand link returning to `/life` |
 | `veta-station-name` | `index.html:95` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/data/shell.ts` (`STATIONS`) | Active station title in menu bar |
 | `veta-menu-words` | `index.html:96` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/data/shell.ts` (`STATION_MENUS`) | In-menubar view switcher buttons |
-| `v4-active-tab-name` | `index.html:97` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` | Screen-reader active tab readout |
-| `veta-status` | `index.html:100` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` | Ready/status wifi indicator |
+| `v4-active-tab-name` | `index.html:97` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` | Screen-reader active tab readout |
+| `veta-status` | `index.html:100` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` | Ready/status wifi indicator |
 | `btn-veta-ai-toggle` | `index.html:101` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useAthena.ts` | Menu bar Athena drawer toggle button |
 | `command-palette-trigger` | `index.html:102` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useCommandPalette.ts` | Menu bar search / Command Palette trigger |
 | `veta-date` | `index.html:103` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/shell/MenuBar.tsx` (local clock) | Live formatted date |
 | `veta-clock` | `index.html:104` | Shell / MenuBar | `web/src/shell/MenuBar.tsx` | `web/src/shell/MenuBar.tsx` (local clock) | Live tabular-nums clock |
-| `v4-stage-viewport` | `index.html:109` | Shell | `web/src/shell/ViewportShell.tsx` | `web/src/hooks/useStation.ts` | Main `<main>` panel stage |
+| `v4-stage-viewport` | `index.html:109` | Shell | `web/src/shell/ViewportShell.tsx` | `web/src/shell/useStation.ts` | Main `<main>` panel stage |
 | `panel-life` | `index.html:114` | Life | `web/src/stations/life/LifeStation.tsx` | `web/src/data/life.ts` | Life station panel container |
 | `panel-school` | `index.html:115` | School | `web/src/stations/school/SchoolStation.tsx` | `web/src/data/school.ts` | School station panel container |
 | `panel-fitness` | `index.html:116` | Fitness | `web/src/stations/fitness/FitnessStation.tsx` | `web/src/data/fitness.ts` | Fitness station panel container |
@@ -198,7 +198,7 @@ All `data-testid` attributes must be preserved 1:1 so `tests/interaction/journey
 | `dock-clear-filter` | `index.html:162` | Engine / Map | `web/src/stations/engine/map/parts/HarnessDock.tsx` | `web/src/data/engine.ts` (`filterText`) | Clear search/cluster filter button |
 | `dock-scroll-fade` | `index.html:165` | Engine / Map | `web/src/stations/engine/map/parts/HarnessDock.tsx` | `web/src/stations/engine/map/parts/HarnessDock.tsx` | Bottom scroll fade indicator |
 | `harness-inspector` | `index.html:170` | Engine / Map | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`selectedHarnessId`) | Right harness inspector wing |
-| `btn-orbital-to-fleet` | `index.html:174` | Engine / Map | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/hooks/useStation.ts` | Jump from Map inspector to Fleet tab |
+| `btn-orbital-to-fleet` | `index.html:174` | Engine / Map | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/shell/useStation.ts` | Jump from Map inspector to Fleet tab |
 | `btn-toggle-inspector` | `index.html:176` | Engine / Map | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | Collapse/expand harness inspector |
 | `harness-inspector-body` | `index.html:181` | Engine / Map | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` | Collapsible harness inspector body (scroll subtree cloned to Fleet) |
 | `inspector-state-notice` | `index.html:183` | Engine / Map | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.state-notice`) | Inspector slot (cloned to `fleet-insp-state-notice`) |
@@ -368,7 +368,7 @@ All `data-testid` attributes must be preserved 1:1 so `tests/interaction/journey
 | `system-storage` | `index.html:1073` | Engine / System | `web/src/stations/engine/system/parts/SystemStorageCard.tsx` | `web/src/data/knowledge.ts` (`KNOWLEDGE_SNAPSHOT_DATE`) | Storage & sync facts card |
 | `system-snapshot-date` | `index.html:1073` | Engine / System | `web/src/stations/engine/system/parts/SystemStorageCard.tsx` | `web/src/data/knowledge.ts` (`KNOWLEDGE_SNAPSHOT_DATE`) | Snapshot date dd |
 | `system-knowledge-count` | `index.html:1073` | Engine / System | `web/src/stations/engine/system/parts/SystemStorageCard.tsx` | `web/src/data/knowledge.ts` (`KNOWLEDGE_DOCS.length`) | Knowledge notes count dd |
-| `prism-dock-wrap` | `index.html:1081` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/hooks/useStation.ts` | Left Engine sector vertical rail wrapper |
+| `prism-dock-wrap` | `index.html:1081` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/shell/useStation.ts` | Left Engine sector vertical rail wrapper |
 | `prism-dock` | `index.html:1082` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/data/shell.ts` (`ENGINE_TAB_ORDER`) | Vertical Engine sector tablist |
 | `tab-btn-orbital` | `index.html:1083` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/data/shell.ts` (`ENGINE_TAB_ORDER`) | Prism dock button for `orbital` |
 | `tab-btn-pipelines` | `index.html:1084` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/data/shell.ts` (`ENGINE_TAB_ORDER`) | Prism dock button for `pipelines` |
@@ -383,8 +383,8 @@ All `data-testid` attributes must be preserved 1:1 so `tests/interaction/journey
 | `engine-status-clock` | `index.html:1093` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/shell/EngineChrome.tsx` (local clock) | 24h HH:MM:SS Engine clock |
 | `veta-bulk-bar` | `index.html:1096` | Shell / Batch | `web/src/shell/BulkBar.tsx` | `web/src/hooks/useBatchSelection.ts` | Floating multi-select bulk actions bar |
 | `veta-toast-region` | `index.html:1097` | Shell / Batch | `web/src/shell/ToastRegion.tsx` | `web/src/hooks/useBatchSelection.ts` | Undoable action toast live region |
-| `engine-back` | `index.html:1099` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/hooks/useStation.ts` (`previousStation`) | Top-left Engine exit button (`Esc`) |
-| `engine-back-label` | `index.html:1103` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/hooks/useStation.ts` (`previousStation`) | Previous Apple station name inside Back button |
+| `engine-back` | `index.html:1099` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/shell/useStation.ts` (`previousStation`) | Top-left Engine exit button (`Esc`) |
+| `engine-back-label` | `index.html:1103` | Shell / EngineChrome | `web/src/shell/EngineChrome.tsx` | `web/src/shell/useStation.ts` (`previousStation`) | Previous Apple station name inside Back button |
 | `veta-dock` | `index.html:1107` | Shell / Dock | `web/src/shell/Dock.tsx` | `web/src/data/shell.ts` (`STATIONS`) | Bottom-center macOS Dock with magnification |
 | `domain-btn-life` | `index.html:1108` | Shell / Dock | `web/src/shell/Dock.tsx` | `web/src/data/shell.ts` (`STATIONS`) | Dock icon button for `life` |
 | `domain-btn-school` | `index.html:1112` | Shell / Dock | `web/src/shell/Dock.tsx` | `web/src/data/shell.ts` (`STATIONS`) | Dock icon button for `school` |
@@ -478,24 +478,24 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | Queried ID / Expression | Method(s) | Source (`file:line`) | Status in Old App | Target React Component | Target Data / Hook |
 |---|---|---|---|---|---|
 | `FILTER_ID` | `getElementById` (dynamic) | `js/liquid-glass.js:19` | Dynamic constant (`veta-liquid-glass`) | `web/src/components/GlassSurface.tsx` | `web/src/hooks/useOptics.ts` |
-| ``#${prefix}${id.slice('inspector-'.length)}`` | `querySelector` (dynamic) | `js/shell.js:1550` | Dynamic inspector slot (`inspector-*` / `fleet-insp-*`) | `web/src/stations/engine/{map,fleet}/parts/*Inspector.tsx` | `web/src/data/engine.ts` |
+| ``#${prefix}${id.slice('inspector-'.length)}`` | `querySelector` (dynamic) | `js/shell.js:1549-1568` | Dynamic inspector slot (`inspector-*` / `fleet-insp-*`; all 20 legacy defensive slots also enumerated below) | `web/src/stations/engine/map/parts/HarnessInspector.tsx`, `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` |
 | ``panel-${domain}`` | `getElementById` (dynamic) | `js/tabs.js:1142` | Dynamic panel ID (`panel-life`, `panel-school`, `panel-fitness`, `panel-money`, `panel-knowledge`, `panel-settings`, `panel-orbital`, `panel-pipelines`, `panel-fleet`, `panel-overview`, `panel-system`) | `web/src/shell/ViewportShell.tsx` | `web/src/shell/useStation.ts` |
 | ``panel-${id}`` | `getElementById` (dynamic) | `js/r18-engine-panels.js:20`, `js/r18-engine-panels.js:26` | Dynamic panel ID (`panel-life`, `panel-school`, `panel-fitness`, `panel-money`, `panel-knowledge`, `panel-settings`, `panel-orbital`, `panel-pipelines`, `panel-fleet`, `panel-overview`, `panel-system`) | `web/src/shell/ViewportShell.tsx` | `web/src/shell/useStation.ts` |
 | `apple-wallpaper` | `getElementById`, `querySelectorAll` | `js/nav.js:169`, `js/tabs.js:1015`, `js/wallpaper.js:31` | Defined in `index.html` | `web/src/shell/Wallpaper.tsx` | `web/src/data/shell.ts` (`STATION_WALLPAPERS`) |
-| `btn-fleet-to-orbital` | `getElementById` | `js/tabs.js:2105` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/fleet/EngineFleetView.tsx` | `web/src/hooks/useStation.ts` |
+| `btn-fleet-to-orbital` | `getElementById` | `js/tabs.js:2105` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/fleet/EngineFleetView.tsx` | `web/src/shell/useStation.ts` |
 | `btn-focus-unmapped` | `getElementById` | `js/shell.js:1971` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/map/EngineMapView.tsx` | `web/src/data/engine.ts` |
 | `btn-fringe-mode` | `getElementById` | `js/shell.js:789`, `js/shell.js:1120` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/system/parts/SystemOpticsCard.tsx` | `web/src/hooks/useOptics.ts` |
 | `btn-glass-mode` | `getElementById` | `js/shell.js:745`, `js/shell.js:1117` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/system/parts/SystemOpticsCard.tsx` | `web/src/hooks/useOptics.ts` |
 | `btn-globe-zoom-in` | `getElementById` | `js/shell.js:1943` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` |
 | `btn-globe-zoom-out` | `getElementById` | `js/shell.js:1950` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` |
 | `btn-high-contrast` | `getElementById` | `js/shell.js:941`, `js/shell.js:1178` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/system/parts/SystemOpticsCard.tsx` | `web/src/hooks/useOptics.ts` |
-| `btn-orbital-to-fleet` | `getElementById` | `js/shell.js:1992` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/hooks/useStation.ts` |
-| `btn-orbital-to-pipelines` | `getElementById` | `js/shell.js:2003` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/hooks/useStation.ts` |
+| `btn-orbital-to-fleet` | `getElementById` | `js/shell.js:1992` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/shell/useStation.ts` |
+| `btn-orbital-to-pipelines` | `getElementById` | `js/shell.js:2003` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/shell/useStation.ts` |
 | `btn-overlay-demo` | `getElementById` | `js/pipelines.js:2097` | Defined in `index.html` | `web/src/stations/engine/pipelines/parts/PipelineCanvas.tsx` | `web/src/data/savant.ts` (`mode`) |
 | `btn-overlay-retry` | `getElementById` | `js/pipelines.js:2094` | Defined in `index.html` | `web/src/stations/engine/pipelines/parts/PipelineCanvas.tsx` | `web/src/hooks/useSavantSnapshot.ts` |
 | `btn-overview-cmd` | `getElementById` | `js/tabs.js:2448` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/overview/EngineOverviewView.tsx` | `web/src/hooks/useCommandPalette.ts` |
-| `btn-overview-orbital` | `getElementById` | `js/tabs.js:2442` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/overview/EngineOverviewView.tsx` | `web/src/hooks/useStation.ts` |
-| `btn-overview-pipelines` | `getElementById` | `js/tabs.js:2445` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/overview/EngineOverviewView.tsx` | `web/src/hooks/useStation.ts` |
+| `btn-overview-orbital` | `getElementById` | `js/tabs.js:2442` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/overview/EngineOverviewView.tsx` | `web/src/shell/useStation.ts` |
+| `btn-overview-pipelines` | `getElementById` | `js/tabs.js:2445` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/overview/EngineOverviewView.tsx` | `web/src/shell/useStation.ts` |
 | `btn-pipeline-approve` | `getElementById` | `js/pipelines.js:2159` | Defined in `index.html` | `web/src/stations/engine/pipelines/parts/PipelineTaskInspector.tsx` | `web/src/data/savant.ts` (`task.gateState`) |
 | `btn-pipeline-reassign` | `getElementById` | `js/pipelines.js:2164` | Defined in `index.html` | `web/src/stations/engine/pipelines/parts/PipelineTaskInspector.tsx` | `web/src/data/savant.ts` (`task.harness`) |
 | `btn-pipeline-refresh` | `getElementById` | `js/pipelines.js:2091` | Defined in `index.html` | `web/src/stations/engine/workspaces/EngineWorkspacesView.tsx` | `web/src/hooks/useSavantSnapshot.ts` |
@@ -510,8 +510,8 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | `btn-toggle-inspector` | `getElementById` | `js/shell.js:1701`, `js/tabs.js:446` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/stations/engine/map/parts/HarnessInspector.tsx` |
 | `btn-toggle-pipeline-inspector` | `getElementById` | `js/pipelines.js:2137`, `js/pipelines.js:2271`, `js/tabs.js:453` | Defined in `index.html` | `web/src/stations/engine/pipelines/parts/PipelineTaskInspector.tsx` | `web/src/stations/engine/pipelines/parts/PipelineTaskInspector.tsx` |
 | `btn-toggle-unlinked` | `getElementById` | `js/pipelines.js:1120`, `js/pipelines.js:2123` | Defined in `index.html` | `web/src/stations/engine/pipelines/parts/PipelineCanvas.tsx` | `web/src/data/savant.ts` (`unlinkedExpanded`) |
-| `btn-topbar-inspector` | `getElementById` | `js/tabs.js:475`, `js/tabs.js:870`, `js/tabs.js:1325` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` |
-| `btn-topbar-settings` | `getElementById` | `js/tabs.js:1186` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` |
+| `btn-topbar-inspector` | `getElementById` | `js/tabs.js:475`, `js/tabs.js:870`, `js/tabs.js:1325` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` |
+| `btn-topbar-settings` | `getElementById` | `js/tabs.js:1186` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` |
 | `btn-veta-ai` | `closest` | `js/assistant.js:997` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useAthena.ts` |
 | `btn-veta-ai-toggle` | `getElementById` | `js/tabs.js:1177` | Defined in `index.html` | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useAthena.ts` |
 | `btn-workspace-picker` | `getElementById` | `js/pipelines.js:1867`, `js/pipelines.js:2077`, `js/pipelines.js:2084` | Defined in `index.html` | `web/src/stations/engine/pipelines/parts/PipelineCanvas.tsx` | `web/src/data/savant.ts` (`selectedWorkspaceId`) |
@@ -524,12 +524,12 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | `command-palette-input` | `getElementById` | `js/tabs.js:1668`, `js/tabs.js:1722`, `js/tabs.js:1752` | Defined in `index.html` | `web/src/shell/CommandPalette.tsx` | `web/src/hooks/useCommandPalette.ts` |
 | `command-palette-results` | `getElementById` | `js/tabs.js:1666` | Defined in `index.html` | `web/src/shell/CommandPalette.tsx` | `web/src/hooks/useCommandPalette.ts` |
 | `command-palette-trigger` | `getElementById` | `js/tabs.js:1748` | Defined in `index.html` | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useCommandPalette.ts` |
-| `data-provenance-pill` | `getElementById` | `js/tabs.js:513` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` |
+| `data-provenance-pill` | `getElementById` | `js/tabs.js:513` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` |
 | `dock-clear-filter` | `getElementById` | `js/shell.js:1726` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessDock.tsx` | `web/src/data/engine.ts` (`filterText`) |
 | `dock-count` | `getElementById` | `js/shell.js:1430` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessDock.tsx` | `web/src/data/engine.ts` (`HARNESS_PROVENANCE.length`) |
 | `dock-empty` | `getElementById` | `js/shell.js:1429` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessDock.tsx` | `web/src/data/engine.ts` (`filterText`) |
-| `dock-fan` | `getElementById` | `js/shell.js:997` | Legacy defensive query (not in current HTML) | `web/src/shell/EngineChrome.tsx` | `web/src/hooks/useStation.ts` |
-| `dock-lens` | `getElementById` | `js/shell.js:996` | Legacy defensive query (not in current HTML) | `web/src/shell/EngineChrome.tsx` | `web/src/hooks/useStation.ts` |
+| `dock-fan` | `getElementById` | `js/shell.js:997` | Legacy defensive query (not in current HTML) | `web/src/shell/EngineChrome.tsx` | `web/src/shell/useStation.ts` |
+| `dock-lens` | `getElementById` | `js/shell.js:996` | Legacy defensive query (not in current HTML) | `web/src/shell/EngineChrome.tsx` | `web/src/shell/useStation.ts` |
 | `dock-scroll-area` | `getElementById` | `js/shell.js:1236`, `js/shell.js:2051` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessDock.tsx` | `web/src/stations/engine/map/parts/HarnessDock.tsx` |
 | `dock-scroll-fade` | `getElementById` | `js/shell.js:1238` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessDock.tsx` | `web/src/stations/engine/map/parts/HarnessDock.tsx` |
 | `earth-fallback` | `getElementById` | `js/earth.js:388` | Defined in `index.html` | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` (`simulateWebGLFallback`) |
@@ -537,13 +537,23 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | `earth-markers-layer` | `getElementById` | `js/earth.js:387`, `js/shell.js:1270`, `js/shell.js:1301`, `js/shell.js:1374`, `js/tabs.js:607` (+1 more) | Defined in `index.html` | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` (protected contract) |
 | `earth-stage` | `getElementById` | `js/earth.js:385`, `js/tabs.js:621` | Defined in `index.html` | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` (protected contract) |
 | `earth-webgl-canvas` | `getElementById` | `js/earth.js:386` | Defined in `index.html` | `web/src/stations/engine/map/parts/EarthStage.tsx` | `js/earth.js` (protected contract) |
-| `engine-back` | `getElementById` | `js/nav.js:153`, `js/nav.js:606` | Defined in `index.html` | `web/src/shell/EngineChrome.tsx` | `web/src/hooks/useStation.ts` (`previousStation`) |
-| `engine-back-label` | `getElementById` | `js/nav.js:152` | Defined in `index.html` | `web/src/shell/EngineChrome.tsx` | `web/src/hooks/useStation.ts` (`previousStation`) |
+| `engine-back` | `getElementById` | `js/nav.js:153`, `js/nav.js:606` | Defined in `index.html` | `web/src/shell/EngineChrome.tsx` | `web/src/shell/useStation.ts` (`previousStation`) |
+| `engine-back-label` | `getElementById` | `js/nav.js:152` | Defined in `index.html` | `web/src/shell/EngineChrome.tsx` | `web/src/shell/useStation.ts` (`previousStation`) |
 | `engine-status-clock` | `getElementById` | `js/shell.js:2131` | Defined in `index.html` | `web/src/shell/EngineChrome.tsx` | `web/src/shell/EngineChrome.tsx` (local clock) |
 | `existingId` | `getElementById` (dynamic) | `js/settings.js:54` | Dynamic Settings->System switch mirror (`sys-switch-motion`, `sys-switch-transparency`) | `web/src/stations/settings/SettingsStation.tsx` | `web/src/hooks/useOptics.ts` |
 | `fleet-gates-chart` | `getElementById` | `js/tabs.js:2023` | Defined in `index.html` | `web/src/stations/engine/fleet/parts/FleetHistoryCharts.tsx` | `web/src/components/Chart.tsx` |
 | `fleet-grid` | `closest`, `getElementById` | `js/r18-engine-panels.js:47`, `js/tabs.js:1950`, `js/tabs.js:2033` | Defined in `index.html` | `web/src/stations/engine/fleet/parts/FleetGrid.tsx` | `web/src/data/engine.ts` (`HARNESS_PROVENANCE`) |
 | `fleet-history` | `getElementById` | `js/tabs.js:2036` | Defined in `index.html` | `web/src/stations/engine/fleet/parts/FleetHistoryCharts.tsx` | `web/src/data/engine.ts` (`FLEET_DEMO_HISTORY`) |
+| `fleet-insp-brand-wrap` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1568` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.brandSvg`) |
+| `fleet-insp-coords` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1554` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.coords`) |
+| `fleet-insp-disclosure-badge` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1562` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.mapped`) |
+| `fleet-insp-loc-type` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1555` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.locationType`) |
+| `fleet-insp-orbital-note` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1557` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.mapped`) |
+| `fleet-insp-queue-summary` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1559` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.sampleQueueSummary`) |
+| `fleet-insp-routes` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1558` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.sampleRoute`) |
+| `fleet-insp-source` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1556` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.precision`, `harness.source`) |
+| `fleet-insp-tasks` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1561` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.sampleTask`) |
+| `fleet-insp-telemetry` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1560` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`harness.telemetryDetail`) |
 | `fleet-inspector` | `getElementById` | `js/tabs.js:459`, `js/tabs.js:1993`, `js/tabs.js:2092` | Defined in `index.html` | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` (`selectedFleetHarnessId`) |
 | `fleet-inspector-body` | `querySelector` | `js/shell.js:2058` | Defined in `index.html` | `web/src/stations/engine/fleet/parts/FleetInspector.tsx` | `web/src/data/engine.ts` |
 | `fleet-latency-chart` | `getElementById` | `js/tabs.js:2022` | Defined in `index.html` | `web/src/stations/engine/fleet/parts/FleetHistoryCharts.tsx` | `web/src/components/Chart.tsx` |
@@ -567,7 +577,17 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | `health-reachability` | `getElementById` | `js/tabs.js:3258` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/system/EngineSystemView.tsx` | `web/src/hooks/useOptics.ts` |
 | `health-webgl-status` | `getElementById` | `js/tabs.js:3261` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/system/EngineSystemView.tsx` | `web/src/hooks/useOptics.ts` |
 | `id` | `getElementById` (dynamic) | `js/shell.js:1958`, `js/station-window.js:223`, `js/tabs.js:1999`, `js/tabs.js:2220` | Parameterized helper (`harness-dock`, `harness-inspector`, `btn-toggle-dock`, `btn-toggle-inspector`, `btn-orbital-*`, `btn-fleet-*`, `kpi-val-*`, `kpi-sub-*`, `kpi-badge-*`, `btn-globe-*`, `panel-life`..`panel-settings`) | `web/src/stations/engine/*`, `web/src/shell/StationWindow.tsx` | `web/src/data/engine.ts`, `web/src/data/savant.ts` |
+| `inspector-brand-wrap` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1568` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.brandSvg`) |
+| `inspector-coords` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1554` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.coords`) |
+| `inspector-disclosure-badge` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1562` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.mapped`) |
+| `inspector-loc-type` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1555` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.locationType`) |
 | `inspector-name` | `getElementById` | `js/assistant.js:180` | Defined in `index.html` | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.name`) |
+| `inspector-orbital-note` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1557` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.mapped`) |
+| `inspector-queue-summary` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1559` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.sampleQueueSummary`) |
+| `inspector-routes` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1558` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.sampleRoute`) |
+| `inspector-source` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1556` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.precision`, `harness.source`) |
+| `inspector-tasks` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1561` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.sampleTask`) |
+| `inspector-telemetry` | `querySelector` (dynamic prefix) | `js/shell.js:1549-1550,1560` | Legacy defensive query (not in current HTML; resolved via `#${prefix}${id.slice('inspector-'.length)}`) | `web/src/stations/engine/map/parts/HarnessInspector.tsx` | `web/src/data/engine.ts` (`harness.telemetryDetail`) |
 | `knowledge-article-body` | `getElementById`, `querySelector` | `js/assistant.js:167`, `js/tabs.js:1274`, `js/tabs.js:2863` | Defined in `index.html` | `web/src/stations/knowledge/parts/KnowledgeReader.tsx` | `web/src/data/knowledge.ts` (`doc.sections`) |
 | `knowledge-backlinks` | `getElementById` | `js/tabs.js:3009` | Defined in `index.html` | `web/src/stations/knowledge/parts/KnowledgeGraph.tsx` | `web/src/data/knowledge.ts` (`doc.links`) |
 | `knowledge-breadcrumb` | `getElementById` | `js/tabs.js:2856` | Defined in `index.html` | `web/src/stations/knowledge/parts/KnowledgeReader.tsx` | `web/src/data/knowledge.ts` (`doc.typeLabel`, `doc.title`) |
@@ -641,7 +661,7 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | `pipeline-ws-empty-text` | `getElementById` | `js/pipelines.js:1023` | Defined in `index.html` | `web/src/stations/engine/workspaces/EngineWorkspacesView.tsx` | `web/src/data/savant.ts` |
 | `pipeline-zoom-readout` | `getElementById` | `js/pipelines.js:898` | Defined in `index.html` | `web/src/stations/engine/pipelines/parts/PipelineCanvas.tsx` | `web/src/data/savant.ts` (`viewport.scale`) |
 | `prism-dock` | `getElementById`, `querySelectorAll` | `js/shell.js:975`, `js/tabs.js:1228`, `js/tabs.js:1291` | Defined in `index.html` | `web/src/shell/EngineChrome.tsx` | `web/src/data/shell.ts` (`ENGINE_TAB_ORDER`) |
-| `prism-dock-wrap` | `getElementById` | `js/tabs.js:869` | Defined in `index.html` | `web/src/shell/EngineChrome.tsx` | `web/src/hooks/useStation.ts` |
+| `prism-dock-wrap` | `getElementById` | `js/tabs.js:869` | Defined in `index.html` | `web/src/shell/EngineChrome.tsx` | `web/src/shell/useStation.ts` |
 | `rail-btn-command` | `getElementById` | `js/tabs.js:1749` | Legacy defensive query (not in current HTML) | `web/src/shell/CommandPalette.tsx` | `web/src/hooks/useCommandPalette.ts` |
 | `rail-count-pipelines` | `getElementById` | `js/pipelines.js:456` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/pipelines/EnginePipelinesView.tsx` | `web/src/data/savant.ts` |
 | `rail-glass-mode-label` | `getElementById` | `js/shell.js:749` | Legacy defensive query (not in current HTML) | `web/src/hooks/useOptics.ts` | `web/src/hooks/useOptics.ts` |
@@ -660,7 +680,7 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | `system-snapshot-date` | `getElementById` | `js/tabs.js:3285` | Defined in `index.html` | `web/src/stations/engine/system/parts/SystemStorageCard.tsx` | `web/src/data/knowledge.ts` (`KNOWLEDGE_SNAPSHOT_DATE`) |
 | `system-tier-badge` | `getElementById` | `js/shell.js:759`, `js/tabs.js:3216` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/system/parts/SystemOpticsCard.tsx` | `web/src/hooks/useOptics.ts` |
 | `system-wcag-primary` | `getElementById` | `js/tabs.js:3218` | Legacy defensive query (not in current HTML) | `web/src/stations/engine/system/parts/SystemOpticsCard.tsx` | `web/src/hooks/useOptics.ts` |
-| `tether-svg` | `getElementById` | `js/tabs.js:582`, `js/tabs.js:1149`, `js/tabs.js:1252` | Defined in `index.html` | `web/src/stations/engine/map/parts/EarthStage.tsx` | `web/src/hooks/useStation.ts` |
+| `tether-svg` | `getElementById` | `js/tabs.js:582`, `js/tabs.js:1149`, `js/tabs.js:1252` | Defined in `index.html` | `web/src/stations/engine/map/parts/EarthStage.tsx` | `web/src/shell/useStation.ts` |
 | `tm-earth` | `getElementById` | `js/shell.js:852`, `js/shell.js:888`, `js/shell.js:913` | Legacy defensive query (not in current HTML) | `web/src/hooks/useOptics.ts` | `web/src/hooks/useOptics.ts` |
 | `tm-glass` | `getElementById` | `js/shell.js:752` | Legacy defensive query (not in current HTML) | `web/src/hooks/useOptics.ts` | `web/src/hooks/useOptics.ts` |
 | `tm-harnesses` | `getElementById` | `js/shell.js:1431` | Legacy defensive query (not in current HTML) | `web/src/data/engine.ts` | `web/src/data/engine.ts` |
@@ -674,11 +694,11 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | `topbar-sky-label` | `getElementById` | `js/shell.js:849` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useOptics.ts` |
 | `topbar-theme-label` | `getElementById` | `js/shell.js:883` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useOptics.ts` |
 | `topbar-tilt-label` | `getElementById` | `js/shell.js:820` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useOptics.ts` |
-| `v4-active-tab-name` | `getElementById` | `js/shell.js:1026`, `js/tabs.js:514` | Defined in `index.html` | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` |
+| `v4-active-tab-name` | `getElementById` | `js/shell.js:1026`, `js/tabs.js:514` | Defined in `index.html` | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` |
 | `v4-dock` | `querySelector` | `js/assistant.js:136` | Legacy defensive query (not in current HTML) | `web/src/shell/Dock.tsx` | `web/src/data/shell.ts` |
-| `v4-provenance-label` | `getElementById` | `js/tabs.js:515` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` |
-| `v4-stage-viewport` | `querySelectorAll`, `querySelector` | `js/shell.js:1015`, `js/tabs.js:792`, `js/tabs.js:871`, `js/tabs.js:872` | Defined in `index.html` | `web/src/shell/ViewportShell.tsx` | `web/src/hooks/useStation.ts` |
-| `v4-viewport-shell` | `getElementById` | `js/assistant.js:142`, `js/assistant.js:149`, `js/assistant.js:233`, `js/assistant.js:396`, `js/batch.js:101` (+5 more) | Defined in `index.html` | `web/src/shell/ViewportShell.tsx` | `web/src/hooks/useStation.ts` (`activeDomain`, `activeTab`) |
+| `v4-provenance-label` | `getElementById` | `js/tabs.js:515` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` |
+| `v4-stage-viewport` | `querySelectorAll`, `querySelector` | `js/shell.js:1015`, `js/tabs.js:792`, `js/tabs.js:871`, `js/tabs.js:872` | Defined in `index.html` | `web/src/shell/ViewportShell.tsx` | `web/src/shell/useStation.ts` |
+| `v4-viewport-shell` | `getElementById` | `js/assistant.js:142`, `js/assistant.js:149`, `js/assistant.js:233`, `js/assistant.js:396`, `js/batch.js:101` (+5 more) | Defined in `index.html` | `web/src/shell/ViewportShell.tsx` | `web/src/shell/useStation.ts` (`activeDomain`, `activeTab`) |
 | `veta-ai-chips` | `getElementById` | `js/assistant.js:249`, `js/assistant.js:530` | Defined in `index.html` | `web/src/shell/AthenaDrawer.tsx` | `web/src/data/athena.ts` (`PILLAR_CHIPS`) |
 | `veta-ai-close-btn` | `getElementById` | `js/assistant.js:254` | Defined in `index.html` | `web/src/shell/AthenaDrawer.tsx` | `web/src/hooks/useAthena.ts` |
 | `veta-ai-context-pill` | `getElementById` | `js/assistant.js:248` | Defined in `index.html` | `web/src/shell/AthenaDrawer.tsx` | `web/src/hooks/useAthena.ts` |
@@ -693,7 +713,7 @@ Every literal and template ID queried in `js/*.js` is listed below. Items presen
 | `veta-ai-send` | `getElementById` | `js/assistant.js:253` | Defined in `index.html` | `web/src/shell/AthenaDrawer.tsx` | `web/src/hooks/useAthena.ts` |
 | `veta-ai-toggle` | `closest` | `js/assistant.js:997` | Legacy defensive query (not in current HTML) | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useAthena.ts` |
 | `veta-ai-undo-btn` | `getElementById` | `js/assistant.js:413` | Defined in `index.html` | `web/src/shell/AthenaDrawer.tsx` | `web/src/hooks/useAthena.ts` (`undoLastMutation`) |
-| `veta-brand-logo` | `getElementById` | `js/tabs.js:1169` | Defined in `index.html` | `web/src/shell/MenuBar.tsx` | `web/src/hooks/useStation.ts` |
+| `veta-brand-logo` | `getElementById` | `js/tabs.js:1169` | Defined in `index.html` | `web/src/shell/MenuBar.tsx` | `web/src/shell/useStation.ts` |
 | `veta-bulk-bar` | `getElementById` | `js/batch.js:143` | Defined in `index.html` | `web/src/shell/BulkBar.tsx` | `web/src/hooks/useBatchSelection.ts` |
 | `veta-clock` | `getElementById` | `js/nav.js:235` | Defined in `index.html` | `web/src/shell/MenuBar.tsx` | `web/src/shell/MenuBar.tsx` (local clock) |
 | `veta-date` | `getElementById` | `js/nav.js:234` | Defined in `index.html` | `web/src/shell/MenuBar.tsx` | `web/src/shell/MenuBar.tsx` (local clock) |
@@ -954,12 +974,12 @@ Per v3 plan constraints: shared data lives in typed modules under `web/src/data/
 | Dynamic `data-testid` patterns (Section 3B) | 10 dynamic template patterns (124+ concrete values) | Every dynamic `dataset.testid` / `setAttribute('data-testid', ...)` enumerated with concrete values |
 | HTML DOM IDs (`index.html` + `gallery.html`) | 289 unique IDs (263 `index.html` + 26 `gallery.html`) | Verified 0 missing in Section 4A & 4B |
 | JS-Created / Cloned IDs (Section 4C) | 14 groups (13 `fleet-insp-*` + 25 SVG gradient IDs + 11 JS-created literal IDs) | Verified 0 missing in Section 4C |
-| Total Checked Unique IDs (Section 4A–4E combined) | 364 unique IDs (HTML + JS-created + cloned `fleet-insp-*` + JS-queried + ARIA/`for` + legacy defensive queries) | Verified 0 missing across `getElementById`, `querySelector('#...')`, `querySelectorAll('#...')`, `closest('#...')`, and ARIA refs |
+| Total Checked Unique IDs (Section 4A–4E combined) | 374 unique literal/statically-resolved IDs (HTML + JS-queried + resolved `inspector-*` / `fleet-insp-*` slots + ARIA/`for` + legacy defensive queries; plus 46 JS-created SVG/template IDs in Section 4C) | Verified 0 missing across `getElementById`, `querySelector('#...')`, `querySelectorAll('#...')`, `closest('#...')`, `js/shell.js:1549-1568` prefix expansion, and ARIA refs |
 | `tokens.json` & Stylesheets (Section 6) | 324 tokens + 15 `styles/*.css` files | All 324 custom properties and all 15 CSS files mapped |
 | Assets & Vendor Files (Section 7) | 81 `assets/` files + 18 `vendor/` files + protected `js/earth.js` | Every file on disk categorized as Keep, Port, or Retire in R6 |
 
 Verification command run from repo root:
 ```bash
-python3 /Users/aayan/.hermes/cache/scratch/check_r0_inventory.py
+python3 /Users/aayan/.hermes/cache/scratch/r0-verify-check.py
 ```
-- Result: `missing_testids == 0`, `missing_ids == 0`, exit code `0`.
+- Result: `missing_testids == 0`, `missing_ids == 0`, `missing_files == 0`, `missing_dispositions == 0`, exit code `0`.
