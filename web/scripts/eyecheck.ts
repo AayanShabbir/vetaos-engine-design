@@ -1,18 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import gifencPkg from 'gifenc';
 import pixelmatch from 'pixelmatch';
 
 const { applyPalette, GIFEncoder, quantize } = gifencPkg;
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { PNG } from 'pngjs';
+import { buildClockInitScript, DEFAULT_CLOCK } from './render.ts';
 
-interface ViewportSpec {
+export interface ViewportSpec {
   width: number;
   height: number;
 }
 
-interface Bounds {
+export interface Bounds {
   x: number;
   y: number;
   width: number;
@@ -43,7 +45,7 @@ interface CompareTileMeta {
   col: number;
 }
 
-function parseArgs(argv: string[]) {
+export function parseArgs(argv: string[]) {
   const args = new Map<string, string | boolean>();
   for (let i = 0; i < argv.length; i++) {
     const token = argv[i];
@@ -84,6 +86,20 @@ function parseArgs(argv: string[]) {
     throw new Error(`Invalid --wait-ms "${String(waitMsRaw)}"`);
   }
 
+  const clockRaw = args.get('clock');
+  let clock: string | null = DEFAULT_CLOCK;
+  if (typeof clockRaw === 'string') {
+    if (clockRaw.toLowerCase() === 'off') {
+      clock = null;
+    } else {
+      const parsedMs = Date.parse(clockRaw);
+      if (!Number.isFinite(parsedMs)) {
+        throw new Error(`Invalid --clock "${clockRaw}"`);
+      }
+      clock = new Date(parsedMs).toISOString();
+    }
+  }
+
   return {
     url,
     outDir: path.resolve(out),
@@ -92,8 +108,241 @@ function parseArgs(argv: string[]) {
     ref: typeof args.get('ref') === 'string' ? (args.get('ref') as string) : undefined,
     selfCompare: Boolean(args.get('self-compare')),
     waitMs,
+    clock,
     headed: Boolean(args.get('headed')),
   };
+}
+
+export { parseArgs as parseEyecheckArgs };
+
+export interface RulerBox {
+  index?: number;
+  parentIndex?: number | null;
+  tag: string;
+  id: string | null;
+  testid: string | null;
+  rect: Bounds;
+  borderRadius?: number | string;
+}
+
+export interface UnequalGapFinding {
+  axis: 'row' | 'column';
+  gaps: number[];
+  minGap: number;
+  maxGap: number;
+  deltaPx: number;
+  elements: Array<{ tag: string; id: string | null; testid: string | null; rect: Bounds }>;
+}
+
+export interface NestedRadiusViolation {
+  parent: {
+    tag: string;
+    id: string | null;
+    testid: string | null;
+    rect: Bounds;
+    borderRadius: number;
+  };
+  child: {
+    tag: string;
+    id: string | null;
+    testid: string | null;
+    rect: Bounds;
+    borderRadius: number;
+  };
+  insetPx: number;
+  expectedRadius: number;
+  actualRadius: number;
+  deltaPx: number;
+}
+
+export function innerRadius(outerRadius: number, padding: number): number {
+  return Math.max(0, outerRadius - padding);
+}
+
+export function parseRadiusPx(val: number | string | undefined, rect?: Bounds): number {
+  if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+  if (typeof val !== 'string') return 0;
+  const trimmed = val.trim();
+  if (!trimmed) return 0;
+  const firstToken = trimmed.split(/\s+/)[0] ?? '';
+  if (firstToken.endsWith('%') && rect) {
+    const pct = parseFloat(firstToken);
+    if (!Number.isFinite(pct)) return 0;
+    return (pct / 100) * Math.min(rect.width, rect.height);
+  }
+  const px = parseFloat(firstToken);
+  return Number.isFinite(px) ? px : 0;
+}
+
+export function detectUnequalGaps(boxes: RulerBox[]): UnequalGapFinding[] {
+  const findings: UnequalGapFinding[] = [];
+  const groups = new Map<string, RulerBox[]>();
+
+  boxes.forEach((box, idx) => {
+    const key = box.parentIndex === undefined ? 'default' : String(box.parentIndex ?? 'root');
+    const list = groups.get(key) ?? [];
+    list.push({ ...box, index: box.index ?? idx });
+    groups.set(key, list);
+  });
+
+  const checkAxis = (siblings: RulerBox[], axis: 'row' | 'column') => {
+    const sorted = [...siblings].sort((a, b) =>
+      axis === 'row' ? a.rect.x - b.rect.x : a.rect.y - b.rect.y,
+    );
+    const lanes: RulerBox[][] = [];
+
+    for (const item of sorted) {
+      let placed = false;
+      for (const lane of lanes) {
+        const anchor = lane[0];
+        if (!anchor) continue;
+        const overlap =
+          axis === 'row'
+            ? Math.min(anchor.rect.y + anchor.rect.height, item.rect.y + item.rect.height) -
+              Math.max(anchor.rect.y, item.rect.y)
+            : Math.min(anchor.rect.x + anchor.rect.width, item.rect.x + item.rect.width) -
+              Math.max(anchor.rect.x, item.rect.x);
+        const minCross =
+          axis === 'row'
+            ? Math.min(anchor.rect.height, item.rect.height)
+            : Math.min(anchor.rect.width, item.rect.width);
+        if (overlap > Math.max(1, minCross * 0.4)) {
+          lane.push(item);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) lanes.push([item]);
+    }
+
+    for (const lane of lanes) {
+      if (lane.length < 3) continue;
+      // Split into contiguous runs of positive layout gutters (<= 96px)
+      let run: RulerBox[] = [lane[0]!];
+      let gaps: number[] = [];
+
+      const flushRun = () => {
+        if (run.length >= 3 && gaps.length >= 2) {
+          const minGap = Math.min(...gaps);
+          const maxGap = Math.max(...gaps);
+          if (maxGap - minGap > 1) {
+            findings.push({
+              axis,
+              gaps: gaps.map((g) => Math.round(g * 10) / 10),
+              minGap: Math.round(minGap * 10) / 10,
+              maxGap: Math.round(maxGap * 10) / 10,
+              deltaPx: Math.round((maxGap - minGap) * 10) / 10,
+              elements: run.map((el) => ({
+                tag: el.tag,
+                id: el.id,
+                testid: el.testid,
+                rect: el.rect,
+              })),
+            });
+          }
+        }
+      };
+
+      for (let i = 1; i < lane.length; i++) {
+        const prev = lane[i - 1]!;
+        const curr = lane[i]!;
+        const gap =
+          axis === 'row'
+            ? curr.rect.x - (prev.rect.x + prev.rect.width)
+            : curr.rect.y - (prev.rect.y + prev.rect.height);
+        if (gap > 0 && gap <= 96) {
+          run.push(curr);
+          gaps.push(gap);
+        } else {
+          flushRun();
+          run = [curr];
+          gaps = [];
+        }
+      }
+      flushRun();
+    }
+  };
+
+  for (const siblings of groups.values()) {
+    if (siblings.length < 3) continue;
+    checkAxis(siblings, 'row');
+    checkAxis(siblings, 'column');
+  }
+
+  return findings;
+}
+
+export function detectNestedRadiusViolations(boxes: RulerBox[]): NestedRadiusViolation[] {
+  const violations: NestedRadiusViolation[] = [];
+  const byIndex = new Map<number, RulerBox>();
+  boxes.forEach((b, i) => {
+    byIndex.set(b.index ?? i, b);
+  });
+
+  for (let i = 0; i < boxes.length; i++) {
+    const child = boxes[i]!;
+    const childRadius = parseRadiusPx(child.borderRadius, child.rect);
+    if (childRadius <= 0) continue;
+
+    let candidateParents: RulerBox[] = [];
+    if (child.parentIndex !== undefined) {
+      if (child.parentIndex === null) continue;
+      const p = byIndex.get(child.parentIndex);
+      if (p) candidateParents = [p];
+    } else {
+      candidateParents = boxes.filter((_, idx) => idx !== i);
+    }
+
+    for (const parent of candidateParents) {
+      const outerRadius = parseRadiusPx(parent.borderRadius, parent.rect);
+      if (outerRadius < 6) continue;
+
+      const insetLeft = child.rect.x - parent.rect.x;
+      const insetTop = child.rect.y - parent.rect.y;
+      const insetRight = parent.rect.x + parent.rect.width - (child.rect.x + child.rect.width);
+      const insetBottom = parent.rect.y + parent.rect.height - (child.rect.y + child.rect.height);
+
+      if (insetLeft < -1 || insetTop < -1 || insetRight < -1 || insetBottom < -1) continue;
+
+      const adjacentCorners = [
+        insetLeft > 0.5 && insetTop > 0.5,
+        insetRight > 0.5 && insetTop > 0.5,
+        insetLeft > 0.5 && insetBottom > 0.5,
+        insetRight > 0.5 && insetBottom > 0.5,
+      ];
+      if (!adjacentCorners.some(Boolean)) continue;
+
+      const positiveInsets = [insetLeft, insetTop, insetRight, insetBottom].filter((v) => v > 0.5);
+      const inset = Math.min(...positiveInsets);
+      const expected = innerRadius(outerRadius, inset);
+      const delta = Math.abs(childRadius - expected);
+
+      if (delta > 2) {
+        violations.push({
+          parent: {
+            tag: parent.tag,
+            id: parent.id,
+            testid: parent.testid,
+            rect: parent.rect,
+            borderRadius: Math.round(outerRadius * 10) / 10,
+          },
+          child: {
+            tag: child.tag,
+            id: child.id,
+            testid: child.testid,
+            rect: child.rect,
+            borderRadius: Math.round(childRadius * 10) / 10,
+          },
+          insetPx: Math.round(inset * 10) / 10,
+          expectedRadius: Math.round(expected * 10) / 10,
+          actualRadius: Math.round(childRadius * 10) / 10,
+          deltaPx: Math.round(delta * 10) / 10,
+        });
+      }
+    }
+  }
+
+  return violations;
 }
 
 function resolveExecutablePath(): string | undefined {
@@ -245,7 +494,7 @@ function makeContactSheet(tiles: { png: PNG; row: number; col: number }[]): PNG 
   return sheet;
 }
 
-async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec) {
+async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec, clock: string | null) {
   const raw = await page.evaluate(() => {
     const viewW = window.innerWidth;
     const viewH = window.innerHeight;
@@ -327,8 +576,12 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec) {
     }
 
     const allEls = Array.from(document.querySelectorAll('body *')).filter(isShown);
+    const elIndexMap = new Map<Element, number>();
+    allEls.forEach((el, idx) => elIndexMap.set(el, idx));
+
     const elements: Array<{
       index: number;
+      parentIndex: number | null;
       tag: string;
       id: string | null;
       testid: string | null;
@@ -360,8 +613,10 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec) {
         contrastRatio = Math.round(ratio * 100) / 100;
       }
 
+      const parentIdx = el.parentElement ? (elIndexMap.get(el.parentElement) ?? null) : null;
       elements.push({
         index,
+        parentIndex: parentIdx,
         tag: el.tagName.toLowerCase(),
         id: el.id || null,
         testid: el.getAttribute('data-testid'),
@@ -644,12 +899,27 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec) {
     };
   });
 
+  const unequalGaps = detectUnequalGaps(raw.elements);
+  const nestedRadiusViolations = detectNestedRadiusViolations(raw.elements);
+
+  const summary = {
+    ...raw.summary,
+    unequalGapsCount: unequalGaps.length,
+    nestedRadiusViolationsCount: nestedRadiusViolations.length,
+    totalNearMisses:
+      raw.summary.totalNearMisses + unequalGaps.length + nestedRadiusViolations.length,
+  };
+
   return {
     url,
     viewport: vp,
     deviceScaleFactor: 2,
-    timestamp: new Date().toISOString(),
+    clock,
+    timestamp: clock ?? new Date().toISOString(),
     ...raw,
+    summary,
+    unequal_gaps: unequalGaps,
+    nested_radius_violations: nestedRadiusViolations,
   };
 }
 
@@ -658,6 +928,7 @@ async function capturePage(
   targetUrl: string,
   vp: ViewportSpec,
   waitMs: number,
+  clock: string | null,
   headed: boolean,
   outPngPath: string,
 ) {
@@ -665,6 +936,9 @@ async function capturePage(
     viewport: vp,
     deviceScaleFactor: 2,
   });
+  if (clock) {
+    await context.addInitScript(buildClockInitScript(clock));
+  }
   const page = await context.newPage();
   await page.addInitScript('window.__name = window.__name || function(fn) { return fn; };');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -698,12 +972,13 @@ async function main(): Promise<void> {
       opts.url,
       opts.viewport,
       opts.waitMs,
+      opts.clock,
       opts.headed,
       fullPath,
     );
 
     // Step 3: DOM geometry & contrast ruler
-    const ruler = await inspectDomRuler(page, opts.url, opts.viewport);
+    const ruler = await inspectDomRuler(page, opts.url, opts.viewport, opts.clock);
     fs.writeFileSync(path.join(opts.outDir, 'ruler.json'), JSON.stringify(ruler, null, 2));
 
     // Query semantic region boxes
@@ -832,6 +1107,7 @@ async function main(): Promise<void> {
             opts.ref,
             opts.viewport,
             opts.waitMs,
+            opts.clock,
             opts.headed,
             refPath,
           );
@@ -904,7 +1180,13 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isDirectRun =
+  typeof process.argv[1] === 'string' &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

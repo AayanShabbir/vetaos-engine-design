@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium, type Browser } from 'playwright-core';
 
-interface ViewportSpec {
+export const DEFAULT_CLOCK = '2026-12-01T15:00:00.000Z';
+
+export interface ViewportSpec {
   width: number;
   height: number;
 }
@@ -14,7 +17,7 @@ interface FailedRequest {
   errorText?: string;
 }
 
-function parseArgs(argv: string[]) {
+export function parseArgs(argv: string[]) {
   const args = new Map<string, string | boolean>();
   for (let i = 0; i < argv.length; i++) {
     const token = argv[i];
@@ -69,15 +72,58 @@ function parseArgs(argv: string[]) {
     }
   }
 
+  const clockRaw = args.get('clock');
+  let clock: string | null = DEFAULT_CLOCK;
+  if (typeof clockRaw === 'string') {
+    if (clockRaw.toLowerCase() === 'off') {
+      clock = null;
+    } else {
+      const parsedMs = Date.parse(clockRaw);
+      if (!Number.isFinite(parsedMs)) {
+        throw new Error(`Invalid --clock "${clockRaw}"`);
+      }
+      clock = new Date(parsedMs).toISOString();
+    }
+  }
+
   return {
     url,
     outDir: path.resolve(out),
     viewports,
     waitMs,
     routeName,
+    clock,
     headed: Boolean(args.get('headed')),
     failOnErrors: Boolean(args.get('fail-on-errors')),
   };
+}
+
+export { parseArgs as parseRenderArgs };
+
+export function buildClockInitScript(fixedIso: string): string {
+  const fixedMs = Date.parse(fixedIso);
+  if (!Number.isFinite(fixedMs)) {
+    throw new Error(`Invalid clock timestamp "${fixedIso}"`);
+  }
+  return `(() => {
+    const FIXED_MS = ${fixedMs};
+    const OrigDate = Date;
+    function MockDate(...args) {
+      if (!(this instanceof MockDate)) {
+        return new OrigDate(FIXED_MS).toString();
+      }
+      if (args.length === 0) {
+        return new OrigDate(FIXED_MS);
+      }
+      return new OrigDate(...args);
+    }
+    MockDate.prototype = OrigDate.prototype;
+    MockDate.now = () => FIXED_MS;
+    MockDate.parse = OrigDate.parse;
+    MockDate.UTC = OrigDate.UTC;
+    Object.setPrototypeOf(MockDate, OrigDate);
+    globalThis.Date = MockDate;
+  })();`;
 }
 
 export function resolveExecutablePath(): string | undefined {
@@ -122,6 +168,9 @@ async function main(): Promise<void> {
         viewport: { width: vp.width, height: vp.height },
         deviceScaleFactor: 2,
       });
+      if (opts.clock) {
+        await context.addInitScript(buildClockInitScript(opts.clock));
+      }
       const page = await context.newPage();
 
       const consoleErrors: string[] = [];
@@ -175,7 +224,8 @@ async function main(): Promise<void> {
         viewport: { width: vp.width, height: vp.height },
         deviceScaleFactor: 2,
         physicalDimensions: { width: vp.width * 2, height: vp.height * 2 },
-        timestamp: new Date().toISOString(),
+        clock: opts.clock,
+        timestamp: opts.clock ?? new Date().toISOString(),
         screenshotPath,
         consoleErrors,
         pageErrors,
@@ -206,7 +256,13 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isDirectRun =
+  typeof process.argv[1] === 'string' &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

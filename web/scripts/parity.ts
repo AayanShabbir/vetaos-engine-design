@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import ssimPkg from 'ssim.js';
@@ -15,14 +16,23 @@ if (typeof candidateSsim !== 'function') {
 }
 const computeSsim = candidateSsim;
 
-interface MaskRect {
+export interface MaskRect {
   x: number;
   y: number;
   w: number;
   h: number;
 }
 
-function parseArgs(argv: string[]) {
+export interface ParityOptions {
+  baselinePath: string;
+  candidatePath: string;
+  outDir: string;
+  maxDiffPct: number;
+  threshold: number;
+  masks: MaskRect[];
+}
+
+export function parseArgs(argv: string[]): ParityOptions {
   const args = new Map<string, string>();
   for (let i = 0; i < argv.length; i++) {
     const token = argv[i];
@@ -84,29 +94,49 @@ function parseArgs(argv: string[]) {
   };
 }
 
-function main(): void {
-  const opts = parseArgs(process.argv.slice(2));
-  fs.mkdirSync(opts.outDir, { recursive: true });
+export { parseArgs as parseParityArgs };
 
-  const basePng = PNG.sync.read(fs.readFileSync(opts.baselinePath));
-  const candPng = PNG.sync.read(fs.readFileSync(opts.candidatePath));
+export interface ComparePngsInput {
+  baseline: PNG;
+  candidate: PNG;
+  masks?: MaskRect[];
+  maxDiffPct?: number;
+  threshold?: number;
+  baselinePath?: string;
+  candidatePath?: string;
+  diffImagePath?: string;
+  timestamp?: string;
+}
 
-  const parityPath = path.join(opts.outDir, 'parity.json');
-  const diffPath = path.join(opts.outDir, 'diff.png');
+export function comparePngs(input: ComparePngsInput): {
+  result: Record<string, unknown> & { pass: boolean };
+  diffPng: PNG | null;
+} {
+  const {
+    baseline: basePng,
+    candidate: candPng,
+    masks = [],
+    maxDiffPct = 2.0,
+    threshold = 0.094,
+    baselinePath = 'baseline.png',
+    candidatePath = 'candidate.png',
+    diffImagePath = 'diff.png',
+    timestamp = new Date().toISOString(),
+  } = input;
 
   if (basePng.width !== candPng.width || basePng.height !== candPng.height) {
-    const mismatchResult = {
-      baseline: opts.baselinePath,
-      candidate: opts.candidatePath,
-      baselineDimensions: { width: basePng.width, height: basePng.height },
-      candidateDimensions: { width: candPng.width, height: candPng.height },
-      pass: false,
-      error: 'dimension_mismatch',
-      timestamp: new Date().toISOString(),
+    return {
+      result: {
+        baseline: baselinePath,
+        candidate: candidatePath,
+        baselineDimensions: { width: basePng.width, height: basePng.height },
+        candidateDimensions: { width: candPng.width, height: candPng.height },
+        pass: false,
+        error: 'dimension_mismatch',
+        timestamp,
+      },
+      diffPng: null,
     };
-    fs.writeFileSync(parityPath, JSON.stringify(mismatchResult, null, 2));
-    console.log(JSON.stringify(mismatchResult));
-    process.exit(1);
   }
 
   const { width, height } = basePng;
@@ -115,7 +145,7 @@ function main(): void {
   const bufB = new Uint8Array(candPng.data);
 
   const maskFlags = new Uint8Array(totalPixels);
-  for (const rect of opts.masks) {
+  for (const rect of masks) {
     const x0 = Math.max(0, Math.floor(rect.x));
     const y0 = Math.max(0, Math.floor(rect.y));
     const x1 = Math.min(width, Math.ceil(rect.x + rect.w));
@@ -144,10 +174,9 @@ function main(): void {
 
   const diffPng = new PNG({ width, height });
   const diffPixels = pixelmatch(bufA, bufB, diffPng.data, width, height, {
-    threshold: opts.threshold,
+    threshold,
     includeAA: false,
   });
-  fs.writeFileSync(diffPath, PNG.sync.write(diffPng));
 
   const ssimRes = computeSsim(
     { data: bufA, width, height },
@@ -155,28 +184,62 @@ function main(): void {
   );
   const activePixels = Math.max(1, totalPixels - maskedPixels);
   const diffPct = Number(((diffPixels / activePixels) * 100).toFixed(4));
-  const pass = diffPct <= opts.maxDiffPct;
+  const pass = diffPct <= maxDiffPct;
 
-  const result = {
-    baseline: opts.baselinePath,
-    candidate: opts.candidatePath,
-    width,
-    height,
-    totalPixels,
-    maskedPixels,
-    diffPixels,
-    diffPct,
-    maxDiffPct: opts.maxDiffPct,
-    threshold: opts.threshold,
-    ssim: Number(ssimRes.mssim.toFixed(6)),
-    pass,
-    diffImagePath: diffPath,
-    timestamp: new Date().toISOString(),
+  return {
+    result: {
+      baseline: baselinePath,
+      candidate: candidatePath,
+      width,
+      height,
+      totalPixels,
+      maskedPixels,
+      diffPixels,
+      diffPct,
+      maxDiffPct,
+      threshold,
+      ssim: Number(ssimRes.mssim.toFixed(6)),
+      pass,
+      diffImagePath,
+      timestamp,
+    },
+    diffPng,
   };
-
-  fs.writeFileSync(parityPath, JSON.stringify(result, null, 2));
-  console.log(JSON.stringify(result));
-  process.exit(pass ? 0 : 1);
 }
 
-main();
+function main(): void {
+  const opts = parseArgs(process.argv.slice(2));
+  fs.mkdirSync(opts.outDir, { recursive: true });
+
+  const basePng = PNG.sync.read(fs.readFileSync(opts.baselinePath));
+  const candPng = PNG.sync.read(fs.readFileSync(opts.candidatePath));
+
+  const parityPath = path.join(opts.outDir, 'parity.json');
+  const diffPath = path.join(opts.outDir, 'diff.png');
+
+  const { result, diffPng } = comparePngs({
+    baseline: basePng,
+    candidate: candPng,
+    masks: opts.masks,
+    maxDiffPct: opts.maxDiffPct,
+    threshold: opts.threshold,
+    baselinePath: opts.baselinePath,
+    candidatePath: opts.candidatePath,
+    diffImagePath: diffPath,
+  });
+
+  if (diffPng) {
+    fs.writeFileSync(diffPath, PNG.sync.write(diffPng));
+  }
+  fs.writeFileSync(parityPath, JSON.stringify(result, null, 2));
+  console.log(JSON.stringify(result));
+  process.exit(result.pass ? 0 : 1);
+}
+
+const isDirectRun =
+  typeof process.argv[1] === 'string' &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isDirectRun) {
+  main();
+}
