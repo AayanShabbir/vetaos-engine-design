@@ -13,6 +13,24 @@
 >    - `main` is the only long-lived branch.
 > 6. **Quota:** one agent at a time. Check `hermes quota status` before each phase. Never fan out phase teams; the four-team run on Nov 28 burned Codex, Claude, Cursor and Gemini quota in about 75 minutes with no verdicts.
 
+> **Owner decisions v3 (2026-12-01, these win over anything older in this file):**
+> 7. **Blur:** up to 3 side-by-side panes per window may each blur. Never a blur inside a blur. Phase Z measures the cost.
+> 8. **Spending: "go all out".** Use any available quota, including activating banked Codex resets (`/usage reset`), without asking. This supersedes the older "ask before spending" rule. Still dispatch **one agent at a time** (decision 6 stands).
+> 9. **Autonomy:**
+>    - **Run without stopping:** G0, R0–R6 and K's build steps, end to end.
+>    - **Stop only for:** (a) the design approvals in K and D1–D7, (b) the Midjourney image hand-off, (c) a genuinely new decision, (d) a blocker no lane can clear.
+>    - **Hosting is decided** (decision 10), so R6 does not stop for it.
+> 10. **Hosting:**
+>     - The built app is served by a tiny zero-dependency Node static server, `web/server/serve.mjs` `[CREATE]`.
+>     - It serves `web/dist` and proxies `/api/*` to `server.py` on `127.0.0.1:8474`.
+>     - `server.py` stays as it is, for data only.
+> 11. **Images: Midjourney, by hand.**
+>     - The session writes every needed prompt into one list at `VetaOS Design/Design Kit/Midjourney/PROMPTS.md`.
+>     - Aayan generates them and drops the results into `Design Kit/Midjourney/in/`.
+>     - **No automation of midjourney.com:** its terms ban it.
+>     - The session keeps working on other things while it waits.
+> 12. **Eye check after every phase:** a separate visual verifier that catches small mistakes. See "Eye check".
+
 **Goal:** VetaOS rebuilt as a clean React + TypeScript front end, then redesigned station by station, with every phase checked independently and merged through GitHub.
 
 **Repo:** `https://github.com/AayanShabbir/vetaos-engine-design` (private).
@@ -63,7 +81,20 @@
 | Root | session | Grooms each spec, writes complete briefs, re-runs CI locally, looks at the stills, gets owner approval, squash-merges | Skips the verifier |
 
 - **Repairs:** at most 2 repair loops per phase. After that, Root brings the evidence to Aayan.
-- **Lanes:** the `engineer` primary (AGY Gemini) is exhausted until about **2026-12-03** and falls back to grok or Codex. The `verifier` and `designer` use Codex. If a lane returns 429, **stop and ask Aayan**. Don't let the verifier silently fall onto the engineer's model.
+- **Lanes (checked 2026-12-01 17:20):**
+
+  | Lane | Status |
+  |---|---|
+  | Codex | session 100%, **weekly 0%** (resets in about 2d18h), 2 resets banked, a special reset announced for Dec 01 19:00 |
+  | Anthropic | session 94%, week 36% |
+  | Copilot | 100% |
+  | OpenCode Go | 5 h and weekly 100% |
+  | Cursor | 0% |
+  | Antigravity and Grok | unavailable |
+
+  - `designer` and `verifier` run on Codex first, and `engineer`'s chain falls to Codex too.
+  - **Preflight before each dispatch:** `hermes quota status`. If Codex weekly is 0, activate a banked reset (decision 8).
+  - **The code and eye verdicts must come from a different model than the engineer's:** that's Eye 2, Root on Anthropic. Record the provider each child used, from its log, in the phase notes.
 
 ## Pass criteria
 - **Port phases (R):**
@@ -92,6 +123,49 @@
 - **Back end:** `pip install pytest && pytest -q tests/`, which keeps the existing Python gates.
 - **Protected files:** `git diff --exit-code origin/main -- server.py js/earth.js tests/test_bridge_host_static_security.py tests/test_capture_security.py`
 - **Forbidden patterns:** `! grep -rnE "innerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|!important" web/src`
+
+## Eye check — the "human eye" verifier (runs after every phase, port and design)
+**Why it's needed:** vision models shrink big screenshots before looking. A 1440x2560 frame was viewed at 720x1280, so 1–2 px mistakes vanish. The eye check never shows a model a whole screen alone. It always gives it zoomed crops, plus a reference to compare against.
+
+**Tooling** (built in R1 by the engineer): `web/scripts/eyecheck.ts` `[CREATE]`. For each route at 1440x900 and 1920x1080, with fonts loaded, animations frozen and the clock fixed, it writes to `web/.eyecheck/<phase>/<route>/`:
+1. **`ref.png` and `new.png`.**
+   - **Port phases:** the reference is the old app.
+   - **Design phases:** the reference is the approved Penpot mock.
+2. **`diff.png`:** a heatmap of changed pixels, and **`blink.gif`**, which flips ref and new every 0.5 s.
+3. **`tiles/`:** each screen cut into a 4x3 grid. Each tile is shown at **2x zoom**, ref and new side by side.
+4. **`ruler.json`:** measured from the live DOM. It records element boxes and flags these "near misses":
+   - edges that are 1–3 px off from a neighbour's edge;
+   - unequal gaps in a row;
+   - text that is clipped or truncated (`scrollWidth > clientWidth`);
+   - text under 11 px;
+   - overlapping boxes;
+   - nested radii that break `innerRadius()`.
+
+   This ports the old `tests/alignment_audit.cjs` and `tests/type_floor.cjs`.
+
+**Who looks:**
+- **Two independent eyes per phase,** both required:
+  - **Eye 1:** a fresh `verifier` agent, separate from the code verifier and with no engineer notes. It reviews every tile against the 12-class checklist below.
+  - **Eye 2:** Root (the session), on a different model from Eye 1. It re-checks every tile Eye 1 flagged, plus a random 25% of the clean ones.
+- **Aayan:** for design phases, Root also shows him one contact sheet (`sheet.png`) of all screens. That's a 2-minute look, not a review job.
+
+**12-class checklist** (each finding is logged with its tile crop, location and severity):
+1. alignment
+2. spacing rhythm
+3. corner radius / concentricity
+4. clipped or truncated text
+5. bad wraps / orphans
+6. type size, weight or family
+7. colour or tint drift
+8. missing or extra element
+9. icon optical centring
+10. legibility over the wallpaper
+11. overlap / z-order
+12. wrong state (selected, hover, empty)
+
+**Pass:** 0 major findings and 0 `ruler.json` near misses. Every minor finding is fixed, or listed in the PR with a reason.
+- **Port phases:** any visible difference from the old app is a major finding, unless it's a deliberate listed fix.
+- **Report:** posted on the PR as `EYECHECK: PASS/FAIL`, with the findings table.
 
 ## Design rules from Aayan's references (v2.2, binding on K, D1–D7 and their verifiers)
 Source frames are in the vault at `VetaOS Design/Design Kit/References/`. Orion was excluded by Aayan.
@@ -165,6 +239,7 @@ Source frames are in the vault at `VetaOS Design/Design Kit/References/`. Orion 
   - the dev proxy (`/api` → `127.0.0.1:8474`);
   - `web/scripts/render.ts`: Playwright stills of any route at given sizes, for the old or the new app;
   - `web/scripts/parity.ts`: masked old/new diff that reports % of pixels over 24 levels;
+  - `web/scripts/eyecheck.ts`: the eye-check bundle (`ref`/`new`/`diff`/`blink`/`tiles`/`ruler.json`/`sheet`, see "Eye check"), run on the old app as its own self-test;
   - the CI workflow;
   - then turn on branch protection for `main` (PR + CI required) with `gh api repos/AayanShabbir/vetaos-engine-design/branches/main/protection`.
 - **Verifier:**
@@ -201,10 +276,7 @@ web/src/
 - **Verifier:** parity, the textured Earth renders and resumes after leaving and re-entering Engine, and 0 console errors.
 
 ### R6 — Switch over + prune old code
-1. **Owner decision (Root asks Aayan): how to host the build.** `server.py` can't serve it. Options:
-   - (a) Serve `web/dist` statically and keep `server.py` only for `/api`.
-   - (b) Emit the build into `server.py`'s allowed layout. This needs the `.webp` images converted to PNG or JPG.
-   - (c) Aayan allows a small `server.py` allowlist change.
+1. **Hosting is decided (decision 10):** `web/server/serve.mjs` serves `web/dist` and proxies `/api` to `server.py`. Add `npm run serve` and a `start.sh` at the repo root that launches both. A test checks: `/` returns 200, `/api/health` returns 200 through the proxy, a `.webp` returns 200, and an unknown path returns the SPA's `index.html`.
 2. **Engineer:**
    - tags the last old-app commit `archive/pre-react`;
    - makes the React app the app;
@@ -219,7 +291,7 @@ web/src/
 This is a reusable design scheme: sample tabs, sidebars and other parts, in exactly two styles. Every later design phase builds its mocks from it.
 - **Where:** Penpot 2.18 on the rig (`thedon:~/penpot/docker-compose.yaml`, `PENPOT_PUBLIC_URI=http://127.0.0.1:9001`, the `penpot-mcp` container with `enable-mcp`).
 - **Step 0 (Root):**
-  - **Start it.** On 2026-11-29 all 8 Penpot containers were *stopped*, exited about 01:20. Ask Aayan before starting them with `ssh thedon 'cd ~/penpot && docker compose up -d'`.
+  - **Start it.** All 8 Penpot containers were stopped on 2026-12-01. Aayan asked for Penpot, so start them without asking: `ssh thedon 'cd ~/penpot && docker compose up -d'`.
   - **Reach it.** From the Mac, use `ssh -N -L 9001:127.0.0.1:9001 thedon`. The Savant tunnel doesn't cover port 9001.
   - **Prove the agent route.** Confirm how agents drive Penpot (the Penpot MCP server, or a browser on the Penpot UI) and that one test shape can be created and exported. If neither works, stop and report.
 - **Two libraries** in one Penpot project, `VetaOS Design Kit`. Both use colours, type, radii and spacing imported from `/tokens.json` as Penpot design tokens, so they match the code.
@@ -291,7 +363,7 @@ Each station runs this loop:
 | Fitness | Weekly Move kcal axis spacing |
 | Knowledge | Reading width about 680 px |
 | Settings | Real switches, no dead controls |
-| School | Images per assignment (via `image_generate` if available; otherwise rich SVG, stated) |
+| School | Midjourney images per assignment (decision 11). The session writes the prompts early, so they're ready before D2. Until the images arrive, use placeholders, and swap them in when they land. |
 | Engine | Fix overlaps first (Pipelines/Workspaces), then Map and System, then Fleet and Overview. Gate states come from one record. The HUD look stays. |
 
 ### Z — Final: click and speed tests + walkthrough (engineer ports → verifier runs)
@@ -304,6 +376,8 @@ Each station runs this loop:
 5. **Walkthrough:** Aayan's own walkthrough.
 
 ## Phase table
+
+Every row below also passes the **Eye check** (Eye 1 + Eye 2) before merge.
 
 | Phase | Designer | Engineer | Verifier check | Branch | Owner |
 |---|---|---|---|---|---|
@@ -331,5 +405,6 @@ Each station runs this loop:
   - fixed the false assumption that `server.py` could host the build;
   - recorded the existing 403s on wallpapers and uPlot;
   - repo cleaned: 16 branches and 6 worktrees reduced to `main` plus `archive/*` tags.
+- **v3 (2026-12-01):** recorded owner decisions 7–12 (blur, spend all out, run-through autonomy, Node static hosting, Midjourney by hand, Eye check after every phase). Updated the lane facts. Penpot may start without asking.
 - **v2.2:** added the design rules taken from Aayan's three reels (10 hacks, nested corners, glass dashboard) as tokens, kit parts and verifier checks. The blur rule is relaxed to at most 3 sibling panes, subject to Aayan's veto. The structure is unchanged.
 - **v2.1:** added phase K, a Penpot design kit on the rig with two libraries (Apple, Engine HUD) plus sample screens, saved to the vault. D-phase mocks are built from it.
