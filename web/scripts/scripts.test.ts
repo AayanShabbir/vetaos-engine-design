@@ -23,13 +23,16 @@ function makeSolidPng(width: number, height: number, rgba: [number, number, numb
 }
 
 describe('innerRadius & detectNestedRadiusViolations', () => {
-  it('computes concentric inner radius clamped at 0', () => {
-    expect(innerRadius(16, 6)).toBe(10);
-    expect(innerRadius(12, 12)).toBe(0);
-    expect(innerRadius(8, 12)).toBe(0);
+  it('computes 4-zone innerRadius and handles outerRadius <= 0', () => {
+    expect(innerRadius(16, 4, 6)).toBe(12); // Zone 1: gap <= R/2
+    expect(innerRadius(16, 12, 6)).toBe(8); // Zone 2: R/2 < gap <= R
+    expect(innerRadius(16, 24, 20)).toBe(14); // Zone 3: R < gap < 2R
+    expect(innerRadius(16, 32, 20)).toBe(20); // Zone 4: gap >= 2R
+    expect(innerRadius(0, 4, 6)).toBe(6);
+    expect(innerRadius(0, 4)).toBe(0);
   });
 
-  it('passes concentric nested boxes within 2px tolerance', () => {
+  it('passes Zone 2 concentric nested box (R=16, gap=12, child=8)', () => {
     const boxes: RulerBox[] = [
       {
         index: 0,
@@ -46,11 +49,87 @@ describe('innerRadius & detectNestedRadiusViolations', () => {
         tag: 'div',
         id: 'inner',
         testid: null,
-        rect: { x: 8, y: 8, width: 184, height: 104 },
+        rect: { x: 12, y: 12, width: 176, height: 96 },
         borderRadius: '8px',
       },
     ];
     expect(detectNestedRadiusViolations(boxes)).toEqual([]);
+  });
+
+  it('flags zero-radius nested child in Zone 1 (R=16, gap=4, child=0 -> expected 12)', () => {
+    const boxes: RulerBox[] = [
+      {
+        index: 0,
+        parentIndex: null,
+        tag: 'div',
+        id: 'outer',
+        testid: null,
+        rect: { x: 0, y: 0, width: 200, height: 120 },
+        borderRadius: '16px',
+      },
+      {
+        index: 1,
+        parentIndex: 0,
+        tag: 'div',
+        id: 'inner-zero',
+        testid: null,
+        rect: { x: 4, y: 4, width: 192, height: 112 },
+        borderRadius: '0px',
+      },
+    ];
+    const violations = detectNestedRadiusViolations(boxes);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.expectedRadius).toBe(12);
+    expect(violations[0]?.actualRadius).toBe(0);
+    expect(violations[0]?.deltaPx).toBe(12);
+  });
+
+  it('evaluates Zone 3 when ownRadius is provided and skips Zone 4', () => {
+    const zone3Pass: RulerBox[] = [
+      {
+        index: 0,
+        parentIndex: null,
+        tag: 'div',
+        id: 'outer',
+        testid: null,
+        rect: { x: 0, y: 0, width: 200, height: 120 },
+        borderRadius: '16px',
+      },
+      {
+        index: 1,
+        parentIndex: 0,
+        tag: 'div',
+        id: 'inner-z3',
+        testid: null,
+        rect: { x: 24, y: 24, width: 152, height: 72 },
+        borderRadius: '14px',
+        ownRadius: 20,
+      },
+    ];
+    expect(detectNestedRadiusViolations(zone3Pass)).toEqual([]);
+
+    const zone3Fail: RulerBox[] = [
+      zone3Pass[0]!,
+      { ...zone3Pass[1]!, borderRadius: '4px' },
+    ];
+    const violations = detectNestedRadiusViolations(zone3Fail);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.expectedRadius).toBe(14);
+
+    const zone4: RulerBox[] = [
+      zone3Pass[0]!,
+      {
+        index: 1,
+        parentIndex: 0,
+        tag: 'div',
+        id: 'inner-z4',
+        testid: null,
+        rect: { x: 32, y: 32, width: 136, height: 56 },
+        borderRadius: '0px',
+        ownRadius: 20,
+      },
+    ];
+    expect(detectNestedRadiusViolations(zone4)).toEqual([]);
   });
 
   it('flags nested boxes that break concentric innerRadius by > 2px', () => {
@@ -109,11 +188,40 @@ describe('detectUnequalGaps', () => {
 });
 
 describe('CLI arg parsers & fixed clock', () => {
-  it('parses render.ts defaults including fixed clock and validates errors', () => {
-    const opts = parseRenderArgs(['--url', 'http://127.0.0.1:4173/life', '--out', '/tmp/r']);
-    expect(opts.clock).toBe(DEFAULT_CLOCK);
-    expect(opts.viewports).toEqual([{ width: 1440, height: 900 }]);
-    expect(opts.routeName).toBe('life');
+  it('parses all public render.ts flags and validates errors', () => {
+    const defaults = parseRenderArgs(['--url', 'http://127.0.0.1:4173/life', '--out', '/tmp/r']);
+    expect(defaults.clock).toBe(DEFAULT_CLOCK);
+    expect(defaults.viewports).toEqual([{ width: 1440, height: 900 }]);
+    expect(defaults.waitMs).toBe(500);
+    expect(defaults.routeName).toBe('life');
+    expect(defaults.headed).toBe(false);
+    expect(defaults.failOnErrors).toBe(false);
+
+    const custom = parseRenderArgs([
+      '--url',
+      'http://127.0.0.1:4173/life',
+      '--out',
+      '/tmp/r',
+      '--viewport',
+      '1440x900,1280x800',
+      '--wait-ms',
+      '250',
+      '--route-name',
+      'custom-life',
+      '--headed',
+      '--fail-on-errors',
+      '--clock',
+      '2026-12-01T12:00:00Z',
+    ]);
+    expect(custom.viewports).toEqual([
+      { width: 1440, height: 900 },
+      { width: 1280, height: 800 },
+    ]);
+    expect(custom.waitMs).toBe(250);
+    expect(custom.routeName).toBe('custom-life');
+    expect(custom.headed).toBe(true);
+    expect(custom.failOnErrors).toBe(true);
+    expect(custom.clock).toBe('2026-12-01T12:00:00.000Z');
 
     const noClock = parseRenderArgs([
       '--url',
@@ -125,32 +233,120 @@ describe('CLI arg parsers & fixed clock', () => {
     ]);
     expect(noClock.clock).toBeNull();
 
+    expect(() => parseRenderArgs(['--out', '/tmp/r'])).toThrow(/Missing required --url/);
+    expect(() => parseRenderArgs(['--url', 'http://127.0.0.1:4173/life'])).toThrow(/Missing required --out/);
+    expect(() =>
+      parseRenderArgs(['--url', 'http://127.0.0.1:4173/life', '--out', '/tmp/r', '--viewport', 'bad']),
+    ).toThrow(/Invalid viewport/);
+    expect(() =>
+      parseRenderArgs(['--url', 'http://127.0.0.1:4173/life', '--out', '/tmp/r', '--wait-ms', '-1']),
+    ).toThrow(/Invalid --wait-ms/);
     expect(() =>
       parseRenderArgs(['--url', 'http://127.0.0.1:4173/life', '--out', '/tmp/r', '--clock', 'not-a-date']),
     ).toThrow(/Invalid --clock/);
+    expect(() =>
+      parseRenderArgs(['--url', 'http://127.0.0.1:4173/life', '--out']),
+    ).toThrow(/Missing value for --out/);
   });
 
-  it('parses eyecheck.ts flags including fixed clock and self-compare', () => {
-    const opts = parseEyecheckArgs([
+  it('parses all public eyecheck.ts flags and validates errors', () => {
+    const defaults = parseEyecheckArgs([
       '--url',
       'http://127.0.0.1:4173/life',
       '--out',
       '/tmp/e',
-      '--self-compare',
+    ]);
+    expect(defaults.clock).toBe(DEFAULT_CLOCK);
+    expect(defaults.viewport).toEqual({ width: 1440, height: 900 });
+    expect(defaults.waitMs).toBe(500);
+    expect(defaults.name).toBe('capture');
+    expect(defaults.ref).toBeUndefined();
+    expect(defaults.selfCompare).toBe(false);
+    expect(defaults.headed).toBe(false);
+
+    const custom = parseEyecheckArgs([
+      '--url',
+      'http://127.0.0.1:4173/life',
+      '--out',
+      '/tmp/e',
       '--viewport',
       '1920x1080',
+      '--wait-ms',
+      '300',
+      '--name',
+      'life-check',
+      '--ref',
+      'http://127.0.0.1:4173/ref',
+      '--self-compare',
+      '--headed',
+      '--clock',
+      '2026-12-01T12:00:00Z',
     ]);
-    expect(opts.clock).toBe(DEFAULT_CLOCK);
-    expect(opts.selfCompare).toBe(true);
-    expect(opts.viewport).toEqual({ width: 1920, height: 1080 });
+    expect(custom.viewport).toEqual({ width: 1920, height: 1080 });
+    expect(custom.waitMs).toBe(300);
+    expect(custom.name).toBe('life-check');
+    expect(custom.ref).toBe('http://127.0.0.1:4173/ref');
+    expect(custom.selfCompare).toBe(true);
+    expect(custom.headed).toBe(true);
+    expect(custom.clock).toBe('2026-12-01T12:00:00.000Z');
 
+    const noClock = parseEyecheckArgs([
+      '--url',
+      'http://127.0.0.1:4173/life',
+      '--out',
+      '/tmp/e',
+      '--clock',
+      'off',
+    ]);
+    expect(noClock.clock).toBeNull();
+
+    expect(() => parseEyecheckArgs(['--out', '/tmp/e'])).toThrow(/Missing required --url/);
     expect(() => parseEyecheckArgs(['--url', 'http://127.0.0.1:4173/life'])).toThrow(
       /Missing required --out/,
     );
+    expect(() =>
+      parseEyecheckArgs(['--url', 'http://127.0.0.1:4173/life', '--out', '/tmp/e', '--viewport', '0x900']),
+    ).toThrow(/Invalid --viewport/);
+    expect(() =>
+      parseEyecheckArgs(['--url', 'http://127.0.0.1:4173/life', '--out', '/tmp/e', '--wait-ms', '-5']),
+    ).toThrow(/Invalid --wait-ms/);
+    expect(() =>
+      parseEyecheckArgs(['--url', 'http://127.0.0.1:4173/life', '--out', '/tmp/e', '--clock', 'bad']),
+    ).toThrow(/Invalid --clock/);
   });
 
-  it('parses parity.ts flags and rejects malformed masks', () => {
-    const opts = parseParityArgs([
+  it('parses all public parity.ts flags and rejects invalid inputs', () => {
+    const defaults = parseParityArgs([
+      '--baseline',
+      'a.png',
+      '--candidate',
+      'b.png',
+      '--out',
+      'out',
+    ]);
+    expect(defaults.maxDiffPct).toBe(2.0);
+    expect(defaults.threshold).toBe(0.094);
+    expect(defaults.masks).toEqual([]);
+
+    const singleMask = parseParityArgs([
+      '--baseline',
+      'a.png',
+      '--candidate',
+      'b.png',
+      '--out',
+      'out',
+      '--mask',
+      '0,0,10,10',
+      '--max-diff-pct',
+      '1.5',
+      '--threshold',
+      '0.05',
+    ]);
+    expect(singleMask.masks).toEqual([{ x: 0, y: 0, w: 10, h: 10 }]);
+    expect(singleMask.maxDiffPct).toBe(1.5);
+    expect(singleMask.threshold).toBe(0.05);
+
+    const multiMask = parseParityArgs([
       '--baseline',
       'a.png',
       '--candidate',
@@ -159,15 +355,37 @@ describe('CLI arg parsers & fixed clock', () => {
       'out',
       '--mask',
       '0,0,10,10; 20,20,5,5',
-      '--max-diff-pct',
-      '1.5',
     ]);
-    expect(opts.masks).toEqual([
+    expect(multiMask.masks).toEqual([
       { x: 0, y: 0, w: 10, h: 10 },
       { x: 20, y: 20, w: 5, h: 5 },
     ]);
-    expect(opts.maxDiffPct).toBe(1.5);
 
+    expect(() => parseParityArgs(['--baseline', 'a.png', '--out', 'out'])).toThrow(/Required:/);
+    expect(() =>
+      parseParityArgs([
+        '--baseline',
+        'a.png',
+        '--candidate',
+        'b.png',
+        '--out',
+        'out',
+        '--max-diff-pct',
+        'nan',
+      ]),
+    ).toThrow(/Invalid numeric/);
+    expect(() =>
+      parseParityArgs([
+        '--baseline',
+        'a.png',
+        '--candidate',
+        'b.png',
+        '--out',
+        'out',
+        '--threshold',
+        'nan',
+      ]),
+    ).toThrow(/Invalid numeric/);
     expect(() =>
       parseParityArgs([
         '--baseline',

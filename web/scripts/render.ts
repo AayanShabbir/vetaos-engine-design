@@ -218,6 +218,16 @@ async function main(): Promise<void> {
         animations: 'disabled',
       });
 
+      const errors: string[] = [
+        ...consoleErrors,
+        ...pageErrors,
+        ...failedRequests.map((req) =>
+          req.status !== undefined
+            ? `${req.method} ${req.url} (${req.status})`
+            : `${req.method} ${req.url} (${req.errorText ?? 'requestfailed'})`,
+        ),
+      ];
+
       const meta = {
         url: opts.url,
         routeName: opts.routeName,
@@ -227,6 +237,7 @@ async function main(): Promise<void> {
         clock: opts.clock,
         timestamp: opts.clock ?? new Date().toISOString(),
         screenshotPath,
+        errors,
         consoleErrors,
         pageErrors,
         failedRequests,

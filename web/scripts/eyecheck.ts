@@ -123,6 +123,8 @@ export interface RulerBox {
   testid: string | null;
   rect: Bounds;
   borderRadius?: number | string;
+  ownRadius?: number | string;
+  hasVisibleSurface?: boolean;
 }
 
 export interface UnequalGapFinding {
@@ -155,8 +157,15 @@ export interface NestedRadiusViolation {
   deltaPx: number;
 }
 
-export function innerRadius(outerRadius: number, padding: number): number {
-  return Math.max(0, outerRadius - padding);
+export function innerRadius(outerRadius: number, gap: number, ownRadius = 0): number {
+  const own = Math.max(0, ownRadius);
+  if (outerRadius <= 0) return own;
+  if (gap <= outerRadius / 2) return Math.max(0, outerRadius - gap);
+  if (gap <= outerRadius) return outerRadius / 2;
+  if (gap < 2 * outerRadius) {
+    return outerRadius / 2 + ((gap - outerRadius) / outerRadius) * (own - outerRadius / 2);
+  }
+  return own;
 }
 
 export function parseRadiusPx(val: number | string | undefined, rect?: Bounds): number {
@@ -281,8 +290,8 @@ export function detectNestedRadiusViolations(boxes: RulerBox[]): NestedRadiusVio
 
   for (let i = 0; i < boxes.length; i++) {
     const child = boxes[i]!;
+    if (child.hasVisibleSurface === false) continue;
     const childRadius = parseRadiusPx(child.borderRadius, child.rect);
-    if (childRadius <= 0) continue;
 
     let candidateParents: RulerBox[] = [];
     if (child.parentIndex !== undefined) {
@@ -314,7 +323,11 @@ export function detectNestedRadiusViolations(boxes: RulerBox[]): NestedRadiusVio
 
       const positiveInsets = [insetLeft, insetTop, insetRight, insetBottom].filter((v) => v > 0.5);
       const inset = Math.min(...positiveInsets);
-      const expected = innerRadius(outerRadius, inset);
+      if (inset >= 2 * outerRadius) continue;
+      if (inset > outerRadius && child.ownRadius === undefined) continue;
+      const own =
+        child.ownRadius !== undefined ? parseRadiusPx(child.ownRadius, child.rect) : 0;
+      const expected = innerRadius(outerRadius, inset, own);
       const delta = Math.abs(childRadius - expected);
 
       if (delta > 2) {
@@ -590,6 +603,7 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec, clock:
       rect: { x: number; y: number; width: number; height: number };
       padding: { top: number; right: number; bottom: number; left: number };
       borderRadius: string;
+      hasVisibleSurface: boolean;
       fontSize: number;
       fontFamily: string;
       fontWeight: string;
@@ -613,11 +627,22 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec, clock:
         contrastRatio = Math.round(ratio * 100) / 100;
       }
 
+      const bgAlpha = parseRgba(st.backgroundColor)[3];
+      const hasBorder =
+        ((parseFloat(st.borderTopWidth) || 0) > 0 && parseRgba(st.borderTopColor)[3] > 0) ||
+        ((parseFloat(st.borderRightWidth) || 0) > 0 && parseRgba(st.borderRightColor)[3] > 0) ||
+        ((parseFloat(st.borderBottomWidth) || 0) > 0 && parseRgba(st.borderBottomColor)[3] > 0) ||
+        ((parseFloat(st.borderLeftWidth) || 0) > 0 && parseRgba(st.borderLeftColor)[3] > 0);
+      const tag = el.tagName.toLowerCase();
+      const surfaceTag = ['img', 'canvas', 'svg', 'button', 'input', 'article', 'section', 'aside'].includes(tag);
+      const hasRadius = (parseFloat(st.borderRadius) || 0) > 0;
+      const hasVisibleSurface = bgAlpha > 0 || hasBorder || surfaceTag || hasRadius;
+
       const parentIdx = el.parentElement ? (elIndexMap.get(el.parentElement) ?? null) : null;
       elements.push({
         index,
         parentIndex: parentIdx,
-        tag: el.tagName.toLowerCase(),
+        tag,
         id: el.id || null,
         testid: el.getAttribute('data-testid'),
         className: typeof el.className === 'string' ? el.className : '',
@@ -635,6 +660,7 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec, clock:
           left: parseFloat(st.paddingLeft) || 0,
         },
         borderRadius: st.borderRadius,
+        hasVisibleSurface,
         fontSize: Math.round((parseFloat(st.fontSize) || 0) * 100) / 100,
         fontFamily: st.fontFamily,
         fontWeight: st.fontWeight,
