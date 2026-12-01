@@ -93,6 +93,44 @@
 - **Protected files:** `git diff --exit-code origin/main -- server.py js/earth.js tests/test_bridge_host_static_security.py tests/test_capture_security.py`
 - **Forbidden patterns:** `! grep -rnE "innerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|!important" web/src`
 
+## Design rules from Aayan's references (v2.2, binding on K, D1–D7 and their verifiers)
+Source frames are in the vault at `VetaOS Design/Design Kit/References/`. Orion was excluded by Aayan.
+
+**From the "10 Niche Design Hacks" reel** (theecommguy). Every rule is a token, a shared component default, or a lint/verifier check:
+1. **Tabular numbers.** `font-variant-numeric: tabular-nums` on every number that changes or lines up in columns: money, KPIs, tables, clocks, axis labels.
+2. **Optical centering.** Nudge icons whose shape is lopsided until they *look* centred, e.g. a play triangle moves about 1px right (`translateX(1px)`). This lives in the Icon component as a per-icon offset.
+3. **Concentric radius.** Covered by the corner rule below.
+4. **Alpha borders.** Borders are translucent (`rgba(255,255,255,.08–.14)` on dark), never a solid grey. That way they read correctly on any wallpaper.
+5. **Layered shadows.** Elevation uses 2–3 stacked shadows (a tight contact shadow plus a soft wide one) from tokens `--shadow-1/2/3`. No single hard shadow.
+6. **Balanced headlines.** `text-wrap: balance` on headings and `text-wrap: pretty` on body text.
+7. **Origin-aware popovers.** Menus and popovers grow from the control that opened them (`transform-origin` set to the trigger side), not from their centre.
+8. **Strong ease-out.** UI motion uses `--ease-out: cubic-bezier(.23, 1, .32, 1)`. There is no `ease-in` on entrances.
+9. **Masked scroll edges.** Scrolling rows and lists fade at the edges with `mask-image: linear-gradient(...)` instead of a hard cut.
+10. **Tactile buttons.** `:active { transform: scale(.97) }` with a quick ease-out, on every pressable thing.
+
+**From the nested-corners reel** (Ariakit). This is a token function, `innerRadius()` in `web/src/tokens/radius.ts`, also documented in the kit:
+- Let **gap** = border + padding between the outer and inner edges, **R** = the outer radius, and **own** = the inner element's natural radius.
+- **Step 1, share the centre.** inner = R − gap. Count the border too: even 1px breaks it otherwise. Example: 12 − 1 − 4 = 7.
+- **Step 2, the exception.** Subtraction only works for small gaps:
+  - **gap ≤ R/2:** inner = R − gap (concentric).
+  - **R/2 < gap ≤ R:** inner = R/2. It never goes below half the card's radius.
+  - **R < gap < 2R:** blend linearly from R/2 up to *own*.
+  - **gap ≥ 2R:** inner = *own*. It's far enough away to be its own shape.
+- **Checks:** a unit test covers the four zones. The verifier measures 5 nested pairs per screen.
+
+**From the Glassy Dashboard V57 reel** (code.xr). These are look references for the **Apple stations only**; the source code is not used.
+- **Glass:** a warm photo wallpaper clearly visible behind heavy frosted panes; white text; large radii; thin bright alpha rim.
+- **Layout patterns** become kit parts:
+  - a **floating vertical icon rail** (a pill-shaped sidebar);
+  - a **centred pill tab bar** with icon + label at the top of the window, used as each station's in-window tabs (e.g. Life: Today / Week / Goals);
+  - a **three-pane layout** (list / detail / inspector);
+  - **KPI cards** that lift 4–5 px on hover;
+  - a **tinted project-card grid**;
+  - a **pill segmented control** ("All / Unread").
+- **Content switching:** content fades out to the bare wallpaper, then the next page fades in.
+- **Blur rule, adjusted:** sibling panes may each have their own `backdrop-filter`, with at most 3 per window. Cards *inside* a pane never blur, and blurs never nest. Phase Z measures the cost. **Aayan can veto this** and keep one blur per window.
+- **Not copied:** the Tailwind/Framer Motion stack. The plan stays on CSS Modules with CSS transitions.
+
 ## Phases
 
 ### G0 — GitHub + housekeeping
@@ -220,6 +258,17 @@ This is a reusable design scheme: sample tabs, sidebars and other parts, in exac
   - every note's image link resolves in the vault;
   - the `.penpot` file re-imports into Penpot.
 - **Owner:** Aayan approves the kit images before D1 starts.
+- **References + rules (designer, before drawing):**
+  - read `Design Kit/References/` and the "Design rules from Aayan's references" section;
+  - spend at most 30 minutes checking Apple's current Human Interface Guidelines on Liquid Glass and concentric shapes;
+  - write `Design Kit/Rules.md`, with one note per rule, each showing a before/after image.
+- **Kit additions:** the Apple library also gets a floating icon rail, a pill tab bar, a three-pane layout, a KPI card with hover lift, and a tinted card grid.
+- **Verifier, extra checks:**
+  - nested radii follow `innerRadius()`;
+  - numbers use tabular figures;
+  - borders are alpha;
+  - shadows are layered;
+  - no hard-cut scroll edges.
 - **When:** after R6 and before D1. K touches no app code, so it can also run while waiting on CI or quota.
 
 ### D1–D7 — Design, one station per PR (Life, School, Fitness, Money, Knowledge, Settings, Engine)
@@ -282,4 +331,5 @@ Each station runs this loop:
   - fixed the false assumption that `server.py` could host the build;
   - recorded the existing 403s on wallpapers and uPlot;
   - repo cleaned: 16 branches and 6 worktrees reduced to `main` plus `archive/*` tags.
+- **v2.2:** added the design rules taken from Aayan's three reels (10 hacks, nested corners, glass dashboard) as tokens, kit parts and verifier checks. The blur rule is relaxed to at most 3 sibling panes, subject to Aayan's veto. The structure is unchanged.
 - **v2.1:** added phase K, a Penpot design kit on the rig with two libraries (Apple, Engine HUD) plus sample screens, saved to the vault. D-phase mocks are built from it.
