@@ -1,0 +1,32 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+}
+
+.r1-shell {
+  padding: var(--space-3);
+  max-width: 720px;
+}
+
+.r1-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.r1-meta {
+  margin: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--type-min);
+}

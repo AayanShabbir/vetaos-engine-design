@@ -1,0 +1,134 @@
+name: VetaOS CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint JS and CSS
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22 (required by tests/test_capture_security.py)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Prepare CI vault doc fixture for test_design_system.py
+        run: |
+          python3 -c "import pathlib; p = pathlib.Path('${{ runner.temp }}/vetaos-design-system.md'); p.write_text('# CI Vault Fixture\n' + ('frozen-mirror-fixture\n' * 20), encoding='utf-8')"
+
+      - name: Run Python test suite
+        env:
+          VETA_VAULT_DESIGN_DOC: ${{ runner.temp }}/vetaos-design-system.md
+        run: env -u PYTHONPATH uv run -q --with pytest python -m pytest -q tests/
+
+  protected-files:
+    name: protected-files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify protected files are untouched
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_REF="origin/${{ github.base_ref }}"
+          else
+            BASE_REF="${{ github.event.before }}"
+            if [ -z "$BASE_REF" ] || [ "$BASE_REF" = "0000000000000000000000000000000000000000" ]; then
+              BASE_REF="HEAD~1"
+            fi
+          fi
+          git diff --exit-code "$BASE_REF" HEAD -- \
+            server.py \
+            js/earth.js \
+            tests/test_bridge_host_static_security.py \
+            tests/test_capture_security.py
+
+  forbidden-patterns:
+    name: forbidden-patterns
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan web/src and web/index.html for forbidden patterns
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          targets = [pathlib.Path('web/index.html')]
+          src_dir = pathlib.Path('web/src')
+          if src_dir.exists():
+              targets.extend(sorted(p for p in src_dir.rglob('*') if p.is_file()))
+
+          forbidden_re = re.compile(
+              r'(!important|\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\bdangerouslySetInnerHTML\b|\bdocument\.write\b|\beval\s*\()'
+          )
+          url_re = re.compile(r'https?://[^\s\'"`)<>]+', re.I)
+          allowed_url_re = re.compile(
+              r'^https?://(www\.w3\.org/2000/svg|127\.0\.0\.1|localhost)(?:[:/]|$)', re.I
+          )
+
+          violations = []
+          for path in targets:
+              if not path.exists():
+                  continue
+              text = path.read_text(encoding='utf-8', errors='replace')
+              for idx, line in enumerate(text.splitlines(), 1):
+                  m = forbidden_re.search(line)
+                  if m:
+                      violations.append(f"{path}:{idx}: forbidden token '{m.group(1)}'")
+                  for um in url_re.finditer(line):
+                      url = um.group(0)
+                      if not allowed_url_re.match(url):
+                          violations.append(f"{path}:{idx}: forbidden external URL '{url}'")
+
+          if violations:
+              print('\n'.join(violations), file=sys.stderr)
+              sys.exit(1)
+          print(f"Scanned {len(targets)} files: 0 forbidden pattern violations.")
+          PY

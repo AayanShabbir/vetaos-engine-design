@@ -1,0 +1,17 @@
+:root {
+  --bg-void: #05070c;
+  --bg-depth: #0a1422;
+  --text-primary: #f5f8fc;
+  --text-secondary: #d6e0ee;
+  --apple-blue: #0091ff;
+  --hv-accent: #6fe3ff;
+  --font-ui: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --type-min: 11px;
+  --text-base: 14px;
+  --text-lg: 20px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --radius-panel: 14px;
+  --border-subtle: rgb(255 255 255 / 14%);
+}

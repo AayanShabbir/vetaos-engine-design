@@ -29,3 +29,9 @@ evidence/
 
 # Private macOS wallpapers. Filled by scripts/import_wallpapers.sh. Never commit.
 assets/wallpapers/local/
+
+# React rebuild (web/)
+web/node_modules/
+web/dist/
+web/.artifacts/
+web/.eyecheck/
