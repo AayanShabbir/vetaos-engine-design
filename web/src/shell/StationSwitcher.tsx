@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { type AppleStationId, type StationId } from '../data/shell';
-import { useEngineEarthLifecycle } from '../hooks/useEngineEarthLifecycle';
 import { EngineStation } from '../stations/engine';
 import { FitnessStation, fitnessStyles } from '../stations/fitness';
 import { KnowledgeStation, knowledgeStyles } from '../stations/knowledge';
@@ -23,7 +22,6 @@ function isReducedMotion(): boolean {
 export function StationSwitcher() {
   const { activeDomain, activeEngineTab } = useStation();
   const reducedMotion = isReducedMotion();
-  useEngineEarthLifecycle(activeDomain === 'engine', reducedMotion);
 
   const [current, setCurrent] = useState<StationId>(activeDomain);
   const [exiting, setExiting] = useState<StationId | null>(null);

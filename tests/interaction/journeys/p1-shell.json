@@ -13,7 +13,7 @@
           "[document.getElementById('prism-dock'), ...document.querySelectorAll('#prism-dock *')].filter(el => { const s = getComputedStyle(el); const b = s.backdropFilter || s.webkitBackdropFilter || 'none'; return b && b !== 'none'; }).length === 1",
           "(() => { const rail = document.getElementById('prism-dock').getBoundingClientRect(); const bar = document.getElementById('engine-statusbar').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (w.left - rail.right) >= 12 && (bar.top - w.bottom) >= 12; })()",
           "document.querySelectorAll('#prism-dock button').length === 7 && document.querySelectorAll('#prism-dock svg text, #prism-dock img').length === 0",
-          "document.querySelectorAll('#apple-wallpaper .wallpaper-layer').length === 2"
+          "document.querySelectorAll('#solar-stage #solar-webgl-canvas').length === 1"
         ]
       }
     },
