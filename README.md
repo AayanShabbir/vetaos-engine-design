@@ -1,6 +1,6 @@
 # VetaOS
 
-VetaOS is a local-first dual-surface desktop web interface pairing **6 Apple-style stations** (Life, School, Fitness, Money, Knowledge, Settings in macOS Tahoe dark Liquid Glass) with the **Engine HUD** (Map/Orbital 3D Earth core via `js/earth.js`, Pipelines, Fleet, Overview, System in `45°` chamfers and `#6FE3FF` cyan), plus the **Athena** copilot drawer and Spotlight/Command Palette.
+VetaOS is a local-first dual-surface desktop web interface pairing **6 Apple-style stations** (Life, School, Fitness, Money, Knowledge, Settings in macOS Tahoe dark Liquid Glass) with the **Engine HUD** (Map/Orbital 3D Earth core via `web/public/js/earth.js`, Pipelines, Fleet, Overview, System in `45°` chamfers and `#6FE3FF` cyan), plus the **Athena** copilot drawer and Spotlight/Command Palette.
 
 The production frontend is **React 19 + TypeScript + Vite** under `web/`, served by `web/server/serve.mjs` and paired with the read-only Python Savant snapshot bridge (`server.py`).
 
@@ -74,7 +74,7 @@ rm -f "$FIXTURE"
 
 ### Legacy Vanilla Tests (`archive/pre-react`)
 
-The pre-React vanilla HTML/CSS/JS app is preserved at tag `archive/pre-react`. The legacy `.cjs` tests (`tests/test_charts.cjs`, `tests/test_earth_location_mapping.cjs`, `tests/test_engine_ui.cjs`, `tests/test_orb_status.cjs`, `tests/test_school_quicklook.cjs`, `tests/test_v4_pipeline_pointer.cjs`) and `tests/run_v4_capture.py` target that archived layout; run them from a detached worktree at `archive/pre-react` rather than the post-R6 checkout.
+The pre-React vanilla HTML/CSS/JS app is preserved at tag `archive/pre-react`. The legacy `.cjs` tests (`tests/test_charts.cjs`, `tests/test_orb_status.cjs`, `tests/test_school_quicklook.cjs`, `tests/test_v4_pipeline_pointer.cjs`) and `tests/run_v4_capture.py` target that archived layout; run them from a detached worktree at `archive/pre-react` rather than the post-R6 checkout. `tests/test_engine_ui.cjs` and `tests/test_earth_location_mapping.cjs` were deleted with the legacy root app on 2026-12-02 (see PR).
 
 ### Rollback to Pre-React Baseline
 
@@ -102,12 +102,11 @@ Revert the R6 merge commit on `main` via a reviewed PR if a full repository roll
 ├── DESIGN-SYSTEM.md             # Design system specification (historical v7 paths refer to archive/pre-react)
 ├── PROVENANCE.md                # Asset provenance and license inventory
 ├── LICENSES/                    # Third-party notices
-├── assets/                      # Local fonts, Earth textures, sprites, wallpapers, models
-├── vendor/                      # Vendored runtime libraries (Three.js, uPlot, GridStack)
 └── tests/                       # Python security, design system, gallery, shell, and hygiene suites
 ```
 
-- **Protected files (CI-enforced, never edit):** `server.py`, `js/earth.js`, `tests/test_bridge_host_static_security.py`, `tests/test_capture_security.py`.
-- **Retained compatibility fixtures:** `index.html`, `js/shell.js`, `styles/engine.css`, and `styles/tokens.css` are kept byte-identical at root for `tests/test_bridge_host_static_security.py` and `tests/test_design_system.py`; `server.py` is supported for `/api/*` bridge usage only (the production UI is served by `web/server/serve.mjs`).
-- `web/public/js/earth.js` must remain byte-identical to `js/earth.js`.
+- **Protected files (CI-enforced, never edit):** `server.py`, `web/public/js/earth.js`, `tests/test_bridge_host_static_security.py`, `tests/test_capture_security.py`.
+- `server.py` is API-only (`/api/*`); the production UI is served by `web/server/serve.mjs`.
 - Zero `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `dangerouslySetInnerHTML` / `!important` / external HTTP(S) URLs in `web/src` and `web/index.html` (CI-enforced).
+
+Legacy root app removed 2026-12-02 (see PR).

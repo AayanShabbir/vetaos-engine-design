@@ -59,7 +59,7 @@ class BridgeSecurityTests(unittest.TestCase):
                 self.assertEqual(self.request("/api/health", host), 200)
                 self.assertEqual(self.request("/api/health", host, f"http://{host}"), 200)
                 self.assertEqual(self.request("/api/health", host, "https://evil.example"), 403)
-                self.assertEqual(self.request("/", host), 200)
+                self.assertEqual(self.request("/", host), 404)
 
     def test_ipv6_loopback_host_and_origin(self):
         try:
@@ -104,13 +104,25 @@ class BridgeSecurityTests(unittest.TestCase):
                 with self.subTest(origins=origins, method=method):
                     self.assertEqual(self.request("/api/health", host, origins, method), 403)
 
-    def test_public_assets_and_private_files(self):
+    def test_non_api_and_private_paths_rejected(self):
         self.assertTrue((ROOT / "tests/test_bridge_host_static_security.py").is_file())
         host = f"localhost:{self.port}"
-        for path in ("/", "/index.html", "/styles/engine.css", "/js/shell.js", "/assets/fonts/fonts.css", "/vendor/three.module.min.js", "/vendor/three.core.min.js", "/vendor/OrbitControls.js"):
-            with self.subTest(path=path):
-                self.assertEqual(self.request(path, host), 200)
-        for path in ("/server.py", "/tests/test_bridge_host_static_security.py", "/CHECKPOINT.md", "/evidence/", "/assets/../server.py", "/assets/%2e%2e/server.py", "/%2e%2e/server.py"):
+        for path in (
+            "/",
+            "/index.html",
+            "/js/earth.js",
+            "/styles/engine.css",
+            "/js/shell.js",
+            "/assets/fonts/fonts.css",
+            "/vendor/three.module.min.js",
+            "/server.py",
+            "/tests/test_bridge_host_static_security.py",
+            "/CHECKPOINT.md",
+            "/evidence/",
+            "/assets/../server.py",
+            "/assets/%2e%2e/server.py",
+            "/%2e%2e/server.py",
+        ):
             with self.subTest(path=path):
                 self.assertIn(self.request(path, host), (403, 404))
 

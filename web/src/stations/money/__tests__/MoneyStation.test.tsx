@@ -234,13 +234,12 @@ describe('MoneyStation (R4.4 1:1 port)', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('T14: news assets exist in web/public/assets/generated/ and match repo root', () => {
+  it('T14: news assets exist in web/public/assets/generated/', () => {
+    // Legacy root assets/ was removed 2026-12-02; web/public/assets/generated is canonical.
     const webPublic = path.resolve(process.cwd(), 'public/assets/generated');
-    const repoRoot = path.resolve(process.cwd(), '../assets/generated');
     for (const file of ['news-chips.webp', 'news-markets.webp', 'news-ev.webp']) {
       const a = fs.readFileSync(path.join(webPublic, file));
-      const b = fs.readFileSync(path.join(repoRoot, file));
-      expect(a.equals(b)).toBe(true);
+      expect(a.length).toBeGreaterThan(0);
     }
   });
 });

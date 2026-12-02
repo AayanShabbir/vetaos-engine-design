@@ -246,12 +246,11 @@ describe('FitnessStation (R4.3 1:1 port)', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('T19-T22: workout assets byte-identical, reduced motion attribute supported', () => {
-    const repoRoot = path.resolve(process.cwd(), '..');
+  it('T19-T22: workout assets present, reduced motion attribute supported', () => {
+    // Legacy root assets/ was removed 2026-12-02; web/public/assets/generated is canonical.
     for (const file of ['workout-run.webp', 'workout-strength.webp', 'workout-yoga.webp']) {
-      const src = fs.readFileSync(path.join(repoRoot, 'assets/generated', file));
       const dst = fs.readFileSync(path.join(process.cwd(), 'public/assets/generated', file));
-      expect(dst.equals(src)).toBe(true);
+      expect(dst.length).toBeGreaterThan(0);
     }
 
     render(

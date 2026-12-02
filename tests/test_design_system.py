@@ -7,7 +7,7 @@ Verifies:
 2. Valid W3C-style tokens.json (zero duplicate keys) synced 1:1 with styles/tokens.css,
    including all canonical Vetaos.pen hv-* tokens and optics modes.
 3. Exact WCAG 2.x relative luminance contrast ratios (>= 4.5:1 text, >= 3.0:1 UI/borders/focus)
-   across Dark (default), Light (:root[data-theme="light"]), and hv-* surface #0A141C.
+   across Dark (default), Light (:root[data-theme='light']), and hv-* surface #0A141C.
 4. Liquid Glass optical alpha bounds: Clear (0.22-0.30), Liquid (0.34-0.44), Tinted (0.66-0.76),
    plus solid reduced-transparency fallbacks.
 5. Shell dimensions and offline-safe Geist + Geist Mono font stacks (zero external font URLs, no Sora or IBM Plex).
@@ -35,9 +35,8 @@ VAULT_DOC = pathlib.Path(
     )
 )
 TOKENS_JSON = REPO / "tokens.json"
-TOKENS_CSS = REPO / "styles/tokens.css"
-ENGINE_CSS = REPO / "styles/engine.css"
-HUBBLE_BACKDROP = REPO / "assets/hubble-backdrop.jpg"
+TOKENS_CSS = REPO / "web/src/tokens/tokens.css"
+HUBBLE_BACKDROP = REPO / "web/public/assets/hubble-backdrop.jpg"
 
 REQUIRED_SECTIONS = [
     ("1. Foundations", ["foundations", "liquid glass", "window", "card", "row", "reduced-transparency", "specular", "earth"]),
@@ -216,26 +215,26 @@ REQUIRED_HV_TOKENS: dict[str, str] = {
     "--hv-ease-boot": "cubic-bezier(0.22, 1, 0.36, 1)",
 }
 
-MODE_SELECTOR_MAP = {
-    "light": ':root[data-theme="light"]',
-    "glassClear": ':root[data-glass="clear"]',
-    "glassLiquid": ':root[data-glass="liquid"]',
-    "glassTinted": ':root[data-glass="tinted"]',
-    "lightGlassClear": ':root[data-theme="light"][data-glass="clear"]',
-    "lightGlassLiquid": ':root[data-theme="light"][data-glass="liquid"]',
-    "lightGlassTinted": ':root[data-theme="light"][data-glass="tinted"]',
-    "glassCrystal": ':root[data-glass="crystal"]',
-    "glassFrosted": ':root[data-glass="frosted"]',
-    "glassSolid": ':root[data-glass="solid"]',
-    "fringeVivid": ':root[data-fringe="vivid"]',
-    "fringeSubtle": ':root[data-fringe="subtle"]',
-    "fringeOff": ':root[data-fringe="off"]',
-    "tiltFlat": ':root[data-tilt="flat"]',
-    "reducedTransparency": ':root[data-transparency="reduced"]',
-    "lightReducedTransparency": ':root[data-theme="light"][data-transparency="reduced"]',
-    "moreContrast": ':root[data-contrast="more"]',
-    "lightMoreContrast": ':root[data-theme="light"][data-contrast="more"]',
-    "reducedMotion": ':root[data-motion="reduced"]',
+MODE_SELECTOR_MAP = {  # generated tokens.css uses single quotes
+    "light": ":root[data-theme='light']",
+    "glassClear": ":root[data-glass='clear']",
+    "glassLiquid": ":root[data-glass='liquid']",
+    "glassTinted": ":root[data-glass='tinted']",
+    "lightGlassClear": ":root[data-theme='light'][data-glass='clear']",
+    "lightGlassLiquid": ":root[data-theme='light'][data-glass='liquid']",
+    "lightGlassTinted": ":root[data-theme='light'][data-glass='tinted']",
+    "glassCrystal": ":root[data-glass='crystal']",
+    "glassFrosted": ":root[data-glass='frosted']",
+    "glassSolid": ":root[data-glass='solid']",
+    "fringeVivid": ":root[data-fringe='vivid']",
+    "fringeSubtle": ":root[data-fringe='subtle']",
+    "fringeOff": ":root[data-fringe='off']",
+    "tiltFlat": ":root[data-tilt='flat']",
+    "reducedTransparency": ":root[data-transparency='reduced']",
+    "lightReducedTransparency": ":root[data-theme='light'][data-transparency='reduced']",
+    "moreContrast": ":root[data-contrast='more']",
+    "lightMoreContrast": ":root[data-theme='light'][data-contrast='more']",
+    "reducedMotion": ":root[data-motion='reduced']",
 }
 
 HOLO_OPTICS_MODES = [
@@ -307,6 +306,23 @@ def normalize_css_value(val: str) -> str:
     return val
 
 
+def canon_color(val: str) -> str:
+    """gen-tokens.ts emits modern color syntax, lower-cases, and root-absolute urls; tokens.json keeps the legacy form."""
+    val = re.sub(
+        r"rgba?\((\d+), (\d+), (\d+), (0?\.\d+|\d+)\)",
+        lambda m: f"rgb({m.group(1)} {m.group(2)} {m.group(3)} / {round(float(m.group(4)) * 100)}%)",
+        val,
+    )
+    val = re.sub(r"rgb\((\d+), (\d+), (\d+)\)", r"rgb(\1 \2 \3)", val)
+    val = re.sub(r"#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])\b", lambda m: "#" + "".join(c * 2 for c in m.groups()), val)
+    val = re.sub(r"(\d+(?:\.\d+)?)%", lambda m: f"{round(float(m.group(1)))}%", val)
+    val = val.replace("url('../assets/", "url('/assets/").replace('url("../assets/', "url('/assets/")
+    val = val.replace("url('#", "url(#").replace('url("#', "url(#")
+    val = val.replace("')", ")").replace('")', ")")
+    val = val.replace('"', "'")
+    return val.lower()
+
+
 def resolve_css_var(var_name: str, env: dict[str, str], depth: int = 0) -> str:
     if depth > 12 or var_name not in env:
         return ""
@@ -332,6 +348,11 @@ def parse_color(val: str) -> tuple[tuple[int, int, int], float]:
     if m_rgba:
         rgb = (int(round(float(m_rgba.group(1)))), int(round(float(m_rgba.group(2)))), int(round(float(m_rgba.group(3)))))
         alpha = float(m_rgba.group(4)) if m_rgba.group(4) is not None else 1.0
+        return rgb, alpha
+    m_modern = re.fullmatch(r"rgba?\(\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)(?:\s*/\s*([0-9.]+)%)?\s*\)", v)
+    if m_modern:
+        rgb = (int(round(float(m_modern.group(1)))), int(round(float(m_modern.group(2)))), int(round(float(m_modern.group(3)))))
+        alpha = float(m_modern.group(4)) / 100.0 if m_modern.group(4) is not None else 1.0
         return rgb, alpha
     raise ValueError(f"Unparseable color: {val!r}")
 
@@ -417,7 +438,6 @@ def load_artifacts() -> dict[str, Any]:
     vault_text = VAULT_DOC.read_text(encoding="utf-8") if VAULT_DOC.exists() else ""
     tokens_json_raw = TOKENS_JSON.read_text(encoding="utf-8") if TOKENS_JSON.exists() else ""
     tokens_css_raw = TOKENS_CSS.read_text(encoding="utf-8") if TOKENS_CSS.exists() else ""
-    engine_css_raw = ENGINE_CSS.read_text(encoding="utf-8") if ENGINE_CSS.exists() else ""
 
     tokens_data: dict[str, Any] = {}
     json_ok = False
@@ -444,7 +464,6 @@ def load_artifacts() -> dict[str, Any]:
         "vault_text": vault_text,
         "tokens_json_raw": tokens_json_raw,
         "tokens_css_raw": tokens_css_raw,
-        "engine_css_raw": engine_css_raw,
         "tokens_data": tokens_data,
         "json_ok": json_ok,
         "json_err": json_err,
@@ -459,7 +478,6 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     vault_text: str = ctx["vault_text"]
     tokens_json_raw: str = ctx["tokens_json_raw"]
     tokens_css_raw: str = ctx["tokens_css_raw"]
-    engine_css_raw: str = ctx["engine_css_raw"]
     tokens_data: dict[str, Any] = ctx["tokens_data"]
     json_ok: bool = ctx["json_ok"]
     json_err: str = ctx["json_err"]
@@ -521,9 +539,9 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
             sync_errors.append(f"tokens.json missing in :root: {only_in_json[:8]}")
 
         for k in sorted(set(root_vars) & set(json_base)):
-            css_resolved = normalize_css_value(resolve_css_var(k, root_vars))
+            css_resolved = canon_color(normalize_css_value(resolve_css_var(k, root_vars)))
             json_raw_val = json_base[k]
-            json_resolved = normalize_css_value(resolve_dtcg_refs(json_raw_val, tokens_data))
+            json_resolved = canon_color(normalize_css_value(resolve_dtcg_refs(json_raw_val, tokens_data)))
             if css_resolved != json_resolved:
                 sync_errors.append(f":root {k} mismatch: css={css_resolved!r} vs json={json_resolved!r}")
 
@@ -538,9 +556,9 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
                 sync_errors.append(f"selector {css_sel} missing in styles/tokens.css")
                 continue
             mode_flat = {
-                k: normalize_css_value(
+                k: canon_color(normalize_css_value(
                     resolve_dtcg_refs(str(v["$value"] if isinstance(v, dict) and "$value" in v else v), tokens_data)
-                )
+                ))
                 for k, v in mode_map.items()
             }
             m_only_css = sorted(set(css_map) - set(mode_flat))
@@ -549,8 +567,8 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
                 sync_errors.append(f"{mode_key} key drift css_only={m_only_css[:4]} json_only={m_only_json[:4]}")
             for k in sorted(set(css_map) & set(mode_flat)):
                 env_merged = {**root_vars, **css_map}
-                css_val = normalize_css_value(resolve_css_var(k, env_merged))
-                if css_val != mode_flat[k]:
+                css_val = canon_color(normalize_css_value(resolve_css_var(k, env_merged)))
+                if css_val != canon_color(mode_flat[k]):
                     sync_errors.append(f"{mode_key} {k} mismatch: css={css_val!r} vs json={mode_flat[k]!r}")
     else:
         sync_errors.append("tokens.json or :root missing")
@@ -575,14 +593,14 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         if tok not in root_vars:
             hv_errors.append(f"missing {tok} in styles/tokens.css :root")
             continue
-        css_resolved = normalize_css_value(resolve_css_var(tok, root_vars))
-        if css_resolved.lower() != normalize_css_value(expected).lower():
+        css_resolved = canon_color(normalize_css_value(resolve_css_var(tok, root_vars)))
+        if css_resolved != canon_color(normalize_css_value(expected)):
             hv_errors.append(f"CSS {tok}={css_resolved!r} != {expected!r}")
         if tok not in json_base:
             hv_errors.append(f"missing {tok} in tokens.json")
         else:
-            json_resolved = normalize_css_value(resolve_dtcg_refs(json_base[tok], tokens_data))
-            if json_resolved.lower() != normalize_css_value(expected).lower():
+            json_resolved = canon_color(normalize_css_value(resolve_dtcg_refs(json_base[tok], tokens_data)))
+            if json_resolved != canon_color(normalize_css_value(expected)):
                 hv_errors.append(f"JSON {tok}={json_resolved!r} != {expected!r}")
 
     for mode_key in HOLO_OPTICS_MODES:
@@ -614,13 +632,13 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         if not (lo <= a <= hi):
             alpha_errors.append(f"{label} {var_name} alpha={a:.3f} outside [{lo:.2f}, {hi:.2f}]")
 
-    light_vars = {**root_vars, **selector_vars.get(':root[data-theme="light"]', {})}
-    dark_clear = {**root_vars, **selector_vars.get(':root[data-glass="clear"]', {})}
-    dark_liquid = {**root_vars, **selector_vars.get(':root[data-glass="liquid"]', {})}
-    dark_tinted = {**root_vars, **selector_vars.get(':root[data-glass="tinted"]', {})}
-    light_clear = {**light_vars, **selector_vars.get(':root[data-theme="light"][data-glass="clear"]', {})}
-    light_liquid = {**light_vars, **selector_vars.get(':root[data-theme="light"][data-glass="liquid"]', {})}
-    light_tinted = {**light_vars, **selector_vars.get(':root[data-theme="light"][data-glass="tinted"]', {})}
+    light_vars = {**root_vars, **selector_vars.get(":root[data-theme='light']", {})}
+    dark_clear = {**root_vars, **selector_vars.get(":root[data-glass='clear']", {})}
+    dark_liquid = {**root_vars, **selector_vars.get(":root[data-glass='liquid']", {})}
+    dark_tinted = {**root_vars, **selector_vars.get(":root[data-glass='tinted']", {})}
+    light_clear = {**light_vars, **selector_vars.get(":root[data-theme='light'][data-glass='clear']", {})}
+    light_liquid = {**light_vars, **selector_vars.get(":root[data-theme='light'][data-glass='liquid']", {})}
+    light_tinted = {**light_vars, **selector_vars.get(":root[data-theme='light'][data-glass='tinted']", {})}
 
     check_alpha("dark_default", root_vars, "--glass-liquid-bg", 0.34, 0.44)
     check_alpha("dark_liquid", dark_liquid, "--glass-liquid-bg", 0.34, 0.44)
@@ -633,8 +651,8 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
     check_alpha("dark_reading_plate", root_vars, "--surface-content-regular", 0.42, 0.56)
     check_alpha("light_reading_plate", light_vars, "--surface-content-regular", 0.42, 0.56)
 
-    dark_red_trans = {**root_vars, **selector_vars.get(':root[data-transparency="reduced"]', {})}
-    light_red_trans = {**light_vars, **selector_vars.get(':root[data-theme="light"][data-transparency="reduced"]', {})}
+    dark_red_trans = {**root_vars, **selector_vars.get(":root[data-transparency='reduced']", {})}
+    light_red_trans = {**light_vars, **selector_vars.get(":root[data-theme='light'][data-transparency='reduced']", {})}
     check_alpha("dark_reduced_trans", dark_red_trans, "--glass-liquid-bg", 0.96, 1.00)
     check_alpha("light_reduced_trans", light_red_trans, "--glass-liquid-bg", 0.96, 1.00)
     if dark_red_trans.get("--glass-filter-liquid") != "none":
@@ -762,7 +780,7 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         shell_errors.append(f"--font-mono invalid: {font_mono!r}")
 
     for fname, txt in [("styles/tokens.css", tokens_css_raw), ("tokens.json", tokens_json_raw), ("DESIGN-SYSTEM.md", design_text)]:
-        if re.search(r"https?://fonts\.(googleapis|gstatic)\.com|@import\s+url\(['\"]?https?://", txt, re.I):
+        if re.search(r"https?://fonts\.(googleapis|gstatic)\.com|@import\s+url\(['']?https?://", txt, re.I):
             shell_errors.append(f"external font URL found in {fname}")
 
     record("shell_dimensions_and_fonts", len(shell_errors) == 0, f"errors={shell_errors or 'none'}")
@@ -850,20 +868,10 @@ def evaluate_all_checks() -> list[tuple[str, bool, str]]:
         asset_detail = f"size={size}, header={header.hex()}"
     record("hubble_backdrop_asset", asset_ok, asset_detail)
 
-    # 11. Zero raw hex/rgb color literals in styles/engine.css (outside comments)
-    engine_no_comments = strip_css_comments(engine_css_raw)
-    raw_hex = re.findall(r"#[0-9a-fA-F]{3,8}\b", engine_no_comments)
-    raw_rgb = re.findall(r"rgba?\([^)]+\)", engine_no_comments)
-    record(
-        "engine_css_zero_raw_colors",
-        len(raw_hex) == 0 and len(raw_rgb) == 0,
-        f"raw_hex={raw_hex[:4] or 'none'}, raw_rgb={raw_rgb[:4] or 'none'}",
-    )
-
-    # 12. Reduced-motion parity + zero Savant backend URLs
+    # 11. Reduced-motion parity + zero Savant backend URLs
     motion_ok = (
         "@media (prefers-reduced-motion: reduce)" in tokens_css_raw
-        and ':root[data-motion="reduced"]' in tokens_css_raw
+        and ":root[data-motion='reduced']" in tokens_css_raw
         and root_vars.get("--ease-settle") == "cubic-bezier(0.22, 1, 0.36, 1)"
     )
     record("reduced_motion_and_easing", motion_ok, f"motion_ok={motion_ok}, ease={root_vars.get('--ease-settle')}")
@@ -932,9 +940,6 @@ class DesignSystemTests(unittest.TestCase):
 
     def test_hubble_backdrop_asset(self) -> None:
         self._assert_check("hubble_backdrop_asset")
-
-    def test_engine_css_zero_raw_colors(self) -> None:
-        self._assert_check("engine_css_zero_raw_colors")
 
     def test_reduced_motion_and_easing(self) -> None:
         self._assert_check("reduced_motion_and_easing")
