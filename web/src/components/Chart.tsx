@@ -207,15 +207,21 @@ function dateLabel(index: number, spec: HeatmapChartSpec): string {
   return `${day.getMonth() + 1}/${day.getDate()}`;
 }
 
-function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number {
-  const [width, setWidth] = useState(640);
+function useContainerSize(ref: React.RefObject<HTMLDivElement | null>): { width: number; height: number } {
+  const [size, setSize] = useState({ width: 640, height: 168 });
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const update = () => {
-      if (el.clientWidth >= 32) {
-        setWidth(el.clientWidth);
+      const nextW = el.clientWidth >= 32 ? el.clientWidth : null;
+      const nextH = el.clientHeight > 80 ? el.clientHeight : null;
+      if (nextW !== null || nextH !== null) {
+        setSize((prev) => {
+          const width = nextW ?? prev.width;
+          const height = nextH ?? prev.height;
+          return prev.width === width && prev.height === height ? prev : { width, height };
+        });
       }
     };
     update();
@@ -227,7 +233,11 @@ function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number 
     return undefined;
   }, [ref]);
 
-  return width;
+  return size;
+}
+
+function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number {
+  return useContainerSize(ref).width;
 }
 
 function UPlotChart({ spec }: { spec: LineChartSpec | PriceChartSpec }) {
@@ -415,15 +425,15 @@ function UPlotChart({ spec }: { spec: LineChartSpec | PriceChartSpec }) {
   );
 }
 
-function SvgLineChart({ spec }: { spec: SvgLineChartSpec }) {
+function SvgLineChart({ spec, classNames }: { spec: SvgLineChartSpec; classNames?: ChartClassNames }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const containerWidth = useContainerWidth(frameRef);
+  const { width: containerWidth, height: containerHeight } = useContainerSize(frameRef);
   const digits = spec.digits ?? 1;
   const known = spec.values.filter((v): v is number => v != null);
 
   if (!known.length) {
     return (
-      <div ref={frameRef} className={styles.frame}>
+      <div ref={frameRef} className={[styles.frame, classNames?.frame ?? ''].filter(Boolean).join(' ')}>
         <p className={styles.empty}>No data for {spec.label || 'this series'}.</p>
       </div>
     );
@@ -440,7 +450,7 @@ function SvgLineChart({ spec }: { spec: SvgLineChartSpec }) {
     max = Math.ceil(max / step) * step;
     if (max === min) max = min + step;
   }
-  const height = 168;
+  const height = spec.fill && containerHeight > 80 ? containerHeight : 168;
   const tickNums: number[] = [];
   const tickStep = niceStep(max - min, 4);
   for (let tick = min, guard = 0; tick <= max + tickStep * 0.01 && guard < 8; tick += tickStep, guard += 1) {
@@ -457,6 +467,13 @@ function SvgLineChart({ spec }: { spec: SvgLineChartSpec }) {
   const xAt = (i: number) =>
     spec.values.length <= 1 ? padL + plotW / 2 : padL + (i / (spec.values.length - 1)) * plotW;
   const yAt = (v: number) => padT + plotH - ((v - min) / (max - min)) * plotH;
+
+  const maxLabels = Math.max(2, Math.floor(plotW / 64));
+  const count = Math.min(spec.values.length, maxLabels);
+  const labelIndexes: number[] = [];
+  for (let n = 0; n < count; n += 1) {
+    labelIndexes.push(Math.round((n * (spec.values.length - 1)) / Math.max(1, count - 1)));
+  }
 
   let line = '';
   let area = '';
@@ -478,7 +495,7 @@ function SvgLineChart({ spec }: { spec: SvgLineChartSpec }) {
   if (lastIndex >= 0) area += `L${xAt(lastIndex)} ${padT + plotH} Z`;
 
   return (
-    <div ref={frameRef} className={styles.frame}>
+    <div ref={frameRef} className={[styles.frame, classNames?.frame ?? ''].filter(Boolean).join(' ')}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         width="100%"
@@ -504,6 +521,25 @@ function SvgLineChart({ spec }: { spec: SvgLineChartSpec }) {
             </g>
           );
         })}
+        {labelIndexes.map((index, order) => {
+          const label = spec.labels[index];
+          if (label == null) return null;
+          const anchor = order === 0 ? 'start' : order === labelIndexes.length - 1 ? 'end' : 'middle';
+          const x = order === 0 ? padL : order === labelIndexes.length - 1 ? width - padR : xAt(index);
+          return (
+            <text
+              key={`${label}-${index}`}
+              x={x}
+              y={height - 8}
+              fill={MUTED}
+              textAnchor={anchor}
+              fontSize="12"
+              fontFamily="Geist, system-ui, sans-serif"
+            >
+              {label}
+            </text>
+          );
+        })}
         <path d={area.trim()} fill={spec.fillColor || CHART_PALETTE.svgLineAreaFill} stroke="none" />
         <path
           d={line.trim()}
@@ -526,9 +562,9 @@ function SvgLineChart({ spec }: { spec: SvgLineChartSpec }) {
   );
 }
 
-function BarChart({ spec }: { spec: BarChartSpec }) {
+function BarChart({ spec, classNames }: { spec: BarChartSpec; classNames?: ChartClassNames }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const containerWidth = useContainerWidth(frameRef);
+  const { width: containerWidth, height: containerHeight } = useContainerSize(frameRef);
   const { labels, values, unit = '' } = spec;
 
   let min = 0;
@@ -543,16 +579,18 @@ function BarChart({ spec }: { spec: BarChartSpec }) {
   if (spec.lifeFocus) max = Math.max(8, Math.ceil(max / 2) * 2);
   if (spec.goal != null && !spec.lifeFocus) max = Math.max(max, Number(spec.goal));
 
-  const plotHeight = 168;
+  const plotHeight = spec.fill && containerHeight > 80 ? containerHeight : 168;
   const padB = 36;
   const padT = spec.hideUnit ? 12 : 20;
+  const room = plotHeight - padT - padB;
+  const tickCount = room < 96 ? 3 : room < 140 ? 4 : 5;
   let tickNums = spec.lifeFocus ? [0, 2, 4, 6, 8] : yTicks(min, max, 4);
   if (spec.ticks && !spec.lifeFocus) {
     tickNums = spec.ticks.slice();
     max = Math.max(max, tickNums[tickNums.length - 1] ?? max);
     min = Math.min(min, tickNums[0] ?? min);
   } else if (spec.nice && !spec.lifeFocus) {
-    const nice = niceTickList(0, max, 4);
+    const nice = niceTickList(0, max, tickCount);
     max = nice.max;
     tickNums = nice.ticks;
   }
@@ -573,7 +611,7 @@ function BarChart({ spec }: { spec: BarChartSpec }) {
   const position = (value: number) => padT + plotH - ((value - min) / (max - min)) * plotH;
 
   return (
-    <div ref={frameRef} className={styles.frame}>
+    <div ref={frameRef} className={[styles.frame, classNames?.frame ?? ''].filter(Boolean).join(' ')}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         width="100%"
@@ -923,8 +961,8 @@ export function Chart({
   return (
     <div id={id} className={[styles.host, className ?? ''].filter(Boolean).join(' ')} data-testid={testId}>
       {(spec.kind === 'line' || spec.kind === 'price') && <UPlotChart spec={spec} />}
-      {spec.kind === 'svg-line' && <SvgLineChart spec={spec} />}
-      {spec.kind === 'bar' && <BarChart spec={spec} />}
+      {spec.kind === 'svg-line' && <SvgLineChart spec={spec} classNames={classNames} />}
+      {spec.kind === 'bar' && <BarChart spec={spec} classNames={classNames} />}
       {spec.kind === 'bullet' && <BulletChart spec={spec} />}
       {spec.kind === 'heatmap' && <HeatmapChart spec={spec} />}
       {spec.kind === 'rings' && <RingsChart spec={spec} classNames={classNames} />}
