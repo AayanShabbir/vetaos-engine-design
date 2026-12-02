@@ -1,0 +1,143 @@
+.orb {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-family: var(--font-ui);
+  color: var(--hv-text-primary);
+}
+
+.orb > * {
+  grid-area: 1 / 1;
+}
+
+.is64 {
+  width: 64px;
+  height: 64px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.is64 .ring {
+  width: 64px;
+  height: 64px;
+}
+
+.track {
+  fill: none;
+  stroke: var(--hv-orb-track);
+  stroke-width: 1.5;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--hv-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.isIdle .arc {
+  stroke-dasharray: none;
+}
+
+.isThinking .arc {
+  stroke-dasharray: 28 90;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: harness-orb-spin 1.2s linear infinite;
+  will-change: transform;
+}
+
+.isError .track,
+.isError .arc {
+  stroke: var(--hv-status-attention);
+}
+
+.disc {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--hv-orb-disc-bg);
+  border: 1px solid var(--hv-orb-disc-border);
+  box-sizing: border-box;
+  box-shadow: var(--hv-orb-disc-shadow);
+  z-index: 1;
+}
+
+.is64 .disc {
+  width: 44px;
+  height: 44px;
+}
+
+.hasDisc .disc {
+  background: var(--hv-orb-disc-light);
+}
+
+.mark {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+}
+
+.is64 .mark {
+  width: 40px;
+  height: 40px;
+}
+
+.isSmall,
+.isSmall .ring {
+  width: var(--orb-size);
+  height: var(--orb-size);
+}
+
+.isSmall .disc {
+  width: calc(var(--orb-size) * 0.69);
+  height: calc(var(--orb-size) * 0.69);
+}
+
+.isSmall .mark {
+  width: var(--orb-mark-size);
+  height: var(--orb-mark-size);
+}
+
+.orb[data-harness='hermes'] .mark,
+.orb[data-harness='opencode'] .mark {
+  width: 15px;
+  height: 15px;
+}
+
+.is64[data-harness='hermes'] .mark,
+.is64[data-harness='opencode'] .mark {
+  width: 30px;
+  height: 30px;
+}
+
+.orb[data-harness='hermes'] .mark {
+  border-radius: 50%;
+  clip-path: circle(50%);
+}
+
+.isOffline {
+  opacity: 0.45;
+}
+
+@keyframes harness-orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isThinking .arc {
+    animation: none;
+  }
+}

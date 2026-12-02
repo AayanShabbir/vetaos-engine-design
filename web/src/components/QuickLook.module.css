@@ -1,0 +1,159 @@
+.thumb {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--apple-ql-paper);
+  box-shadow: var(--apple-ql-thumb-shadow);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--apple-scrim);
+  animation: school-ql-fade 280ms var(--ease-settle) both;
+}
+
+.isClosing {
+  animation: school-ql-out 160ms ease both;
+  pointer-events: none;
+}
+
+.card {
+  position: relative;
+  width: min(480px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border-radius: var(--apple-radius-12);
+  background: var(--apple-ql-card-bg);
+  color: var(--apple-ql-card-ink);
+  box-shadow: var(--apple-ql-shadow);
+  animation: school-ql-open 280ms var(--ease-settle) both;
+}
+
+.header {
+  position: relative;
+  padding: 24px 56px 16px 24px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: var(--apple-radius-6);
+  color: var(--apple-ql-chip-ink);
+  font-size: var(--apple-type-caption-size);
+  line-height: var(--apple-type-caption-line);
+  font-weight: 600;
+}
+
+.title {
+  margin: 8px 0;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--apple-ql-card-ink);
+}
+
+.date {
+  font-size: var(--apple-type-footnote-size);
+  color: var(--apple-ql-muted);
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--apple-ql-close-bg);
+  color: var(--apple-ql-close-ink);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.thumb:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+.preview {
+  height: 272px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--apple-ql-preview-bg);
+  padding: 16px;
+}
+
+.preview svg {
+  height: 100%;
+  width: auto;
+  box-shadow: var(--apple-ql-art-shadow);
+}
+
+.stateMsg {
+  margin: 0;
+  font-size: var(--apple-type-subhead-size);
+  color: var(--apple-ql-muted);
+}
+
+.prompt {
+  margin: 0;
+  padding: 24px;
+  font-size: var(--apple-type-body-size);
+  line-height: 21px;
+  color: var(--apple-ql-card-ink);
+}
+
+@keyframes school-ql-open {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes school-ql-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes school-ql-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .card {
+    animation: none;
+  }
+}

@@ -1,0 +1,67 @@
+.orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+
+.sm {
+  width: 24px;
+  height: 24px;
+}
+
+.spriteRing,
+.spriteCore {
+  transform-origin: 16px 16px;
+}
+
+.isIdle .spriteCore {
+  animation: sprite-breathe 4s var(--hv-ease-boot) infinite;
+}
+
+.isThinking .spriteRing {
+  animation: sprite-spin 1.2s linear infinite;
+}
+
+.isAlert .spriteRingOuter {
+  stroke: var(--hv-status-attention);
+  animation: sprite-pulse 1.2s var(--hv-ease-boot) 1;
+}
+
+@keyframes sprite-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes sprite-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sprite-pulse {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spriteCore,
+  .spriteRing,
+  .spriteRingOuter {
+    animation: none;
+  }
+}
