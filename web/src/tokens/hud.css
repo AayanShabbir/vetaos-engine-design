@@ -49,6 +49,20 @@
   --hud-inspector: 280px;
   --hud-inspector-wide: 320px;
   --hud-statusbar: 24px;
+  --engine-roster: 280px;
+  --engine-inspector: 340px;
+  --pipeline-backdrop-bg: color-mix(in srgb, var(--hv-surface-obsidian) 72%, transparent);
+  --pipeline-backdrop-border: color-mix(in srgb, var(--hv-accent) 24%, transparent);
+  --pipeline-ws-active-bg: color-mix(in srgb, var(--hv-accent) 16%, transparent);
+  --pipeline-ws-r18-active-bg: color-mix(in srgb, var(--hv-accent) 10%, transparent);
+  --pipeline-chip-active-bg: color-mix(in srgb, var(--hv-accent) 18%, transparent);
+  --pipeline-timeline-grid:
+    repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--hv-accent) 22%, transparent) 0 1px,
+      transparent 1px 25%
+    ),
+    var(--surface-recessed-bg);
 
   font-family: var(--font-ui);
   color: var(--hv-text-primary);
@@ -57,6 +71,8 @@
 @media (width >= 1920px) {
   [data-space='engine'] {
     --hud-inspector: 320px;
+    --engine-roster: 320px;
+    --engine-inspector: 400px;
   }
 }
 

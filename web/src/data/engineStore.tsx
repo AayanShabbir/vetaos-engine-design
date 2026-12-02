@@ -1,0 +1,383 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { HARNESS_SPECS, canonicalHarnessName } from './harnesses';
+import {
+  buildTopologicalFlowLayout,
+  computeWorkspaceStats,
+  DEMO_SNAPSHOT,
+  getFilteredTasks,
+  getFilteredWorkspaces,
+  pickDefaultWorkspaceId,
+  type PipelineLayoutResult,
+  type SavantSnapshot,
+  type SavantTask,
+  type WorkspaceStats,
+} from './savant';
+
+export type PipelineMode = 'demo' | 'live';
+export type WorkspaceFilterScope = 'open' | 'edges' | 'all';
+
+export interface EngineContextValue {
+  mode: PipelineMode;
+  status: 'ready' | 'error';
+  error: string | null;
+  workspaceFilter: WorkspaceFilterScope;
+  statusFilters: ReadonlySet<string>;
+  priorityFilters: ReadonlySet<string>;
+  searchQuery: string;
+  selectedWorkspaceId: string | null;
+  selectedTaskId: string | null;
+  unlinkedExpanded: boolean;
+  customPositions: Record<string, Record<string, { x: number; y: number }>>;
+  workspaces: WorkspaceStats[];
+  filteredWorkspaces: WorkspaceStats[];
+  activeWorkspace: WorkspaceStats | null;
+  allWorkspaceTasks: SavantTask[];
+  filteredTasks: SavantTask[];
+  layout: PipelineLayoutResult;
+  selectedTask: SavantTask | null;
+  refreshTick: number;
+  setMode: (nextMode: PipelineMode) => void;
+  setWorkspaceFilter: (filter: WorkspaceFilterScope) => void;
+  toggleStatusFilter: (key: string) => void;
+  togglePriorityFilter: (key: string) => void;
+  setSearchQuery: (q: string) => void;
+  resetFilters: () => void;
+  selectWorkspace: (workspaceId: string) => void;
+  selectTask: (taskId: string) => void;
+  setUnlinkedExpanded: (expanded: boolean) => void;
+  toggleUnlinked: () => void;
+  setNodePosition: (taskId: string, x: number, y: number) => void;
+  approveSelectedTask: () => SavantTask | null;
+  reassignSelectedTask: () => SavantTask | null;
+  refresh: () => void;
+}
+
+const EMPTY_LAYOUT: PipelineLayoutResult = {
+  layoutMode: 'dag',
+  colHeaders: [],
+  nodes: [],
+  edges: [],
+  unlinkedTasks: [],
+  depthMap: new Map(),
+  bounds: { width: 960, height: 460 },
+};
+
+const EngineContext = createContext<EngineContextValue | null>(null);
+
+function cloneSnapshot(snap: SavantSnapshot): SavantSnapshot {
+  return {
+    ...snap,
+    summary: { ...snap.summary },
+    workspaces: snap.workspaces.map((w) => ({ ...w })),
+    tasks: snap.tasks.map((t) => ({
+      ...t,
+      depends_on: [...t.depends_on],
+      stepLog: [...t.stepLog],
+    })),
+  };
+}
+
+export function EngineProvider({ children }: { children: ReactNode }) {
+  const [snapshot, setSnapshot] = useState<SavantSnapshot>(() => cloneSnapshot(DEMO_SNAPSHOT));
+  const [mode, setModeState] = useState<PipelineMode>('demo');
+  const [workspaceFilter, setWorkspaceFilter] = useState<WorkspaceFilterScope>('open');
+  const [statusFilters, setStatusFilters] = useState<Set<string>>(() => new Set());
+  const [priorityFilters, setPriorityFilters] = useState<Set<string>>(() => new Set());
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(
+    'demo-ws-observatory',
+  );
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>('demo-t03');
+  const [unlinkedExpanded, setUnlinkedExpanded] = useState(false);
+  const [customPositions, setCustomPositions] = useState<
+    Record<string, Record<string, { x: number; y: number }>>
+  >({});
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  const activeDataset = mode === 'demo' ? snapshot : null;
+
+  const { workspaces, tasksByWs } = useMemo(
+    () => computeWorkspaceStats(activeDataset),
+    [activeDataset],
+  );
+
+  const filteredWorkspaces = useMemo(
+    () => getFilteredWorkspaces(workspaces, tasksByWs, workspaceFilter, searchQuery),
+    [workspaces, tasksByWs, workspaceFilter, searchQuery],
+  );
+
+  const effectiveWorkspaceId = useMemo(() => {
+    if (mode !== 'demo' || filteredWorkspaces.length === 0) return null;
+    if (
+      selectedWorkspaceId &&
+      filteredWorkspaces.some((w) => w.workspace_id === selectedWorkspaceId)
+    ) {
+      return selectedWorkspaceId;
+    }
+    return pickDefaultWorkspaceId(filteredWorkspaces);
+  }, [mode, filteredWorkspaces, selectedWorkspaceId]);
+
+  const activeWorkspace = useMemo(
+    () => filteredWorkspaces.find((w) => w.workspace_id === effectiveWorkspaceId) ?? null,
+    [filteredWorkspaces, effectiveWorkspaceId],
+  );
+
+  const allWorkspaceTasks = useMemo(
+    () => (activeWorkspace ? tasksByWs.get(activeWorkspace.workspace_id) || [] : []),
+    [activeWorkspace, tasksByWs],
+  );
+
+  const filteredTasks = useMemo(
+    () => getFilteredTasks(allWorkspaceTasks, statusFilters, priorityFilters),
+    [allWorkspaceTasks, statusFilters, priorityFilters],
+  );
+
+  const isFiltered = statusFilters.size > 0 || priorityFilters.size > 0;
+
+  const layout = useMemo(() => {
+    if (mode !== 'demo' || !activeWorkspace || filteredTasks.length === 0) {
+      return EMPTY_LAYOUT;
+    }
+    const wsCustom = customPositions[activeWorkspace.workspace_id] || {};
+    return buildTopologicalFlowLayout(filteredTasks, isFiltered, wsCustom);
+  }, [mode, activeWorkspace, filteredTasks, isFiltered, customPositions]);
+
+  const effectiveTaskId = useMemo(() => {
+    if (mode !== 'demo' || !activeWorkspace || filteredTasks.length === 0) return null;
+    if (selectedTaskId && filteredTasks.some((t) => String(t.task_id) === selectedTaskId)) {
+      return selectedTaskId;
+    }
+    const firstConnected = layout.nodes[0]?.task;
+    const fallback = firstConnected || filteredTasks[0];
+    return fallback ? String(fallback.task_id) : null;
+  }, [mode, activeWorkspace, filteredTasks, selectedTaskId, layout.nodes]);
+
+  const selectedTask = useMemo(
+    () =>
+      effectiveTaskId
+        ? filteredTasks.find((t) => String(t.task_id) === effectiveTaskId) ?? null
+        : null,
+    [filteredTasks, effectiveTaskId],
+  );
+
+  const setMode = useCallback((nextMode: PipelineMode) => {
+    setModeState(nextMode);
+    setUnlinkedExpanded(false);
+  }, []);
+
+  const toggleStatusFilter = useCallback((key: string) => {
+    setStatusFilters((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const togglePriorityFilter = useCallback((key: string) => {
+    setPriorityFilters((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const resetFilters = useCallback(() => {
+    setWorkspaceFilter('all');
+    setStatusFilters(new Set());
+    setPriorityFilters(new Set());
+    setSearchQuery('');
+  }, []);
+
+  const selectWorkspace = useCallback(
+    (workspaceId: string) => {
+      const targetId = String(workspaceId || '');
+      if (
+        workspaces.some((w) => w.workspace_id === targetId) &&
+        !filteredWorkspaces.some((w) => w.workspace_id === targetId)
+      ) {
+        setWorkspaceFilter('all');
+        setSearchQuery('');
+      }
+      setSelectedWorkspaceId(targetId);
+      setSelectedTaskId(null);
+      setUnlinkedExpanded(false);
+    },
+    [workspaces, filteredWorkspaces],
+  );
+
+  const selectTask = useCallback((taskId: string) => {
+    setSelectedTaskId(String(taskId));
+  }, []);
+
+  const toggleUnlinked = useCallback(() => {
+    setUnlinkedExpanded((prev) => !prev);
+  }, []);
+
+  const setNodePosition = useCallback(
+    (taskId: string, x: number, y: number) => {
+      const tid = String(taskId || '');
+      const wsId = effectiveWorkspaceId;
+      if (!tid || !wsId || !Number.isFinite(x) || !Number.isFinite(y)) return;
+      setCustomPositions((prev) => ({
+        ...prev,
+        [wsId]: {
+          ...(prev[wsId] || {}),
+          [tid]: { x: Math.round(x), y: Math.round(y) },
+        },
+      }));
+    },
+    [effectiveWorkspaceId],
+  );
+
+  const approveSelectedTask = useCallback((): SavantTask | null => {
+    if (mode !== 'demo' || !effectiveTaskId) return null;
+    let updatedTask: SavantTask | null = null;
+    const nowIso = new Date().toISOString();
+    const stamp = nowIso.slice(11, 19);
+
+    setSnapshot((prev) => {
+      const nextTasks = prev.tasks.map((t) => {
+        if (String(t.task_id) !== effectiveTaskId) return t;
+        const nextLog = [
+          ...(Array.isArray(t.stepLog) ? t.stepLog : []),
+          `${stamp} [sim:approve] Verified & marked done by ${t.verifier || 'Codex'}`,
+        ].slice(-8);
+        updatedTask = {
+          ...t,
+          status: 'done',
+          gateState: 'VERIFIED',
+          updated_at: nowIso,
+          stepLog: nextLog,
+        };
+        return updatedTask;
+      });
+      return { ...prev, tasks: nextTasks };
+    });
+
+    return updatedTask;
+  }, [mode, effectiveTaskId]);
+
+  const reassignSelectedTask = useCallback((): SavantTask | null => {
+    if (mode !== 'demo' || !effectiveTaskId) return null;
+    let updatedTask: SavantTask | null = null;
+    const nowIso = new Date().toISOString();
+    const stamp = nowIso.slice(11, 19);
+    const harnessCycle = HARNESS_SPECS.map((h) => h.name);
+
+    setSnapshot((prev) => {
+      const nextTasks = prev.tasks.map((t) => {
+        if (String(t.task_id) !== effectiveTaskId) return t;
+        const curName = canonicalHarnessName(
+          String(t.harness || '').replace(/\s*\(Design Sample\)/i, '').trim(),
+        );
+        const idx = harnessCycle.indexOf(curName);
+        const nextHarness = harnessCycle[(idx + 1) % harnessCycle.length] || 'Claude';
+        const nextLog = [
+          ...(Array.isArray(t.stepLog) ? t.stepLog : []),
+          `${stamp} [sim:reassign] Routed to ${nextHarness} (${t.workspaceMode || 'inherit'})`,
+        ].slice(-8);
+        updatedTask = {
+          ...t,
+          harness: nextHarness,
+          updated_at: nowIso,
+          stepLog: nextLog,
+        };
+        return updatedTask;
+      });
+      return { ...prev, tasks: nextTasks };
+    });
+
+    return updatedTask;
+  }, [mode, effectiveTaskId]);
+
+  const refresh = useCallback(() => {
+    setRefreshTick((t) => t + 1);
+  }, []);
+
+  const value = useMemo<EngineContextValue>(
+    () => ({
+      mode,
+      status: mode === 'demo' ? 'ready' : 'error',
+      error: mode === 'demo' ? null : 'Offline state preview (pure design surface)',
+      workspaceFilter,
+      statusFilters,
+      priorityFilters,
+      searchQuery,
+      selectedWorkspaceId: effectiveWorkspaceId,
+      selectedTaskId: effectiveTaskId,
+      unlinkedExpanded,
+      customPositions,
+      workspaces,
+      filteredWorkspaces,
+      activeWorkspace,
+      allWorkspaceTasks,
+      filteredTasks,
+      layout,
+      selectedTask,
+      refreshTick,
+      setMode,
+      setWorkspaceFilter,
+      toggleStatusFilter,
+      togglePriorityFilter,
+      setSearchQuery,
+      resetFilters,
+      selectWorkspace,
+      selectTask,
+      setUnlinkedExpanded,
+      toggleUnlinked,
+      setNodePosition,
+      approveSelectedTask,
+      reassignSelectedTask,
+      refresh,
+    }),
+    [
+      mode,
+      workspaceFilter,
+      statusFilters,
+      priorityFilters,
+      searchQuery,
+      effectiveWorkspaceId,
+      effectiveTaskId,
+      unlinkedExpanded,
+      customPositions,
+      workspaces,
+      filteredWorkspaces,
+      activeWorkspace,
+      allWorkspaceTasks,
+      filteredTasks,
+      layout,
+      selectedTask,
+      refreshTick,
+      setMode,
+      toggleStatusFilter,
+      togglePriorityFilter,
+      resetFilters,
+      selectWorkspace,
+      selectTask,
+      toggleUnlinked,
+      setNodePosition,
+      approveSelectedTask,
+      reassignSelectedTask,
+      refresh,
+    ],
+  );
+
+  return <EngineContext.Provider value={value}>{children}</EngineContext.Provider>;
+}
+
+export function useEngine(): EngineContextValue {
+  const ctx = useContext(EngineContext);
+  if (!ctx) {
+    throw new Error('useEngine must be used inside <EngineProvider>');
+  }
+  return ctx;
+}
