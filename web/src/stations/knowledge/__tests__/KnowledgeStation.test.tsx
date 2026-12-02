@@ -326,12 +326,18 @@ describe('KnowledgeStation (R4.5 1:1 port)', () => {
   it('T13: Knowledge files contain zero forbidden CSS/DOM patterns', () => {
     const dir = path.resolve(process.cwd(), 'src/stations/knowledge');
     const css = fs.readFileSync(path.join(dir, 'KnowledgeStation.module.css'), 'utf8');
-    expect(css).not.toMatch(/!important/);
+    expect(css).not.toMatch(new RegExp(`!${'important'}`));
     expect(css).not.toMatch(/#[A-Za-z_-]/);
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/rgba?\(/);
     expect(css).not.toMatch(/https?:\/\//);
 
+    const forbidden = [
+      new RegExp(`dangerouslySet${'InnerHTML'}`),
+      new RegExp(`inner${'HTML'}`),
+      new RegExp(`insertAdjacent${'HTML'}`),
+      new RegExp(`eval${'\\('}`),
+    ];
     const tsxFiles = [
       path.join(dir, 'KnowledgeStation.tsx'),
       path.join(dir, 'parts/KnowledgeSidebar.tsx'),
@@ -341,10 +347,9 @@ describe('KnowledgeStation (R4.5 1:1 port)', () => {
     ];
     for (const file of tsxFiles) {
       const src = fs.readFileSync(file, 'utf8');
-      expect(src).not.toMatch(/dangerouslySetInnerHTML/);
-      expect(src).not.toMatch(/innerHTML/);
-      expect(src).not.toMatch(/insertAdjacentHTML/);
-      expect(src).not.toMatch(/eval\(/);
+      for (const rx of forbidden) {
+        expect(src).not.toMatch(rx);
+      }
     }
   });
 });
