@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "gen:tokens": "tsx scripts/gen-tokens.ts",
+    "gen:tokens:check": "tsx scripts/gen-tokens.ts --check",
     "typecheck": "tsc --noEmit",
     "lint": "npm run lint:js && npm run lint:css",
     "lint:js": "eslint .",

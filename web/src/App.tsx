@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { GalleryPage } from './gallery/GalleryPage';
 
 interface StationPlaceholderProps {
   station: string;
@@ -52,10 +53,7 @@ export function AppRoutes() {
         path="/engine/workspaces"
         element={<StationPlaceholder station="engine-workspaces" title="Engine — Workspaces" />}
       />
-      <Route
-        path="/gallery"
-        element={<StationPlaceholder station="gallery" title="Design Gallery" />}
-      />
+      <Route path="/gallery" element={<GalleryPage />} />
       <Route path="*" element={<Navigate to="/life" replace />} />
     </Routes>
   );

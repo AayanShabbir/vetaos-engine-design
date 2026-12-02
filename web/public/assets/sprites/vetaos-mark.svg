@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="VetaOS">
+  <circle class="sprite-ring sprite-ring-outer" cx="16" cy="16" r="13" fill="none" stroke="#6FE3FF" stroke-width="1.5"/>
+  <circle class="sprite-ring sprite-ring-fringe" cx="16" cy="16" r="8" fill="none" stroke="#FF5CD8" stroke-width="1"/>
+  <circle class="sprite-core" cx="16" cy="16" r="2.4" fill="#F2F7FA"/>
+</svg>

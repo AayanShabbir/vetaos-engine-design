@@ -7,7 +7,7 @@ const ALLOWED_LOCAL_OR_SVG_URL =
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', '.artifacts/**', '.eyecheck/**'],
+    ignores: ['dist/**', 'node_modules/**', '.artifacts/**', '.eyecheck/**', 'public/vendor/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

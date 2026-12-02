@@ -1,0 +1,339 @@
+import { useEffect, useRef, useState } from 'react';
+import styles from './QuickLook.module.css';
+
+export interface QuickLookItem {
+  id: string;
+  course: string;
+  text: string;
+  meta?: string;
+  prompt?: string;
+}
+
+export interface QuickLookProps {
+  item: QuickLookItem | null;
+  dueDate?: Date | null;
+  color?: string;
+  onClose: () => void;
+  loading?: boolean;
+  error?: string;
+}
+
+const COURSE_COLORS: Record<string, string> = {
+  'CHEM-107': 'var(--apple-system-green)',
+  'PHYS-131': 'var(--apple-system-blue)',
+  'MATH-224/225': 'var(--apple-system-orange)',
+  'PHIL-150': 'var(--apple-system-purple)',
+};
+
+const DEFAULT_PROMPTS: Record<string, string> = {
+  'sch-1':
+    'Review the reaction types and balance each equation. Calculate the required mole ratios and show your stoichiometry work. Check units and significant figures before submitting.',
+  'sch-2':
+    'Write the Methods and Introduction for Labs 1–2. Explain the purpose of each experiment and the underlying chemical principles. Describe the procedure in past tense, including materials and measurements. Cite sources and review the report for clarity.',
+  'sch-3':
+    'Review the Lab 03 procedure and identify key safety precautions. Study periodic trends and the assigned video before answering each quiz question. Check your responses before submitting.',
+  'sch-4':
+    'Prepare a study sheet for Exam 1 covering kinematics and vectors. Include the principal equations, variable definitions and units. Work through a displacement problem and a vector-components example.',
+  'sch-5':
+    'Complete the energy problems in WebAssign HW07–08. Draw a diagram for each situation and identify the system. Apply conservation of energy, show calculations and check units.',
+  'sch-6':
+    'Review antiderivatives and the fundamental theorem of calculus. Sketch a function and interpret the area under its curve. Practice substitution and check each result by differentiation.',
+  'sch-7':
+    'Read the assigned texts on technology, ethics and policy. Summarize the central argument and identify its supporting evidence. Choose a short quotation and explain one question for seminar discussion.',
+};
+
+export type QuickLookArtworkKind =
+  | 'lab'
+  | 'quiz'
+  | 'exam'
+  | 'homework'
+  | 'reading'
+  | 'calculus'
+  | 'paragraph';
+
+export function classifyQuickLookItem(item: Pick<QuickLookItem, 'text' | 'meta'>): QuickLookArtworkKind {
+  const t = `${item.text ?? ''} ${item.meta ?? ''}`.toLowerCase();
+  if (/lab report|lab writeup/.test(t)) return 'lab';
+  if (/quiz|\bcq\d/.test(t)) return 'quiz';
+  if (/study sheet|formula|exam prep/.test(t)) return 'exam';
+  if (/webassign/.test(t)) return 'homework';
+  if (/reading|brief/.test(t)) return 'reading';
+  if (/calculus prep/.test(t)) return 'calculus';
+  return 'paragraph';
+}
+
+export function getQuickLookPrompt(item: QuickLookItem): string {
+  return (
+    item.prompt ||
+    DEFAULT_PROMPTS[item.id] ||
+    `Review the course material for ${item.text}. Identify the main concepts and work through the relevant examples. Show your reasoning and check your work before submitting.`
+  );
+}
+
+export function QuickLookArtwork({
+  item,
+  color,
+}: {
+  item: Pick<QuickLookItem, 'course' | 'text' | 'meta'>;
+  color?: string;
+}) {
+  const accent = color || COURSE_COLORS[item.course] || 'var(--apple-ql-neutral)';
+  const kind = classifyQuickLookItem(item);
+
+  return (
+    <svg viewBox="0 0 56 72" aria-hidden="true" focusable="false">
+      <rect x={0} y={0} width={56} height={72} fill="var(--apple-ql-paper)" />
+      <rect x={0} y={0} width={56} height={4} fill={accent} />
+      <rect x={7} y={10} width={27} height={2} fill="var(--apple-ql-ink-strong)" />
+      <rect x={7} y={15} width={39} height={1} fill="var(--apple-ql-ink-faint)" />
+
+      {kind === 'lab' && (
+        <>
+          <rect x={7} y={20} width={42} height={7} fill="var(--apple-ql-rule-bg)" />
+          {[30, 38, 46, 54, 62].map((y) => (
+            <line key={`h-${y}`} x1={7} y1={y} x2={49} y2={y} stroke="var(--apple-ql-rule)" strokeWidth="0.7" />
+          ))}
+          {[7, 21, 35, 49].map((x) => (
+            <line key={`v-${x}`} x1={x} y1={30} x2={x} y2={62} stroke="var(--apple-ql-rule)" strokeWidth="0.7" />
+          ))}
+        </>
+      )}
+
+      {kind === 'quiz' &&
+        [0, 1, 2, 3].map((i) => {
+          const y = 23 + i * 11;
+          return (
+            <g key={`q-${i}`}>
+              <line x1={7} y1={y} x2={47} y2={y} stroke="var(--apple-ql-rule)" strokeWidth="0.7" />
+              {[0, 1, 2].map((j) => (
+                <circle
+                  key={`c-${i}-${j}`}
+                  cx={10 + j * 9}
+                  cy={y + 4}
+                  r={1.3}
+                  fill="none"
+                  stroke="var(--apple-ql-rule-mid)"
+                  strokeWidth="0.6"
+                />
+              ))}
+            </g>
+          );
+        })}
+
+      {kind === 'exam' &&
+        [22, 34, 46, 58].map((y) =>
+          [7, 29].map((x) => (
+            <g key={`e-${x}-${y}`}>
+              <rect x={x} y={y} width={19} height={9} fill="var(--apple-ql-block)" />
+              <line
+                x1={x + 3}
+                y1={y + 4}
+                x2={x + 16}
+                y2={y + 4}
+                stroke="var(--apple-ql-rule)"
+                strokeWidth="0.7"
+              />
+            </g>
+          )),
+        )}
+
+      {kind === 'homework' && (
+        <>
+          {[
+            'M8 20v4',
+            'M7 20h3v2H7v2h3',
+            'M7 20h3v4H7 M8 22h2',
+            'M7 20v2h3 M10 20v4',
+          ].map((d, i) => (
+            <g key={`hw-${i}`}>
+              <path
+                d={d}
+                transform={`translate(0 ${i * 8})`}
+                fill="none"
+                stroke={accent}
+                strokeWidth="0.65"
+              />
+              <line
+                x1={12}
+                y1={23 + i * 8}
+                x2={29}
+                y2={23 + i * 8}
+                stroke="var(--apple-ql-rule)"
+                strokeWidth="0.7"
+              />
+            </g>
+          ))}
+          <rect x={34} y={27} width={14} height={20} fill="var(--apple-ql-block)" />
+          <line x1={36} y1={44} x2={46} y2={30} stroke="var(--apple-ql-rule)" strokeWidth="0.7" />
+        </>
+      )}
+
+      {kind === 'calculus' && (
+        <>
+          <line x1={10} y1={58} x2={48} y2={58} stroke="var(--apple-ql-axis)" strokeWidth="0.7" />
+          <line x1={14} y1={62} x2={14} y2={22} stroke="var(--apple-ql-axis)" strokeWidth="0.7" />
+          <path
+            d="M16 54 C24 54 24 43 30 42 S40 32 47 24"
+            fill="none"
+            stroke={accent}
+            strokeWidth="1.5"
+          />
+        </>
+      )}
+
+      {(kind === 'reading' || kind === 'paragraph') && (
+        <>
+          {[22, 27, 32, 37, 42, 47, 52].map((y) => (
+            <line
+              key={`p-${y}`}
+              x1={7}
+              y1={y}
+              x2={y === 52 ? 35 : 48}
+              y2={y}
+              stroke="var(--apple-ql-rule)"
+              strokeWidth="0.7"
+            />
+          ))}
+          {kind === 'reading' && <rect x={7} y={59} width={30} height={3} fill={accent} />}
+        </>
+      )}
+    </svg>
+  );
+}
+
+export function QuickLookThumb({
+  item,
+  color,
+  onOpen,
+}: {
+  item: QuickLookItem;
+  color?: string;
+  onOpen: (item: QuickLookItem) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={styles.thumb}
+      data-ql-id={item.id}
+      data-testid={`school-ql-thumb-${item.id}`}
+      aria-label={`Preview ${item.text}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen(item);
+      }}
+    >
+      <QuickLookArtwork item={item} color={color} />
+    </button>
+  );
+}
+
+export function QuickLook({ item, dueDate, color, onClose, loading = false, error }: QuickLookProps) {
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const previousRef = useRef<HTMLElement | null>(null);
+  const [closing, setClosing] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const triggerClose = () => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setClosing(false);
+      onClose();
+    }, 160);
+  };
+
+  useEffect(() => {
+    if (!item) return;
+    previousRef.current = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        triggerClose();
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        closeRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+      if (previousRef.current && previousRef.current.isConnected) {
+        previousRef.current.focus();
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item]);
+
+  if (!item) return null;
+
+  const accent = color || COURSE_COLORS[item.course] || 'var(--apple-ql-neutral)';
+
+  return (
+    <div
+      className={[styles.scrim, closing ? styles.isClosing : ''].filter(Boolean).join(' ')}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) triggerClose();
+      }}
+    >
+      <section
+        className={styles.card}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="school-ql-title"
+      >
+        <header className={styles.header}>
+          <span className={styles.chip} style={{ backgroundColor: accent }}>
+            {item.course || 'School'}
+          </span>
+          <h2 id="school-ql-title" className={styles.title}>
+            {item.text}
+          </h2>
+          <div className={styles.date}>
+            {dueDate
+              ? `Due ${dueDate.toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}`
+              : 'No due date'}
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            className={styles.close}
+            data-testid="school-ql-close"
+            aria-label="Close preview"
+            onClick={triggerClose}
+          >
+            ×
+          </button>
+        </header>
+        <div className={styles.preview}>
+          {loading ? (
+            <p className={styles.stateMsg}>Loading preview…</p>
+          ) : error ? (
+            <p className={styles.stateMsg} role="alert">
+              {error}
+            </p>
+          ) : (
+            <QuickLookArtwork item={item} color={color} />
+          )}
+        </div>
+        <p className={styles.prompt}>{getQuickLookPrompt(item)}</p>
+      </section>
+    </div>
+  );
+}

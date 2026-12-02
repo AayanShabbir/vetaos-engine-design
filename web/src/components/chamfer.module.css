@@ -1,0 +1,99 @@
+.chSm {
+  --cut: var(--hv-chamfer-sm);
+}
+
+.chMd {
+  --cut: var(--hv-chamfer-md);
+}
+
+.chLg {
+  --cut: var(--hv-chamfer-lg);
+}
+
+.chXl {
+  --cut: var(--hv-chamfer-panel);
+}
+
+.chamfer {
+  --cut: var(--hv-chamfer-md);
+
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+  position: relative;
+}
+
+.chamfer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--hv-edge-dim);
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut),
+    1px var(--cut),
+    1px calc(100% - var(--cut) - 0.5px),
+    calc(var(--cut) + 0.5px) calc(100% - 1px),
+    calc(100% - var(--cut) - 0.5px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--cut) - 0.5px),
+    calc(100% - 1px) calc(var(--cut) + 0.5px),
+    calc(100% - var(--cut) - 0.5px) 1px,
+    calc(var(--cut) + 0.5px) 1px
+  );
+}
+
+.isBright::after {
+  background: var(--hv-edge);
+  filter: drop-shadow(0 0 6px var(--hv-fringe-cyan));
+}
+
+.isSelected::after {
+  background: var(--hv-edge);
+}
+
+.skeleton {
+  display: block;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hv-glass-hover), var(--hv-card-bg-hover), var(--hv-glass-hover));
+  background-size: 200% 100%;
+  animation: g-shimmer 1.4s linear infinite;
+}
+
+@keyframes g-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.emptyNote {
+  margin: 0;
+  color: var(--hv-text-tertiary);
+  font-size: var(--type-body-size);
+}
+
+.errorNote {
+  margin: 0;
+  color: var(--hv-status-offline);
+  font-size: var(--type-label-size);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

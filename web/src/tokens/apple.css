@@ -1,0 +1,169 @@
+/* VetaOS Apple layer. Dark mode only. No font files. Stations other than Engine. */
+
+:root {
+  color-scheme: dark;
+
+  --apple-font: -apple-system, blinkmacsystemfont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+  --apple-font-mono: ui-monospace, 'SF Mono', menlo, monospace;
+  --apple-label: rgb(255 255 255 / 92%);
+  --apple-secondary-label: rgb(235 235 245 / 72%);
+  --apple-tertiary-label: rgb(235 235 245 / 36%);
+
+  /* Shared station liquid glass tokens (used by Life, School, Fitness, Money, Knowledge, Settings). */
+  --station-window-fill: rgb(14 16 22 / 44%);
+  --station-window-blur: 16px;
+  --station-window-saturate: 185%;
+  --station-window-filter: blur(var(--station-window-blur)) saturate(var(--station-window-saturate));
+  --station-window-border: 1px solid rgb(255 255 255 / 20%);
+  --station-window-shadow: 0 24px 64px rgb(0 0 0 / 36%), inset 0 1px 0 rgb(255 255 255 / 24%);
+  --station-card-fill: rgb(28 30 38 / 56%);
+  --station-card-border: 1px solid rgb(255 255 255 / 14%);
+  --apple-system-blue: #0a84ff;
+  --apple-system-green: #30d158;
+  --apple-system-red: #ff453a;
+  --apple-system-orange: #ff9f0a;
+  --apple-system-yellow: #ffd60a;
+  --apple-system-pink: #ff375f;
+  --apple-system-purple: #bf5af2;
+  --apple-system-teal: #64d2ff;
+  --apple-separator: rgb(84 84 88 / 65%);
+  --apple-separator-opaque: #38383a;
+  --apple-fill: rgb(120 120 128 / 36%);
+  --apple-fill-secondary: rgb(120 120 128 / 32%);
+  --apple-fill-tertiary: rgb(118 118 128 / 24%);
+  --apple-fill-quaternary: rgb(116 116 128 / 18%);
+  --apple-bg: #000;
+  --apple-bg-elevated: #1c1c1e;
+  --apple-bg-elevated-2: #2c2c2e;
+  --apple-material-thin-fill: rgb(44 44 46 / 55%);
+  --apple-material-regular-fill: rgb(28 28 30 / 72%);
+  --apple-material-thick-fill: rgb(22 22 24 / 86%);
+  --apple-material-thin-blur: 30px;
+  --apple-material-regular-blur: 40px;
+  --apple-material-thick-blur: 50px;
+  --apple-material-opaque: #1c1c1e;
+  --apple-hairline: 1px solid rgb(255 255 255 / 12%);
+  --apple-radius-6: 6px;
+  --apple-radius-10: 10px;
+  --apple-radius-12: 12px;
+  --apple-radius-16: 16px;
+  --apple-space: 4px;
+  --apple-row: 32px;
+  --apple-row-interactive: 36px;
+  --apple-menubar-height: 28px;
+  --apple-dock-icon: 48px;
+  --apple-dock-icon-hover: 64px;
+  --apple-type-caption-size: var(--type-min, 11px);
+  --apple-type-caption-line: 16px;
+  --apple-type-footnote-size: 12px;
+  --apple-type-footnote-line: 16px;
+  --apple-type-subhead-size: 13px;
+  --apple-type-subhead-line: 16px;
+  --apple-type-body-size: 14px;
+  --apple-type-body-line: 20px;
+  --apple-type-callout-size: 16px;
+  --apple-type-callout-line: 24px;
+  --apple-type-title3-size: 20px;
+  --apple-type-title3-line: 24px;
+  --apple-type-title2-size: 22px;
+  --apple-type-title2-line: 28px;
+  --apple-type-title1-size: 28px;
+  --apple-type-title1-line: 32px;
+  --apple-type-large-size: 32px;
+  --apple-type-large-line: 40px;
+  --apple-wallpaper-fallback: radial-gradient(120% 80% at 50% 0%, #1c3a5e 0%, #0b1c30 42%, #05070c 100%);
+
+  /* Shell, segmented, switch, and QuickLook helper tokens (zero raw literals in component CSS Modules) */
+  --apple-menu-word-color: rgb(255 255 255 / 78%);
+  --apple-menubar-glass-bg: rgb(28 28 30 / 72%);
+  --apple-tooltip-bg: rgb(24 24 28 / 90%);
+  --apple-tooltip-border: rgb(255 255 255 / 20%);
+  --apple-tooltip-shadow: 0 4px 12px rgb(0 0 0 / 40%);
+  --apple-spotlight-backdrop: rgb(28 28 30 / 88%);
+  --apple-segmented-bg: rgb(255 255 255 / 8%);
+  --apple-segmented-indicator-bg: rgb(255 255 255 / 20%);
+  --apple-segmented-indicator-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  --apple-switch-off: #636366;
+  --apple-switch-knob-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+  --apple-scrim: rgb(0 0 0 / 45%);
+  --apple-ql-paper: #f7f7f5;
+  --apple-ql-card-bg: #fff;
+  --apple-ql-card-ink: #1d1d1f;
+  --apple-ql-muted: #64646a;
+  --apple-ql-preview-bg: #ededeb;
+  --apple-ql-close-bg: #eeeef0;
+  --apple-ql-close-ink: #3a3a3c;
+  --apple-ql-chip-ink: #101214;
+  --apple-ql-shadow: 0 16px 48px rgb(0 0 0 / 30%);
+  --apple-ql-thumb-shadow: 0 3px 8px rgb(0 0 0 / 25%);
+  --apple-ql-art-shadow: 0 3px 12px rgb(0 0 0 / 16%);
+  --apple-ql-neutral: #8e8e93;
+  --apple-white: #fff;
+  --apple-ql-ink-strong: #555b61;
+  --apple-ql-ink-faint: #b4b6b8;
+  --apple-ql-rule-bg: #e1e3e4;
+  --apple-ql-rule: #a5a7aa;
+  --apple-ql-rule-mid: #9da2a5;
+  --apple-ql-block: #e7e8e8;
+  --apple-ql-axis: #71777b;
+}
+
+.tabular-nums,
+.apple-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.apple-material,
+.apple-material-thin,
+.apple-material-regular,
+.apple-material-thick {
+  border: var(--apple-hairline);
+  background-color: var(--apple-material-opaque);
+}
+
+.apple-material-thin {
+  background-color: var(--apple-material-thin-fill);
+  backdrop-filter: blur(var(--apple-material-thin-blur)) saturate(180%);
+}
+
+.apple-material-regular,
+.apple-material {
+  background-color: var(--apple-material-regular-fill);
+  backdrop-filter: blur(var(--apple-material-regular-blur)) saturate(180%);
+}
+
+.apple-material-thick {
+  background-color: var(--apple-material-thick-fill);
+  backdrop-filter: blur(var(--apple-material-thick-blur)) saturate(160%);
+}
+
+:root[data-transparency='reduced'],
+:root[data-contrast='more'] {
+  --station-window-fill: var(--apple-material-opaque);
+  --station-window-filter: none;
+  --station-card-fill: var(--apple-bg-elevated-2);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency='full']) {
+    --station-window-fill: var(--apple-material-opaque);
+    --station-window-filter: none;
+    --station-card-fill: var(--apple-bg-elevated-2);
+  }
+
+  .apple-material,
+  .apple-material-thin,
+  .apple-material-regular,
+  .apple-material-thick {
+    backdrop-filter: none;
+    background-color: var(--apple-material-opaque);
+  }
+}
+
+.apple-type {
+  font-family: var(--apple-font);
+  font-size: var(--apple-type-body-size);
+  line-height: var(--apple-type-body-line);
+  color: var(--apple-label);
+}
