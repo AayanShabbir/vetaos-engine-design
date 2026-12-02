@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type AppleStationId, type StationId } from '../data/shell';
 import { useEngineEarthLifecycle } from '../hooks/useEngineEarthLifecycle';
 import { LifeStation, lifeStyles } from '../stations/life';
+import { SchoolStation, schoolStyles } from '../stations/school';
 import { StationWindow } from './StationWindow';
 import { useStation } from './useStation';
 import styles from './StationSwitcher.module.css';
@@ -146,9 +147,16 @@ export function StationSwitcher() {
         {!isEngine && (
           <StationWindow
             station={station as AppleStationId}
-            shellClassName={station === 'life' ? `${lifeStyles.lifeShell} life-shell` : undefined}
+            shellClassName={
+              station === 'life'
+                ? `${lifeStyles.lifeShell} life-shell`
+                : station === 'school'
+                  ? `${schoolStyles.schoolShell} school-shell`
+                  : undefined
+            }
           >
             {station === 'life' ? <LifeStation /> : null}
+            {station === 'school' ? <SchoolStation isExiting={isExiting} /> : null}
           </StationWindow>
         )}
       </section>
