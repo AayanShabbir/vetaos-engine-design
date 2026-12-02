@@ -145,6 +145,7 @@ export interface StationContextValue {
   activeDomain: StationId;
   activeTab: StationId | EngineTabId;
   activeEngineTab: EngineTabId;
+  subView?: 'workspaces';
   previousStation: AppleStationId;
   activeSubTabs: Record<SubTabStation, string>;
   spotlightOpen: boolean;
@@ -381,6 +382,7 @@ export function StationProvider({ children }: { children: ReactNode }) {
       activeDomain: resolution.domain,
       activeTab: resolution.activeTab,
       activeEngineTab: resolution.engineTab,
+      subView: resolution.subView,
       previousStation,
       activeSubTabs,
       spotlightOpen,
@@ -406,6 +408,7 @@ export function StationProvider({ children }: { children: ReactNode }) {
       resolution.domain,
       resolution.activeTab,
       resolution.engineTab,
+      resolution.subView,
       previousStation,
       activeSubTabs,
       spotlightOpen,
