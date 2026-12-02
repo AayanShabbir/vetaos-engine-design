@@ -1,0 +1,180 @@
+import { act, fireEvent, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AppRoutes } from '../../../App';
+import { HARNESS_SPECS } from '../../../data/harnesses';
+import {
+  formatLifeClockDate,
+  formatLifeClockTime,
+  formatLifeWeekRange,
+} from '../../../data/life';
+
+const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
+
+describe('LifeStation (R4 1:1 port)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(FROZEN_NOW);
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-motion');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('renders Today pane with clock, 3 glance counters, and all 8 widgets', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const panel = document.getElementById('panel-life');
+    expect(panel).toBeInTheDocument();
+    expect(panel).toHaveClass('is-active');
+    expect(document.querySelector('[data-testid="life-tab-today"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(panel?.querySelector('.life-shell')).toHaveAttribute('data-pane', 'today');
+
+    expect(panel?.querySelector('.life-clock-time')).toHaveTextContent(
+      formatLifeClockTime(FROZEN_NOW),
+    );
+    expect(panel?.querySelector('.life-clock-date')).toHaveTextContent(
+      formatLifeClockDate(FROZEN_NOW),
+    );
+
+    const glanceValues = Array.from(panel?.querySelectorAll('.life-glance-value') ?? []).map(
+      (n) => n.textContent,
+    );
+    expect(glanceValues).toEqual(['48.4 h', '7', '5']);
+
+    expect(panel?.querySelector('.life-class .life-course')).toHaveTextContent('PHYS-131');
+    expect(panel?.querySelector('.life-class .life-class-kind')).toHaveTextContent('ACT');
+    expect(panel?.querySelectorAll('.life-due .life-due-row')).toHaveLength(4);
+    expect(panel?.querySelector('.life-rings svg')).toBeInTheDocument();
+    expect(panel?.querySelectorAll('.life-move-day')).toHaveLength(7);
+
+    const stockRows = panel?.querySelectorAll('.life-stocks .life-stock-row') ?? [];
+    expect(stockRows).toHaveLength(3);
+    expect(panel?.querySelector('.life-stocks')).toHaveTextContent('NVDA');
+    expect(panel?.querySelector('.life-stocks')).toHaveTextContent('MSFT');
+    expect(panel?.querySelector('.life-stocks')).toHaveTextContent('QQQ');
+    expect(panel?.querySelector('.life-stocks')).toHaveTextContent(
+      'Total $68,031.22 · Day +$952.06',
+    );
+
+    expect(panel?.querySelectorAll('.life-athena .life-priorities .life-detail-row')).toHaveLength(
+      3,
+    );
+    expect(panel?.querySelector('.life-athena .life-ask')).toBeInTheDocument();
+
+    expect(panel?.querySelectorAll('.life-agents .life-agent')).toHaveLength(HARNESS_SPECS.length);
+    expect(panel?.querySelectorAll('.life-calendar .life-calendar-row')).toHaveLength(3);
+    expect(panel?.querySelectorAll('.life-recent .life-recent-row')).toHaveLength(4);
+  });
+
+  it('syncs sub-tab switching across StationWindow, MenuBar, and LifeStation panes', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(document.querySelector('[data-testid="life-tab-week"]')!);
+
+    expect(document.querySelector('.life-shell')).toHaveAttribute('data-pane', 'week');
+    expect(document.querySelector('.life-week')).not.toHaveAttribute('hidden');
+    expect(document.querySelector('.life-grid')).toHaveAttribute('hidden');
+    expect(document.querySelector('.life-goals')).toHaveAttribute('hidden');
+    expect(document.querySelector('h1.life-section-title')).toHaveTextContent('This week');
+    expect(document.querySelector('.life-section-date')).toHaveTextContent(
+      formatLifeWeekRange(FROZEN_NOW),
+    );
+    expect(document.querySelectorAll('.life-week .life-day')).toHaveLength(7);
+    expect(document.querySelector('.life-focus-chart')).toHaveTextContent('7.0');
+    expect(document.querySelector('.life-focus-chart')).toHaveTextContent('7.1');
+    expect(document.querySelector('[data-testid="menubar-word-week"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    fireEvent.click(document.querySelector('[data-testid="menubar-word-goals"]')!);
+
+    expect(document.querySelector('.life-shell')).toHaveAttribute('data-pane', 'goals');
+    expect(document.querySelector('[data-testid="life-tab-goals"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(document.querySelector('h1.life-section-title')).toHaveTextContent('Goals');
+    expect(document.querySelectorAll('.life-goals .life-goal')).toHaveLength(4);
+    const summaryCounts = Array.from(
+      document.querySelectorAll('.life-goal-summary .life-summary-item strong'),
+    ).map((n) => n.textContent);
+    expect(summaryCounts).toEqual(['0 / 7', '0 / 5', '2 / 4', '2 / 4']);
+
+    fireEvent.click(document.querySelector('[data-testid="life-tab-today"]')!);
+    expect(document.querySelector('.life-shell')).toHaveAttribute('data-pane', 'today');
+    expect(document.querySelector('.life-grid')).not.toHaveAttribute('hidden');
+  });
+
+  it('opens AthenaDrawer from .life-ask and propagates goal toggles live to Today', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(document.querySelector('.life-ask')!);
+    expect(document.getElementById('veta-ai-drawer')).toHaveAttribute('data-open', 'true');
+    fireEvent.click(document.querySelector('[data-testid="athena-close"]')!);
+    expect(document.getElementById('veta-ai-drawer')).toHaveAttribute('data-open', 'false');
+
+    fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
+    const goalCards = document.querySelectorAll('.life-goals .life-goal');
+    const firstSchoolBtn = goalCards[0]!.querySelector('.life-goal-item')!;
+    const firstLifeBtn = goalCards[1]!.querySelector('.life-goal-item')!;
+
+    expect(firstSchoolBtn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(firstSchoolBtn);
+    expect(firstSchoolBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(firstSchoolBtn.querySelector('.life-goal-check')).toHaveClass('is-done');
+
+    fireEvent.click(firstLifeBtn);
+    expect(firstLifeBtn).toHaveAttribute('aria-pressed', 'true');
+
+    const summaryCounts = Array.from(
+      document.querySelectorAll('.life-goal-summary .life-summary-item strong'),
+    ).map((n) => n.textContent);
+    expect(summaryCounts).toEqual(['1 / 7', '1 / 5', '2 / 4', '2 / 4']);
+
+    fireEvent.click(document.querySelector('[data-testid="life-tab-today"]')!);
+    const glanceValues = Array.from(document.querySelectorAll('.life-glance-value')).map(
+      (n) => n.textContent,
+    );
+    expect(glanceValues).toEqual(['48.4 h', '6', '5']);
+    expect(document.querySelector('.life-athena p')).toHaveTextContent(
+      '6 school items are open.',
+    );
+  });
+
+  it('unmounts LifeStation and clears clock interval when switching to School', () => {
+    const clearIntervalSpy = vi.spyOn(window, 'clearInterval');
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+    act(() => {
+      vi.advanceTimersByTime(160);
+    });
+
+    expect(document.getElementById('panel-life')).not.toBeInTheDocument();
+    expect(document.getElementById('panel-school')).toBeInTheDocument();
+    expect(clearIntervalSpy).toHaveBeenCalled();
+  });
+});
