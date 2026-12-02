@@ -1,0 +1,638 @@
+/* Money: Apple Stocks dark station. Green up, red down. */
+
+.moneyShell[data-pane] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 8px 16px 16px;
+  gap: 0;
+  font-family: var(--apple-font);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--apple-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.moneyPane {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.moneyShell .moneyPane[hidden] {
+  display: none;
+}
+
+.moneyStocks {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  gap: 16px;
+}
+
+.moneyWatch,
+.moneyMain,
+.moneyRail {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.moneyWatch {
+  gap: 8px;
+}
+
+.moneySearchWrap {
+  position: relative;
+  flex: none;
+  width: 100%;
+}
+
+.moneySearchIcon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--apple-money-search-icon);
+  pointer-events: none;
+}
+
+.moneySearch {
+  flex: none;
+  height: 32px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--apple-money-search-bg);
+  color: var(--apple-focus-white);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  padding: 0 8px 0 28px;
+}
+
+.moneySearch::placeholder {
+  color: var(--apple-secondary-label);
+}
+
+.moneyWatchList,
+.moneyPositionRows,
+.moneyNewsList,
+.moneyBudgetList,
+.moneyPaperBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.moneyRow,
+.moneyPair,
+.moneyNewsItem,
+.moneyBudgetRow,
+.moneyPaperRow {
+  flex: 1 1 52px;
+  min-height: 52px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--apple-money-row-divider);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0 8px;
+  min-width: 0;
+}
+
+.moneyEmpty {
+  cursor: default;
+}
+
+.moneyRow.isSelected {
+  background: var(--apple-money-row-selected);
+  border-radius: 8px;
+}
+
+.moneyCopy,
+.moneyNewsCopy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.moneySymbol,
+.moneyIdSymbol {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.moneyCompany,
+.moneyIdCompany,
+.moneyVenue,
+.moneySource,
+.moneyStatLabel,
+.moneyPairLabel,
+.moneyBudgetNote,
+.moneyPaperCash {
+  color: var(--apple-secondary-label);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+.moneyCompany,
+.moneyHeadline,
+.moneyIdCompany {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moneyCompany {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.moneyHeadline {
+  white-space: normal;
+  font-size: 13px;
+  line-height: 18px;
+  max-height: 36px;
+  color: var(--apple-focus-white);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.moneySource {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.moneySpark {
+  flex: none;
+  width: 56px;
+  height: 24px;
+}
+
+.moneySparkPath {
+  fill: none;
+}
+
+.isUpStroke {
+  stroke: var(--apple-system-green);
+}
+
+.isDownStroke {
+  stroke: var(--apple-system-red);
+}
+
+.moneyQuote {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moneyLast,
+.moneyPrice,
+.moneyPriceChange,
+.moneyStatValue,
+.moneyPairValue,
+.moneyBudgetNums,
+.moneyPaperCell,
+.moneyPaperEquity {
+  font-variant-numeric: tabular-nums;
+}
+
+.moneyLast {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.moneyChangePill {
+  width: 64px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--apple-focus-white);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.isUp {
+  color: var(--apple-system-green);
+}
+
+.isDown {
+  color: var(--apple-system-red);
+}
+
+.moneyChangePill.isUp {
+  background: var(--apple-system-green);
+  color: var(--apple-focus-white);
+}
+
+.moneyChangePill.isDown {
+  background: var(--apple-system-red);
+  color: var(--apple-focus-white);
+}
+
+.moneyHead {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.moneyId {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.moneyIdSymbol {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.moneyVenue,
+.moneyBudgetAssigned,
+.moneyBudgetNote,
+.moneyPaperCash {
+  margin: 0;
+}
+
+.moneyPriceRow {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.moneyPrice {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.moneyPriceChange {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.moneyRange {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--apple-money-search-bg);
+}
+
+.moneyRangeIndicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--apple-station-tab-active-bg);
+  box-shadow: var(--apple-station-tab-active-shadow);
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.moneyRangeBtn {
+  position: relative;
+  z-index: 1;
+  height: 24px;
+  min-width: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--apple-money-range-inactive);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  padding: 0 8px;
+}
+
+.moneyRangeBtn.isActive {
+  background: transparent;
+  color: var(--apple-focus-white);
+}
+
+.moneyChartSlot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.moneyChart {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.moneyChart > div,
+.moneyChart .chartFrame,
+.moneyChart .chartPlot {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.moneyChart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.moneyStats {
+  flex: none;
+  height: 72px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: 36px 36px;
+  gap: 0 8px;
+}
+
+.moneyStat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.moneyStatLabel {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.moneyStatValue {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.moneyRail {
+  gap: 16px;
+}
+
+.moneyCard {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
+  overflow: hidden;
+  padding: 8px 12px;
+  color: var(--apple-focus-white);
+  transition: transform 120ms ease;
+}
+
+.moneyCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--apple-money-card-hover-border);
+}
+
+.moneyCardTitle {
+  flex: none;
+  margin: 0;
+  height: 24px;
+  font-size: 13px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--apple-money-card-title);
+}
+
+.moneyPosition {
+  flex: 0.42 1 0;
+}
+
+.moneyNews {
+  flex: 0.58 1 0;
+}
+
+.moneyPair {
+  border-radius: 0;
+}
+
+.moneyPairLabel,
+.moneyPairValue,
+.moneyBudgetName,
+.moneyBudgetNums,
+.moneyPaperCell,
+.moneyPaperH {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moneyPairLabel {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+.moneyPairValue {
+  margin-left: auto;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.moneyNewsImg {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--apple-money-news-placeholder);
+}
+
+.moneyBudget,
+.moneyPaper {
+  height: 100%;
+  display: grid;
+  gap: 16px;
+}
+
+.moneyBudget {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.moneyPaper {
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 0.9fr);
+}
+
+.moneyBudgetAssigned {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+.moneyBudgetName {
+  flex: none;
+  width: 88px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.moneyBudgetTrack {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--apple-money-budget-track);
+  overflow: hidden;
+}
+
+.moneyBudgetFill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.moneyBudgetFill.isUp {
+  background: var(--apple-system-green);
+}
+
+.moneyBudgetFill.isDown {
+  background: var(--apple-system-red);
+}
+
+.moneyBudgetNums {
+  flex: none;
+  width: 148px;
+  text-align: right;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.moneyBudgetChartCard,
+.moneyPnl {
+  position: relative;
+}
+
+.moneyBudgetChartCard .moneyChart,
+.moneyPnl .moneyChart {
+  inset: 40px 8px 8px;
+}
+
+.moneyPaperHead {
+  min-width: 0;
+}
+
+.moneyPaperEquity {
+  margin: 0;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 600;
+}
+
+.moneyPaperTable {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
+  overflow: hidden;
+  padding: 8px 12px;
+}
+
+.moneyPaperHeader,
+.moneyPaperRow {
+  display: grid;
+  grid-template-columns: 72px 64px 96px 80px minmax(0, 1fr) 104px;
+  gap: 8px;
+}
+
+.moneyPaperHeader {
+  flex: none;
+  height: 24px;
+  align-items: center;
+}
+
+.moneyPaperH {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--apple-secondary-label);
+}
+
+.moneyPaperRow {
+  border-radius: 0;
+}
+
+.moneyShell button {
+  transition: transform 120ms ease;
+}
+
+.moneyShell button:active {
+  transform: scale(0.97);
+}
+
+.moneyShell button:focus-visible,
+.moneyShell input:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+@media (width >= 1700px) {
+  .moneyStocks {
+    grid-template-columns: 320px minmax(0, 1fr) 380px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moneyShell button,
+  .moneyShell button:active,
+  .moneyCard,
+  .moneyCard:hover,
+  .moneyRangeIndicator {
+    transition: none;
+    transform: none;
+  }
+}
