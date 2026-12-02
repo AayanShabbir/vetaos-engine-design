@@ -1,0 +1,463 @@
+.settingsRoot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--apple-font);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--apple-settings-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.settingsWindow {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  border: var(--station-window-border);
+  background: var(--station-window-fill);
+  backdrop-filter: var(--station-window-filter);
+  box-shadow: var(--station-window-shadow);
+}
+
+.settingsSidebar {
+  width: 240px;
+  flex: none;
+  padding: 24px 16px;
+  background: var(--apple-settings-sidebar-bg);
+  border-right: var(--apple-settings-sidebar-border);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.settingsHeading {
+  margin: 0 8px 16px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.settingsProfile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 16px;
+}
+
+.settingsAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--apple-settings-avatar-bg);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settingsPerson,
+.settingsRowText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settingsRowText {
+  flex: 1;
+}
+
+.settingsPerson strong {
+  font-size: 13px;
+}
+
+.settingsPerson small,
+.settingsRowText small {
+  color: var(--apple-settings-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.settingsSearch {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0 0 16px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  outline: none;
+  color: var(--apple-white);
+  background: var(--apple-settings-search-bg);
+  font-family: var(--apple-font);
+  font-size: 13px;
+}
+
+.settingsNav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 0 auto;
+  justify-content: space-between;
+  padding-bottom: 16px;
+}
+
+.settingsNavSection {
+  flex: none;
+}
+
+.settingsNavHeading {
+  color: var(--apple-settings-note-ink);
+  font-size: 11px;
+  line-height: 16px;
+  padding: 0 8px 4px;
+}
+
+.settingsNavRow {
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--apple-settings-ink);
+  background: transparent;
+  text-align: left;
+  font-family: var(--apple-font);
+  font-size: 13px;
+  line-height: normal;
+  cursor: pointer;
+}
+
+.settingsNavRow[hidden] {
+  display: none;
+}
+
+.settingsNavRow[aria-current='page'] {
+  background: var(--apple-settings-nav-active);
+}
+
+.settingsNavRow:hover {
+  background: var(--apple-settings-nav-hover);
+}
+
+.settingsChip {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--apple-white);
+}
+
+.settingsChip svg {
+  width: 17px;
+  height: 17px;
+}
+
+.settingsStatus {
+  margin-top: auto;
+  padding: 12px;
+  border: var(--station-card-border);
+  border-radius: 10px;
+  background: var(--station-card-fill);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.settingsStorage {
+  display: flex;
+  justify-content: space-between;
+  color: var(--apple-secondary-label);
+  font-size: 11px;
+}
+
+.settingsStorageBar {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--apple-settings-storage-track);
+}
+
+.settingsStorageBar span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--apple-system-teal);
+}
+
+.settingsContent {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+.settingsContent > * {
+  flex-shrink: 0;
+}
+
+.settingsTitle {
+  font-size: 22px;
+  line-height: 28px;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.settingsDescription {
+  color: var(--apple-settings-muted);
+  font-size: 12px;
+  line-height: 16px;
+  margin: 0 0 16px;
+}
+
+.settingsGroup {
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.settingsRow {
+  min-height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.settingsRow + .settingsRow {
+  position: relative;
+}
+
+.settingsRow + .settingsRow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  border-top: 1px solid var(--apple-settings-row-divider);
+}
+
+.settingsRowLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.settingsRowLabel .settingsOrb {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.settingsRowLabel .settingsOrb[data-harness='claude'] {
+  --orb-brand: var(--hv-harness-claude);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='codex'] {
+  --orb-brand: var(--hv-harness-codex);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='cursor'] {
+  --orb-brand: var(--hv-harness-cursor);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='gemini'] {
+  --orb-brand: var(--hv-harness-gemini);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='antigravity'] {
+  --orb-brand: var(--hv-harness-antigravity);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='hermes'] {
+  --orb-brand: var(--hv-harness-hermes);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='deepseek'] {
+  --orb-brand: var(--apple-settings-deepseek-brand);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='perplexity'] {
+  --orb-brand: var(--apple-settings-perplexity-brand);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='grok'] {
+  --orb-brand: var(--apple-settings-grok-brand);
+}
+
+.settingsRowLabel .settingsOrb[data-harness='opencode'] {
+  --orb-brand: var(--hv-harness-ollama);
+}
+
+.settingsRowText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settingsFooter {
+  margin: 8px 16px 16px;
+  color: var(--apple-secondary-label);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.settingsSwitch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--apple-switch-off);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.settingsSwitch[aria-checked='true'] {
+  background: var(--apple-system-green);
+}
+
+.settingsSwitchKnob {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--apple-white);
+  box-shadow: var(--apple-switch-knob-shadow);
+  transition: transform 0.14s;
+}
+
+.settingsSwitch[aria-checked='true'] .settingsSwitchKnob {
+  transform: translateX(16px);
+}
+
+.settingsValue {
+  color: var(--apple-secondary-label);
+  text-align: right;
+}
+
+.settingsRowControls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.settingsLink {
+  color: var(--apple-settings-note-ink);
+  text-decoration: none;
+}
+
+.settingsPageNote {
+  flex: none;
+  margin: 8px 16px 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: var(--apple-settings-note-ink);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.settingsPageNote strong {
+  display: inline;
+  margin: 0 4px 0 0;
+  color: var(--apple-settings-ink);
+  font-size: 12px;
+}
+
+.settingsExtra {
+  margin-top: 16px;
+}
+
+.settingsLimits {
+  margin-top: 16px;
+}
+
+.settingsRoot :focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+.settingsRoot button {
+  transition: transform 120ms ease;
+}
+
+.settingsRoot button:active {
+  transform: scale(0.97);
+}
+
+@media (width >= 1700px) {
+  .settingsNav {
+    gap: 16px;
+  }
+
+  .settingsNavRow {
+    height: 36px;
+  }
+
+  .settingsContent > .settingsGroup:not(:first-of-type) {
+    margin-top: 16px;
+  }
+}
+
+@media (width <= 1699px) {
+  .settingsLimits,
+  .settingsLimits + .settingsFooter {
+    display: none;
+  }
+}
+
+@media (width <= 700px) {
+  .settingsSidebar {
+    width: 168px;
+    padding: 16px 8px;
+  }
+
+  .settingsContent {
+    padding: 16px;
+  }
+
+  .settingsRow {
+    padding: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settingsSwitchKnob {
+    transition: none;
+  }
+
+  .settingsRoot button {
+    transition: none;
+  }
+
+  .settingsRoot button:active {
+    transform: none;
+  }
+}
