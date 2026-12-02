@@ -69,7 +69,7 @@ export function GalleryPage() {
             <div className={`${styles.cell} ${styles.layerEngineCard}`} data-space="engine">
               <strong className={styles.layerEngineTitle}>Engine</strong>
               <span className={styles.cap}>HUD · cyan means interactive</span>
-              <span className="tabular-nums">08:41</span>
+              <span className={`tabular-nums ${styles.layerEngineTime}`}>08:41</span>
             </div>
           </div>
         </section>
@@ -308,7 +308,7 @@ export function GalleryPage() {
           <h2 className={styles.sectionTitle}>Athena panel</h2>
           <p className={styles.states}>Default · Focus · Loading · Empty · Error</p>
           <div className={styles.row}>
-            <GlassSurface as="aside" variant="drawer" aria-label="Athena">
+            <GlassSurface as="aside" variant="drawer" className={styles.contentBox} aria-label="Athena">
               <div className={styles.drawerHead}>
                 <span>Athena</span>
                 <StatusChip label="Life" />
@@ -324,12 +324,14 @@ export function GalleryPage() {
             <GlassSurface
               as="aside"
               variant="drawer"
+              className={styles.contentBox}
               empty
               emptyText="No messages yet. Ask something about this station."
             />
             <GlassSurface
               as="aside"
               variant="drawer"
+              className={styles.contentBox}
               error="Athena did not answer. Send it again."
             />
           </div>
@@ -341,7 +343,7 @@ export function GalleryPage() {
             Default · Hover: n/a · Selected: n/a · Loading: n/a · Empty · Error
           </p>
           <div className={styles.row}>
-            <GlassSurface variant="window" style={{ width: '320px' }}>
+            <GlassSurface variant="window" className={styles.contentBox} style={{ width: '320px' }}>
               <div className={styles.tileLabel}>Today</div>
               <p className={styles.msg} style={{ marginTop: '8px' }}>
                 Three things left before 6 pm. The hardest one is first.
@@ -349,12 +351,14 @@ export function GalleryPage() {
             </GlassSurface>
             <GlassSurface
               variant="window"
+              className={styles.contentBox}
               style={{ width: '320px' }}
               empty
               emptyText="Nothing scheduled. Add the first block."
             />
             <GlassSurface
               variant="window"
+              className={styles.contentBox}
               style={{ width: '320px' }}
               error="Could not load this window. Try again."
             />
@@ -365,21 +369,22 @@ export function GalleryPage() {
           <h2 className={styles.sectionTitle}>Chamfered card</h2>
           <p className={styles.states}>Default · Hover · Selected · Loading · Empty · Error</p>
           <div className={styles.row}>
-            <Card variant="card" style={{ width: '240px' }}>
+            <Card variant="card" className={styles.contentBox} style={{ width: '240px' }}>
               <div className={styles.tileLabel}>Readiness</div>
               <div className={styles.tileValue}>
                 82<span className={styles.tileUnit}>%</span>
               </div>
             </Card>
-            <Card variant="card" selected style={{ width: '240px' }}>
+            <Card variant="card" selected className={styles.contentBox} style={{ width: '240px' }}>
               <div className={styles.tileLabel}>Selected</div>
               <div className={styles.msg}>This card carries the outline.</div>
             </Card>
-            <Card variant="card" loading style={{ width: '240px' }} />
-            <Card variant="card" empty emptyText="No entries yet." style={{ width: '240px' }} />
+            <Card variant="card" loading className={styles.contentBox} style={{ width: '240px' }} />
+            <Card variant="card" empty emptyText="No entries yet." className={styles.contentBox} style={{ width: '240px' }} />
             <Card
               variant="card"
               error="Failed to load. Retry."
+              className={styles.contentBox}
               style={{ width: '240px' }}
             />
           </div>
@@ -417,10 +422,10 @@ export function GalleryPage() {
             Default · Selected · Focus · Hover: n/a · Loading: n/a · Empty: n/a · Error: n/a
           </p>
           <div className={styles.row}>
-            <Card variant="select" style={{ width: '200px' }}>
+            <Card variant="select" className={styles.contentBox} style={{ width: '200px' }}>
               <span>Resting</span>
             </Card>
-            <Card variant="select" selected bright style={{ width: '200px' }}>
+            <Card variant="select" selected bright className={styles.contentBox} style={{ width: '200px' }}>
               <span>Selected</span>
             </Card>
           </div>
@@ -430,21 +435,21 @@ export function GalleryPage() {
           <h2 className={styles.sectionTitle}>Metric tile</h2>
           <p className={styles.states}>Default · Selected · Loading · Empty · Error · Hover: n/a</p>
           <div className={styles.row}>
-            <Card variant="tile">
+            <Card variant="tile" className={styles.contentBox}>
               <div className={styles.tileLabel}>Sleep</div>
               <div className={`${styles.tileValue} num`}>7:42</div>
             </Card>
-            <Card variant="tile" selected>
+            <Card variant="tile" selected className={styles.contentBox}>
               <div className={styles.tileLabel}>Steps</div>
               <div className={`${styles.tileValue} num`}>8,431</div>
             </Card>
-            <Card variant="tile" loading />
-            <Card variant="tile">
+            <Card variant="tile" loading className={styles.contentBox} />
+            <Card variant="tile" className={styles.contentBox}>
               <div className={styles.tileLabel}>Heart rate</div>
               <div className={`${styles.tileValue} num`}>—</div>
               <span className={styles.cap}>No reading yet</span>
             </Card>
-            <Card variant="tile">
+            <Card variant="tile" className={styles.contentBox}>
               <div className={styles.tileLabel}>Weight</div>
               <p className={chamferStyles.errorNote}>Sensor offline</p>
             </Card>
@@ -455,7 +460,7 @@ export function GalleryPage() {
           <h2 className={styles.sectionTitle}>Task card</h2>
           <p className={styles.states}>Default · Selected · Loading · Empty · Error · Hover: n/a</p>
           <div className={styles.row}>
-            <Card variant="task" style={{ width: '280px' }}>
+            <Card variant="task" className={styles.contentBox} style={{ width: '280px' }}>
               <div className={styles.taskHead}>
                 <span className={styles.course}>BIO 202</span>
                 <StatusChip status="working" />
@@ -463,7 +468,7 @@ export function GalleryPage() {
               <div className={styles.taskTitle}>Lab report draft</div>
               <div className={styles.taskDue}>Due Fri · Essay</div>
             </Card>
-            <Card variant="task" selected style={{ width: '280px' }}>
+            <Card variant="task" selected className={styles.contentBox} style={{ width: '280px' }}>
               <div className={styles.taskHead}>
                 <span className={styles.course}>CS 301</span>
                 <StatusChip status="attention" />
@@ -471,11 +476,12 @@ export function GalleryPage() {
               <div className={styles.taskTitle}>Problem set 4</div>
               <div className={styles.taskDue}>Due Mon · Problem set</div>
             </Card>
-            <Card variant="task" loading style={{ width: '280px' }} />
-            <Card variant="task" empty emptyText="No tasks this week." style={{ width: '280px' }} />
+            <Card variant="task" loading className={styles.contentBox} style={{ width: '280px' }} />
+            <Card variant="task" empty emptyText="No tasks this week." className={styles.contentBox} style={{ width: '280px' }} />
             <Card
               variant="task"
               error="Could not load tasks. Retry."
+              className={styles.contentBox}
               style={{ width: '280px' }}
             />
           </div>
@@ -485,7 +491,7 @@ export function GalleryPage() {
           <h2 className={styles.sectionTitle}>Athena drawer</h2>
           <p className={styles.states}>Default · Focus · Loading · Empty · Error · Hover: n/a</p>
           <div className={styles.row}>
-            <GlassSurface as="aside" variant="drawer">
+            <GlassSurface as="aside" variant="drawer" className={styles.contentBox}>
               <div className={styles.drawerHead}>
                 <ThinkingOrb state="idle" size={24} decorative />
                 <span className={styles.contextLabel}>School</span>
@@ -500,7 +506,7 @@ export function GalleryPage() {
                 aria-label="Message Athena"
               />
             </GlassSurface>
-            <GlassSurface as="aside" variant="drawer">
+            <GlassSurface as="aside" variant="drawer" className={styles.contentBox}>
               <div className={styles.drawerHead}>
                 <ThinkingOrb state="thinking" size={24} decorative />
                 <span className={styles.contextLabel}>Thinking</span>
@@ -508,7 +514,7 @@ export function GalleryPage() {
               <div className={chamferStyles.skeleton} />
               <div className={chamferStyles.skeleton} style={{ width: '70%' }} />
             </GlassSurface>
-            <GlassSurface as="aside" variant="drawer">
+            <GlassSurface as="aside" variant="drawer" className={styles.contentBox}>
               <p className={chamferStyles.emptyNote}>
                 No messages yet. Ask something about this station.
               </p>
@@ -519,7 +525,7 @@ export function GalleryPage() {
                 aria-label="Message Athena"
               />
             </GlassSurface>
-            <GlassSurface as="aside" variant="drawer">
+            <GlassSurface as="aside" variant="drawer" className={styles.contentBox}>
               <div className={styles.drawerHead}>
                 <ThinkingOrb state="alert" size={24} decorative />
                 <span className={styles.contextLabel}>Error</span>
