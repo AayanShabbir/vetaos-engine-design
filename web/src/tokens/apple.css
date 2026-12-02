@@ -187,6 +187,26 @@
   --apple-money-budget-track: rgb(255 255 255 / 12%);
   --apple-money-card-hover-border: rgb(255 255 255 / 22%);
   --apple-money-search-icon: #ebebf5;
+
+  /* R4 Knowledge station tokens. Values equal legacy computed values. */
+  --apple-kn-plate-side: rgb(255 255 255 / 3%);
+  --apple-kn-plate-reader: rgb(255 255 255 / 2%);
+  --apple-kn-divider: rgb(255 255 255 / 8%);
+  --apple-kn-search-bg: rgb(118 118 128 / 24%);
+  --apple-kn-search-icon: #ebebf5;
+  --apple-kn-file-selected: rgb(10 132 255 / 20%);
+  --apple-kn-code-bg: rgb(0 0 0 / 35%);
+  --apple-kn-tag-bg: rgb(10 132 255 / 18%);
+  --apple-kn-edge-stroke: rgb(255 255 255 / 30%);
+  --apple-kn-abilities-bg: rgb(255 255 255 / 8%);
+  --apple-kn-graph-label-bg: #202124;
+  --apple-kn-rail-border: 1px solid rgb(111 227 255 / 16%);
+  --apple-kn-file-selected-outline: 1px solid rgb(159 235 255);
+  --apple-kn-savant-shadow: inset 0 1px 0 0 rgb(111 227 255 / 16%);
+  --apple-kn-node-fill: rgb(11 17 28 / 86%);
+  --apple-kn-node-stroke: rgb(48 168 255 / 78%);
+  --apple-kn-node-selected-fill: rgb(0 145 255 / 16%);
+  --apple-kn-node-selected-stroke: rgb(255 146 32);
 }
 
 .tabular-nums,

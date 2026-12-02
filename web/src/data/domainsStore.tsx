@@ -20,6 +20,7 @@ import {
   type LifeWeekDay,
 } from './life';
 import { type MoneyRange } from './money';
+import { type KnowledgeFolderFilter } from './knowledge';
 import {
   INITIAL_SCHOOL_DUE_ITEMS,
   SCHOOL_BOARD_EXTRAS,
@@ -40,6 +41,10 @@ export interface DomainsState {
   moneySymbol: string;
   moneyRange: MoneyRange;
   moneyQuery: string;
+  knowledgeDocId: string;
+  knowledgeType: KnowledgeFolderFilter;
+  knowledgeTag: string | null;
+  knowledgeQuery: string;
 }
 
 export interface DomainsContextValue extends DomainsState {
@@ -57,6 +62,11 @@ export interface DomainsContextValue extends DomainsState {
   setMoneySymbol: (symbol: string) => void;
   setMoneyRange: (range: MoneyRange) => void;
   setMoneyQuery: (query: string) => void;
+  setKnowledgeDocId: (id: string) => void;
+  setKnowledgeType: (type: KnowledgeFolderFilter) => void;
+  setKnowledgeTag: (tag: string | null) => void;
+  setKnowledgeQuery: (query: string) => void;
+  openSavantDoc: (id: string) => void;
 }
 
 const DomainsContext = createContext<DomainsContextValue | null>(null);
@@ -81,6 +91,10 @@ function createInitialState(): DomainsState {
     moneySymbol: 'NVDA',
     moneyRange: '1D',
     moneyQuery: '',
+    knowledgeDocId: 'vetaos-design-system',
+    knowledgeType: 'all',
+    knowledgeTag: null,
+    knowledgeQuery: '',
   };
 }
 
@@ -204,12 +218,38 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({ ...prev, moneyQuery: query }));
   }, []);
 
+  const setKnowledgeDocId = useCallback((id: string) => {
+    setState((prev) => ({ ...prev, knowledgeDocId: id }));
+  }, []);
+
+  const setKnowledgeType = useCallback((type: KnowledgeFolderFilter) => {
+    setState((prev) => ({ ...prev, knowledgeType: type }));
+  }, []);
+
+  const setKnowledgeTag = useCallback((tag: string | null) => {
+    setState((prev) => ({ ...prev, knowledgeTag: tag }));
+  }, []);
+
+  const setKnowledgeQuery = useCallback((query: string) => {
+    setState((prev) => ({ ...prev, knowledgeQuery: query }));
+  }, []);
+
+  const openSavantDoc = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      knowledgeType: 'all',
+      knowledgeTag: null,
+      knowledgeQuery: '',
+      knowledgeDocId: id,
+    }));
+  }, []);
+
   useEffect(() => {
     window.__vetaDomains = {
       addLifeTask,
       selectLifeDay,
       getState: () => stateRef.current,
-      // schoolQuery, fitnessWeightRange, and money UI state are not part of the legacy snapshot (spec 2B).
+      // schoolQuery, fitnessWeightRange, money, and knowledge UI state are not part of the legacy snapshot (spec 2B).
       exportSnapshot: () => {
         const snapshot: Partial<DomainsState> = { ...stateRef.current };
         delete snapshot.schoolQuery;
@@ -217,6 +257,10 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
         delete snapshot.moneySymbol;
         delete snapshot.moneyRange;
         delete snapshot.moneyQuery;
+        delete snapshot.knowledgeDocId;
+        delete snapshot.knowledgeType;
+        delete snapshot.knowledgeTag;
+        delete snapshot.knowledgeQuery;
         return JSON.parse(JSON.stringify(snapshot)) as Partial<DomainsState>;
       },
       importSnapshot: (snapshot: Partial<DomainsState>) => {
@@ -233,6 +277,10 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
           moneySymbol: prev.moneySymbol,
           moneyRange: prev.moneyRange,
           moneyQuery: prev.moneyQuery,
+          knowledgeDocId: prev.knowledgeDocId,
+          knowledgeType: prev.knowledgeType,
+          knowledgeTag: prev.knowledgeTag,
+          knowledgeQuery: prev.knowledgeQuery,
         }));
       },
       runPillarMacro: (macro: string) => {
@@ -273,6 +321,11 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
       setMoneySymbol,
       setMoneyRange,
       setMoneyQuery,
+      setKnowledgeDocId,
+      setKnowledgeType,
+      setKnowledgeTag,
+      setKnowledgeQuery,
+      openSavantDoc,
     }),
     [
       state,
@@ -290,6 +343,11 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
       setMoneySymbol,
       setMoneyRange,
       setMoneyQuery,
+      setKnowledgeDocId,
+      setKnowledgeType,
+      setKnowledgeTag,
+      setKnowledgeQuery,
+      openSavantDoc,
     ],
   );
 

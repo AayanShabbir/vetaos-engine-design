@@ -1,0 +1,682 @@
+.knWindow[data-pane] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--apple-font);
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--apple-label);
+}
+
+.knShell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 320px;
+}
+
+.knSide,
+.knReader,
+.knRail {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.knSide {
+  border-right: 1px solid var(--apple-kn-divider);
+}
+
+.knReader {
+  overflow: auto;
+}
+
+.knRail {
+  border: var(--apple-kn-rail-border);
+  border-left-color: var(--apple-kn-divider);
+}
+
+.knPlate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.knPlateSide {
+  fill: var(--apple-kn-plate-side);
+}
+
+.knPlateReader {
+  fill: var(--apple-kn-plate-reader);
+}
+
+.knSector,
+.knSearchWrap,
+.knTree,
+.knMeasure,
+.knPills,
+.knStageTitle,
+.knStage {
+  position: relative;
+  z-index: 1;
+}
+
+.knSector {
+  margin: 12px 12px 0;
+  height: 16px;
+  overflow: hidden;
+}
+
+.knSector > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+.knSearchWrap {
+  flex: none;
+  margin: 8px 12px;
+  width: calc(100% - 24px);
+}
+
+.knSearchIcon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--apple-kn-search-icon);
+  pointer-events: none;
+}
+
+.knSearch {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--apple-kn-search-bg);
+  color: var(--apple-focus-white);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  padding: 0 8px 0 28px;
+}
+
+.knSearch::placeholder {
+  color: var(--apple-secondary-label);
+}
+
+.knTree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 0 8px 8px;
+}
+
+.knFolder,
+.knFile {
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 32px;
+  align-items: center;
+  column-gap: 6px;
+  margin: 0;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  clip-path: none;
+  cursor: pointer;
+}
+
+.knFile {
+  padding-left: 24px;
+}
+
+.knFile.isSelected {
+  background: var(--apple-kn-file-selected);
+  outline: var(--apple-kn-file-selected-outline);
+}
+
+.knSavantRow {
+  box-shadow: var(--apple-kn-savant-shadow);
+}
+
+.knChevron,
+.knFileIcon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--apple-secondary-label);
+}
+
+.knChevron {
+  transform: rotate(90deg);
+}
+
+.knFolder[aria-expanded='false'] .knChevron {
+  transform: rotate(0deg);
+}
+
+.knName {
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+}
+
+.knName > span,
+.knCount > span,
+.knBackTitle > span,
+.knBackSnip > span,
+.knPropKey > span,
+.knPropVal > span,
+.knGraphLabel > span,
+.knOutlineRow > span,
+.knTag > span,
+.knWiki > span,
+.knAbilities > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.knName > span {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.knCount {
+  flex: none;
+  margin-left: auto;
+  max-width: 36px;
+  color: var(--apple-secondary-label);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.knFiles[hidden] {
+  display: none;
+}
+
+.knMeasure {
+  width: min(720px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+  box-sizing: border-box;
+}
+
+.knCrumb {
+  margin: 0 0 8px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.knCrumb > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--apple-secondary-label);
+}
+
+.knBody {
+  display: block;
+}
+
+.knTitle {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.knMeta {
+  margin: 0 0 16px;
+}
+
+.knMeta > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--apple-secondary-label);
+}
+
+.knBody h2 {
+  margin: 20px 0 8px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 650;
+}
+
+.knBody h3 {
+  margin: 16px 0 8px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.knBody p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.knBody ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  list-style: none;
+}
+
+.knBody li {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0 0 4px;
+}
+
+.knLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.knWiki {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--apple-system-blue);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+.knTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.knTag {
+  height: 22px;
+  max-width: 160px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--apple-kn-tag-bg);
+  color: var(--apple-system-blue);
+  font-size: 11px;
+  line-height: 22px;
+}
+
+.knPills {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 12px 12px 8px;
+  padding: 4px;
+  border-radius: 999px;
+  font-family: var(--apple-font);
+  font-size: 13px;
+  background: var(--apple-segmented-bg);
+  box-shadow: none;
+}
+
+.knPillsIndicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  background: var(--apple-segmented-indicator-bg);
+  box-shadow: var(--apple-segmented-indicator-shadow);
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.knPillTab {
+  position: relative;
+  z-index: 1;
+  min-height: 32px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--apple-secondary-label);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.knPillTab[aria-selected='true'] {
+  color: var(--apple-focus-white);
+  background: transparent;
+  box-shadow: none;
+}
+
+.knStageTitle {
+  margin: 0 12px 8px;
+  height: 16px;
+  overflow: hidden;
+}
+
+.knStageTitle > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+.knStage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+.knPane {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.knWindow .knPane[hidden] {
+  display: none;
+}
+
+.knGraph {
+  flex: 3 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  clip-path: none;
+  background: transparent;
+  border: 0;
+}
+
+.knGraphSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kgEdge {
+  stroke: var(--apple-kn-edge-stroke);
+  stroke-width: 1;
+}
+
+.kgNode {
+  cursor: pointer;
+}
+
+.kgNodeRing {
+  fill: none;
+  stroke: var(--apple-system-blue);
+  stroke-width: 2;
+}
+
+.kgNodeCircle {
+  fill: var(--apple-kn-node-fill);
+  stroke: var(--apple-kn-node-stroke);
+  stroke-width: 1.5px;
+}
+
+.kgNodeSelected .kgNodeCircle {
+  fill: var(--apple-kn-node-selected-fill);
+  stroke: var(--apple-kn-node-selected-stroke);
+  stroke-width: 2px;
+}
+
+.knGraphLabel {
+  position: absolute;
+  width: 72px;
+  height: 18px;
+  min-height: 18px;
+  padding: 2px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--apple-kn-graph-label-bg);
+  border-radius: 10px;
+  text-align: center;
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-label);
+}
+
+.knBacklinksWrap {
+  flex: 2 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 8px;
+}
+
+.knBackLabel {
+  margin: 0;
+  height: 16px;
+  flex: none;
+}
+
+.knBackLabel > span {
+  display: block;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+.knBacklinks {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.knBack {
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--apple-kn-divider);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.knBackTitle,
+.knBackSnip {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.knBackTitle > span {
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.knBackSnip > span {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--apple-secondary-label);
+}
+
+.knOutline,
+.knProps {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 0 12px 12px;
+}
+
+.knOutlineRow {
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+.knOutlineRow > span {
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.knProp {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--apple-kn-divider);
+}
+
+.knPropKey {
+  flex: none;
+  width: 72px;
+  color: var(--apple-secondary-label);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.knPropVal {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: right;
+}
+
+.knAbilities {
+  flex: none;
+  height: 32px;
+  margin: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--apple-kn-abilities-bg);
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.knStatus {
+  flex: none;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-top: 1px solid var(--apple-kn-divider);
+}
+
+.knStatus > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.knWindow button {
+  transition: transform 120ms ease;
+}
+
+.knWindow button:active {
+  transform: scale(0.97);
+}
+
+.knWindow button:focus-visible,
+.knWindow input:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+@media (width >= 1700px) {
+  .knShell {
+    grid-template-columns: 300px minmax(0, 1fr) 380px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knPillsIndicator,
+  .knWindow button {
+    transition: none;
+  }
+
+  .knWindow button:active {
+    transform: none;
+  }
+}
