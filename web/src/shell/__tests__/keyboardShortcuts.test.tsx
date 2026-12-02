@@ -92,4 +92,34 @@ describe('Global keyboard shortcuts', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(document.documentElement.dataset.domain).toBe('school');
   });
+
+  it('switches from life to school on Ctrl+Alt+2 (matching legacy meta+1..7)', () => {
+    render(
+      <MemoryRouter initialEntries={['/life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(document.documentElement.dataset.domain).toBe('life');
+    fireEvent.keyDown(window, { key: '2', ctrlKey: true, altKey: true });
+    expect(document.documentElement.dataset.domain).toBe('school');
+  });
+
+  it('leaves engine to previousStation on Escape even when an input is focused', () => {
+    render(
+      <MemoryRouter initialEntries={['/school']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.keyDown(window, { key: '6', metaKey: true });
+    expect(document.documentElement.dataset.domain).toBe('engine');
+
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.focus();
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(document.documentElement.dataset.domain).toBe('school');
+    input.remove();
+  });
 });

@@ -52,7 +52,7 @@ export function useKeyboardShortcuts(): void {
       }
 
       // Cmd/Ctrl+1..7 -> switch station
-      if (mod && !event.altKey && !event.shiftKey) {
+      if (mod && event.key >= '1' && event.key <= '7') {
         const idx = Number(event.key) - 1;
         const targetStation = DOMAIN_ORDER[idx];
         if (targetStation) {
@@ -64,7 +64,6 @@ export function useKeyboardShortcuts(): void {
 
       // Escape layered priority: Command Palette -> Spotlight -> Athena -> leave Engine
       if (event.key === 'Escape') {
-        const typing = isTypingTarget(event.target);
         if (commandPaletteOpen) {
           event.preventDefault();
           closeCommandPalette();
@@ -80,7 +79,7 @@ export function useKeyboardShortcuts(): void {
           closeAthena();
           return;
         }
-        if (!typing && activeDomain === 'engine') {
+        if (activeDomain === 'engine') {
           event.preventDefault();
           leaveEngine();
         }
