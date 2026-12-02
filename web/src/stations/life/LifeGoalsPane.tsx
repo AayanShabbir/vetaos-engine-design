@@ -1,6 +1,9 @@
 import { Chart } from '../../components';
+import chamferStyles from '../../components/chamfer.module.css';
 import { useDomains } from '../../data/domainsStore';
 import styles from './LifeStation.module.css';
+
+const WIDGET_CHAMFER = `${chamferStyles.chamfer} ${chamferStyles.chLg}`;
 
 interface GoalRowItem {
   id: string;
@@ -50,7 +53,7 @@ export function LifeGoalsPane({ hidden }: { hidden: boolean }) {
         return (
           <article
             key={group.label}
-            className={`${styles.lifeWidget} ${styles.lifeGoal} life-widget life-goal`}
+            className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeGoal} life-widget life-goal`}
           >
             <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>{group.label}</h2>
             {!group.items.length ? (
@@ -61,7 +64,7 @@ export function LifeGoalsPane({ hidden }: { hidden: boolean }) {
             ) : (
               <>
                 <div className={`${styles.lifeGoalChart} life-goal-chart`}>
-                  <Chart hideSummary spec={{ kind: 'bullet', ...spec }} />
+                  <Chart hideSummary spec={{ kind: 'bullet', hud: true, accent: 'var(--hv-accent)', ...spec }} />
                 </div>
                 <div
                   className={`${styles.lifeGoalList} ${
@@ -93,7 +96,7 @@ export function LifeGoalsPane({ hidden }: { hidden: boolean }) {
         );
       })}
 
-      <section className={`${styles.lifeWidget} ${styles.lifeGoalSummary} life-widget life-goal-summary`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeGoalSummary} life-widget life-goal-summary`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Progress summary</h2>
         <div className={`${styles.lifeSummaryItems} life-summary-items`}>
           {goalData.map((g) => (

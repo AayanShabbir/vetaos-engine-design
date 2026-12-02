@@ -149,3 +149,71 @@
 .vetaAiPopup[hidden] {
   display: none;
 }
+
+.vetaAiDrawer[data-hud='on'] {
+  border-left: 1px solid var(--hv-edge-dim);
+  background-color: var(--hud-window-bg);
+  backdrop-filter: var(--hud-window-filter);
+  color: var(--hv-text-primary);
+  font-family: var(--font-ui);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiHeader {
+  border-bottom: 1px solid var(--hud-row-divider);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiContextPill {
+  border-radius: 0;
+  background: var(--hud-badge-bg);
+  color: var(--hv-accent);
+  border: 1px solid var(--hv-edge-dim);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiCloseBtn,
+.vetaAiDrawer[data-hud='on'] .vetaAiChip,
+.vetaAiDrawer[data-hud='on'] .vetaAiMsg,
+.vetaAiDrawer[data-hud='on'] .vetaAiInput,
+.vetaAiDrawer[data-hud='on'] .vetaAiSend {
+  border-radius: 0;
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiCloseBtn,
+.vetaAiDrawer[data-hud='on'] .vetaAiChip {
+  border: 1px solid var(--hv-edge-dim);
+  background: var(--hud-card-bg);
+  color: var(--hv-text-secondary);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiMsg {
+  background: var(--hud-card-bg);
+  border: 1px solid var(--hud-row-divider);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiMsgUser {
+  background: var(--hv-prism-tab-active-bg);
+  border-color: var(--hv-edge-dim);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiForm {
+  border-top: 1px solid var(--hud-row-divider);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiInput {
+  background: var(--hud-card-bg);
+  color: var(--hv-text-primary);
+  border: 1px solid var(--hv-edge-dim);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiSend {
+  background: var(--hv-prism-tab-active-bg);
+  border: 1px solid var(--hv-edge);
+  color: var(--hv-text-primary);
+}
+
+.vetaAiDrawer[data-hud='on'] .vetaAiInput:focus-visible,
+.vetaAiDrawer[data-hud='on'] .vetaAiSend:focus-visible,
+.vetaAiDrawer[data-hud='on'] .vetaAiCloseBtn:focus-visible,
+.vetaAiDrawer[data-hud='on'] .vetaAiChip:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
+}

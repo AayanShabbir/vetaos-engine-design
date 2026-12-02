@@ -41,6 +41,7 @@ export interface BarChartSpec {
   lifeFocus?: boolean;
   highlightIndex?: number;
   accent?: string;
+  hud?: boolean;
 }
 
 export interface BulletChartSpec {
@@ -51,6 +52,7 @@ export interface BulletChartSpec {
   unit?: string;
   digits?: number;
   accent?: string;
+  hud?: boolean;
 }
 
 export interface HeatmapChartSpec {
@@ -710,7 +712,7 @@ function BarChart({ spec, classNames }: { spec: BarChartSpec; classNames?: Chart
                     width={barW}
                     height={h}
                     fill={spec.accent || APPLE_BLUE}
-                    rx={spec.lifeFocus ? '6' : '4'}
+                    rx={spec.hud ? '0' : spec.lifeFocus ? '6' : '4'}
                     fillOpacity={
                       spec.lifeFocus
                         ? '0.7'
@@ -761,17 +763,21 @@ function BulletChart({ spec }: { spec: BulletChartSpec }) {
   const valueLabel = spec.value == null ? 'No data' : `${formatNum(spec.value, spec.digits)}${unit}`;
   const targetLabel = spec.target == null ? 'No target' : `${formatNum(spec.target, spec.digits)}${unit}`;
 
+  const svgH = spec.hud ? 56 : 72;
+  const barRx = spec.hud ? '0' : '6';
+  const fillW = spec.value == null ? 0 : spec.value === 0 ? 0 : Math.max(4, (spec.value / max) * track);
+
   return (
     <div ref={frameRef} className={styles.frame}>
-      <svg viewBox={`0 0 ${width} 72`} width="100%" height="72" role="img" aria-label={spec.label || 'Bullet'}>
-        <rect x="8" y="28" width={track} height="12" rx="6" fill={CHART_PALETTE.bulletTrackFill} />
-        {spec.value != null ? (
+      <svg viewBox={`0 0 ${width} ${svgH}`} width="100%" height={svgH} role="img" aria-label={spec.label || 'Bullet'}>
+        <rect x="8" y="28" width={track} height="10" rx={barRx} fill={CHART_PALETTE.bulletTrackFill} />
+        {spec.value != null && fillW > 0 ? (
           <rect
             x="8"
             y="28"
-            width={Math.max(4, (spec.value / max) * track)}
-            height="12"
-            rx="6"
+            width={fillW}
+            height="10"
+            rx={barRx}
             fill={spec.accent || APPLE_BLUE}
           />
         ) : null}
@@ -779,8 +785,8 @@ function BulletChart({ spec }: { spec: BulletChartSpec }) {
           <line
             x1={8 + (spec.target / max) * track}
             x2={8 + (spec.target / max) * track}
-            y1="20"
-            y2="48"
+            y1="22"
+            y2="44"
             stroke={INK}
             strokeWidth="2"
           />

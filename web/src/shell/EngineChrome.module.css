@@ -79,7 +79,7 @@
 .engineBackEsc {
   margin-left: 4px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: 0;
   border: var(--hv-engine-back-kbd-border);
   color: var(--hv-text-secondary);
   font-family: var(--font-mono);
@@ -138,7 +138,6 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   background: var(--glass-sheen);
   pointer-events: none;
   z-index: 0;
@@ -306,4 +305,14 @@
 .statusDot {
   font-style: normal;
   color: var(--hv-status-working);
+}
+
+:root[data-motion='reduced'] .footerBtn:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footerBtn:active {
+    transform: none;
+  }
 }

@@ -26,6 +26,8 @@ export function AthenaDrawer() {
         role="dialog"
         aria-label="Athena"
         data-shell-chrome=""
+        data-hud={activeDomain === 'life' || activeDomain === 'engine' ? 'on' : undefined}
+        data-planet={activeDomain === 'life' ? 'earth' : undefined}
         data-space={activeDomain === 'engine' ? 'engine' : 'apple'}
         data-open={String(athenaOpen)}
         aria-hidden={!athenaOpen}

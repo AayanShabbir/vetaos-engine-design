@@ -1,7 +1,10 @@
 import { Chart } from '../../components';
+import chamferStyles from '../../components/chamfer.module.css';
 import { LIFE_WEEK_DAYS, splitScheduleStart } from '../../data/life';
 import { SCHOOL_TIMETABLE } from '../../data/school';
 import styles from './LifeStation.module.css';
+
+const WIDGET_CHAMFER = `${chamferStyles.chamfer} ${chamferStyles.chLg}`;
 
 export function LifeWeekPane({ hidden }: { hidden: boolean }) {
   return (
@@ -14,7 +17,7 @@ export function LifeWeekPane({ hidden }: { hidden: boolean }) {
         {LIFE_WEEK_DAYS.map((d) => {
           const schedule = SCHOOL_TIMETABLE.find((day) => day.day === d.label);
           return (
-            <article key={d.id} className={`${styles.lifeWidget} ${styles.lifeDay} life-widget life-day`}>
+            <article key={d.id} className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeDay} life-widget life-day`}>
               <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>{d.label}</h2>
               {schedule
                 ? schedule.blocks.map((block) => (
@@ -34,9 +37,9 @@ export function LifeWeekPane({ hidden }: { hidden: boolean }) {
               {d.focus.split(' · ').map((text) => (
                 <div
                   key={`${d.id}-${text}`}
-                  className={`${styles.lifeDayEvent} ${styles.lifeRowText} life-day-event life-row-text`}
+                  className={`${styles.lifeDayEvent} life-day-event`}
                 >
-                  {text}
+                  <span className={`${styles.lifeRowText} life-row-text`}>{text}</span>
                 </div>
               ))}
             </article>
@@ -44,7 +47,7 @@ export function LifeWeekPane({ hidden }: { hidden: boolean }) {
         })}
       </div>
 
-      <section className={`${styles.lifeWidget} ${styles.lifeWeekChart} life-widget life-week-chart`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeWeekChart} life-widget life-week-chart`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Focus hours</h2>
         <div className={`${styles.lifeFocusChart} life-focus-chart`}>
           <Chart
@@ -54,6 +57,8 @@ export function LifeWeekPane({ hidden }: { hidden: boolean }) {
               label: 'Focus hours',
               unit: 'h',
               lifeFocus: true,
+              hud: true,
+              accent: 'var(--hv-accent)',
               labels: LIFE_WEEK_DAYS.map((d) => d.label),
               values: LIFE_WEEK_DAYS.map((d) => d.school + d.code),
             }}

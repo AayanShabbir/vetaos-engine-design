@@ -34,3 +34,11 @@ export function innerRadius(outerRadius: number, gap: number, ownRadius?: number
   }
   return ownRadius ?? R;
 }
+
+/**
+ * Nested HUD chamfer cut rule (plan R-g):
+ * inner cut = max(4px, outerCut - padding)
+ */
+export function innerChamfer(outerCut: number, padding: number): number {
+  return Math.max(4, Math.round((outerCut - padding) * 100) / 100);
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import chamferStyles from '../../components/chamfer.module.css';
 import { useDomains } from '../../data/domainsStore';
 import { HARNESS_SPECS } from '../../data/harnesses';
 import {
@@ -60,7 +61,10 @@ export function LifeStation() {
         </div>
         <div className={`${styles.lifeGlance} life-glance`}>
           {glanceStats.map(([value, label]) => (
-            <div key={label} className={`${styles.lifeGlanceStat} life-glance-stat`}>
+            <div
+              key={label}
+              className={`${styles.lifeGlanceStat} ${chamferStyles.chamfer} ${chamferStyles.chMd} life-glance-stat`}
+            >
               <div className={`${styles.lifeGlanceValue} life-glance-value`}>{value}</div>
               <div className={`${styles.lifeGlanceLabel} life-glance-label`}>{label}</div>
             </div>

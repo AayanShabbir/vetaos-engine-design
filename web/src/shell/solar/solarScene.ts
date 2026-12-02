@@ -218,9 +218,9 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   }
   const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 400);
 
-  const ambient = new THREE.AmbientLight(colors.ambientLight || 0x304060, 0.72);
+  const ambient = new THREE.AmbientLight(colors.ambientLight || 0x304060, 0.95);
   scene.add(ambient);
-  const sunLight = new THREE.PointLight(colors.sunLight || 0xfff3dc, 2.8, 220, 0.4);
+  const sunLight = new THREE.PointLight(colors.sunLight || 0xfff3dc, 3.5, 260, 0.2);
   sunLight.position.set(0, 0, 0);
   scene.add(sunLight);
 
@@ -392,10 +392,21 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     const py = p.group.position.y;
     const pz = p.group.position.z;
     const [ox, oy, oz] = p.spec.focusOffset;
-    const [lx, ly, lz] = p.spec.lookOffset;
+    const [lx, ly] = p.spec.lookOffset;
+    const orbitDist = Math.hypot(px, pz) || 1;
+    // Unit vector from planet toward Sun at origin, plus XZ tangent for 3/4 day-side framing
+    const sx = -px / orbitDist;
+    const sz = -pz / orbitDist;
+    const tx = -sz;
+    const tz = sx;
+    const camDist = Math.hypot(ox, oz);
+    const dirX = 0.78 * sx + 0.62 * tx;
+    const dirZ = 0.78 * sz + 0.62 * tz;
+    const rightX = dirZ;
+    const rightZ = -dirX;
     return {
-      pos: [px + ox, py + oy, pz + oz],
-      look: [px + lx, py + ly, pz + lz],
+      pos: [px + camDist * dirX, py + oy, pz + camDist * dirZ],
+      look: [px + lx * rightX, py + ly, pz + lx * rightZ],
     };
   }
 

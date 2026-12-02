@@ -1,4 +1,6 @@
+import type { CSSProperties } from 'react';
 import { Chart, HarnessOrb } from '../../components';
+import chamferStyles from '../../components/chamfer.module.css';
 import { useDomains } from '../../data/domainsStore';
 import {
   DEMO_ACTIVITY,
@@ -15,7 +17,12 @@ import {
   moneyUsd,
 } from '../../data/money';
 import { useStation } from '../../shell';
+import { innerChamfer } from '../../tokens/radius';
 import styles from './LifeStation.module.css';
+
+const NESTED_CARD_CUT = innerChamfer(12, 16);
+const NESTED_CUT_STYLE = { '--cut': `${NESTED_CARD_CUT}px` } as CSSProperties;
+const WIDGET_CHAMFER = `${chamferStyles.chamfer} ${chamferStyles.chLg}`;
 
 function sparklinePoints(values: number[]): string {
   const w = 56;
@@ -72,7 +79,7 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
       hidden={hidden}
     >
       {/* 1. Next class */}
-      <section className={`${styles.lifeWidget} ${styles.lifeClass} life-widget life-class`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeClass} life-widget life-class`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Next class</h2>
         <div className={`${styles.lifeCourse} life-course`}>{next.course}</div>
         <div className={`${styles.lifeClassKind} life-class-kind`}>{next.kind}</div>
@@ -93,7 +100,7 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
       </section>
 
       {/* 2. Due soon */}
-      <section className={`${styles.lifeWidget} ${styles.lifeDue} life-widget life-due`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeDue} life-widget life-due`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Due soon</h2>
         {openSchoolItems.slice(0, 4).map((item) => (
           <div key={item.id} className={`${styles.lifeDueRow} life-due-row`}>
@@ -109,7 +116,7 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
       </section>
 
       {/* 3. Activity */}
-      <section className={`${styles.lifeWidget} ${styles.lifeActivity} life-widget life-activity`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeActivity} life-widget life-activity`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Activity</h2>
         <div className={`${styles.lifeRings} life-rings`}>
           <Chart
@@ -142,7 +149,7 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
       </section>
 
       {/* 4. Stocks · Paper account */}
-      <section className={`${styles.lifeWidget} ${styles.lifeStocks} life-widget life-stocks`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeStocks} life-widget life-stocks`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Stocks · Paper account</h2>
         {holdingsEntries.map(([symbol, holding]) => {
           const quote = moneyQuote(symbol);
@@ -159,8 +166,8 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
               <svg
                 className="money-spark"
                 viewBox="0 0 56 24"
-                width="56"
-                height="24"
+                width="44"
+                height="20"
                 aria-hidden="true"
               >
                 <polyline
@@ -184,7 +191,7 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
       </section>
 
       {/* 5. Athena */}
-      <section className={`${styles.lifeWidget} ${styles.lifeAthena} life-widget life-athena`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeAthena} life-widget life-athena`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Athena</h2>
         <div className={`${styles.lifeAthenaTitle} life-athena-title`}>Your day at a glance</div>
         <p className={`${styles.lifeMuted} life-muted`}>
@@ -199,7 +206,8 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
         </div>
         <button
           type="button"
-          className={`${styles.lifeAsk} life-ask`}
+          className={`${styles.lifeAsk} ${chamferStyles.chamfer} life-ask`}
+          style={NESTED_CUT_STYLE}
           onClick={() => openAthena()}
         >
           Ask Athena
@@ -207,7 +215,7 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
       </section>
 
       {/* 6. Running agents */}
-      <section className={`${styles.lifeWidget} ${styles.lifeAgents} life-widget life-agents`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeAgents} life-widget life-agents`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Running agents</h2>
         <div className={`${styles.lifeAgentGrid} life-agent-grid`}>
           {HARNESS_SPECS.map((harness) => (
@@ -223,7 +231,7 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
       </section>
 
       {/* 7. Today calendar */}
-      <section className={`${styles.lifeWidget} ${styles.lifeCalendar} life-widget life-calendar`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeCalendar} life-widget life-calendar`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Today calendar</h2>
         {!isToday ? (
           <div className={`${styles.lifeMuted} life-muted`}>
@@ -243,7 +251,7 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
       </section>
 
       {/* 8. Recent activity (shown at >= 1700px) */}
-      <section className={`${styles.lifeWidget} ${styles.lifeRecent} life-widget life-recent`}>
+      <section className={`${styles.lifeWidget} ${WIDGET_CHAMFER} ${styles.lifeRecent} life-widget life-recent`}>
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Recent activity</h2>
         {DEMO_FITNESS_HISTORY.slice(0, 4).map((item) => (
           <div key={item.title} className={`${styles.lifeRecentRow} life-recent-row`}>

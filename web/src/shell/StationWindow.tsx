@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import chamferStyles from '../components/chamfer.module.css';
 import {
   STATION_WINDOW_TABS,
   type AppleStationId,
@@ -51,11 +52,21 @@ export function StationWindow({ station, shellClassName, children }: StationWind
     return <>{children}</>;
   }
 
+  const isHud = station === 'life';
+
   return (
-    <div className={`veta-station-window liquid-glass ${styles.vetaStationWindow}`}>
+    <div
+      className={`veta-station-window liquid-glass ${styles.vetaStationWindow} ${
+        isHud ? `${chamferStyles.chamfer} ${chamferStyles.chXl}` : ''
+      }`.trim()}
+      data-hud={isHud ? 'on' : undefined}
+      data-planet={isHud ? 'earth' : undefined}
+    >
       {tabConfig && (
         <div
-          className={`veta-station-tabs liquid-glass motion-segmented ${styles.vetaStationTabs}`}
+          className={`veta-station-tabs liquid-glass motion-segmented ${styles.vetaStationTabs} ${
+            isHud ? `${chamferStyles.chamfer} ${chamferStyles.chSm}` : ''
+          }`.trim()}
           role="tablist"
           aria-label={tabConfig.ariaLabel}
         >

@@ -193,6 +193,8 @@ export function EngineChrome() {
         className={`chamfer ch-sm ${styles.engineBack}`}
         type="button"
         data-shell-chrome="engine"
+        data-hud="on"
+        data-planet={activeDomain === 'life' ? 'earth' : undefined}
         data-space={isEngine ? 'engine' : 'apple'}
         data-testid="engine-back"
         aria-label={`Back to ${prevLabel}`}
@@ -223,6 +225,8 @@ export function EngineChrome() {
       <div
         id="prism-dock-wrap"
         className={`prism-dock-wrap ${styles.prismDockWrap}`}
+        data-hud="on"
+        data-planet={activeDomain === 'life' ? 'earth' : undefined}
         data-space={isEngine ? 'engine' : 'apple'}
       >
         {isEngine ? (
@@ -299,6 +303,8 @@ export function EngineChrome() {
       <footer
         id="engine-statusbar"
         className={`engine-statusbar v4-liquid-glass ${styles.engineStatusbar}`}
+        data-hud="on"
+        data-planet={activeDomain === 'life' ? 'earth' : undefined}
         data-space={isEngine ? 'engine' : 'apple'}
         role="contentinfo"
         aria-label="Engine status"
