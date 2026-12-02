@@ -57,6 +57,11 @@
   font-size: 13px;
   line-height: 16px;
   cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.vetaStationTab:active {
+  transform: scale(0.97);
 }
 
 .vetaStationTab[aria-selected='true'] {
@@ -111,5 +116,13 @@
 @media (prefers-reduced-motion: reduce) {
   .motionIndicator {
     transition: none;
+  }
+
+  .vetaStationTab {
+    transition: none;
+  }
+
+  .vetaStationTab:active {
+    transform: none;
   }
 }

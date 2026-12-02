@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { schoolCourseColor } from '../data/school';
 import styles from './QuickLook.module.css';
 
 export interface QuickLookItem {
@@ -13,17 +15,10 @@ export interface QuickLookProps {
   item: QuickLookItem | null;
   dueDate?: Date | null;
   color?: string;
+  /** Element focus returns to on close (the thumb). Falls back to the previously focused element. */
+  origin?: HTMLElement | null;
   onClose: () => void;
-  loading?: boolean;
-  error?: string;
 }
-
-const COURSE_COLORS: Record<string, string> = {
-  'CHEM-107': 'var(--apple-system-green)',
-  'PHYS-131': 'var(--apple-system-blue)',
-  'MATH-224/225': 'var(--apple-system-orange)',
-  'PHIL-150': 'var(--apple-system-purple)',
-};
 
 const DEFAULT_PROMPTS: Record<string, string> = {
   'sch-1':
@@ -77,7 +72,7 @@ export function QuickLookArtwork({
   item: Pick<QuickLookItem, 'course' | 'text' | 'meta'>;
   color?: string;
 }) {
-  const accent = color || COURSE_COLORS[item.course] || 'var(--apple-ql-neutral)';
+  const accent = color || schoolCourseColor(item.course);
   const kind = classifyQuickLookItem(item);
 
   return (
@@ -208,18 +203,18 @@ export function QuickLookThumb({
 }: {
   item: QuickLookItem;
   color?: string;
-  onOpen: (item: QuickLookItem) => void;
+  onOpen: (item: QuickLookItem, origin: HTMLButtonElement) => void;
 }) {
   return (
     <button
       type="button"
-      className={styles.thumb}
+      className={`${styles.thumb} school-ql-thumb`}
       data-ql-id={item.id}
       data-testid={`school-ql-thumb-${item.id}`}
       aria-label={`Preview ${item.text}`}
       onClick={(e) => {
         e.stopPropagation();
-        onOpen(item);
+        onOpen(item, e.currentTarget);
       }}
     >
       <QuickLookArtwork item={item} color={color} />
@@ -227,13 +222,17 @@ export function QuickLookThumb({
   );
 }
 
-export function QuickLook({ item, dueDate, color, onClose, loading = false, error }: QuickLookProps) {
+export function QuickLook({ item, dueDate, color, origin, onClose }: QuickLookProps) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const previousRef = useRef<HTMLElement | null>(null);
-  const [closing, setClosing] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
+  const [closing, setClosing] = useState(false);
 
   const triggerClose = () => {
+    if (closeTimerRef.current !== null) return;
+    // Focus restore is synchronous (legacy close(), r18-school-quicklook.js:41); only DOM removal waits.
+    const target = origin ?? previousRef.current;
+    if (target && target.isConnected) target.focus();
     const reduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -244,13 +243,15 @@ export function QuickLook({ item, dueDate, color, onClose, loading = false, erro
     }
     setClosing(true);
     closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
       setClosing(false);
       onClose();
     }, 160);
   };
 
+  // Listener is torn down as soon as closing starts, not after the 160 ms timer.
   useEffect(() => {
-    if (!item) return;
+    if (!item || closing) return;
     previousRef.current = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
 
@@ -267,41 +268,43 @@ export function QuickLook({ item, dueDate, color, onClose, loading = false, erro
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      if (closeTimerRef.current !== null) {
-        window.clearTimeout(closeTimerRef.current);
-      }
-      if (previousRef.current && previousRef.current.isConnected) {
-        previousRef.current.focus();
-      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item]);
+  }, [item, closing]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   if (!item) return null;
 
-  const accent = color || COURSE_COLORS[item.course] || 'var(--apple-ql-neutral)';
+  const accent = color || schoolCourseColor(item.course);
 
-  return (
+  return createPortal(
     <div
-      className={[styles.scrim, closing ? styles.isClosing : ''].filter(Boolean).join(' ')}
+      className={[styles.scrim, 'school-ql-scrim', closing ? `${styles.isClosing} is-closing` : '']
+        .filter(Boolean)
+        .join(' ')}
       onClick={(e) => {
         if (e.target === e.currentTarget) triggerClose();
       }}
     >
       <section
-        className={styles.card}
+        className={`${styles.card} school-ql-card`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="school-ql-title"
       >
-        <header className={styles.header}>
-          <span className={styles.chip} style={{ backgroundColor: accent }}>
+        <header className={`${styles.header} school-ql-header`}>
+          <span className={`${styles.chip} school-ql-chip`} style={{ backgroundColor: accent }}>
             {item.course || 'School'}
           </span>
           <h2 id="school-ql-title" className={styles.title}>
             {item.text}
           </h2>
-          <div className={styles.date}>
+          <div className={`${styles.date} school-ql-date`}>
             {dueDate
               ? `Due ${dueDate.toLocaleDateString('en-US', {
                   month: 'short',
@@ -313,7 +316,7 @@ export function QuickLook({ item, dueDate, color, onClose, loading = false, erro
           <button
             ref={closeRef}
             type="button"
-            className={styles.close}
+            className={`${styles.close} school-ql-close`}
             data-testid="school-ql-close"
             aria-label="Close preview"
             onClick={triggerClose}
@@ -321,19 +324,12 @@ export function QuickLook({ item, dueDate, color, onClose, loading = false, erro
             ×
           </button>
         </header>
-        <div className={styles.preview}>
-          {loading ? (
-            <p className={styles.stateMsg}>Loading preview…</p>
-          ) : error ? (
-            <p className={styles.stateMsg} role="alert">
-              {error}
-            </p>
-          ) : (
-            <QuickLookArtwork item={item} color={color} />
-          )}
+        <div className={`${styles.preview} school-ql-preview`}>
+          <QuickLookArtwork item={item} color={color} />
         </div>
-        <p className={styles.prompt}>{getQuickLookPrompt(item)}</p>
+        <p className={`${styles.prompt} school-ql-prompt`}>{getQuickLookPrompt(item)}</p>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

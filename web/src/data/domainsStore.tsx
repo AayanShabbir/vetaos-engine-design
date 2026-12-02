@@ -15,11 +15,19 @@ import {
   type LifeChecklistItem,
   type LifeWeekDay,
 } from './life';
-import { INITIAL_SCHOOL_DUE_ITEMS, type SchoolDueItem } from './school';
+import {
+  INITIAL_SCHOOL_DUE_ITEMS,
+  SCHOOL_BOARD_EXTRAS,
+  type SchoolCourseId,
+  type SchoolDueItem,
+} from './school';
 
 export interface DomainsState {
   selectedLifeDay: LifeWeekDay['id'];
   schoolDueItems: SchoolDueItem[];
+  schoolCourse: SchoolCourseId;
+  schoolQuery: string;
+  schoolBoardExtras: SchoolDueItem[];
   lifeTasks: LifeChecklistItem[];
   routineAnchors: LifeChecklistItem[];
   primalChecklist: PrimalChecklistItem[];
@@ -27,6 +35,10 @@ export interface DomainsState {
 
 export interface DomainsContextValue extends DomainsState {
   toggleSchoolDueItem: (id: string) => void;
+  toggleSchoolItem: (id: string) => void;
+  setSchoolCourse: (id: SchoolCourseId) => void;
+  setSchoolQuery: (query: string) => void;
+  addSchoolItem: (text: string, course: string) => void;
   toggleLifeTask: (id: string) => void;
   toggleRoutineAnchor: (id: string) => void;
   togglePrimalItem: (id: string) => void;
@@ -46,6 +58,9 @@ function createInitialState(): DomainsState {
   return {
     selectedLifeDay: 'Tue',
     schoolDueItems: INITIAL_SCHOOL_DUE_ITEMS.map((item) => ({ ...item })),
+    schoolCourse: 'all',
+    schoolQuery: '',
+    schoolBoardExtras: SCHOOL_BOARD_EXTRAS.map((item) => ({ ...item })),
     lifeTasks: INITIAL_LIFE_TASKS.map((item) => ({ ...item })),
     routineAnchors: INITIAL_ROUTINE_ANCHORS.map((item) => ({ ...item })),
     primalChecklist: INITIAL_PRIMAL_CHECKLIST.map((item) => ({ ...item })),
@@ -66,6 +81,45 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
       schoolDueItems: prev.schoolDueItems.map((item) =>
         item.id === id ? { ...item, done: !item.done } : item,
       ),
+    }));
+  }, []);
+
+  const toggleSchoolItem = useCallback((id: string) => {
+    setState((prev) => {
+      const flip = (item: SchoolDueItem) =>
+        item.id === id ? { ...item, done: !item.done } : item;
+      return {
+        ...prev,
+        schoolDueItems: prev.schoolDueItems.map(flip),
+        schoolBoardExtras: prev.schoolBoardExtras.map(flip),
+      };
+    });
+  }, []);
+
+  const setSchoolCourse = useCallback((id: SchoolCourseId) => {
+    setState((prev) => ({ ...prev, schoolCourse: id }));
+  }, []);
+
+  const setSchoolQuery = useCallback((query: string) => {
+    setState((prev) => ({ ...prev, schoolQuery: query }));
+  }, []);
+
+  const addSchoolItem = useCallback((text: string, course: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setState((prev) => ({
+      ...prev,
+      schoolDueItems: [
+        {
+          id: `sch-add-${Date.now()}`,
+          course,
+          text: trimmed,
+          meta: course,
+          done: false,
+          dueOffset: 1,
+        },
+        ...prev.schoolDueItems,
+      ],
     }));
   }, []);
 
@@ -122,11 +176,19 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
       addLifeTask,
       selectLifeDay,
       getState: () => stateRef.current,
-      exportSnapshot: () => JSON.parse(JSON.stringify(stateRef.current)) as DomainsState,
+      // schoolQuery is not part of the legacy snapshot (spec 2B).
+      exportSnapshot: () => {
+        const snapshot: Partial<DomainsState> = { ...stateRef.current };
+        delete snapshot.schoolQuery;
+        return JSON.parse(JSON.stringify(snapshot)) as Partial<DomainsState>;
+      },
       importSnapshot: (snapshot: Partial<DomainsState>) => {
         setState((prev) => ({
           selectedLifeDay: snapshot.selectedLifeDay ?? prev.selectedLifeDay,
           schoolDueItems: snapshot.schoolDueItems ?? prev.schoolDueItems,
+          schoolCourse: snapshot.schoolCourse ?? prev.schoolCourse,
+          schoolQuery: prev.schoolQuery,
+          schoolBoardExtras: snapshot.schoolBoardExtras ?? prev.schoolBoardExtras,
           lifeTasks: snapshot.lifeTasks ?? prev.lifeTasks,
           routineAnchors: snapshot.routineAnchors ?? prev.routineAnchors,
           primalChecklist: snapshot.primalChecklist ?? prev.primalChecklist,
@@ -157,6 +219,10 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       toggleSchoolDueItem,
+      toggleSchoolItem,
+      setSchoolCourse,
+      setSchoolQuery,
+      addSchoolItem,
       toggleLifeTask,
       toggleRoutineAnchor,
       togglePrimalItem,
@@ -166,6 +232,10 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
     [
       state,
       toggleSchoolDueItem,
+      toggleSchoolItem,
+      setSchoolCourse,
+      setSchoolQuery,
+      addSchoolItem,
       toggleLifeTask,
       toggleRoutineAnchor,
       togglePrimalItem,

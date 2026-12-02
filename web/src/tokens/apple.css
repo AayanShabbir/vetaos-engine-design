@@ -107,6 +107,21 @@
   --apple-ql-block: #e7e8e8;
   --apple-ql-axis: #71777b;
 
+  /* R4 School station tokens. Values equal legacy computed values (probe-measured). */
+  --apple-school-chip-bg: rgb(118 118 128 / 24%);
+  --apple-school-chip-active-bg: rgb(255 255 255 / 18%);
+  --apple-school-plate: rgb(255 255 255 / 3%);
+  --apple-school-row-divider: rgb(84 84 88 / 65%);
+  --apple-school-later: rgb(235 235 245 / 60%);
+  --apple-school-neutral: #8e8e93;
+  --apple-school-search-icon: #ebebf5;
+  --apple-course-chem-107: #30d158;
+  --apple-course-phys-131: #0a84ff;
+  --apple-course-math-224-225: #ff9f0a;
+  --apple-course-phil-150: #bf5af2;
+  --apple-course-chem-105: #ffd60a;
+  --apple-course-cs-220: #64d2ff;
+
   /* R3 shell, dock, menubar, spotlight, drawer, and station-window tokens */
   --apple-dock-bg: linear-gradient(165deg, rgb(255 255 255 / 17%), rgb(255 255 255 / 3.5%) 55%, rgb(255 255 255 / 10%));
   --apple-dock-border: 1px solid rgb(255 255 255 / 38%);
