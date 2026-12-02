@@ -34,7 +34,7 @@ describe('AppRoutes (R1 scaffold 15-route contract)', () => {
     ['/engine/overview', 'route-engine-overview', 'Engine — Overview'],
     ['/engine/system', 'route-engine-system', 'Engine — System'],
     ['/engine/workspaces', 'route-engine-workspaces', 'Engine — Workspaces'],
-    ['/gallery', 'route-gallery', 'Design Gallery'],
+    ['/gallery', 'route-gallery', 'VetaOS components'],
   ])('renders %s with %s (%s)', (route, testId, expectedTitle) => {
     render(
       <MemoryRouter initialEntries={[route]}>

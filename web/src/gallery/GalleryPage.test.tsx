@@ -1,0 +1,53 @@
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { GalleryPage } from './GalleryPage';
+
+const SECTION_IDS = [
+  'layers',
+  'button',
+  'menubar',
+  'dock',
+  'spotlight',
+  'athena-panel',
+  'glass-window',
+  'card',
+  'list-row',
+  'status-chip',
+  'selection',
+  'metric-tile',
+  'task-card',
+  'athena-drawer',
+  'chat-bar',
+  'thinking-orb',
+  'layout-engine',
+  'charts',
+  'harness-orbs',
+] as const;
+
+const CHART_AND_WIDGET_IDS = [
+  'gallery-gridstack',
+  'chart-line',
+  'chart-area',
+  'chart-bar',
+  'chart-bullet',
+  'chart-heat',
+  'chart-rings',
+  'orb-gallery',
+] as const;
+
+describe('GalleryPage', () => {
+  it('renders all 19 sections, all 26 legacy IDs, and 30 harness orbs (3 states × 10 harnesses)', () => {
+    const { container } = render(<GalleryPage />);
+    expect(container.querySelector('h1')).toHaveTextContent('VetaOS components');
+
+    for (const id of SECTION_IDS) {
+      expect(container.querySelector(`#${id}`)).toBeInTheDocument();
+    }
+    for (const id of CHART_AND_WIDGET_IDS) {
+      expect(container.querySelector(`#${id}`)).toBeInTheDocument();
+    }
+
+    const orbs = container.querySelectorAll('#orb-gallery [data-harness]');
+    expect(orbs).toHaveLength(30);
+  });
+});

@@ -1,0 +1,517 @@
+.page {
+  min-height: 100dvh;
+  background:
+    radial-gradient(90% 50% at 50% -10%, var(--hv-gallery-bg-glow), transparent 60%),
+    var(--hv-surface);
+  color: var(--hv-text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-3) var(--space-8);
+}
+
+.pageHeader {
+  margin: 0 0 var(--space-6);
+  padding-top: var(--space-6);
+}
+
+.pageTitle {
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line);
+  font-weight: var(--type-display-weight);
+  letter-spacing: var(--type-display-tracking);
+  margin: 0 0 var(--space-1);
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 62ch;
+  color: var(--hv-text-secondary);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.section {
+  margin-top: var(--space-6);
+}
+
+.sectionTitle {
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line);
+  font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-tracking);
+  margin: 0 0 var(--space-1);
+}
+
+.states {
+  font-family: var(--font-mono);
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  color: var(--hv-text-tertiary);
+  margin: 0 0 var(--space-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cap {
+  font-size: var(--type-label-size);
+  color: var(--hv-text-tertiary);
+}
+
+.layerAppleCard {
+  width: 280px;
+  padding: 16px;
+  border-radius: var(--apple-radius-12);
+  background: var(--apple-bg-elevated);
+  color: var(--apple-label);
+  border: 1px solid var(--apple-separator);
+}
+
+.layerAppleTitle {
+  font-size: var(--apple-type-title3-size);
+  line-height: var(--apple-type-title3-line);
+  font-weight: 600;
+}
+
+.layerAppleCap {
+  color: var(--apple-secondary-label);
+}
+
+.layerEngineCard {
+  width: 280px;
+  padding: 16px;
+  background: var(--hv-surface);
+  color: var(--hv-text-primary);
+  border: 1px solid var(--hv-edge-dim-solid);
+}
+
+.layerEngineTitle {
+  color: var(--hv-accent);
+}
+
+.stage {
+  position: relative;
+  height: 240px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--hv-stage-bg);
+}
+
+.stageTall {
+  height: 320px;
+}
+
+/* Menu bar specimen */
+.vetaMenubar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  gap: 16px;
+  color: var(--apple-label);
+  font-family: var(--apple-font);
+  font-size: 13px;
+  line-height: 16px;
+  border-radius: 0;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  box-shadow: none;
+}
+
+.vetaMenubarLeft,
+.vetaMenubarRight {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: 28px;
+}
+
+.vetaBrand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.vetaBrandMark {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.vetaMenuBtn,
+.vetaClock,
+.vetaStatus {
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.vetaMenuBtn:hover,
+.vetaMenuBtn:focus-visible {
+  background: var(--apple-fill-tertiary);
+}
+
+.vetaStatusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--apple-system-green);
+}
+
+.vetaClock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dock specimen */
+.vetaDock {
+  position: absolute;
+  left: 50%;
+  bottom: 0.4rem;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-height: 5.2rem;
+  height: auto;
+  padding: 0.3rem 0.4rem;
+  border-radius: 1.2rem;
+  overflow: visible;
+}
+
+.dockStation {
+  position: relative;
+  width: 48px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--apple-label);
+  cursor: pointer;
+}
+
+.dockStationIcon {
+  width: 48px;
+  height: 48px;
+  display: block;
+  border-radius: 12px;
+}
+
+.dockStationDot {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 4px;
+  background: var(--apple-label);
+  opacity: 0;
+}
+
+.dockStation[aria-current='page'] .dockStationDot {
+  opacity: 1;
+}
+
+.isMagnified .dockStationIcon {
+  transform: scale(1.18);
+}
+
+.dockStation:focus-visible,
+.isKeyboardFocus {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+/* Spotlight specimen */
+.vetaSpotlight {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: min(640px, calc(100% - 32px));
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.vetaSpotlightField {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.vetaSpotlightIcon {
+  position: absolute;
+  left: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--apple-secondary-label);
+  pointer-events: none;
+}
+
+.vetaSpotlightInput {
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--apple-separator-opaque);
+  background: var(--apple-bg-elevated);
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  padding: 0 16px 0 40px;
+}
+
+.vetaSpotlightInput:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+.vetaSpotlightResults {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vetaSpotlightAsk {
+  width: 100%;
+  min-height: 32px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vetaSpotlightAsk:hover,
+.vetaSpotlightAsk:focus-visible {
+  background: var(--apple-fill-tertiary);
+}
+
+.vetaSpotlightNote {
+  margin: 8px 0 0;
+  color: var(--apple-secondary-label);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.isErrorNote {
+  color: var(--apple-system-red);
+}
+
+/* Gallery specimen helpers */
+.drawerHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.contextLabel {
+  font-family: var(--font-mono);
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  color: var(--hv-accent);
+}
+
+.msg {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--hv-text-secondary);
+}
+
+.input {
+  --cut: var(--hv-chamfer-md);
+
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  background: var(--hv-panel-solid);
+  color: var(--hv-text-primary);
+  border: 1px solid var(--hv-edge-dim-solid);
+  font-family: var(--font-ui);
+  font-size: var(--type-body-size);
+}
+
+.input::placeholder {
+  color: var(--hv-text-tertiary);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
+}
+
+.inputError {
+  color: var(--hv-status-offline);
+}
+
+.tileLabel {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  letter-spacing: var(--type-label-tracking);
+  color: var(--hv-text-secondary);
+}
+
+.tileValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line);
+  font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-tracking);
+}
+
+.tileUnit {
+  font-size: var(--type-label-size);
+  color: var(--hv-text-tertiary);
+}
+
+.taskHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.course {
+  font-family: var(--font-mono);
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  color: var(--hv-text-secondary);
+}
+
+.taskTitle {
+  font-size: var(--type-heading-size);
+  line-height: var(--type-heading-line);
+  font-weight: var(--type-heading-weight);
+}
+
+.taskDue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-data-size);
+  color: var(--hv-text-tertiary);
+}
+
+.chatBar {
+  --cut: var(--hv-chamfer-lg);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--glass-card-fill);
+  backdrop-filter: blur(var(--glass-card-blur));
+}
+
+.chatBar .input {
+  flex: 1;
+}
+
+/* Layout engine specimen */
+.vDense {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.vDense > * {
+  min-width: 0;
+}
+
+.vSpan4 {
+  grid-column: span 4;
+}
+
+.vSpan8 {
+  grid-column: span 8;
+}
+
+.vDenseTile {
+  min-height: 96px;
+  padding: 12px 16px;
+  border-radius: var(--apple-radius-12);
+  background: var(--apple-bg-elevated);
+  color: var(--apple-label);
+  border: 1px solid var(--apple-separator);
+}
+
+.gridItemContent {
+  background: var(--apple-bg-elevated-2);
+  color: var(--apple-label);
+  border-radius: var(--apple-radius-12);
+  padding: 12px 16px;
+  border: var(--apple-hairline);
+}
+
+.orbName {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--type-min);
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+  text-align: center;
+}

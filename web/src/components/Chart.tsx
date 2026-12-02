@@ -143,8 +143,9 @@ function measureTextWidth(text: string): number {
   return Math.ceil(measureCtx.measureText(String(text)).width);
 }
 
-function axisSize(values: Array<unknown>, floor = 48): number {
+function axisSize(values: Array<unknown> | null | undefined, floor = 48): number {
   let max = floor;
+  if (!Array.isArray(values)) return max;
   for (const value of values) {
     const text = Array.isArray(value) ? value.filter(Boolean).join(' ') : String(value ?? '');
     max = Math.max(max, measureTextWidth(text) + 16);
