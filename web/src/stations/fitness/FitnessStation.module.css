@@ -1,0 +1,568 @@
+/* Fitness: Apple Fitness+ dark station. Body Scan is the only cyan HUD accent. */
+
+.fitnessShell[data-pane] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 12px 16px;
+  gap: 0;
+  font-family: var(--apple-font);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--apple-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.fitnessPane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fitnessShell .fitnessPane[hidden] {
+  display: none;
+}
+
+.fitnessSummary {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+}
+
+.fitnessLeft {
+  grid-column: span 4;
+  grid-row: 1;
+}
+
+.fitnessCenter {
+  grid-column: span 5;
+  grid-row: 1;
+}
+
+.fitnessScanCol {
+  grid-column: span 3;
+  grid-row: 1;
+}
+
+.fitnessBottom {
+  grid-column: span 12;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 20px minmax(0, 1fr);
+  gap: 8px 16px;
+}
+
+.fitnessCol {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fitnessCard {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
+  overflow: hidden;
+  padding: 8px 12px 4px;
+  color: var(--apple-focus-white);
+  transition: transform 120ms ease;
+}
+
+.fitnessCol > .fitnessCard {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fitnessActivity {
+  flex: 1;
+}
+
+.fitnessToday {
+  flex: 1;
+}
+
+.fitnessCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--apple-fitness-card-hover-border);
+}
+
+.fitnessCardHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  min-height: 24px;
+  gap: 8px;
+}
+
+.fitnessCardTitle,
+.fitnessBottomTitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--apple-focus-white);
+}
+
+.fitnessCardTitle {
+  color: var(--apple-fitness-card-title);
+}
+
+.fitnessCardMeta {
+  color: var(--apple-fitness-meta);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fitnessMove,
+.fitnessWeight {
+  position: relative;
+}
+
+.fitnessMove .fitnessChart,
+.fitnessWeight .fitnessChart {
+  position: absolute;
+  inset: 36px 12px 8px;
+  min-height: 0;
+}
+
+.fitnessCenter > .fitnessMove {
+  flex: 1.2;
+}
+
+.fitnessCenter > .fitnessWeight {
+  flex: 0.8;
+}
+
+.fitnessMove .fitnessChart > div,
+.fitnessWeight .fitnessChart > div,
+.fitnessMove .chartFrame,
+.fitnessWeight .chartFrame {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+}
+
+.fitnessShell .chartSummary,
+.fitnessShell .chartRingValues {
+  display: none;
+}
+
+.fitnessChart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+
+.fitnessRingsBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.fitnessRingsBody .fitnessChart {
+  flex: none;
+  width: 42%;
+  height: 100%;
+}
+
+.fitnessRingsBody .fitnessChart > div {
+  height: 100%;
+  min-width: 0;
+}
+
+.fitnessRingsBody .chartRings {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fitnessRingValues,
+.fitnessStats,
+.fitnessHistoryList {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fitnessShell button {
+  transition: transform 120ms ease;
+}
+
+.fitnessShell button:active {
+  transform: scale(0.97);
+}
+
+.fitnessShell button:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+.fitnessRingValue,
+.fitnessStat,
+.fitnessHistoryRow {
+  flex: 1 1 32px;
+  width: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--apple-fitness-row-divider);
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.fitnessRingSwatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.isMove {
+  background: var(--apple-fitness-ring-move);
+}
+
+.isExercise {
+  background: var(--apple-fitness-ring-exercise);
+}
+
+.isStand {
+  background: var(--apple-fitness-cyan);
+}
+
+.fitnessRingLabel {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.fitnessRingFigure {
+  flex: none;
+  text-align: right;
+}
+
+.fitnessRingFigure,
+.fitnessStatValue,
+.fitnessWorkoutTitle,
+.fitnessHistoryTitle {
+  font-weight: 600;
+  min-width: 0;
+}
+
+.fitnessStatLabel,
+.fitnessWorkoutMeta,
+.fitnessHistoryMeta {
+  color: var(--apple-fitness-meta);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+.fitnessHistoryTitle,
+.fitnessWorkoutTitle,
+.fitnessStatLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fitnessRange {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--apple-fitness-range-track);
+}
+
+.fitnessRangeIndicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  background: var(--apple-segmented-indicator-bg);
+  box-shadow: var(--apple-segmented-indicator-shadow);
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.fitnessRangeBtn {
+  font: inherit;
+  position: relative;
+  z-index: 1;
+  height: 24px;
+  min-width: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--apple-secondary-label);
+  font-size: 12px;
+  line-height: 16px;
+  padding: 0 8px;
+}
+
+.fitnessRangeBtn.isActive {
+  color: var(--apple-focus-white);
+}
+
+.fitnessCard.fitnessScan {
+  background: var(--apple-fitness-scan-bg);
+  border-color: var(--apple-fitness-scan-border);
+  box-shadow: inset 0 0 0 1px var(--apple-fitness-scan-inset);
+}
+
+.fitnessScanStage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.fitnessScanSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+}
+
+.fitnessScanlineStroke {
+  stroke: var(--apple-fitness-cyan);
+  stroke-opacity: 0.28;
+}
+
+.fitnessScanFigure {
+  fill: var(--apple-fitness-cyan-fill);
+  stroke: var(--apple-fitness-cyan);
+}
+
+.fitnessScanReticle {
+  stroke: var(--apple-fitness-cyan-reticle);
+}
+
+.fitnessScanLine {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fitnessScanLine {
+    animation: fitness-scan-sweep 2.8s linear infinite;
+  }
+}
+
+.fitnessScanLineStroke {
+  stroke: var(--apple-fitness-cyan-reticle);
+}
+
+.fitnessScanCaution {
+  fill: none;
+  stroke: var(--apple-fitness-cyan);
+  opacity: 0.9;
+}
+
+.fitnessScanBase {
+  stroke: var(--apple-fitness-cyan);
+  stroke-opacity: 0.55;
+}
+
+.fitnessScanPointers {
+  stroke: var(--apple-fitness-cyan);
+}
+
+@keyframes fitness-scan-sweep {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(240px);
+  }
+}
+
+.fitnessCalloutText {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+.fitnessCalloutText strong {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--apple-label);
+}
+
+.fitnessCalloutLeft {
+  left: 4%;
+  top: 24%;
+}
+
+.fitnessCalloutRight {
+  right: 4%;
+  top: 59%;
+}
+
+.fitnessBottomTitle {
+  grid-column: 1 / -1;
+  align-self: center;
+}
+
+.fitnessSummaryHistory {
+  display: none;
+}
+
+.fitnessWorkout {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
+}
+
+.fitnessWorkoutImg {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fitnessWorkoutFoot {
+  flex: none;
+  height: 64px;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 16px;
+}
+
+.fitnessWorkoutCopy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fitnessPlay {
+  font: inherit;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--apple-fitness-play-bg);
+  color: var(--apple-focus-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.fitnessWorkoutsPane {
+  display: grid;
+  grid-template-rows: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px;
+}
+
+.fitnessWorkoutGrid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fitnessTrends {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.fitnessTrends > .fitnessCard {
+  min-height: 0;
+  height: 100%;
+}
+
+@media (width >= 1700px) {
+  .fitnessBottom {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .fitnessSummaryHistory {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fitnessShell button,
+  .fitnessCard,
+  .fitnessRangeIndicator {
+    transition: none;
+  }
+
+  .fitnessShell button:active,
+  .fitnessCard:hover {
+    transform: none;
+  }
+
+  .fitnessScanLine {
+    animation: none;
+  }
+}
+
+:root[data-motion='reduced'] .fitnessShell button,
+:root[data-motion='reduced'] .fitnessCard,
+:root[data-motion='reduced'] .fitnessRangeIndicator {
+  transition: none;
+}
+
+:root[data-motion='reduced'] .fitnessShell button:active,
+:root[data-motion='reduced'] .fitnessCard:hover {
+  transform: none;
+}
+
+:root[data-motion='reduced'] .fitnessScanLine {
+  animation: none;
+}

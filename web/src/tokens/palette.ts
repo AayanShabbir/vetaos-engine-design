@@ -2,6 +2,7 @@ export const CHART_PALETTE = {
   appleBlue: '#0A84FF',
   appleGreen: '#30D158',
   appleRed: '#FF453A',
+  appleTeal: '#64D2FF',
   ringColors: ['#FA114F', '#92E82A', '#1EEAEF'] as const,
   ink: 'rgba(255,255,255,0.92)',
   muted: 'rgba(235,235,245,0.60)',
