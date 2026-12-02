@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type AppleStationId, type StationId } from '../data/shell';
 import { useEngineEarthLifecycle } from '../hooks/useEngineEarthLifecycle';
 import { FitnessStation, fitnessStyles } from '../stations/fitness';
+import { KnowledgeStation, knowledgeStyles } from '../stations/knowledge';
 import { LifeStation, lifeStyles } from '../stations/life';
 import { MoneyStation, moneyStyles } from '../stations/money';
 import { SchoolStation, schoolStyles } from '../stations/school';
@@ -158,13 +159,16 @@ export function StationSwitcher() {
                     ? `${fitnessStyles.fitnessShell} fitness-shell`
                     : station === 'money'
                       ? `${moneyStyles.moneyShell} money-shell`
-                      : undefined
+                      : station === 'knowledge'
+                        ? `${knowledgeStyles.knWindow} kn-window`
+                        : undefined
             }
           >
             {station === 'life' ? <LifeStation /> : null}
             {station === 'school' ? <SchoolStation isExiting={isExiting} /> : null}
             {station === 'fitness' ? <FitnessStation /> : null}
             {station === 'money' ? <MoneyStation /> : null}
+            {station === 'knowledge' ? <KnowledgeStation /> : null}
           </StationWindow>
         )}
       </section>
