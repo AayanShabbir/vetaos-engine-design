@@ -241,11 +241,35 @@ function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number 
   return useContainerSize(ref).width;
 }
 
+function useFontsReady(): number {
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+    if (!fonts) return;
+    let active = true;
+    const bump = () => {
+      if (active) setVersion((v) => v + 1);
+    };
+    if (fonts.status === 'loading' && fonts.ready) {
+      void fonts.ready.then(bump, () => {});
+    }
+    fonts.addEventListener?.('loadingdone', bump);
+    return () => {
+      active = false;
+      fonts.removeEventListener?.('loadingdone', bump);
+    };
+  }, []);
+
+  return version;
+}
+
 function UPlotChart({ spec, classNames }: { spec: LineChartSpec | PriceChartSpec; classNames?: ChartClassNames }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const plotRef = useRef<HTMLDivElement | null>(null);
   const readoutRef = useRef<HTMLDivElement | null>(null);
   const { width: containerWidth, height: containerHeight } = useContainerSize(frameRef);
+  const fontsReady = useFontsReady();
 
   const known = spec.values.filter((v): v is number => v != null);
   const hasUPlot = typeof window !== 'undefined' && typeof window.uPlot === 'function';
@@ -403,7 +427,7 @@ function UPlotChart({ spec, classNames }: { spec: LineChartSpec | PriceChartSpec
     return () => {
       chartInstance?.destroy();
     };
-  }, [containerWidth, containerHeight, hasUPlot, spec]);
+  }, [containerWidth, containerHeight, fontsReady, hasUPlot, spec]);
 
   return (
     <div ref={frameRef} className={[styles.frame, classNames?.frame ?? ''].filter(Boolean).join(' ')}>
@@ -429,6 +453,7 @@ function UPlotChart({ spec, classNames }: { spec: LineChartSpec | PriceChartSpec
 function SvgLineChart({ spec, classNames }: { spec: SvgLineChartSpec; classNames?: ChartClassNames }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const { width: containerWidth, height: containerHeight } = useContainerSize(frameRef);
+  useFontsReady();
   const digits = spec.digits ?? 1;
   const known = spec.values.filter((v): v is number => v != null);
 
@@ -566,6 +591,7 @@ function SvgLineChart({ spec, classNames }: { spec: SvgLineChartSpec; classNames
 function BarChart({ spec, classNames }: { spec: BarChartSpec; classNames?: ChartClassNames }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const { width: containerWidth, height: containerHeight } = useContainerSize(frameRef);
+  useFontsReady();
   const { labels, values, unit = '' } = spec;
 
   let min = 0;
