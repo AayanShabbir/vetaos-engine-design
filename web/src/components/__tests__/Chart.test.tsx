@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Chart } from '../Chart';
 
@@ -83,5 +83,46 @@ describe('Chart', () => {
 
     render(<Chart spec={{ kind: 'bullet', label: 'P', value: 1, target: 2 }} error="Err" testId="c-err" />);
     expect(screen.getByRole('alert')).toHaveTextContent('Err');
+  });
+
+  it('re-renders charts and recreates uPlot when document.fonts.ready resolves', async () => {
+    let resolveFonts!: () => void;
+    const readyPromise = new Promise<void>((res) => {
+      resolveFonts = res;
+    });
+    const origFonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { status: 'loading', ready: readyPromise },
+    });
+
+    const destroy = vi.fn();
+    const uPlotMock = vi.fn(function () {
+      return { destroy, width: 640 };
+    });
+    window.uPlot = uPlotMock as unknown as Window['uPlot'];
+
+    try {
+      const { unmount } = render(
+        <Chart
+          spec={{ kind: 'price', label: 'AAPL', times: [1, 2], values: [220, 225], prevClose: 219 }}
+          testId="c-fonts"
+        />,
+      );
+      expect(uPlotMock).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        resolveFonts();
+        await readyPromise;
+      });
+
+      expect(destroy).toHaveBeenCalledTimes(1);
+      expect(uPlotMock).toHaveBeenCalledTimes(2);
+      unmount();
+    } finally {
+      delete window.uPlot;
+      if (origFonts) Object.defineProperty(document, 'fonts', origFonts);
+      else delete (document as unknown as { fonts?: unknown }).fonts;
+    }
   });
 });

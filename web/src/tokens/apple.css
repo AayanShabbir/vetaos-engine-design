@@ -175,6 +175,18 @@
   --apple-fitness-scanline: rgb(30 234 239 / 28%);
   --apple-fitness-ring-move: #fa114f;
   --apple-fitness-ring-exercise: #92e82a;
+
+  /* R4 Money station tokens. Values equal legacy computed values. */
+  --apple-money-search-bg: rgb(118 118 128 / 24%);
+  --apple-money-row-divider: rgb(255 255 255 / 8%);
+  --apple-money-row-selected: rgb(255 255 255 / 10%);
+  --apple-money-range-inactive: rgb(235 235 245 / 72%);
+  --apple-money-readout-bg: rgb(28 28 30 / 92%);
+  --apple-money-card-title: rgb(235 235 245 / 80%);
+  --apple-money-news-placeholder: rgb(255 255 255 / 6%);
+  --apple-money-budget-track: rgb(255 255 255 / 12%);
+  --apple-money-card-hover-border: rgb(255 255 255 / 22%);
+  --apple-money-search-icon: #ebebf5;
 }
 
 .tabular-nums,

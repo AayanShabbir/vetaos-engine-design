@@ -3,6 +3,7 @@ import { type AppleStationId, type StationId } from '../data/shell';
 import { useEngineEarthLifecycle } from '../hooks/useEngineEarthLifecycle';
 import { FitnessStation, fitnessStyles } from '../stations/fitness';
 import { LifeStation, lifeStyles } from '../stations/life';
+import { MoneyStation, moneyStyles } from '../stations/money';
 import { SchoolStation, schoolStyles } from '../stations/school';
 import { StationWindow } from './StationWindow';
 import { useStation } from './useStation';
@@ -155,12 +156,15 @@ export function StationSwitcher() {
                   ? `${schoolStyles.schoolShell} school-shell`
                   : station === 'fitness'
                     ? `${fitnessStyles.fitnessShell} fitness-shell`
-                    : undefined
+                    : station === 'money'
+                      ? `${moneyStyles.moneyShell} money-shell`
+                      : undefined
             }
           >
             {station === 'life' ? <LifeStation /> : null}
             {station === 'school' ? <SchoolStation isExiting={isExiting} /> : null}
             {station === 'fitness' ? <FitnessStation /> : null}
+            {station === 'money' ? <MoneyStation /> : null}
           </StationWindow>
         )}
       </section>

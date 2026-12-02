@@ -19,6 +19,7 @@ import {
   type LifeChecklistItem,
   type LifeWeekDay,
 } from './life';
+import { type MoneyRange } from './money';
 import {
   INITIAL_SCHOOL_DUE_ITEMS,
   SCHOOL_BOARD_EXTRAS,
@@ -36,6 +37,9 @@ export interface DomainsState {
   routineAnchors: LifeChecklistItem[];
   primalChecklist: PrimalChecklistItem[];
   fitnessWeightRange: FitnessWeightRange;
+  moneySymbol: string;
+  moneyRange: MoneyRange;
+  moneyQuery: string;
 }
 
 export interface DomainsContextValue extends DomainsState {
@@ -50,6 +54,9 @@ export interface DomainsContextValue extends DomainsState {
   addLifeTask: (text: string, meta?: string) => void;
   selectLifeDay: (dayId: LifeWeekDay['id']) => void;
   setFitnessWeightRange: (range: FitnessWeightRange) => void;
+  setMoneySymbol: (symbol: string) => void;
+  setMoneyRange: (range: MoneyRange) => void;
+  setMoneyQuery: (query: string) => void;
 }
 
 const DomainsContext = createContext<DomainsContextValue | null>(null);
@@ -71,6 +78,9 @@ function createInitialState(): DomainsState {
     routineAnchors: INITIAL_ROUTINE_ANCHORS.map((item) => ({ ...item })),
     primalChecklist: INITIAL_PRIMAL_CHECKLIST.map((item) => ({ ...item })),
     fitnessWeightRange: '1M',
+    moneySymbol: 'NVDA',
+    moneyRange: '1D',
+    moneyQuery: '',
   };
 }
 
@@ -182,16 +192,31 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({ ...prev, fitnessWeightRange: range }));
   }, []);
 
+  const setMoneySymbol = useCallback((symbol: string) => {
+    setState((prev) => ({ ...prev, moneySymbol: symbol }));
+  }, []);
+
+  const setMoneyRange = useCallback((range: MoneyRange) => {
+    setState((prev) => ({ ...prev, moneyRange: range }));
+  }, []);
+
+  const setMoneyQuery = useCallback((query: string) => {
+    setState((prev) => ({ ...prev, moneyQuery: query }));
+  }, []);
+
   useEffect(() => {
     window.__vetaDomains = {
       addLifeTask,
       selectLifeDay,
       getState: () => stateRef.current,
-      // schoolQuery and fitnessWeightRange are not part of the legacy snapshot (spec 2B).
+      // schoolQuery, fitnessWeightRange, and money UI state are not part of the legacy snapshot (spec 2B).
       exportSnapshot: () => {
         const snapshot: Partial<DomainsState> = { ...stateRef.current };
         delete snapshot.schoolQuery;
         delete snapshot.fitnessWeightRange;
+        delete snapshot.moneySymbol;
+        delete snapshot.moneyRange;
+        delete snapshot.moneyQuery;
         return JSON.parse(JSON.stringify(snapshot)) as Partial<DomainsState>;
       },
       importSnapshot: (snapshot: Partial<DomainsState>) => {
@@ -205,6 +230,9 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
           routineAnchors: snapshot.routineAnchors ?? prev.routineAnchors,
           primalChecklist: snapshot.primalChecklist ?? prev.primalChecklist,
           fitnessWeightRange: prev.fitnessWeightRange,
+          moneySymbol: prev.moneySymbol,
+          moneyRange: prev.moneyRange,
+          moneyQuery: prev.moneyQuery,
         }));
       },
       runPillarMacro: (macro: string) => {
@@ -242,6 +270,9 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
       addLifeTask,
       selectLifeDay,
       setFitnessWeightRange,
+      setMoneySymbol,
+      setMoneyRange,
+      setMoneyQuery,
     }),
     [
       state,
@@ -256,6 +287,9 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
       addLifeTask,
       selectLifeDay,
       setFitnessWeightRange,
+      setMoneySymbol,
+      setMoneyRange,
+      setMoneyQuery,
     ],
   );
 
