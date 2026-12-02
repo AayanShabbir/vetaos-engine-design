@@ -121,6 +121,11 @@
   height: 30px;
 }
 
+.orb.isSmall .mark {
+  width: var(--orb-mark-size);
+  height: var(--orb-mark-size);
+}
+
 .orb[data-harness='hermes'] .mark {
   border-radius: 50%;
   clip-path: circle(50%);

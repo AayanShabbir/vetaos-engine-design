@@ -64,10 +64,12 @@
   font-weight: 500;
   clip-path: polygon(
     var(--hv-chamfer-sm) 0,
-    100% 0,
+    calc(100% - var(--hv-chamfer-sm)) 0,
+    100% var(--hv-chamfer-sm),
     100% calc(100% - var(--hv-chamfer-sm)),
     calc(100% - var(--hv-chamfer-sm)) 100%,
-    0 100%,
+    var(--hv-chamfer-sm) 100%,
+    0 calc(100% - var(--hv-chamfer-sm)),
     0 var(--hv-chamfer-sm)
   );
 }
@@ -95,12 +97,14 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 10%, transparent);
   backdrop-filter: blur(14px);
   clip-path: polygon(
-    var(--hv-chamfer-panel) 0,
-    100% 0,
-    100% calc(100% - var(--hv-chamfer-panel)),
-    calc(100% - var(--hv-chamfer-panel)) 100%,
-    0 100%,
-    0 var(--hv-chamfer-panel)
+    var(--hv-chamfer-md) 0,
+    calc(100% - var(--hv-chamfer-md)) 0,
+    100% var(--hv-chamfer-md),
+    100% calc(100% - var(--hv-chamfer-md)),
+    calc(100% - var(--hv-chamfer-md)) 100%,
+    var(--hv-chamfer-md) 100%,
+    0 calc(100% - var(--hv-chamfer-md)),
+    0 var(--hv-chamfer-md)
   );
 }
 
@@ -142,9 +146,11 @@
 
 .cardTitle {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 17px;
   line-height: 24px;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .rigDetails {
@@ -268,12 +274,16 @@
   min-height: 72px;
 }
 
+.yAxis,
+.xAxis {
+  font-size: 11px;
+}
+
 .yAxis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding-bottom: 18px;
-  font-size: 11px;
 }
 
 .loadChart {
@@ -379,6 +389,10 @@
 
 .switchCopy {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .switchLabel,
@@ -387,9 +401,14 @@
   width: 100%;
 }
 
+.switchLabel {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
 .switchDesc {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--text-cockpit-micro);
   line-height: 1.1;
 }
 

@@ -172,13 +172,23 @@
   min-width: var(--hit-target-min);
   min-height: var(--hit-target-min);
   padding: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--surface-recessed-bg);
   color: var(--text-secondary);
   text-indent: 200%;
   overflow: hidden;
   white-space: nowrap;
   flex: none;
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    calc(100% - var(--hv-chamfer-sm)) 0,
+    100% var(--hv-chamfer-sm),
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    var(--hv-chamfer-sm) 100%,
+    0 calc(100% - var(--hv-chamfer-sm)),
+    0 var(--hv-chamfer-sm)
+  );
 }
 
 .toggleBtn::after {
@@ -204,6 +214,17 @@
 
 .pillBtn {
   flex: 1;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    calc(100% - var(--hv-chamfer-sm)) 0,
+    100% var(--hv-chamfer-sm),
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    var(--hv-chamfer-sm) 100%,
+    0 calc(100% - var(--hv-chamfer-sm)),
+    0 var(--hv-chamfer-sm)
+  );
 }
 
 .isActive {
@@ -231,6 +252,7 @@
   min-height: 30px;
   padding: 0 8px;
   border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-row);
   background: var(--surface-recessed-bg);
 }
 
@@ -348,7 +370,7 @@
   color: var(--hv-accent);
   font-size: 11px;
   cursor: pointer;
-  text-align: left;
+  text-align: center;
 }
 
 .inspectorScroll {
@@ -678,6 +700,14 @@
   font-weight: 600;
   line-height: 1.45;
   color: var(--text-primary);
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    100% 0,
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    0 100%,
+    0 var(--hv-chamfer-sm)
+  );
 }
 
 .commMode {

@@ -70,7 +70,7 @@ export function SystemRigCard() {
             <div className={styles.loadChart}>
               <svg viewBox="0 0 240 100" preserveAspectRatio="none" role="img" aria-label="CPU, GPU and RAM load over the last 24 hours">
                 {[20, 40, 60, 80].map((y) => (
-                  <line key={y} className={styles.loadGrid} x1="0" x2="240" y1={y} y2={y} />
+                  <line key={y} className={styles.loadGrid} x1="0" x2="240" y1={y} y2={y} vectorEffect="non-scaling-stroke" />
                 ))}
                 {SERIES.map(([label, seed, tone, end]) => (
                   <polyline
