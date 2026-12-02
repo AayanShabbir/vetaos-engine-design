@@ -43,12 +43,17 @@ def test_pipeline_css_uses_token_colors_and_respects_motion():
     assert ':focus-visible' in text
 
     blocks = _extract_blocks(text)
-    scoped_targets = ('.pipelineNode', '.pipelineEdge', '.pipelineWsBtn', '.pipelineRecentRuns')
-    matched_rules = [
+    node_rules = [(sel, body) for sel, body in blocks if '.pipelineNode' in sel]
+    edge_rules = [(sel, body) for sel, body in blocks if '.pipelineEdge' in sel]
+    task_row_rules = [
         (sel, body)
         for sel, body in blocks
-        if any(tok in sel for tok in scoped_targets)
+        if any(tok in sel for tok in ('.pipelineWsBtn', '.pipelineRecentRuns', '.pipelineTimelineRow'))
     ]
-    assert matched_rules, 'Expected pipeline node, edge, and task row rules to exist'
-    for sel, body in matched_rules:
+    assert node_rules, 'Expected pipeline node rules (.pipelineNode*) to exist'
+    assert edge_rules, 'Expected pipeline edge rules (.pipelineEdge*) to exist'
+    assert task_row_rules, (
+        'Expected pipeline task-row rules (.pipelineWsBtn/.pipelineRecentRuns/.pipelineTimelineRow) to exist'
+    )
+    for sel, body in node_rules + edge_rules + task_row_rules:
         assert 'backdrop-filter' not in body, f'Forbidden backdrop-filter on {sel}'

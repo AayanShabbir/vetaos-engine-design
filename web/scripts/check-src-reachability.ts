@@ -26,6 +26,20 @@ const TS_EXTS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'];
 const CSS_EXTS = ['.css'];
 const PUBLIC_PREFIXES = ['/js/', '/vendor/', '/assets/', '/LICENSES/', '/styles/'];
 
+// Phase K / D1-D7 innerRadius() utility required by plan line 185 and unit-tested
+// by src/tokens/radius.test.ts; allowlisted here until D1 wires it into production.
+const ALLOWED_TEST_ONLY = new Set<string>(['src/tokens/radius.ts']);
+
+function isLegitimateTestOnly(relPath: string): boolean {
+  return (
+    relPath === 'src/test-setup.ts' ||
+    relPath.startsWith('src/test/') ||
+    /(?:^|\/)__tests__\//.test(relPath) ||
+    /\.(?:test|spec)\.[^/]+$/.test(relPath) ||
+    ALLOWED_TEST_ONLY.has(relPath)
+  );
+}
+
 function toPosix(p: string): string {
   return p.split(path.sep).join('/');
 }
@@ -231,7 +245,7 @@ export function analyzeSrcReachability(webRootDir: string): ReachabilityReport {
   const testRoots = allSrcFiles.filter(
     (f) =>
       f === 'src/test-setup.ts' ||
-      /^src\/.*\.test\.(ts|tsx)$/.test(f),
+      /^src\/.*\.(test|spec)\.[^/]+$/.test(f),
   );
 
   const unresolvedEdges: ReachabilityEdge[] = [];
@@ -297,8 +311,12 @@ export function analyzeSrcReachability(webRootDir: string): ReachabilityReport {
 
   const productionReachable = Array.from(prodSet).sort();
   const testReachable = Array.from(testSet).sort();
-  const testOnlyFiles = testReachable.filter((f) => !prodSet.has(f)).sort();
-  const unreachable = allSrcFiles.filter((f) => !prodSet.has(f) && !testSet.has(f)).sort();
+  const testOnlyFiles = testReachable
+    .filter((f) => !prodSet.has(f) && isLegitimateTestOnly(f))
+    .sort();
+  const unreachable = allSrcFiles
+    .filter((f) => !prodSet.has(f) && (!testSet.has(f) || !isLegitimateTestOnly(f)))
+    .sort();
 
   if (productionReachable.length === 0) {
     errors.push('Production reachability graph is empty');

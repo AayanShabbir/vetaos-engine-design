@@ -33,9 +33,11 @@ describe('check-src-reachability', () => {
       'src/components/App.tsx': 'export const App = () => null;',
       'src/styles/app.css': "@import './tokens.css'; body { background: url('/assets/bg.webp'); }",
       'src/styles/tokens.css': ':root { --c: 1; }',
-      'src/test-setup.ts': "import './test-helper';",
-      'src/test-helper.ts': 'export const helper = true;',
-      'src/App.test.tsx': "import { helper } from './test-helper'; console.log(helper);",
+      'src/test-setup.ts': "import './test/helper';",
+      'src/test/helper.ts': 'export const helper = true;',
+      'src/App.test.tsx': "import { helper } from './test/helper'; console.log(helper);",
+      'src/tokens/radius.ts': 'export const innerRadius = (r: number) => r;',
+      'src/tokens/radius.test.ts': "import { innerRadius } from './radius'; console.log(innerRadius(8));",
     });
 
     const report = analyzeSrcReachability(dir);
@@ -46,7 +48,21 @@ describe('check-src-reachability', () => {
     expect(report.productionReachable).toContain('src/components/index.ts');
     expect(report.productionReachable).toContain('src/components/App.tsx');
     expect(report.productionReachable).toContain('src/styles/tokens.css');
-    expect(report.testOnlyFiles).toContain('src/test-helper.ts');
+    expect(report.testOnlyFiles).toContain('src/test/helper.ts');
+    expect(report.testOnlyFiles).toContain('src/tokens/radius.ts');
+  });
+
+  it('flags a dead production module imported only by a test as unreachable', () => {
+    const dir = makeTempWeb({
+      'src/main.tsx': 'export const app = 1;\n',
+      'src/dead-production.ts': 'export const deadProduction = 1;\n',
+      'src/dead-production.test.ts': "import { deadProduction } from './dead-production'; console.log(deadProduction);\n",
+    });
+
+    const report = analyzeSrcReachability(dir);
+    expect(report.ok).toBe(false);
+    expect(report.unreachable).toEqual(['src/dead-production.ts']);
+    expect(report.testOnlyFiles).toEqual(['src/dead-production.test.ts']);
   });
 
   it('fails on missing local import', () => {
