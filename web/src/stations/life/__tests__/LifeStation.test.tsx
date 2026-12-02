@@ -160,21 +160,73 @@ describe('LifeStation (R4 1:1 port)', () => {
     );
   });
 
-  it('unmounts LifeStation and clears clock interval when switching to School', () => {
-    const clearIntervalSpy = vi.spyOn(window, 'clearInterval');
+  it('toggles routine anchors and nutrition checklist items and updates progress', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=life']}>
         <AppRoutes />
       </MemoryRouter>,
     );
 
-    fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
-    act(() => {
-      vi.advanceTimersByTime(160);
-    });
+    fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
+    const goalCards = document.querySelectorAll('.life-goals .life-goal');
+    const routineCard = goalCards[2]!;
+    const nutritionCard = goalCards[3]!;
 
-    expect(document.getElementById('panel-life')).not.toBeInTheDocument();
-    expect(document.getElementById('panel-school')).toBeInTheDocument();
-    expect(clearIntervalSpy).toHaveBeenCalled();
+    expect(routineCard.querySelector('.life-goal-chart')).toHaveTextContent('50%');
+    expect(nutritionCard.querySelector('.life-goal-chart')).toHaveTextContent('50%');
+
+    const routineNotDone = routineCard.querySelector('.life-goal-item[aria-pressed="false"]')!;
+    const routineDone = routineCard.querySelector('.life-goal-item[aria-pressed="true"]')!;
+    const nutritionNotDone = nutritionCard.querySelector('.life-goal-item[aria-pressed="false"]')!;
+    const nutritionDone = nutritionCard.querySelector('.life-goal-item[aria-pressed="true"]')!;
+
+    fireEvent.click(routineNotDone);
+    expect(routineNotDone).toHaveAttribute('aria-pressed', 'true');
+    expect(routineCard.querySelector('.life-goal-chart')).toHaveTextContent('75%');
+
+    fireEvent.click(routineNotDone);
+    fireEvent.click(routineDone);
+    expect(routineDone).toHaveAttribute('aria-pressed', 'false');
+    expect(routineCard.querySelector('.life-goal-chart')).toHaveTextContent('25%');
+
+    fireEvent.click(nutritionNotDone);
+    expect(nutritionNotDone).toHaveAttribute('aria-pressed', 'true');
+    expect(nutritionCard.querySelector('.life-goal-chart')).toHaveTextContent('75%');
+
+    fireEvent.click(nutritionNotDone);
+    fireEvent.click(nutritionDone);
+    expect(nutritionDone).toHaveAttribute('aria-pressed', 'false');
+    expect(nutritionCard.querySelector('.life-goal-chart')).toHaveTextContent('25%');
+
+    const summaryCounts = Array.from(
+      document.querySelectorAll('.life-goal-summary .life-summary-item strong'),
+    ).map((n) => n.textContent);
+    expect(summaryCounts).toEqual(['0 / 7', '0 / 5', '1 / 4', '1 / 4']);
   });
+
+  it.each([
+    ['school', 'panel-school'],
+    ['fitness', 'panel-fitness'],
+    ['money', 'panel-money'],
+    ['engine', 'panel-orbital'],
+  ] as const)(
+    'unmounts LifeStation and clears clock interval when switching to %s',
+    (target, expectedPanelId) => {
+      const clearIntervalSpy = vi.spyOn(window, 'clearInterval');
+      render(
+        <MemoryRouter initialEntries={['/?tab=life']}>
+          <AppRoutes />
+        </MemoryRouter>,
+      );
+
+      fireEvent.click(document.querySelector(`[data-testid="dock-${target}"]`)!);
+      act(() => {
+        vi.advanceTimersByTime(160);
+      });
+
+      expect(document.getElementById('panel-life')).not.toBeInTheDocument();
+      expect(document.getElementById(expectedPanelId)).toBeInTheDocument();
+      expect(clearIntervalSpy).toHaveBeenCalled();
+    },
+  );
 });

@@ -35,7 +35,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
       <g>
         <path
           d="M14 32 L32 16 L50 32 L46 32 V49 H18 V32 Z"
-          fill="rgba(0,0,0,0.24)"
+          fill={DOCK_ICON_PALETTE.glyphShadow}
           transform="translate(0,2)"
         />
         <path d="M40 20 H44.5 V27 L40 23 Z" fill={p.chimney} />
@@ -66,7 +66,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
       <g>
         <path
           d="M10 27 L32 17 L54 27 L32 37 Z"
-          fill="rgba(0,0,0,0.24)"
+          fill={DOCK_ICON_PALETTE.glyphShadow}
           transform="translate(0,2)"
         />
         <path
@@ -77,7 +77,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
         <path
           d="M10 26.5 L32 36.5 L54 26.5"
           fill="none"
-          stroke="rgba(201,94,0,0.28)"
+          stroke={p.brimStroke}
           strokeWidth="1.2"
         />
         <path
@@ -109,7 +109,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
               cy="32"
               r={r}
               fill="none"
-              stroke="rgba(255,255,255,0.08)"
+              stroke={p.trackStroke}
               strokeWidth={sw}
             />
             <circle
@@ -132,6 +132,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
     );
   }
   if (id === 'money') {
+    const p = DOCK_ICON_PALETTE.money;
     return (
       <g>
         {[20, 30, 40].map((x) => (
@@ -141,7 +142,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
             y1="15"
             x2={x}
             y2="47"
-            stroke="rgba(255,255,255,0.18)"
+            stroke={p.gridStroke}
             strokeWidth="1"
           />
         ))}
@@ -150,7 +151,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
           y1="47"
           x2="52"
           y2="47"
-          stroke="rgba(255,255,255,0.45)"
+          stroke={p.baselineStroke}
           strokeWidth="1.6"
           strokeLinecap="round"
         />
@@ -158,7 +159,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
         <path
           d="M14 44 L24 33 L32 37.5 L48 19"
           fill="none"
-          stroke="rgba(0,0,0,0.22)"
+          stroke={p.lineShadow}
           strokeWidth="4.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -187,7 +188,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
           width="41"
           height="27.5"
           rx="3.5"
-          fill="rgba(28,8,56,0.45)"
+          fill={p.coverShadow}
           transform="translate(0,1.5)"
         />
         <path d="M14 18.5 Q23 16 32 21 V45.5 Q23 41.5 14 44 Z" fill="url(#veta-kn-l)" />
@@ -197,7 +198,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
           y1="21"
           x2="32"
           y2="45.5"
-          stroke="rgba(104,40,184,0.38)"
+          stroke={p.spineStroke}
           strokeWidth="1.6"
         />
         {[25.5, 30.5, 35.5].map((y) => (
@@ -207,7 +208,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
               y1={y}
               x2="28"
               y2={y + 0.8}
-              stroke="rgba(130,70,210,0.34)"
+              stroke={p.pageRule}
               strokeWidth="1.6"
               strokeLinecap="round"
             />
@@ -216,7 +217,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
               y1={y + 0.8}
               x2="46.5"
               y2={y}
-              stroke="rgba(130,70,210,0.34)"
+              stroke={p.pageRule}
               strokeWidth="1.6"
               strokeLinecap="round"
             />
@@ -237,7 +238,7 @@ function DockStationGlyph({ id }: { id: StationId }) {
           rx="21"
           ry="7.5"
           fill="none"
-          stroke="rgba(111,227,255,0.32)"
+          stroke={p.orbitStroke}
           strokeWidth="1.8"
           transform="rotate(28 32 32)"
         />
@@ -278,18 +279,18 @@ function DockStationGlyph({ id }: { id: StationId }) {
         cx="32"
         cy="32"
         r="23.5"
-        fill="rgba(20,22,26,0.34)"
-        stroke="rgba(255,255,255,0.22)"
+        fill={p.outerFill}
+        stroke={p.outerStroke}
         strokeWidth="1"
       />
-      <path d={GEAR_D} fill="rgba(0,0,0,0.28)" transform="translate(0,1.5)" />
+      <path d={GEAR_D} fill={p.gearShadow} transform="translate(0,1.5)" />
       <path d={GEAR_D} fill="url(#veta-set-gear)" />
       <circle
         cx="32"
         cy="32"
         r="10.5"
         fill="url(#veta-set-well)"
-        stroke="rgba(255,255,255,0.28)"
+        stroke={p.wellStroke}
         strokeWidth="1.2"
       />
       <circle cx="32" cy="32" r="5" fill="url(#veta-set-gear)" />

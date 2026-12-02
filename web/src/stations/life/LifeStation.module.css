@@ -290,6 +290,7 @@
 }
 
 .lifeAthena p {
+  margin: 0;
   max-width: 35ch;
   line-height: 1.5;
 }
@@ -300,16 +301,11 @@
   gap: 4px;
 }
 
-.lifeDetailRow {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--apple-life-widget-title);
-}
-
 .lifeAsk {
   border: 0;
   border-radius: 999px;
   padding: 8px 16px;
+  font: inherit;
   color: var(--apple-focus-white);
   background: var(--apple-life-ask-bg);
   cursor: pointer;
@@ -361,7 +357,7 @@
   gap: 8px;
   width: 100%;
   justify-content: space-between;
-  min-height: 160px;
+  min-height: 0;
 }
 
 .lifeRings svg {
@@ -375,6 +371,7 @@
   margin-left: auto;
   text-align: right;
   line-height: 1.7;
+  gap: 0;
 }
 
 .lifeMoveWeek {
@@ -617,6 +614,12 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .lifeDetailRow {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--apple-life-widget-title);
   }
 
   .lifeClass > .lifeWideDetail {
