@@ -258,4 +258,130 @@ describe('EarthStage', () => {
       expect(counts.get(name)).toBe(0);
     }
   });
+
+  it('restores the exact window.addEventListener reference after loading', async () => {
+    const before = window.addEventListener;
+    let resolveLoad!: () => void;
+    const pendingLoader = () =>
+      new Promise<void>((resolve) => {
+        resolveLoad = resolve;
+      });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/engine/map']}>
+        <EngineProvider>
+          <StationProvider>
+            <EarthStage loadEarthEngine={pendingLoader} />
+          </StationProvider>
+        </EngineProvider>
+      </MemoryRouter>,
+    );
+
+    await act(async () => {
+      resolveLoad();
+      await Promise.resolve();
+    });
+
+    expect(window.addEventListener).toBe(before);
+    expect(Object.is(window.addEventListener, before)).toBe(true);
+    unmount();
+    expect(window.addEventListener).toBe(before);
+  });
+
+  it('does not remove unrelated listeners registered while loadEarthEngine is pending', async () => {
+    let resolveLoad!: () => void;
+    const pendingLoader = () =>
+      new Promise<void>((resolve) => {
+        resolveLoad = resolve;
+      });
+    const vetaSpy = vi.fn();
+    const unrelatedSpy = vi.fn();
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/engine/map']}>
+        <EngineProvider>
+          <StationProvider>
+            <EarthStage
+              loadEarthEngine={async () => {
+                window.addEventListener('veta:harness-select', vetaSpy);
+                await pendingLoader();
+              }}
+            />
+          </StationProvider>
+        </EngineProvider>
+      </MemoryRouter>,
+    );
+
+    window.addEventListener('independent:other', unrelatedSpy);
+
+    await act(async () => {
+      resolveLoad();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    unmount();
+
+    vetaSpy.mockClear();
+    window.dispatchEvent(new CustomEvent('veta:harness-select'));
+    window.dispatchEvent(new Event('independent:other'));
+
+    expect(vetaSpy).not.toHaveBeenCalled();
+    expect(unrelatedSpy).toHaveBeenCalledTimes(1);
+
+    window.removeEventListener('independent:other', unrelatedSpy);
+  });
+
+  it('detaches on unmount and re-attaches without duplication on remount', async () => {
+    const vetaSpy = vi.fn();
+    const loader = vi.fn(async () => {
+      window.addEventListener('veta:tab-change', vetaSpy);
+    });
+
+    const first = render(
+      <MemoryRouter initialEntries={['/engine/map']}>
+        <EngineProvider>
+          <StationProvider>
+            <EarthStage loadEarthEngine={loader} />
+          </StationProvider>
+        </EngineProvider>
+      </MemoryRouter>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    vetaSpy.mockClear();
+    window.dispatchEvent(new CustomEvent('veta:tab-change'));
+    expect(vetaSpy).toHaveBeenCalledTimes(1);
+
+    first.unmount();
+    vetaSpy.mockClear();
+    window.dispatchEvent(new CustomEvent('veta:tab-change'));
+    expect(vetaSpy).toHaveBeenCalledTimes(0);
+
+    const second = render(
+      <MemoryRouter initialEntries={['/engine/map']}>
+        <EngineProvider>
+          <StationProvider>
+            <EarthStage loadEarthEngine={loader} />
+          </StationProvider>
+        </EngineProvider>
+      </MemoryRouter>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    vetaSpy.mockClear();
+    window.dispatchEvent(new CustomEvent('veta:tab-change'));
+    expect(vetaSpy).toHaveBeenCalledTimes(1);
+
+    second.unmount();
+    vetaSpy.mockClear();
+    window.dispatchEvent(new CustomEvent('veta:tab-change'));
+    expect(vetaSpy).toHaveBeenCalledTimes(0);
+  });
 });
