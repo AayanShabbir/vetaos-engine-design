@@ -71,17 +71,17 @@ export function EnginePipelinesView() {
       id="v4-pipelines-stage"
       className={`v4-pipelines-stage spatial-pipeline-stage ${styles.v4PipelinesStage}`}
     >
+      <EngineWorkspacesView
+        popoverOpen={popoverOpen}
+        onClosePopover={() => setPopoverOpen(false)}
+        autoFocusSearch={subView === 'workspaces'}
+      />
+
       <PipelineCanvas
         inspectorCollapsed={inspectorCollapsed}
         popoverOpen={popoverOpen}
         onTogglePopover={() => setPopoverOpen((p) => !p)}
         onSelectTaskWithExpand={handleSelectTaskWithExpand}
-      />
-
-      <EngineWorkspacesView
-        popoverOpen={popoverOpen}
-        onClosePopover={() => setPopoverOpen(false)}
-        autoFocusSearch={subView === 'workspaces'}
       />
 
       <PipelineTaskInspector

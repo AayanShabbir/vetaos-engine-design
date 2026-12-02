@@ -10,8 +10,11 @@
   color: var(--hv-text-primary);
 }
 
-.v4PipelinesStage button {
+:where(.v4PipelinesStage) button {
   font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
   cursor: pointer;
 }
 
@@ -230,6 +233,7 @@
   background: var(--bg-transparent);
   font-family: inherit;
   font-size: var(--text-cockpit-body);
+  line-height: inherit;
   color: var(--text-primary);
   outline: none;
 }
@@ -249,9 +253,11 @@
 }
 
 .filterGroupLabel {
+  display: block;
   font: 11px var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  color: var(--text-tertiary);
   opacity: 0.6;
 }
 
@@ -302,7 +308,8 @@
 .modeSwitchGroup > button.isActive {
   background: var(--pipeline-chip-active-bg);
   color: var(--hv-accent);
-  outline: none;
+  outline: 1px solid var(--hv-selection-outline);
+  outline-offset: -1px;
   box-shadow: none;
 }
 
@@ -443,7 +450,7 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 6px;
 }
@@ -987,7 +994,7 @@
 }
 
 .pipelineNodeAccent.isHarnessOpencode {
-  fill: var(--hv-harness-ollama);
+  fill: var(--hv-harness-opencode-bar);
 }
 
 .pipelineHarnessOrb {
@@ -1026,7 +1033,7 @@
 
 .pipelineNodeHarnessChip {
   fill: var(--text-secondary);
-  font: 600 12px var(--font-mono);
+  font: 400 12px var(--font-mono);
 }
 
 .pipelineNode:hover .pipelineNodeBox {
@@ -1490,8 +1497,8 @@
 }
 
 .pipelineDepLinkId {
-  font-family: var(--font-mono);
-  color: var(--text-tertiary);
+  font-family: inherit;
+  color: inherit;
   flex: none;
 }
 

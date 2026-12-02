@@ -23,6 +23,7 @@
   --hv-engine-back-hover: rgb(16 32 42 / 96%);
   --hv-engine-back-kbd-border: 1px solid rgb(111 227 255 / 45%);
   --hv-prism-tab-active-bg: rgb(111 227 255 / 12%);
+  --hv-harness-opencode-bar: #000;
 }
 
 [data-space='engine'] {
