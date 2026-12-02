@@ -1,0 +1,49 @@
+.earth-marker-btn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 2px var(--space-1);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+
+.earth-marker-btn::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  height: var(--label-offset, 0);
+  width: 1px;
+  background: color-mix(in srgb, var(--hv-accent-ice) 40%, transparent);
+  pointer-events: none;
+}
+
+.earth-marker-btn.is-selected {
+  border-color: var(--apple-amber-border);
+  color: var(--apple-amber-label);
+}
+
+.earth-marker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hv-accent);
+  flex: none;
+}
+
+.earth-marker-city {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}

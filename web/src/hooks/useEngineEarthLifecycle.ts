@@ -29,6 +29,7 @@ export function useEngineEarthLifecycle(isEngineActive: boolean, reducedMotion: 
         pausedByShellRef.current = false;
         document.documentElement.classList.remove('is-earth-paused-hidden');
         window.__vetaEngine?.simulateWebGLFallback?.(false);
+        window.dispatchEvent(new CustomEvent('veta:tab-change'));
       }
       return;
     }

@@ -1,0 +1,177 @@
+.earthStage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  contain: strict;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.earthStage[data-space='engine'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.earthStage[data-space='engine']:not([data-tab='orbital']) {
+  filter: brightness(0.76);
+}
+
+.earthStage[data-space='engine'][data-earth-backdrop='off']:not([data-tab='orbital']) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.webglCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.markersLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.earthStage:not([data-tab='orbital']) .markersLayer,
+.earthStage[data-space='apple'] .markersLayer {
+  display: none;
+  pointer-events: none;
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.fallback[hidden] {
+  display: none;
+}
+
+.fallbackBanner {
+  position: absolute;
+  top: 72px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  background: color-mix(in srgb, var(--hv-surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent);
+}
+
+.fallbackVisual {
+  width: min(440px, 70vw);
+}
+
+.fallbackSvg {
+  width: 100%;
+  height: auto;
+}
+
+.fallbackSvg circle,
+.fallbackSvg ellipse,
+.fallbackSvg line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hv-accent) 35%, transparent);
+}
+
+.unmappedCluster {
+  z-index: 4;
+  position: absolute;
+  left: 30%;
+  bottom: 22%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.earthStage:not([data-tab='orbital']) .unmappedCluster,
+.earthStage[data-space='apple'] .unmappedCluster {
+  display: none;
+}
+
+.tetherSvg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.tetherSvg[data-space='apple'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tetherPath {
+  fill: none;
+  stroke: var(--hv-accent);
+  stroke-width: 1.75;
+  stroke-opacity: 0.82;
+  stroke-linecap: round;
+}
+
+.tetherLeft {
+  stroke-width: 1.5;
+  stroke-opacity: 0.72;
+}
+
+.tetherPath[data-harness-id='antigravity'] {
+  stroke: var(--hv-harness-antigravity);
+}
+
+.tetherPath[data-harness-id='claude'] {
+  stroke: var(--hv-harness-claude);
+}
+
+.tetherPath[data-harness-id='codex'] {
+  stroke: var(--hv-harness-codex);
+}
+
+.tetherPath[data-harness-id='hermes'] {
+  stroke: var(--hv-harness-hermes);
+}
+
+.tetherPath[data-harness-id='cursor'] {
+  stroke: var(--hv-harness-cursor);
+}
+
+.tetherPath[data-harness-id='gemini'] {
+  stroke: var(--hv-harness-gemini);
+}
+
+.tetherFringe {
+  fill: none;
+  stroke: var(--hv-fringe-magenta);
+  stroke-width: 1;
+  stroke-opacity: 0.45;
+}
+
+.tetherPulse {
+  fill: var(--hv-accent);
+}
+
+.tetherPulse[data-harness-id='antigravity'] {
+  fill: var(--hv-harness-antigravity);
+}

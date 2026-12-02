@@ -1,9 +1,35 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+function rewriteEarthAssets(req: IncomingMessage, _res: ServerResponse, next: () => void) {
+  const raw = req.url ?? '';
+  const q = raw.indexOf('?');
+  const path = q >= 0 ? raw.slice(0, q) : raw;
+  const query = q >= 0 ? raw.slice(q) : '';
+  const earth = path.match(/\/assets\/earth\/[^/]+$/);
+  if (earth && !path.startsWith('/assets/earth/')) {
+    req.url = `${earth[0]}${query}`;
+  } else if (/\/js\/earth\.js$/.test(path) && path !== '/js/earth.js') {
+    req.url = `/js/earth.js${query}`;
+  }
+  next();
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'earth-asset-rewrite',
+      configureServer(server) {
+        server.middlewares.use(rewriteEarthAssets);
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use(rewriteEarthAssets);
+      },
+    },
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
