@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gallery and token-sync checks for the Pencil-canon design system."""
+"""Gallery and token-sync checks for the R6 React design system."""
 from __future__ import annotations
 
 import json
@@ -8,32 +8,14 @@ import re
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-GALLERY = REPO / "gallery.html"
+LEGACY_GALLERY = REPO / "gallery.html"
+WEB_INDEX = REPO / "web" / "index.html"
+APP_TSX = REPO / "web" / "src" / "App.tsx"
+GALLERY_PAGE = REPO / "web" / "src" / "gallery" / "GalleryPage.tsx"
+GALLERY_CSS = REPO / "web" / "src" / "gallery" / "Gallery.module.css"
+GALLERY_TEST = REPO / "web" / "src" / "gallery" / "GalleryPage.test.tsx"
 TOKENS_JSON = REPO / "tokens.json"
 TOKENS_CSS = REPO / "styles" / "tokens.css"
-
-SECTIONS = [
-    "button",
-    "menubar",
-    "dock",
-    "spotlight",
-    "glass-window",
-    "card",
-    "list-row",
-    "status-chip",
-    "selection",
-    "metric-tile",
-    "task-card",
-    "athena-drawer",
-    "chat-bar",
-    "thinking-orb",
-]
-
-STYLESHEETS = [
-    "assets/fonts/fonts.css",
-    "styles/tokens.css",
-    "styles/components.css",
-]
 
 
 def css_root_vars(css: str) -> dict[str, str]:
@@ -69,22 +51,27 @@ def json_css_vars(data: dict) -> dict[str, str]:
 class GalleryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.html = GALLERY.read_text(encoding="utf-8") if GALLERY.exists() else ""
         cls.css_vars = css_root_vars(TOKENS_CSS.read_text(encoding="utf-8"))
         cls.json_vars = json_css_vars(json.loads(TOKENS_JSON.read_text(encoding="utf-8")))
 
-    def test_gallery_exists(self) -> None:
-        self.assertTrue(GALLERY.exists() and GALLERY.stat().st_size > 1000)
+    def test_legacy_gallery_pruned_and_react_route_registered(self) -> None:
+        self.assertFalse(LEGACY_GALLERY.exists(), "Legacy gallery.html must be pruned at R6")
+        app_text = APP_TSX.read_text(encoding="utf-8")
+        self.assertIn('path="/gallery"', app_text)
+        self.assertIn("GalleryPage", app_text)
 
-    def test_gallery_loads_three_stylesheets(self) -> None:
-        for href in STYLESHEETS:
-            with self.subTest(href=href):
-                self.assertIn(f'href="{href}"', self.html)
+    def test_gallery_sources_and_fonts_linked(self) -> None:
+        index_text = WEB_INDEX.read_text(encoding="utf-8")
+        self.assertIn('href="/assets/fonts/fonts.css"', index_text)
+        self.assertTrue(GALLERY_PAGE.exists())
+        self.assertTrue(GALLERY_CSS.exists())
+        self.assertIn("./Gallery.module.css", GALLERY_PAGE.read_text(encoding="utf-8"))
 
-    def test_gallery_has_every_component_section(self) -> None:
-        for section in SECTIONS:
-            with self.subTest(section=section):
-                self.assertIn(f'id="{section}"', self.html)
+    def test_gallery_frontend_test_counterpart_exists(self) -> None:
+        # Rendered section/ID/orb assertions live in web/src/gallery/GalleryPage.test.tsx
+        self.assertTrue(GALLERY_TEST.exists())
+        test_text = GALLERY_TEST.read_text(encoding="utf-8")
+        self.assertIn("GalleryPage", test_text)
 
     def test_tokens_json_matches_tokens_css(self) -> None:
         only_in_json = sorted(
