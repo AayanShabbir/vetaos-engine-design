@@ -1,0 +1,110 @@
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AppRoutes } from '../../../App';
+
+const OVERVIEW_IDS = [
+  'panel-overview',
+  'overview-bridge-pill',
+  'overview-bridge-text',
+  'overview-workstreams',
+  'overview-topology-meta',
+  'overview-topology-badge',
+  'btn-overview-retry',
+  'overview-topology-strip',
+  'overview-topology-note',
+  'overview-status-queue',
+  'kpi-val-workspaces',
+  'kpi-sub-workspaces',
+  'kpi-badge-workspaces',
+  'kpi-val-tasks',
+  'kpi-sub-tasks',
+  'kpi-badge-tasks',
+  'kpi-val-edges',
+  'kpi-sub-edges',
+  'kpi-badge-edges',
+  'kpi-val-harnesses',
+  'overview-run-stream',
+  'overview-harness-matrix',
+  'overview-schedule',
+] as const;
+
+describe('Engine Overview', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('T6: renders #panel-overview, all 23 IDs, KPIs, 5 bento cards, and dense rows', () => {
+    render(
+      <MemoryRouter initialEntries={['/engine/overview']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const panel = document.getElementById('panel-overview');
+    expect(panel).toBeInTheDocument();
+    expect(panel).toHaveClass('is-active');
+
+    for (const id of OVERVIEW_IDS) {
+      expect(document.getElementById(id), `missing #${id}`).toBeInTheDocument();
+    }
+
+    expect(document.getElementById('kpi-val-workspaces')).toHaveTextContent('4');
+    expect(document.getElementById('kpi-val-tasks')).toHaveTextContent('12');
+    expect(document.getElementById('kpi-val-edges')).toHaveTextContent('12');
+    expect(document.getElementById('kpi-val-harnesses')).toHaveTextContent('10');
+
+    expect(document.querySelectorAll('#overview-workstreams tbody tr')).toHaveLength(4);
+    expect(document.querySelectorAll('#overview-topology-strip .v4-topology-node-btn')).toHaveLength(3);
+    expect(document.querySelectorAll('#overview-status-queue .bento-queue-list .overview-row')).toHaveLength(5);
+    expect(document.querySelectorAll('#overview-run-stream .bento-stream-list .overview-row')).toHaveLength(7);
+    expect(document.querySelectorAll('#overview-harness-matrix .bento-matrix-list .overview-row')).toHaveLength(10);
+    expect(document.querySelectorAll('#overview-schedule .bento-schedule-list .overview-row')).toHaveLength(6);
+  });
+
+  it('T7: sorts workstreams table when clicking header cells', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=overview']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const headers = document.querySelectorAll('#overview-workstreams thead th');
+    expect(headers).toHaveLength(4);
+
+    fireEvent.click(headers[0]!);
+    expect(headers[0]).toHaveAttribute('aria-sort', 'ascending');
+    expect(document.querySelector('#overview-workstreams tbody tr td')).toHaveTextContent(
+      'Earth Shader Calibration',
+    );
+
+    fireEvent.click(headers[0]!);
+    expect(headers[0]).toHaveAttribute('aria-sort', 'descending');
+    expect(document.querySelector('#overview-workstreams tbody tr td')).toHaveTextContent(
+      'Inventory cleanup',
+    );
+  });
+
+  it('T8: jumps from attention queue to Pipelines and from harness matrix to Fleet', () => {
+    render(
+      <MemoryRouter initialEntries={['/engine/overview']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const firstQueueRow = document.querySelector(
+      '#overview-status-queue .bento-queue-list .overview-row',
+    )!;
+    fireEvent.click(firstQueueRow);
+    expect(document.getElementById('panel-pipelines')).toHaveClass('is-active');
+
+    fireEvent.click(document.querySelector('[data-testid="engine-tab-overview"]')!);
+    expect(document.getElementById('panel-overview')).toHaveClass('is-active');
+
+    const claudeMatrixRow = document.querySelector(
+      '#overview-harness-matrix .overview-row[data-harness="claude"]',
+    )!;
+    fireEvent.click(claudeMatrixRow);
+    expect(document.getElementById('panel-fleet')).toHaveClass('is-active');
+    expect(document.getElementById('fleet-insp-name')).toHaveTextContent('Claude');
+  });
+});

@@ -1,9 +1,9 @@
-import { ENGINE_TAB_LABELS } from '../../data/shell';
 import { useStation } from '../../shell/useStation';
+import { EngineFleetView } from './fleet/EngineFleetView';
 import { EngineMapView } from './map/EngineMapView';
+import { EngineOverviewView } from './overview/EngineOverviewView';
 import { EnginePipelinesView } from './pipelines/EnginePipelinesView';
 import { EngineSystemView } from './system/EngineSystemView';
-import styles from './EngineStation.module.css';
 
 export function EngineStation() {
   const { activeEngineTab } = useStation();
@@ -14,15 +14,11 @@ export function EngineStation() {
   if (activeEngineTab === 'orbital') {
     return <EngineMapView />;
   }
-  if (activeEngineTab === 'system') {
-    return <EngineSystemView />;
+  if (activeEngineTab === 'fleet') {
+    return <EngineFleetView />;
   }
-
-  return (
-    <div
-      className={styles.enginePlaceholder}
-      data-engine-slot={activeEngineTab}
-      aria-label={`${ENGINE_TAB_LABELS[activeEngineTab]} view pending`}
-    />
-  );
+  if (activeEngineTab === 'overview') {
+    return <EngineOverviewView />;
+  }
+  return <EngineSystemView />;
 }
