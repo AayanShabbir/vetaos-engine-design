@@ -19,6 +19,9 @@ body:has(.veta-shell-active) {
   height: 100%;
   max-height: 100dvh;
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizelegibility;
 }
 
 .sr-only {
