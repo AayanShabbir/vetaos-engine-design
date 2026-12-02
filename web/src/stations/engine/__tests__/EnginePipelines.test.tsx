@@ -318,4 +318,54 @@ describe('EnginePipelines (T1–T8)', () => {
       docRemSpy.mockRestore();
     }
   });
+
+  it('T11: active node drag unmount removes window pointermove, pointerup, and pointercancel', () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1920 });
+    const winAdded: Array<[string, EventListenerOrEventListenerObject]> = [];
+    const origWinAdd = window.addEventListener.bind(window);
+    const origWinRemove = window.removeEventListener.bind(window);
+
+    const winAddSpy = vi.spyOn(window, 'addEventListener').mockImplementation((type, listener, options) => {
+      if (type === 'pointermove' || type === 'pointerup' || type === 'pointercancel') {
+        winAdded.push([type, listener]);
+      }
+      origWinAdd(type, listener, options);
+    });
+    const winRemSpy = vi
+      .spyOn(window, 'removeEventListener')
+      .mockImplementation((type, listener, options) => {
+        origWinRemove(type, listener, options);
+      });
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/engine/pipelines']}>
+          <AppRoutes />
+          <NavHelper to="/life" />
+        </MemoryRouter>,
+      );
+
+      const before = winAdded.length;
+      const node = document.querySelector('.pipeline-node[data-task-node="demo-t02"]');
+      expect(node).not.toBeNull();
+      fireEvent.pointerDown(node!, { button: 0, clientX: 40, clientY: 40 });
+
+      const dragListeners = winAdded.slice(before);
+      expect(dragListeners.map(([type]) => type)).toEqual([
+        'pointermove',
+        'pointerup',
+        'pointercancel',
+      ]);
+
+      fireEvent.click(screen.getByTestId('nav-helper'));
+      expect(document.getElementById('v4-pipelines-stage')).not.toBeInTheDocument();
+
+      for (const [type, listener] of dragListeners) {
+        expect(winRemSpy).toHaveBeenCalledWith(type, listener);
+      }
+    } finally {
+      winAddSpy.mockRestore();
+      winRemSpy.mockRestore();
+    }
+  });
 });

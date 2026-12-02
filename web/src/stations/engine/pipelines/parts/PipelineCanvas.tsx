@@ -99,6 +99,7 @@ export function PipelineCanvas({
     lastY: number;
   }>({ active: false, lastX: 0, lastY: 0 });
   const suppressNextNodeClickRef = useRef<string | null>(null);
+  const activeDragCleanupRef = useRef<(() => void) | null>(null);
 
   const getSafeCanvasRect = useCallback(() => {
     const cw =
@@ -192,6 +193,12 @@ export function PipelineCanvas({
     };
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      activeDragCleanupRef.current?.();
+    };
   }, []);
 
   // Non-passive wheel zoom listener
@@ -440,10 +447,15 @@ export function PipelineCanvas({
       });
     };
 
-    const onUp = () => {
+    const cleanup = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
+      activeDragCleanupRef.current = null;
+    };
+
+    const onUp = () => {
+      cleanup();
       gEl.classList.remove('is-dragging');
       if (styles.isDragging) gEl.classList.remove(styles.isDragging);
       if (didDrag) {
@@ -451,6 +463,9 @@ export function PipelineCanvas({
         onSelectTaskWithExpand(tid);
       }
     };
+
+    activeDragCleanupRef.current?.();
+    activeDragCleanupRef.current = cleanup;
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
