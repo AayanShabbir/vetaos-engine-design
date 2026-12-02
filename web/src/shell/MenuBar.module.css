@@ -1,0 +1,165 @@
+.vetaMenubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  gap: 16px;
+  background: transparent;
+  backdrop-filter: blur(var(--apple-material-thin-blur)) saturate(180%);
+  border: 0;
+  border-bottom: var(--apple-hairline);
+  box-shadow: none;
+  color: var(--apple-label);
+  text-shadow: var(--apple-menubar-text-shadow);
+  font-family: -apple-system, blinkmacsystemfont, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 16px;
+  contain: layout style;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vetaMenubar[data-space='engine'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vetaMenubarLeft,
+.vetaMenubarRight {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: 28px;
+}
+
+.vetaBrand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.vetaBrandMark {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.vetaStationName {
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--apple-label);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.vetaMenuWords {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 20px;
+  min-width: 0;
+}
+
+.vetaMenuWord {
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--apple-menu-word-color);
+  font: 400 13px/16px var(--apple-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.vetaMenuWord:hover,
+.vetaMenuWord:focus-visible {
+  color: var(--apple-focus-white);
+}
+
+.vetaMenuWord[aria-pressed='true'] {
+  color: var(--apple-focus-white);
+  font-weight: 600;
+}
+
+.vetaMenuBtn,
+.vetaDate,
+.vetaClock,
+.vetaStatus {
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.vetaMenuBtn {
+  width: 20px;
+  min-width: 20px;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.vetaMenuBtn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.vetaMenuBtn:hover,
+.vetaMenuBtn:focus-visible {
+  background: var(--apple-menubar-btn-hover);
+}
+
+.vetaMenuBtn:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+.vetaStatusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--apple-system-green);
+}
+
+.vetaStatusWifi {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.vetaClock {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vetaMenubar {
+    transition: none;
+  }
+}

@@ -1,0 +1,27 @@
+.pillarPanel {
+  position: absolute;
+  inset: 46px 16px 108px;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.enginePanel {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.panelActive {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.panelExiting {
+  pointer-events: none;
+  z-index: 1;
+}
