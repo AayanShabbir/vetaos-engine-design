@@ -6,6 +6,7 @@ import { KnowledgeStation, knowledgeStyles } from '../stations/knowledge';
 import { LifeStation, lifeStyles } from '../stations/life';
 import { MoneyStation, moneyStyles } from '../stations/money';
 import { SchoolStation, schoolStyles } from '../stations/school';
+import { SettingsStation } from '../stations/settings';
 import { StationWindow } from './StationWindow';
 import { useStation } from './useStation';
 import styles from './StationSwitcher.module.css';
@@ -169,6 +170,7 @@ export function StationSwitcher() {
             {station === 'fitness' ? <FitnessStation /> : null}
             {station === 'money' ? <MoneyStation /> : null}
             {station === 'knowledge' ? <KnowledgeStation /> : null}
+            {station === 'settings' ? <SettingsStation /> : null}
           </StationWindow>
         )}
       </section>
