@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { act, fireEvent, render } from '@testing-library/react';
@@ -246,11 +247,16 @@ describe('FitnessStation (R4.3 1:1 port)', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('T19-T22: workout assets present, reduced motion attribute supported', () => {
-    // Legacy root assets/ was removed 2026-12-02; web/public/assets/generated is canonical.
-    for (const file of ['workout-run.webp', 'workout-strength.webp', 'workout-yoga.webp']) {
+  it('T19-T22: workout assets byte-identical, reduced motion attribute supported', () => {
+    // Legacy root assets removed; hashes pinned from main.
+    const expected: Record<string, string> = {
+      'workout-run.webp': 'f6a8751d1da149cca931d558f9d3b8820d6a1afaf615e66ad09adda7c9940859',
+      'workout-strength.webp': '58917241376f6e51233b9c324aeffce1e21e91ebd2a60dd570768e957d8fbc86',
+      'workout-yoga.webp': '65b3075eaa5d759bc5e23cb47d5866d120d6c6b2c290bc4c0f684587cf111ccd',
+    };
+    for (const [file, hash] of Object.entries(expected)) {
       const dst = fs.readFileSync(path.join(process.cwd(), 'public/assets/generated', file));
-      expect(dst.length).toBeGreaterThan(0);
+      expect(createHash('sha256').update(dst).digest('hex')).toBe(hash);
     }
 
     render(

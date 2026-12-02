@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { act, fireEvent, render } from '@testing-library/react';
@@ -234,12 +235,17 @@ describe('MoneyStation (R4.4 1:1 port)', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('T14: news assets exist in web/public/assets/generated/', () => {
-    // Legacy root assets/ was removed 2026-12-02; web/public/assets/generated is canonical.
+  it('T14: news assets byte-identical to main', () => {
+    // Legacy root assets removed; hashes pinned from main.
+    const expected: Record<string, string> = {
+      'news-chips.webp': 'f36ccb239fc54c5549f25880094199aea01c01278824132ba2cd121cbd24fa8f',
+      'news-markets.webp': '9c631db63b42cbea31fd566c60ab20e10cbefce1e4b9bcdc41d264c36fbfb527',
+      'news-ev.webp': 'cd9b51f44d29090540322471d14ac4a9e2f820baaa474f36a341d189e6a0c719',
+    };
     const webPublic = path.resolve(process.cwd(), 'public/assets/generated');
-    for (const file of ['news-chips.webp', 'news-markets.webp', 'news-ev.webp']) {
+    for (const [file, hash] of Object.entries(expected)) {
       const a = fs.readFileSync(path.join(webPublic, file));
-      expect(a.length).toBeGreaterThan(0);
+      expect(createHash('sha256').update(a).digest('hex')).toBe(hash);
     }
   });
 });
