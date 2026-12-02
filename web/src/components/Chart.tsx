@@ -241,7 +241,7 @@ function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number 
   return useContainerSize(ref).width;
 }
 
-function useFontsReady(): number {
+export function useFontsReady(): number {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
