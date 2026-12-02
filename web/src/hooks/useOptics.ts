@@ -146,16 +146,63 @@ export function useOptics() {
 
   const setReducedMotion = useCallback((reduced: boolean) => {
     writeStorage('vetaos.v3.reducedMotion', String(reduced));
-    setOptics((prev) => ({
-      ...prev,
-      reducedMotion: reduced || systemPrefersReducedMotion(),
-    }));
+    setOptics((prev) => {
+      const next = {
+        ...prev,
+        reducedMotion: reduced || systemPrefersReducedMotion(),
+      };
+      window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+      window.dispatchEvent(new CustomEvent('veta:motion-change', { detail: { reduced: next.reducedMotion } }));
+      window.__vetaEngine?.setReducedMotion?.(next.reducedMotion);
+      return next;
+    });
   }, []);
 
   const setReduceTransparency = useCallback((reduced: boolean) => {
     writeStorage('vetaos.v4.reduceTransparency', String(reduced));
-    setOptics((prev) => ({ ...prev, reduceTransparency: reduced }));
+    setOptics((prev) => {
+      const next = { ...prev, reduceTransparency: reduced };
+      window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+      window.dispatchEvent(new CustomEvent('veta:transparency-change', { detail: { reduced } }));
+      return next;
+    });
   }, []);
 
-  return { optics, setTheme, setGlass, setReducedMotion, setReduceTransparency };
+  const setEarthBackdrop = useCallback((mode: EarthBackdropMode) => {
+    writeStorage('vetaos.v4.earthBackdrop', mode);
+    setOptics((prev) => {
+      const next = { ...prev, earthBackdrop: mode };
+      window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+      return next;
+    });
+  }, []);
+
+  const setHighContrast = useCallback((enabled: boolean) => {
+    writeStorage('vetaos.v3.highContrast', String(enabled));
+    setOptics((prev) => {
+      const next = { ...prev, highContrast: enabled };
+      window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+      window.dispatchEvent(new CustomEvent('veta:contrast-change', { detail: { enabled } }));
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const onSync = (event: Event) => {
+      const detail = (event as CustomEvent<OpticsState>).detail;
+      if (detail) setOptics(detail);
+    };
+    window.addEventListener('veta:optics-sync', onSync);
+    return () => window.removeEventListener('veta:optics-sync', onSync);
+  }, []);
+
+  return {
+    optics,
+    setTheme,
+    setGlass,
+    setReducedMotion,
+    setReduceTransparency,
+    setEarthBackdrop,
+    setHighContrast,
+  };
 }

@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { EngineMapProvider } from './engineMapStore';
 import { HARNESS_SPECS, canonicalHarnessName } from './harnesses';
 import {
   buildTopologicalFlowLayout,
@@ -371,7 +372,11 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <EngineContext.Provider value={value}>{children}</EngineContext.Provider>;
+  return (
+    <EngineContext.Provider value={value}>
+      <EngineMapProvider>{children}</EngineMapProvider>
+    </EngineContext.Provider>
+  );
 }
 
 export function useEngine(): EngineContextValue {

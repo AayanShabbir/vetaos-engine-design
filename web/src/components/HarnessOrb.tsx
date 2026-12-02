@@ -4,8 +4,8 @@ import styles from './HarnessOrb.module.css';
 
 export interface HarnessOrbProps {
   harness: HarnessSpec;
-  status?: 'idle' | 'thinking' | 'error' | 'offline' | 'working';
-  size?: 20 | 32 | 64;
+  status?: 'idle' | 'thinking' | 'error' | 'offline' | 'working' | 'attention';
+  size?: 16 | 20 | 32 | 64;
   className?: string;
   testId?: string;
 }
