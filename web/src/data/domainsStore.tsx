@@ -8,7 +8,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { INITIAL_PRIMAL_CHECKLIST, type PrimalChecklistItem } from './fitness';
+import {
+  INITIAL_PRIMAL_CHECKLIST,
+  type FitnessWeightRange,
+  type PrimalChecklistItem,
+} from './fitness';
 import {
   INITIAL_LIFE_TASKS,
   INITIAL_ROUTINE_ANCHORS,
@@ -31,6 +35,7 @@ export interface DomainsState {
   lifeTasks: LifeChecklistItem[];
   routineAnchors: LifeChecklistItem[];
   primalChecklist: PrimalChecklistItem[];
+  fitnessWeightRange: FitnessWeightRange;
 }
 
 export interface DomainsContextValue extends DomainsState {
@@ -44,6 +49,7 @@ export interface DomainsContextValue extends DomainsState {
   togglePrimalItem: (id: string) => void;
   addLifeTask: (text: string, meta?: string) => void;
   selectLifeDay: (dayId: LifeWeekDay['id']) => void;
+  setFitnessWeightRange: (range: FitnessWeightRange) => void;
 }
 
 const DomainsContext = createContext<DomainsContextValue | null>(null);
@@ -64,6 +70,7 @@ function createInitialState(): DomainsState {
     lifeTasks: INITIAL_LIFE_TASKS.map((item) => ({ ...item })),
     routineAnchors: INITIAL_ROUTINE_ANCHORS.map((item) => ({ ...item })),
     primalChecklist: INITIAL_PRIMAL_CHECKLIST.map((item) => ({ ...item })),
+    fitnessWeightRange: '1M',
   };
 }
 
@@ -171,15 +178,20 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({ ...prev, selectedLifeDay: dayId }));
   }, []);
 
+  const setFitnessWeightRange = useCallback((range: FitnessWeightRange) => {
+    setState((prev) => ({ ...prev, fitnessWeightRange: range }));
+  }, []);
+
   useEffect(() => {
     window.__vetaDomains = {
       addLifeTask,
       selectLifeDay,
       getState: () => stateRef.current,
-      // schoolQuery is not part of the legacy snapshot (spec 2B).
+      // schoolQuery and fitnessWeightRange are not part of the legacy snapshot (spec 2B).
       exportSnapshot: () => {
         const snapshot: Partial<DomainsState> = { ...stateRef.current };
         delete snapshot.schoolQuery;
+        delete snapshot.fitnessWeightRange;
         return JSON.parse(JSON.stringify(snapshot)) as Partial<DomainsState>;
       },
       importSnapshot: (snapshot: Partial<DomainsState>) => {
@@ -192,6 +204,7 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
           lifeTasks: snapshot.lifeTasks ?? prev.lifeTasks,
           routineAnchors: snapshot.routineAnchors ?? prev.routineAnchors,
           primalChecklist: snapshot.primalChecklist ?? prev.primalChecklist,
+          fitnessWeightRange: prev.fitnessWeightRange,
         }));
       },
       runPillarMacro: (macro: string) => {
@@ -228,6 +241,7 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
       togglePrimalItem,
       addLifeTask,
       selectLifeDay,
+      setFitnessWeightRange,
     }),
     [
       state,
@@ -241,6 +255,7 @@ export function DomainsProvider({ children }: { children: ReactNode }) {
       togglePrimalItem,
       addLifeTask,
       selectLifeDay,
+      setFitnessWeightRange,
     ],
   );
 

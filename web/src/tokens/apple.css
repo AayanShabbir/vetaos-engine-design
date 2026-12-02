@@ -158,6 +158,23 @@
   --apple-life-down-bg: rgb(255 69 58 / 12%);
   --apple-life-red-soft-ink: #ff6961;
   --apple-life-move-bar: #fa114f;
+
+  /* R4 Fitness station tokens. Values equal legacy computed values. */
+  --apple-fitness-card-title: rgb(235 235 245 / 80%);
+  --apple-fitness-meta: rgb(235 235 245 / 62%);
+  --apple-fitness-range-track: rgb(118 118 128 / 24%);
+  --apple-fitness-row-divider: rgb(255 255 255 / 8%);
+  --apple-fitness-play-bg: rgb(255 255 255 / 16%);
+  --apple-fitness-card-hover-border: rgb(255 255 255 / 22%);
+  --apple-fitness-scan-bg: rgb(6 14 24 / 82%);
+  --apple-fitness-scan-border: rgb(30 234 239 / 32%);
+  --apple-fitness-scan-inset: rgb(30 234 239 / 12%);
+  --apple-fitness-cyan: #1eeaef;
+  --apple-fitness-cyan-reticle: #7ff6f8;
+  --apple-fitness-cyan-fill: rgb(30 234 239 / 8%);
+  --apple-fitness-scanline: rgb(30 234 239 / 28%);
+  --apple-fitness-ring-move: #fa114f;
+  --apple-fitness-ring-exercise: #92e82a;
 }
 
 .tabular-nums,
