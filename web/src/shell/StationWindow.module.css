@@ -7,6 +7,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  font-family: var(--apple-font);
+  color: var(--apple-label);
   background: var(--station-window-fill);
   border: var(--station-window-border);
   box-shadow: var(--station-window-shadow);
@@ -24,6 +26,8 @@
   margin: 16px 16px 0;
   padding: 4px;
   border-radius: 999px;
+  font-family: var(--apple-font);
+  font-size: 13px;
   background: var(--apple-segmented-bg);
   box-shadow: var(--apple-segmented-shadow);
 }

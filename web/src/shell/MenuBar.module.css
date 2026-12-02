@@ -17,7 +17,7 @@
   box-shadow: none;
   color: var(--apple-label);
   text-shadow: var(--apple-menubar-text-shadow);
-  font-family: var(--apple-font);
+  font-family: -apple-system, blinkmacsystemfont, system-ui, sans-serif;
   font-size: 13px;
   line-height: 16px;
   contain: layout style;
@@ -154,6 +154,7 @@
 }
 
 .vetaClock {
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
 
