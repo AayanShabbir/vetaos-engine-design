@@ -106,6 +106,28 @@
   --apple-ql-rule-mid: #9da2a5;
   --apple-ql-block: #e7e8e8;
   --apple-ql-axis: #71777b;
+
+  /* R3 shell, dock, menubar, spotlight, drawer, and station-window tokens */
+  --apple-dock-bg: linear-gradient(165deg, rgb(255 255 255 / 17%), rgb(255 255 255 / 3.5%) 55%, rgb(255 255 255 / 10%));
+  --apple-dock-border: 1px solid rgb(255 255 255 / 38%);
+  --apple-dock-shadow: inset 0 1px rgb(255 255 255 / 65%), inset 0 -1px rgb(255 255 255 / 18%), 0 12px 32px rgb(0 0 0 / 30%);
+  --apple-dock-filter: blur(12px) saturate(150%);
+  --apple-dock-highlight: linear-gradient(rgb(255 255 255 / 17%), transparent);
+  --apple-dock-icon-shadow: drop-shadow(0 3px 4px rgb(0 0 0 / 36%));
+  --apple-menubar-text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  --apple-menubar-btn-hover: rgb(255 255 255 / 16%);
+  --apple-wallpaper-scrim: rgb(0 0 0 / 6%);
+  --apple-drawer-bg: #1c1c1e;
+  --apple-drawer-border: 1px solid rgb(255 255 255 / 12%);
+  --apple-spotlight-fill: rgb(28 28 30 / 94%);
+  --apple-spotlight-blur: blur(20px) saturate(160%);
+  --apple-station-tab-active-bg: rgb(255 255 255 / 20%);
+  --apple-station-tab-active-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  --apple-segmented-shadow: 0 12px 40px rgb(0 0 0 / 25%), inset 0 0 0 1px rgb(255 255 255 / 16%);
+  --apple-station-tab-color: rgb(235 235 245 / 72%);
+  --apple-focus-white: #fff;
+  --apple-settings-sidebar-bg: rgb(16 18 24 / 22%);
+  --apple-settings-sidebar-border: 1px solid rgb(255 255 255 / 10%);
 }
 
 .tabular-nums,
