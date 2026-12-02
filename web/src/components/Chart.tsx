@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CHART_PALETTE } from '../tokens/palette';
 import chamferStyles from './chamfer.module.css';
 import styles from './Chart.module.css';
@@ -93,6 +93,7 @@ export type ChartSpec =
 
 export interface ChartClassNames {
   frame?: string;
+  plot?: string;
   rings?: string;
   ringValues?: string;
 }
@@ -240,11 +241,11 @@ function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number 
   return useContainerSize(ref).width;
 }
 
-function UPlotChart({ spec }: { spec: LineChartSpec | PriceChartSpec }) {
+function UPlotChart({ spec, classNames }: { spec: LineChartSpec | PriceChartSpec; classNames?: ChartClassNames }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const plotRef = useRef<HTMLDivElement | null>(null);
   const readoutRef = useRef<HTMLDivElement | null>(null);
-  const containerWidth = useContainerWidth(frameRef);
+  const { width: containerWidth, height: containerHeight } = useContainerSize(frameRef);
 
   const known = spec.values.filter((v): v is number => v != null);
   const hasUPlot = typeof window !== 'undefined' && typeof window.uPlot === 'function';
@@ -402,13 +403,13 @@ function UPlotChart({ spec }: { spec: LineChartSpec | PriceChartSpec }) {
     return () => {
       chartInstance?.destroy();
     };
-  }, [containerWidth, hasUPlot, spec]);
+  }, [containerWidth, containerHeight, hasUPlot, spec]);
 
   return (
-    <div ref={frameRef} className={styles.frame}>
+    <div ref={frameRef} className={[styles.frame, classNames?.frame ?? ''].filter(Boolean).join(' ')}>
       <div
         ref={plotRef}
-        className={styles.plot}
+        className={[styles.plot, classNames?.plot ?? ''].filter(Boolean).join(' ')}
         role="img"
         aria-label={spec.label || (spec.kind === 'price' ? 'Price' : 'Time series')}
       >
@@ -506,7 +507,7 @@ function SvgLineChart({ spec, classNames }: { spec: SvgLineChartSpec; classNames
         {tickNums.map((val) => {
           const y = yAt(val);
           return (
-            <g key={val}>
+            <Fragment key={val}>
               <line x1={padL} x2={width - padR} y1={y} y2={y} stroke={GRID} />
               <text
                 x={padL - 8}
@@ -518,7 +519,7 @@ function SvgLineChart({ spec, classNames }: { spec: SvgLineChartSpec; classNames
               >
                 {formatNum(val, digits)}
               </text>
-            </g>
+            </Fragment>
           );
         })}
         {labelIndexes.map((index, order) => {
@@ -960,7 +961,7 @@ export function Chart({
 
   return (
     <div id={id} className={[styles.host, className ?? ''].filter(Boolean).join(' ')} data-testid={testId}>
-      {(spec.kind === 'line' || spec.kind === 'price') && <UPlotChart spec={spec} />}
+      {(spec.kind === 'line' || spec.kind === 'price') && <UPlotChart spec={spec} classNames={classNames} />}
       {spec.kind === 'svg-line' && <SvgLineChart spec={spec} classNames={classNames} />}
       {spec.kind === 'bar' && <BarChart spec={spec} classNames={classNames} />}
       {spec.kind === 'bullet' && <BulletChart spec={spec} />}
