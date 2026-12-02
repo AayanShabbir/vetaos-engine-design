@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CHART_PALETTE } from '../tokens/palette';
 import chamferStyles from './chamfer.module.css';
 import styles from './Chart.module.css';
@@ -91,6 +91,12 @@ export type ChartSpec =
   | RingsChartSpec
   | PriceChartSpec;
 
+export interface ChartClassNames {
+  frame?: string;
+  rings?: string;
+  ringValues?: string;
+}
+
 export interface ChartProps {
   id?: string;
   spec: ChartSpec;
@@ -98,6 +104,8 @@ export interface ChartProps {
   error?: string;
   className?: string;
   testId?: string;
+  hideSummary?: boolean;
+  classNames?: ChartClassNames;
 }
 
 declare global {
@@ -202,7 +210,7 @@ function dateLabel(index: number, spec: HeatmapChartSpec): string {
 function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number {
   const [width, setWidth] = useState(640);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const update = () => {
@@ -630,21 +638,34 @@ function BarChart({ spec }: { spec: BarChartSpec }) {
                   </text>
                 </>
               ) : (
-                <rect
-                  x={x}
-                  y={value < 0 ? position(0) : position(0) - h}
-                  width={barW}
-                  height={h}
-                  fill={spec.accent || APPLE_BLUE}
-                  rx={spec.lifeFocus ? '6' : '4'}
-                  fillOpacity={
-                    spec.lifeFocus
-                      ? '0.7'
-                      : typeof spec.highlightIndex === 'number' && i !== spec.highlightIndex
-                        ? '0.42'
-                        : '1'
-                  }
-                />
+                <>
+                  <rect
+                    x={x}
+                    y={value < 0 ? position(0) : position(0) - h}
+                    width={barW}
+                    height={h}
+                    fill={spec.accent || APPLE_BLUE}
+                    rx={spec.lifeFocus ? '6' : '4'}
+                    fillOpacity={
+                      spec.lifeFocus
+                        ? '0.7'
+                        : typeof spec.highlightIndex === 'number' && i !== spec.highlightIndex
+                          ? '0.42'
+                          : '1'
+                    }
+                  />
+                  {spec.lifeFocus ? (
+                    <text
+                      x={x + barW / 2}
+                      y={position(value) - 5}
+                      fill={INK}
+                      textAnchor="middle"
+                      fontSize="12"
+                    >
+                      {formatNum(value, 1)}
+                    </text>
+                  ) : null}
+                </>
               )}
             </g>
           );
@@ -783,9 +804,9 @@ function HeatmapChart({ spec }: { spec: HeatmapChartSpec }) {
   );
 }
 
-function RingsChart({ spec }: { spec: RingsChartSpec }) {
+function RingsChart({ spec, classNames }: { spec: RingsChartSpec; classNames?: ChartClassNames }) {
   return (
-    <div className={`${styles.frame} ${styles.rings}`}>
+    <div className={[styles.frame, styles.rings, classNames?.frame ?? '', classNames?.rings ?? ''].filter(Boolean).join(' ')}>
       <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Activity rings">
         {spec.rings.slice(0, 3).map((ring, index) => {
           const r = 64 - index * 16;
@@ -809,7 +830,7 @@ function RingsChart({ spec }: { spec: RingsChartSpec }) {
           );
         })}
       </svg>
-      <ul className={styles.ringValues}>
+      <ul className={[styles.ringValues, classNames?.ringValues ?? ''].filter(Boolean).join(' ')}>
         {spec.rings.map((ring, index) => (
           <li key={ring.label}>
             <span className={styles.swatch} style={{ background: RING_COLORS[index] || APPLE_BLUE }} />
@@ -871,7 +892,16 @@ function buildSummaryText(spec: ChartSpec): string {
   }
 }
 
-export function Chart({ id, spec, loading = false, error, className, testId }: ChartProps) {
+export function Chart({
+  id,
+  spec,
+  loading = false,
+  error,
+  className,
+  testId,
+  hideSummary = false,
+  classNames,
+}: ChartProps) {
   if (loading) {
     return (
       <div id={id} className={[styles.host, className ?? ''].filter(Boolean).join(' ')} data-testid={testId}>
@@ -897,8 +927,8 @@ export function Chart({ id, spec, loading = false, error, className, testId }: C
       {spec.kind === 'bar' && <BarChart spec={spec} />}
       {spec.kind === 'bullet' && <BulletChart spec={spec} />}
       {spec.kind === 'heatmap' && <HeatmapChart spec={spec} />}
-      {spec.kind === 'rings' && <RingsChart spec={spec} />}
-      <p className={styles.summary}>{buildSummaryText(spec)}</p>
+      {spec.kind === 'rings' && <RingsChart spec={spec} classNames={classNames} />}
+      {!hideSummary ? <p className={styles.summary}>{buildSummaryText(spec)}</p> : null}
     </div>
   );
 }

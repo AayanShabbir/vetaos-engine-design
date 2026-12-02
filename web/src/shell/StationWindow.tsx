@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   STATION_WINDOW_TABS,
   type AppleStationId,
@@ -12,7 +12,13 @@ function isWindowTabStation(id: AppleStationId): id is WindowTabStation {
   return id === 'life' || id === 'school' || id === 'fitness' || id === 'money';
 }
 
-export function StationWindow({ station }: { station: AppleStationId }) {
+export interface StationWindowProps {
+  station: AppleStationId;
+  shellClassName?: string;
+  children?: ReactNode;
+}
+
+export function StationWindow({ station, shellClassName, children }: StationWindowProps) {
   const { activeSubTabs, selectSubTab } = useStation();
   const activeSubTab = activeSubTabs[station as SubTabStation];
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -86,9 +92,11 @@ export function StationWindow({ station }: { station: AppleStationId }) {
         </div>
       )}
       <div
-        className={`veta-pillar-shell ${styles.vetaPillarShell}`}
+        className={`veta-pillar-shell ${styles.vetaPillarShell} ${shellClassName ?? ''}`.trim()}
         data-pane={activeSubTab}
-      />
+      >
+        {children}
+      </div>
     </div>
   );
 }

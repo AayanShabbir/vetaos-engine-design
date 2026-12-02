@@ -1,12 +1,15 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { DomainsProvider } from './data/domainsStore';
 import { GalleryPage } from './gallery/GalleryPage';
 import { StationProvider, ViewportShell } from './shell';
 
 function ShellRoute() {
   return (
-    <StationProvider>
-      <ViewportShell />
-    </StationProvider>
+    <DomainsProvider>
+      <StationProvider>
+        <ViewportShell />
+      </StationProvider>
+    </DomainsProvider>
   );
 }
 
