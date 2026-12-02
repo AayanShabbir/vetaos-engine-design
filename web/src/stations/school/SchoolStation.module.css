@@ -1,0 +1,514 @@
+/* R4 School station. Legacy #panel-school ID selectors become class selectors (stylelint selector-max-id 0).
+ * Source: styles/liquid-glass.css 266-556, styles/r18-school-quicklook.css 1-22, styles/r18-apple-motion.css. */
+
+/* Shell: [0,2,0] beats StationWindow .vetaPillarShell [0,1,0] without an override flag. */
+.schoolShell[data-pane] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 12px 16px 8px;
+  font-family: var(--apple-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--apple-label);
+}
+
+.schoolShell button {
+  transition: transform 120ms ease;
+}
+
+.schoolShell button:active {
+  transform: scale(0.97);
+}
+
+.schoolPane {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.schoolPane[hidden] {
+  display: none;
+}
+
+.schoolBoardPane {
+  gap: 0;
+}
+
+.schoolToolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0 0 12px;
+}
+
+.schoolChips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+.schoolChip {
+  font: inherit;
+  flex: none;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--apple-school-chip-bg);
+  color: var(--apple-secondary-label);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.schoolChip.isActive {
+  background: var(--apple-school-chip-active-bg);
+  color: var(--apple-focus-white);
+}
+
+.schoolDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.schoolSearch,
+.schoolAdd {
+  flex: none;
+  height: 28px;
+  position: relative;
+}
+
+.schoolSearchInput,
+.schoolAddInput {
+  font: inherit;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--apple-school-chip-bg);
+  color: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.schoolSearchInput {
+  width: 148px;
+  padding: 0 8px 0 28px;
+}
+
+.schoolAddInput {
+  width: 168px;
+  padding: 0 10px;
+}
+
+.schoolSearchInput::placeholder,
+.schoolAddInput::placeholder {
+  color: var(--apple-secondary-label);
+}
+
+.schoolSearchIcon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--apple-school-search-icon);
+}
+
+.schoolBoard {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.schoolCol,
+.schoolUpnext {
+  position: relative;
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  border-radius: 16px;
+  background: var(--station-card-fill);
+  border: var(--station-card-border);
+  overflow: hidden;
+  color: var(--apple-focus-white);
+}
+
+.schoolPlate {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  place-self: stretch;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.schoolPlateRect {
+  fill: var(--apple-school-plate);
+}
+
+.schoolColHead {
+  grid-row: 1;
+  grid-column: 1;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+}
+
+.schoolColIcon,
+.schoolColEmptyIcon,
+.schoolEmptyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.schoolColTitle {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.schoolColCount {
+  flex: none;
+}
+
+.schoolColCountNum {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--apple-secondary-label);
+}
+
+.schoolColCount.isAlert .schoolColCountNum {
+  color: var(--apple-system-red);
+}
+
+.schoolColList,
+.schoolUpnextList {
+  grid-row: 2;
+  grid-column: 1;
+  z-index: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.schoolRow {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 88px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  background-color: transparent;
+  background-image: linear-gradient(var(--apple-school-row-divider), var(--apple-school-row-divider));
+  background-size: calc(100% - 44px) 0.5px;
+  background-position: 44px 100%;
+  background-repeat: no-repeat;
+  color: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.schoolRowAction {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.schoolCheck {
+  width: 18px;
+  height: 18px;
+  margin-right: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--course, var(--apple-school-neutral));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--apple-focus-white);
+}
+
+.schoolRow.isDone .schoolCheck {
+  background: var(--course);
+  border-color: var(--course);
+}
+
+.schoolTitle,
+.schoolDue {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Legacy computed style: titles wrap (white-space normal, display flow-root); long rows grow to 32px. */
+.schoolTitle {
+  display: flow-root;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+}
+
+.schoolRow.isDone .schoolTitle {
+  color: var(--apple-secondary-label);
+  text-decoration: line-through;
+}
+
+.schoolTagWrap {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.schoolTag {
+  font-size: 11px;
+  line-height: 14px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+  background-color: color-mix(in srgb, var(--course) 20%, transparent);
+  color: var(--course);
+}
+
+.schoolDue {
+  flex: none;
+  margin-left: auto;
+  color: var(--apple-secondary-label);
+  white-space: nowrap;
+}
+
+.schoolDue.isLate {
+  color: var(--apple-system-red);
+}
+
+.schoolRowAction .schoolTagWrap {
+  display: none;
+}
+
+.schoolRowAction .schoolDue {
+  font-size: 13px;
+}
+
+.schoolColEmpty {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--apple-secondary-label);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.schoolFooter {
+  flex: none;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--apple-secondary-label);
+  white-space: nowrap;
+}
+
+/* Up Next: hidden below 1600px. */
+.schoolUpnext {
+  display: none;
+}
+
+.schoolNext {
+  font: inherit;
+  flex: 1 1 auto;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-left: 3px solid var(--course, var(--apple-school-neutral));
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.schoolNextCopy,
+.schoolNextDays {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 4px;
+}
+
+.schoolNextCopy {
+  flex: 1 1 auto;
+}
+
+.schoolNextDays {
+  flex: none;
+  width: 64px;
+  text-align: right;
+}
+
+.schoolNextTitle,
+.schoolNextMeta {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+.schoolNextTitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.schoolNextMeta {
+  color: var(--apple-secondary-label);
+}
+
+.schoolNextNum,
+.schoolNextUnit {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.schoolNextNum {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 600;
+}
+
+.schoolNextNum.isLate {
+  color: var(--apple-system-red);
+}
+
+.schoolNextUnit {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--apple-secondary-label);
+}
+
+/* Calendar and Courses empty panes. */
+.schoolEmptyPane {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.schoolEmptyPane[hidden] {
+  display: none;
+}
+
+.schoolEmptyPane .schoolPlate {
+  grid-area: 1 / 1;
+}
+
+.schoolEmptyVisual {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--apple-secondary-label);
+}
+
+.schoolEmptyLine {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.schoolChip:focus-visible,
+.schoolRowAction:focus-visible,
+.schoolNext:focus-visible,
+.schoolSearchInput:focus-visible,
+.schoolAddInput:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+@media (width >= 1600px) {
+  .schoolBoard {
+    grid-template-columns: repeat(4, minmax(0, 420px)) minmax(220px, 1fr);
+  }
+
+  .schoolUpnext {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schoolShell button {
+    transition: none;
+  }
+
+  .schoolShell button:active {
+    transform: none;
+  }
+}
