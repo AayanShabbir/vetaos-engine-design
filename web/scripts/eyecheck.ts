@@ -652,9 +652,10 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec, clock:
         ((parseFloat(st.borderBottomWidth) || 0) > 0 && parseRgba(st.borderBottomColor)[3] > 0) ||
         ((parseFloat(st.borderLeftWidth) || 0) > 0 && parseRgba(st.borderLeftColor)[3] > 0);
       const tag = el.tagName.toLowerCase();
-      const surfaceTag = ['img', 'canvas', 'svg', 'button', 'input', 'article', 'section', 'aside'].includes(tag);
-      const hasRadius = (parseFloat(st.borderRadius) || 0) > 0;
-      const hasVisibleSurface = bgAlpha > 0 || hasBorder || surfaceTag || hasRadius;
+      const hasBgImage = st.backgroundImage !== 'none' && st.backgroundImage !== '';
+      const hasShadow = st.boxShadow !== 'none' && st.boxShadow !== '';
+      const replacedSurfaceTag = ['img', 'canvas', 'video', 'input', 'textarea', 'select'].includes(tag);
+      const hasVisibleSurface = bgAlpha > 0 || hasBgImage || hasBorder || hasShadow || replacedSurfaceTag;
 
       const parentIdx = el.parentElement ? (elIndexMap.get(el.parentElement) ?? null) : null;
       elements.push({

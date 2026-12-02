@@ -229,6 +229,46 @@ describe('innerRadius & detectNestedRadiusViolations', () => {
     ];
     expect(detectNestedRadiusViolations(pillInWindow)).toEqual([]);
   });
+
+  it('skips transparent wrapper boxes with hasVisibleSurface: false while catching visible/omitted zero-radius boxes', () => {
+    const outer: RulerBox = {
+      index: 0,
+      parentIndex: null,
+      tag: 'div',
+      id: 'veta-dock',
+      testid: null,
+      rect: { x: 0, y: 0, width: 200, height: 72 },
+      borderRadius: '24px',
+    };
+    const transparentWrapper: RulerBox = {
+      index: 1,
+      parentIndex: 0,
+      tag: 'button',
+      id: 'domain-btn-life',
+      testid: null,
+      rect: { x: 9, y: 9, width: 54, height: 54 },
+      borderRadius: '0px',
+      hasVisibleSurface: false,
+    };
+    expect(detectNestedRadiusViolations([outer, transparentWrapper])).toEqual([]);
+
+    const visibleButton: RulerBox = { ...transparentWrapper, id: 'visible-btn', hasVisibleSurface: true };
+    const visibleViolations = detectNestedRadiusViolations([outer, visibleButton]);
+    expect(visibleViolations).toHaveLength(1);
+    expect(visibleViolations[0]?.expectedRadius).toBe(15);
+    expect(visibleViolations[0]?.actualRadius).toBe(0);
+
+    const omittedSurface: RulerBox = {
+      index: 1,
+      parentIndex: 0,
+      tag: 'button',
+      id: 'omitted-btn',
+      testid: null,
+      rect: { x: 9, y: 9, width: 54, height: 54 },
+      borderRadius: '0px',
+    };
+    expect(detectNestedRadiusViolations([outer, omittedSurface])).toHaveLength(1);
+  });
 });
 
 describe('detectUnequalGaps', () => {
