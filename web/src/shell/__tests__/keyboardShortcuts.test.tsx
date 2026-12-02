@@ -1,0 +1,95 @@
+import { fireEvent, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AppRoutes } from '../../App';
+
+describe('Global keyboard shortcuts', () => {
+  it('switches stations with Cmd+1..7', () => {
+    render(
+      <MemoryRouter initialEntries={['/life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.keyDown(window, { key: '2', metaKey: true });
+    expect(document.documentElement.dataset.domain).toBe('school');
+
+    fireEvent.keyDown(window, { key: '6', metaKey: true });
+    expect(document.documentElement.dataset.domain).toBe('engine');
+
+    fireEvent.keyDown(window, { key: '7', metaKey: true });
+    expect(document.documentElement.dataset.domain).toBe('settings');
+  });
+
+  it('toggles Spotlight (Cmd+Space), Athena (Cmd+J), and Command Palette (Cmd+K)', () => {
+    render(
+      <MemoryRouter initialEntries={['/life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.keyDown(window, { code: 'Space', metaKey: true });
+    expect(document.getElementById('veta-spotlight')).not.toHaveAttribute('hidden');
+
+    fireEvent.keyDown(window, { key: 'j', metaKey: true });
+    expect(document.getElementById('veta-ai-drawer')).not.toHaveAttribute('hidden');
+
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    expect(document.getElementById('command-palette')).toHaveAttribute('open');
+  });
+
+  it('switches Engine tabs with bare 1..6 when not typing in an input', () => {
+    render(
+      <MemoryRouter initialEntries={['/engine/map']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.keyDown(window, { key: '2' });
+    expect(document.getElementById('panel-pipelines')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: '6' });
+    expect(document.getElementById('panel-system')).toBeInTheDocument();
+
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    fireEvent.keyDown(input, { key: '1' });
+    expect(document.getElementById('panel-system')).toBeInTheDocument();
+    input.remove();
+  });
+
+  it('respects Escape layered priority: CommandPalette -> Spotlight -> Athena -> leaveEngine', () => {
+    render(
+      <MemoryRouter initialEntries={['/school']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    // Enter Engine from School
+    fireEvent.keyDown(window, { key: '6', metaKey: true });
+    expect(document.documentElement.dataset.domain).toBe('engine');
+
+    // Open all 3 overlays
+    fireEvent.keyDown(window, { key: 'j', metaKey: true });
+    fireEvent.keyDown(window, { code: 'Space', metaKey: true });
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+
+    // 1. Escape closes Command Palette
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.getElementById('command-palette')).not.toHaveAttribute('open');
+    expect(document.getElementById('veta-spotlight')).not.toHaveAttribute('hidden');
+
+    // 2. Escape closes Spotlight
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.getElementById('veta-spotlight')).toHaveAttribute('hidden');
+    expect(document.getElementById('veta-ai-drawer')).not.toHaveAttribute('hidden');
+
+    // 3. Escape closes Athena
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.getElementById('veta-ai-drawer')).toHaveAttribute('hidden');
+    expect(document.documentElement.dataset.domain).toBe('engine');
+
+    // 4. Escape exits Engine back to previousStation (School)
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.documentElement.dataset.domain).toBe('school');
+  });
+});

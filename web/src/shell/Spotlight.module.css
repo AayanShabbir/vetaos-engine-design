@@ -1,0 +1,93 @@
+.vetaSpotlight {
+  position: fixed;
+  left: 50%;
+  top: 128px;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: 640px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--apple-spotlight-fill);
+  backdrop-filter: var(--apple-spotlight-blur);
+  border: var(--apple-hairline);
+  box-shadow: var(--shadow-elevation);
+}
+
+.vetaSpotlight[hidden] {
+  display: none;
+}
+
+.vetaSpotlightField {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.vetaSpotlightIcon {
+  position: absolute;
+  left: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--apple-secondary-label);
+  pointer-events: none;
+}
+
+.vetaSpotlightInput {
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--apple-separator-opaque);
+  background: var(--apple-bg-elevated);
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  padding: 0 16px 0 40px;
+}
+
+.vetaSpotlightInput:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
+}
+
+.vetaSpotlightResults {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vetaSpotlightAsk {
+  width: 100%;
+  min-height: 32px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--apple-label);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vetaSpotlightAsk:hover,
+.vetaSpotlightAsk:focus-visible {
+  background: var(--apple-fill-tertiary);
+}
+
+.vetaSpotlightNote {
+  margin: 8px 0 0;
+  color: var(--apple-secondary-label);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.vetaSpotlightNoteError {
+  color: var(--apple-system-red);
+}

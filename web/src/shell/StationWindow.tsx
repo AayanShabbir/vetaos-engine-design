@@ -1,0 +1,94 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  STATION_WINDOW_TABS,
+  type AppleStationId,
+  type SubTabStation,
+  type WindowTabStation,
+} from '../data/shell';
+import { useStation } from './useStation';
+import styles from './StationWindow.module.css';
+
+function isWindowTabStation(id: AppleStationId): id is WindowTabStation {
+  return id === 'life' || id === 'school' || id === 'fitness' || id === 'money';
+}
+
+export function StationWindow({ station }: { station: AppleStationId }) {
+  const { activeSubTabs, selectSubTab } = useStation();
+  const activeSubTab = activeSubTabs[station as SubTabStation];
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [indicatorMeasured, setIndicatorMeasured] = useState(false);
+
+  const tabConfig = isWindowTabStation(station) ? STATION_WINDOW_TABS[station] : null;
+
+  useLayoutEffect(() => {
+    if (!tabConfig) return;
+    const activeIdx = tabConfig.tabs.findIndex((t) => t.id === activeSubTab);
+    const btn = tabRefs.current[activeIdx >= 0 ? activeIdx : 0];
+    const ind = indicatorRef.current;
+    if (!btn || !ind) return;
+
+    const w = btn.offsetWidth;
+    const h = btn.offsetHeight;
+    const x = btn.offsetLeft;
+    const y = btn.offsetTop;
+
+    if (w > 0 && h > 0) {
+      ind.style.width = `${w}px`;
+      ind.style.height = `${h}px`;
+      ind.style.transform = `translate(${x}px, ${y}px)`;
+      setIndicatorMeasured(true);
+    }
+  }, [tabConfig, activeSubTab]);
+
+  if (station === 'settings') {
+    return (
+      <div id="settings-root" className={styles.settingsRoot}>
+        <div className={`settings-window ${styles.settingsWindow}`} />
+      </div>
+    );
+  }
+
+  return (
+    <div className={`veta-station-window liquid-glass ${styles.vetaStationWindow}`}>
+      {tabConfig && (
+        <div
+          className={`veta-station-tabs liquid-glass motion-segmented ${styles.vetaStationTabs}`}
+          role="tablist"
+          aria-label={tabConfig.ariaLabel}
+        >
+          <span
+            ref={indicatorRef}
+            className={`motion-indicator ${styles.motionIndicator}`}
+            aria-hidden="true"
+          />
+          {tabConfig.tabs.map((tab, idx) => {
+            const isSelected = activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                type="button"
+                role="tab"
+                className={`veta-station-tab ${styles.vetaStationTab} ${
+                  !indicatorMeasured ? styles.vetaStationTabFallbackActive : ''
+                }`}
+                data-testid={`${station}-tab-${tab.id}`}
+                aria-selected={isSelected}
+                onClick={() => selectSubTab(station, tab.id)}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div
+        className={`veta-pillar-shell ${styles.vetaPillarShell}`}
+        data-pane={activeSubTab}
+      />
+    </div>
+  );
+}
