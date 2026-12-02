@@ -1,0 +1,60 @@
+/* Pencil HUD layer. Engine Full Space only. Values match tokens.css / Vetaos.pen. */
+
+:root {
+  --hv-stage-bg: #0b0d12;
+  --hv-gallery-bg-glow: rgb(111 227 255 / 5%);
+  --hv-orb-track: rgb(111 227 255 / 28%);
+  --hv-orb-disc-bg: rgb(24 34 48 / 65%);
+  --hv-orb-disc-border: rgb(255 255 255 / 55%);
+  --hv-orb-disc-light: rgb(230 235 242 / 88%);
+  --hv-orb-disc-shadow: inset 0 1px rgb(255 255 255 / 35%), 0 1px 4px rgb(0 0 0 / 30%);
+  --hv-liquid-glass-bg: rgb(22 22 24 / 62%);
+  --hv-liquid-glass-shadow: 0 12px 40px rgb(0 0 0 / 25%), inset 0 0 0 1px rgb(255 255 255 / 16%);
+  --chart-grid: rgb(255 255 255 / 12%);
+  --chart-muted: rgb(235 235 245 / 60%);
+  --chart-track: rgb(120 120 128 / 36%);
+  --chart-heat-empty: rgb(235 235 245 / 12%);
+  --chart-ring-move: #fa114f;
+  --chart-ring-exercise: #92e82a;
+  --chart-ring-stand: #1eeaef;
+}
+
+[data-space='engine'] {
+  --hv-accent: #6fe3ff;
+  --hv-edge: #9febff;
+  --hv-edge-dim: #7fe3ff40;
+  --hv-edge-dim-solid: #7fb6c4;
+  --hv-focus-ring: #6fe3ff;
+  --hv-surface: #0a141c;
+  --hv-text-primary: #f2f7fa;
+  --hv-text-secondary: #b4c4cd;
+  --hv-text-tertiary: #a9bcc6;
+  --hv-chamfer-sm: 6px;
+  --hv-chamfer-md: 8px;
+  --hv-chamfer-lg: 12px;
+  --hv-chamfer-panel: 14px;
+  --hv-status-working: #5cf2a8;
+  --hv-status-idle: #ffc857;
+  --hv-status-attention: #ffc857;
+  --hv-status-offline: #ff8a8a;
+  --font-ui: 'Geist', 'Geist Fallback', -apple-system, blinkmacsystemfont, sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
+  --hud-rail: 56px;
+  --hud-inspector: 280px;
+  --hud-inspector-wide: 320px;
+  --hud-statusbar: 24px;
+
+  font-family: var(--font-ui);
+  color: var(--hv-text-primary);
+}
+
+@media (width >= 1920px) {
+  [data-space='engine'] {
+    --hud-inspector: 320px;
+  }
+}
+
+[data-space='engine'] .tabular-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
