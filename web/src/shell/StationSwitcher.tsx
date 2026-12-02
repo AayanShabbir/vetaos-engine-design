@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type AppleStationId, type StationId } from '../data/shell';
 import { useEngineEarthLifecycle } from '../hooks/useEngineEarthLifecycle';
+import { LifeStation, lifeStyles } from '../stations/life';
 import { StationWindow } from './StationWindow';
 import { useStation } from './useStation';
 import styles from './StationSwitcher.module.css';
@@ -142,7 +143,14 @@ export function StationSwitcher() {
         aria-hidden={isExiting ? 'true' : 'false'}
         inert={isExiting ? true : undefined}
       >
-        {!isEngine && <StationWindow station={station as AppleStationId} />}
+        {!isEngine && (
+          <StationWindow
+            station={station as AppleStationId}
+            shellClassName={station === 'life' ? `${lifeStyles.lifeShell} life-shell` : undefined}
+          >
+            {station === 'life' ? <LifeStation /> : null}
+          </StationWindow>
+        )}
       </section>
     );
   };

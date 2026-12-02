@@ -6,6 +6,7 @@ export { ListRow, type ListRowProps } from './ListRow';
 export { GlassSurface, type GlassSurfaceProps } from './GlassSurface';
 export {
   Chart,
+  type ChartClassNames,
   type ChartProps,
   type ChartSpec,
   type LineChartSpec,

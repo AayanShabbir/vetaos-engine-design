@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CHART_PALETTE } from '../tokens/palette';
 import chamferStyles from './chamfer.module.css';
 import styles from './Chart.module.css';
@@ -91,6 +91,12 @@ export type ChartSpec =
   | RingsChartSpec
   | PriceChartSpec;
 
+export interface ChartClassNames {
+  frame?: string;
+  rings?: string;
+  ringValues?: string;
+}
+
 export interface ChartProps {
   id?: string;
   spec: ChartSpec;
@@ -98,6 +104,8 @@ export interface ChartProps {
   error?: string;
   className?: string;
   testId?: string;
+  hideSummary?: boolean;
+  classNames?: ChartClassNames;
 }
 
 declare global {
@@ -111,9 +119,9 @@ declare global {
 }
 
 const APPLE_BLUE = CHART_PALETTE.appleBlue;
-const INK = 'rgba(255,255,255,0.92)';
-const MUTED = 'rgba(235,235,245,0.60)';
-const GRID = 'rgba(255,255,255,0.12)';
+const INK = CHART_PALETTE.ink;
+const MUTED = CHART_PALETTE.muted;
+const GRID = CHART_PALETTE.grid;
 const AXIS_FONT = '12px Geist, system-ui, sans-serif';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const RING_COLORS = CHART_PALETTE.ringColors;
@@ -202,7 +210,7 @@ function dateLabel(index: number, spec: HeatmapChartSpec): string {
 function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number {
   const [width, setWidth] = useState(640);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const update = () => {
@@ -257,7 +265,7 @@ function UPlotChart({ spec }: { spec: LineChartSpec | PriceChartSpec }) {
           {
             label: spec.label || 'Series',
             stroke: accent,
-            fill: spec.area ? 'rgba(10,132,255,0.16)' : undefined,
+            fill: spec.area ? CHART_PALETTE.lineAreaFill : undefined,
             width: 1.5,
             spanGaps: false,
           },
@@ -300,7 +308,7 @@ function UPlotChart({ spec }: { spec: LineChartSpec | PriceChartSpec }) {
       const accent = spec.accent || CHART_PALETTE.appleGreen;
       const fill =
         spec.fill ||
-        (accent === CHART_PALETTE.appleRed ? 'rgba(255,69,58,0.20)' : 'rgba(48,209,88,0.20)');
+        (accent === CHART_PALETTE.appleRed ? CHART_PALETTE.priceDownFill : CHART_PALETTE.priceUpFill);
       const formatTick = (ts: number) => {
         if (spec.tickLabel) return spec.tickLabel(ts);
         return new Date(ts * 1000).toLocaleTimeString('en-US', {
@@ -320,7 +328,7 @@ function UPlotChart({ spec }: { spec: LineChartSpec | PriceChartSpec }) {
           { label: spec.label || 'Price', stroke: accent, fill, width: 1.75, points: { show: false }, spanGaps: false },
           {
             label: 'Previous close',
-            stroke: 'rgba(235,235,245,0.55)',
+            stroke: CHART_PALETTE.prevCloseStroke,
             width: 1,
             dash: [4, 4],
             points: { show: false },
@@ -496,7 +504,7 @@ function SvgLineChart({ spec }: { spec: SvgLineChartSpec }) {
             </g>
           );
         })}
-        <path d={area.trim()} fill={spec.fillColor || 'rgba(100,210,255,0.16)'} stroke="none" />
+        <path d={area.trim()} fill={spec.fillColor || CHART_PALETTE.svgLineAreaFill} stroke="none" />
         <path
           d={line.trim()}
           fill="none"
@@ -630,21 +638,34 @@ function BarChart({ spec }: { spec: BarChartSpec }) {
                   </text>
                 </>
               ) : (
-                <rect
-                  x={x}
-                  y={value < 0 ? position(0) : position(0) - h}
-                  width={barW}
-                  height={h}
-                  fill={spec.accent || APPLE_BLUE}
-                  rx={spec.lifeFocus ? '6' : '4'}
-                  fillOpacity={
-                    spec.lifeFocus
-                      ? '0.7'
-                      : typeof spec.highlightIndex === 'number' && i !== spec.highlightIndex
-                        ? '0.42'
-                        : '1'
-                  }
-                />
+                <>
+                  <rect
+                    x={x}
+                    y={value < 0 ? position(0) : position(0) - h}
+                    width={barW}
+                    height={h}
+                    fill={spec.accent || APPLE_BLUE}
+                    rx={spec.lifeFocus ? '6' : '4'}
+                    fillOpacity={
+                      spec.lifeFocus
+                        ? '0.7'
+                        : typeof spec.highlightIndex === 'number' && i !== spec.highlightIndex
+                          ? '0.42'
+                          : '1'
+                    }
+                  />
+                  {spec.lifeFocus ? (
+                    <text
+                      x={x + barW / 2}
+                      y={position(value) - 5}
+                      fill={INK}
+                      textAnchor="middle"
+                      fontSize="12"
+                    >
+                      {formatNum(value, 1)}
+                    </text>
+                  ) : null}
+                </>
               )}
             </g>
           );
@@ -655,7 +676,7 @@ function BarChart({ spec }: { spec: BarChartSpec }) {
             x2={width - padR}
             y1={position(Number(spec.goal))}
             y2={position(Number(spec.goal))}
-            stroke="rgba(255,255,255,0.72)"
+            stroke={CHART_PALETTE.goalLineStroke}
             strokeDasharray="4 4"
             strokeWidth="1"
           />
@@ -678,7 +699,7 @@ function BulletChart({ spec }: { spec: BulletChartSpec }) {
   return (
     <div ref={frameRef} className={styles.frame}>
       <svg viewBox={`0 0 ${width} 72`} width="100%" height="72" role="img" aria-label={spec.label || 'Bullet'}>
-        <rect x="8" y="28" width={track} height="12" rx="6" fill="rgba(120,120,128,0.36)" />
+        <rect x="8" y="28" width={track} height="12" rx="6" fill={CHART_PALETTE.bulletTrackFill} />
         {spec.value != null ? (
           <rect
             x="8"
@@ -753,10 +774,10 @@ function HeatmapChart({ spec }: { spec: HeatmapChartSpec }) {
           const value = values[i];
           const x = labelW + (i % cols) * cell;
           const y = 20 + Math.floor(i / cols) * cell;
-          let fill = 'rgba(235,235,245,0.12)';
+          let fill: string = CHART_PALETTE.heatmapEmpty;
           if (value != null) {
             const t = max ? value / max : 0;
-            fill = `rgba(10,132,255,${(0.18 + t * 0.72).toFixed(2)})`;
+            fill = CHART_PALETTE.heatmapFill(t);
           }
           return (
             <rect key={`cell-${i}`} x={x} y={y} width={cell - 4} height={cell - 4} rx="4" fill={fill}>
@@ -783,9 +804,9 @@ function HeatmapChart({ spec }: { spec: HeatmapChartSpec }) {
   );
 }
 
-function RingsChart({ spec }: { spec: RingsChartSpec }) {
+function RingsChart({ spec, classNames }: { spec: RingsChartSpec; classNames?: ChartClassNames }) {
   return (
-    <div className={`${styles.frame} ${styles.rings}`}>
+    <div className={[styles.frame, styles.rings, classNames?.frame ?? '', classNames?.rings ?? ''].filter(Boolean).join(' ')}>
       <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Activity rings">
         {spec.rings.slice(0, 3).map((ring, index) => {
           const r = 64 - index * 16;
@@ -793,7 +814,7 @@ function RingsChart({ spec }: { spec: RingsChartSpec }) {
           const ratio = ring.goal ? Math.min(ring.value / ring.goal, 1) : 0;
           return (
             <g key={ring.label}>
-              <circle cx="80" cy="80" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="12" />
+              <circle cx="80" cy="80" r={r} fill="none" stroke={CHART_PALETTE.ringTrackStroke} strokeWidth="12" />
               <circle
                 cx="80"
                 cy="80"
@@ -809,7 +830,7 @@ function RingsChart({ spec }: { spec: RingsChartSpec }) {
           );
         })}
       </svg>
-      <ul className={styles.ringValues}>
+      <ul className={[styles.ringValues, classNames?.ringValues ?? ''].filter(Boolean).join(' ')}>
         {spec.rings.map((ring, index) => (
           <li key={ring.label}>
             <span className={styles.swatch} style={{ background: RING_COLORS[index] || APPLE_BLUE }} />
@@ -871,7 +892,16 @@ function buildSummaryText(spec: ChartSpec): string {
   }
 }
 
-export function Chart({ id, spec, loading = false, error, className, testId }: ChartProps) {
+export function Chart({
+  id,
+  spec,
+  loading = false,
+  error,
+  className,
+  testId,
+  hideSummary = false,
+  classNames,
+}: ChartProps) {
   if (loading) {
     return (
       <div id={id} className={[styles.host, className ?? ''].filter(Boolean).join(' ')} data-testid={testId}>
@@ -897,8 +927,8 @@ export function Chart({ id, spec, loading = false, error, className, testId }: C
       {spec.kind === 'bar' && <BarChart spec={spec} />}
       {spec.kind === 'bullet' && <BulletChart spec={spec} />}
       {spec.kind === 'heatmap' && <HeatmapChart spec={spec} />}
-      {spec.kind === 'rings' && <RingsChart spec={spec} />}
-      <p className={styles.summary}>{buildSummaryText(spec)}</p>
+      {spec.kind === 'rings' && <RingsChart spec={spec} classNames={classNames} />}
+      {!hideSummary ? <p className={styles.summary}>{buildSummaryText(spec)}</p> : null}
     </div>
   );
 }

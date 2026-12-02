@@ -3,6 +3,19 @@ export const CHART_PALETTE = {
   appleGreen: '#30D158',
   appleRed: '#FF453A',
   ringColors: ['#FA114F', '#92E82A', '#1EEAEF'] as const,
+  ink: 'rgba(255,255,255,0.92)',
+  muted: 'rgba(235,235,245,0.60)',
+  grid: 'rgba(255,255,255,0.12)',
+  lineAreaFill: 'rgba(10,132,255,0.16)',
+  priceUpFill: 'rgba(48,209,88,0.20)',
+  priceDownFill: 'rgba(255,69,58,0.20)',
+  prevCloseStroke: 'rgba(235,235,245,0.55)',
+  svgLineAreaFill: 'rgba(100,210,255,0.16)',
+  goalLineStroke: 'rgba(255,255,255,0.72)',
+  bulletTrackFill: 'rgba(120,120,128,0.36)',
+  heatmapEmpty: 'rgba(235,235,245,0.12)',
+  heatmapFill: (t: number) => `rgba(10,132,255,${(0.18 + t * 0.72).toFixed(2)})`,
+  ringTrackStroke: 'rgba(255,255,255,0.12)',
 } as const;
 
 export const STATION_COLORS = {
@@ -19,6 +32,7 @@ export const DOCK_ICON_PALETTE = {
   white: '#FFFFFF',
   whiteLower: '#ffffff',
   black: '#000000',
+  glyphShadow: 'rgba(0,0,0,0.24)',
   bgStops: {
     life: [
       ['0%', '#5AC8FA'],
@@ -70,6 +84,7 @@ export const DOCK_ICON_PALETTE = {
     tassel: '#FFE799',
     button: '#FFB340',
     tasselTip: '#FFF2C2',
+    brimStroke: 'rgba(201,94,0,0.28)',
   },
   fitness: {
     r1a: '#FF2D55',
@@ -81,12 +96,21 @@ export const DOCK_ICON_PALETTE = {
     dot1: '#FFD1DC',
     dot2: '#E4FFBF',
     dot3: '#D1F8FF',
+    trackStroke: 'rgba(255,255,255,0.08)',
+  },
+  money: {
+    gridStroke: 'rgba(255,255,255,0.18)',
+    baselineStroke: 'rgba(255,255,255,0.45)',
+    lineShadow: 'rgba(0,0,0,0.22)',
   },
   knowledge: {
     leftBottom: '#EFE4FA',
     rightTop: '#FBF8FF',
     rightBottom: '#E0CEF5',
     bookmark: '#FF9F0A',
+    coverShadow: 'rgba(28,8,56,0.45)',
+    spineStroke: 'rgba(104,40,184,0.38)',
+    pageRule: 'rgba(130,70,210,0.34)',
   },
   engine: {
     orbTop: '#2E6280',
@@ -96,11 +120,16 @@ export const DOCK_ICON_PALETTE = {
     aura: '#26D7FF',
     stroke: '#6FE3FF',
     core: '#D9FCFF',
+    orbitStroke: 'rgba(111,227,255,0.32)',
   },
   settings: {
     gearBottom: '#C6CCD5',
     wellTop: '#3B4048',
     wellBottom: '#565D68',
     center: '#4E545E',
+    outerFill: 'rgba(20,22,26,0.34)',
+    outerStroke: 'rgba(255,255,255,0.22)',
+    gearShadow: 'rgba(0,0,0,0.28)',
+    wellStroke: 'rgba(255,255,255,0.28)',
   },
 } as const;
