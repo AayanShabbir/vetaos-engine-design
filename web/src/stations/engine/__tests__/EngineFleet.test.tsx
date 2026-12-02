@@ -155,15 +155,19 @@ describe('Engine Fleet', () => {
     expect(document.getElementById('fleet-inspector')).toHaveAttribute('data-collapsed', 'true');
   });
 
-  it('T5: destroys uPlot chart and disconnects ResizeObserver on unmount', () => {
+  it('T5: destroys uPlot chart and disconnects ResizeObserver on hide, re-show, and unmount with 0 leaked listeners', () => {
     const destroySpy = vi.fn();
     const disconnectSpy = vi.fn();
     const observeSpy = vi.fn();
+    let activeObservers = 0;
+    let activeCharts = 0;
 
     class MockResizeObserver {
       private cb: ResizeObserverCallback;
+      private disconnected = false;
       constructor(cb: ResizeObserverCallback) {
         this.cb = cb;
+        activeObservers += 1;
       }
       observe(target: Element) {
         observeSpy(target);
@@ -173,6 +177,10 @@ describe('Engine Fleet', () => {
       }
       unobserve() {}
       disconnect() {
+        if (!this.disconnected) {
+          this.disconnected = true;
+          activeObservers -= 1;
+        }
         disconnectSpy();
       }
     }
@@ -180,14 +188,46 @@ describe('Engine Fleet', () => {
     const uPlotCtorSpy = vi.fn();
     class MockUPlot {
       width = 420;
+      private destroyed = false;
       constructor(opts: unknown, data: unknown, host: unknown) {
+        activeCharts += 1;
         uPlotCtorSpy(opts, data, host);
       }
-      destroy = destroySpy;
+      destroy = () => {
+        if (!this.destroyed) {
+          this.destroyed = true;
+          activeCharts -= 1;
+        }
+        destroySpy();
+      };
     }
 
     vi.stubGlobal('ResizeObserver', MockResizeObserver);
     (window as unknown as { uPlot: unknown }).uPlot = MockUPlot;
+
+    let netWindowListeners = 0;
+    let netDocListeners = 0;
+    const origWinAdd = window.addEventListener.bind(window);
+    const origWinRem = window.removeEventListener.bind(window);
+    const origDocAdd = document.addEventListener.bind(document);
+    const origDocRem = document.removeEventListener.bind(document);
+
+    vi.spyOn(window, 'addEventListener').mockImplementation((...args) => {
+      netWindowListeners += 1;
+      return origWinAdd(...(args as Parameters<typeof window.addEventListener>));
+    });
+    vi.spyOn(window, 'removeEventListener').mockImplementation((...args) => {
+      netWindowListeners -= 1;
+      return origWinRem(...(args as Parameters<typeof window.removeEventListener>));
+    });
+    vi.spyOn(document, 'addEventListener').mockImplementation((...args) => {
+      netDocListeners += 1;
+      return origDocAdd(...(args as Parameters<typeof document.addEventListener>));
+    });
+    vi.spyOn(document, 'removeEventListener').mockImplementation((...args) => {
+      netDocListeners -= 1;
+      return origDocRem(...(args as Parameters<typeof document.removeEventListener>));
+    });
 
     const { unmount } = render(
       <MemoryRouter initialEntries={['/?tab=fleet']}>
@@ -196,10 +236,26 @@ describe('Engine Fleet', () => {
     );
 
     expect(observeSpy).toHaveBeenCalled();
-    expect(uPlotCtorSpy).toHaveBeenCalled();
+    expect(uPlotCtorSpy).toHaveBeenCalledTimes(1);
+    expect(activeCharts).toBe(1);
+    expect(activeObservers).toBe(1);
+
+    // Switching to Cards hides FleetHistoryCharts -> destroys uPlot
+    fireEvent.click(screen.getByTestId('fleet-view-cards'));
+    expect(destroySpy).toHaveBeenCalledTimes(1);
+    expect(activeCharts).toBe(0);
+
+    // Switching back to Table re-creates uPlot
+    fireEvent.click(screen.getByTestId('fleet-view-table'));
+    expect(uPlotCtorSpy).toHaveBeenCalledTimes(2);
+    expect(activeCharts).toBe(1);
 
     unmount();
-    expect(destroySpy).toHaveBeenCalled();
+    expect(destroySpy).toHaveBeenCalledTimes(2);
+    expect(activeCharts).toBe(0);
     expect(disconnectSpy).toHaveBeenCalled();
+    expect(activeObservers).toBe(0);
+    expect(netWindowListeners).toBe(0);
+    expect(netDocListeners).toBe(0);
   });
 });

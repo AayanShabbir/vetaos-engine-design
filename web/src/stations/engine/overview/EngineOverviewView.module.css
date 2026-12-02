@@ -294,7 +294,7 @@
   background-color: var(--hv-glass-hover);
 }
 
-.numCol {
+.denseTable .numCol {
   text-align: right;
   font-family: var(--font-mono);
   font-size: var(--text-cockpit-micro);
@@ -332,15 +332,19 @@
 }
 
 .topologyNodeTitle {
-  font-size: var(--text-cockpit-micro);
-  font-weight: 600;
-  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-cockpit-body);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--hv-text-primary);
 }
 
 .topologyNodeMeta {
-  font-family: var(--font-mono);
-  font-size: var(--text-cockpit-micro);
-  color: var(--text-tertiary);
+  font-family: var(--font-ui);
+  font-size: var(--text-cockpit-body);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--hv-text-primary);
 }
 
 .topologyEmpty {
