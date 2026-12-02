@@ -10,6 +10,7 @@ export const CHART_PALETTE = {
   lineAreaFill: 'rgba(10,132,255,0.16)',
   priceUpFill: 'rgba(48,209,88,0.20)',
   priceDownFill: 'rgba(255,69,58,0.20)',
+  moneyEquityFill: 'rgba(48,209,88,0.18)',
   prevCloseStroke: 'rgba(235,235,245,0.55)',
   svgLineAreaFill: 'rgba(100,210,255,0.16)',
   goalLineStroke: 'rgba(255,255,255,0.72)',

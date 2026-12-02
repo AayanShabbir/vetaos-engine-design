@@ -1,4 +1,37 @@
+export type MoneyPaneId = 'stocks' | 'budget' | 'paper';
+export const MONEY_PANES: readonly MoneyPaneId[] = ['stocks', 'budget', 'paper'] as const;
+
 export type MoneyRange = '1D' | '1W' | '1M' | '3M' | '6M' | 'YTD' | '1Y' | 'ALL';
+
+export interface MoneyNewsItem {
+  image: string;
+  source: string;
+  time: string;
+  headline: string;
+}
+
+export interface MoneyBudgetCategory {
+  name: string;
+  spent: number;
+  budget: number;
+}
+
+export interface MoneyBudgetMonth {
+  label: string;
+  spent: number;
+}
+
+export interface MoneyBudget {
+  month: string;
+  income: number;
+  categories: readonly MoneyBudgetCategory[];
+  months: readonly MoneyBudgetMonth[];
+}
+
+export interface MoneyEquityPoint {
+  label: string;
+  equity: number;
+}
 
 export interface MoneyQuote {
   symbol: string;
@@ -99,6 +132,66 @@ export const DEMO_MONEY_PAPER: MoneyPaperAccount = {
     ),
 };
 
+export const DEMO_MONEY_NEWS: readonly MoneyNewsItem[] = [
+  {
+    image: '/assets/generated/news-chips.webp',
+    source: 'Reuters',
+    time: '1h ago',
+    headline: 'Chip foundries stay bid as the night session leans on AI supply',
+  },
+  {
+    image: '/assets/generated/news-markets.webp',
+    source: 'Bloomberg',
+    time: '2h ago',
+    headline: 'City lights track a quiet green close across the major indexes',
+  },
+  {
+    image: '/assets/generated/news-ev.webp',
+    source: 'CNBC',
+    time: '4h ago',
+    headline: 'Charging networks draw a cool bid after the evening demand print',
+  },
+];
+
+export const DEMO_MONEY_BUDGET: MoneyBudget = {
+  month: 'November',
+  income: 3200,
+  categories: [
+    { name: 'Rent', spent: 1450, budget: 1450 },
+    { name: 'Food', spent: 620, budget: 700 },
+    { name: 'Transit', spent: 90, budget: 150 },
+    { name: 'School', spent: 280, budget: 400 },
+    { name: 'Training', spent: 210, budget: 250 },
+    { name: 'Software', spent: 48, budget: 80 },
+    { name: 'Buffer', spent: 0, budget: 170 },
+  ],
+  months: [
+    { label: 'Jun', spent: 2860 },
+    { label: 'Jul', spent: 3010 },
+    { label: 'Aug', spent: 2740 },
+    { label: 'Sep', spent: 3120 },
+    { label: 'Oct', spent: 2950 },
+    { label: 'Nov', spent: 2698 },
+  ],
+};
+
+export const MONEY_EQUITY_SERIES: readonly MoneyEquityPoint[] = [
+  { label: 'T1', equity: 142800.0 },
+  { label: 'T2', equity: 144120.5 },
+  { label: 'T3', equity: 143650.0 },
+  { label: 'T4', equity: 146410.8 },
+  { label: 'T5', equity: 148920.4 },
+  { label: 'T6', equity: 147880.0 },
+  { label: 'T7', equity: 151340.15 },
+  { label: 'T8', equity: 153210.9 },
+  { label: 'T9', equity: 154890.6 },
+  { label: 'T10', equity: 147350.86 },
+];
+
+export function moneyUpClass(value: number): 'is-up' | 'is-down' {
+  return Number(value) < 0 ? 'is-down' : 'is-up';
+}
+
 export function moneyUsd(value: number, signed?: boolean): string {
   const n = Number(value);
   const abs = Math.abs(n).toLocaleString('en-US', {
@@ -115,7 +208,7 @@ export function moneyPct(value: number): string {
   return `${sign}${Math.abs(n).toFixed(2)}%`;
 }
 
-function moneyTickLabel(ts: number, range: MoneyRange): string {
+export function moneyTickLabel(ts: number, range: MoneyRange): string {
   const date = new Date(ts * 1000);
   const zone = 'America/New_York';
   if (range === '1D') {
@@ -130,14 +223,14 @@ function moneyTickLabel(ts: number, range: MoneyRange): string {
   return new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: zone }).format(date);
 }
 
-function moneySessionDay(): Date {
+function moneySessionDay(now: Date = new Date()): Date {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
     weekday: 'short',
-  }).formatToParts(new Date());
+  }).formatToParts(now);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   const d = new Date(Date.UTC(Number(get('year')), Number(get('month')) - 1, Number(get('day'))));
   const back: Record<string, number> = { Sat: 1, Sun: 2 };
@@ -145,9 +238,17 @@ function moneySessionDay(): Date {
   return d;
 }
 
-export function demoMoneyTimes(range: MoneyRange): number[] {
+export function moneySessionLabel(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(moneySessionDay(now));
+}
+
+export function demoMoneyTimes(range: MoneyRange, now: Date = new Date()): number[] {
   if (range === '1D') {
-    const day = moneySessionDay();
+    const day = moneySessionDay(now);
     const start = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 14, 30, 0);
     const out: number[] = [];
     for (let i = 0; i < 79; i += 1) out.push((start + i * 5 * 60 * 1000) / 1000);
@@ -206,11 +307,15 @@ export function demoMoneyTicks(times: number[], range: MoneyRange): number[] {
   return picked.length > 3 ? picked.slice(1, -1) : picked;
 }
 
-export function demoMoneySeries(quote: MoneyQuote, range: MoneyRange): MoneySeriesResult {
+export function demoMoneySeries(
+  quote: MoneyQuote,
+  range: MoneyRange,
+  now: Date = new Date(),
+): MoneySeriesResult {
   const pct = quote.ranges[range] ?? quote.changePct;
   const end = quote.price;
   const start = range === '1D' ? quote.open : end / (1 + pct / 100);
-  const times = demoMoneyTimes(range);
+  const times = demoMoneyTimes(range, now);
   const values = times.map((_, index) => {
     if (index === times.length - 1) return end;
     const t = times.length === 1 ? 1 : index / (times.length - 1);
