@@ -42,4 +42,33 @@ describe('Segmented', () => {
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Failed');
   });
+
+  it('skips disabled options on End, Home, and Arrow navigation', () => {
+    const onChangeEnd = vi.fn();
+    const tailDisabled = [
+      { value: 'a', label: 'A', testId: 'opt-a' },
+      { value: 'b', label: 'B', testId: 'opt-b' },
+      { value: 'c', label: 'C', testId: 'opt-c', disabled: true },
+    ] as const;
+    const { rerender } = render(
+      <Segmented options={tailDisabled} value="a" onChange={onChangeEnd} ariaLabel="View" />,
+    );
+    fireEvent.keyDown(screen.getByTestId('opt-a'), { key: 'End' });
+    expect(onChangeEnd).toHaveBeenCalledWith('b');
+
+    fireEvent.keyDown(screen.getByTestId('opt-b'), { key: 'ArrowRight' });
+    expect(onChangeEnd).toHaveBeenCalledWith('a');
+
+    const onChangeHome = vi.fn();
+    const headDisabled = [
+      { value: 'a', label: 'A', testId: 'opt-a', disabled: true },
+      { value: 'b', label: 'B', testId: 'opt-b' },
+      { value: 'c', label: 'C', testId: 'opt-c' },
+    ] as const;
+    rerender(
+      <Segmented options={headDisabled} value="c" onChange={onChangeHome} ariaLabel="View" />,
+    );
+    fireEvent.keyDown(screen.getByTestId('opt-c'), { key: 'Home' });
+    expect(onChangeHome).toHaveBeenCalledWith('b');
+  });
 });

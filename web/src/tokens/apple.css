@@ -98,6 +98,14 @@
   --apple-ql-thumb-shadow: 0 3px 8px rgb(0 0 0 / 25%);
   --apple-ql-art-shadow: 0 3px 12px rgb(0 0 0 / 16%);
   --apple-ql-neutral: #8e8e93;
+  --apple-white: #fff;
+  --apple-ql-ink-strong: #555b61;
+  --apple-ql-ink-faint: #b4b6b8;
+  --apple-ql-rule-bg: #e1e3e4;
+  --apple-ql-rule: #a5a7aa;
+  --apple-ql-rule-mid: #9da2a5;
+  --apple-ql-block: #e7e8e8;
+  --apple-ql-axis: #71777b;
 }
 
 .tabular-nums,

@@ -129,11 +129,11 @@ export function GalleryPage() {
               <div className={styles.vetaMenubarLeft}>
                 <a className={styles.vetaBrand} href="#life">
                   <svg className={styles.vetaBrandMark} viewBox="0 0 16 16" aria-hidden="true">
-                    <rect width="16" height="16" rx="4" fill="#0A84FF" />
+                    <rect width="16" height="16" rx="4" fill="var(--apple-system-blue)" />
                     <path
                       d="M4 11.5 L8 4.5 L12 11.5"
                       fill="none"
-                      stroke="#fff"
+                      stroke="var(--apple-white)"
                       strokeWidth="1.5"
                     />
                   </svg>
@@ -173,21 +173,21 @@ export function GalleryPage() {
                 aria-label="Life"
               >
                 <svg className={styles.dockStationIcon} viewBox="0 0 48 48" aria-hidden="true">
-                  <rect width="48" height="48" rx="12" fill="#0A84FF" />
-                  <path d="M14 26 V34 H22 V28 H26 V34 H34 V26 L24 16 Z" fill="#fff" />
+                  <rect width="48" height="48" rx="12" fill="var(--apple-system-blue)" />
+                  <path d="M14 26 V34 H22 V28 H26 V34 H34 V26 L24 16 Z" fill="var(--apple-white)" />
                 </svg>
                 <span className={styles.dockStationDot} />
               </button>
               <button className={styles.dockStation} type="button" data-label="School" aria-label="School">
                 <svg className={styles.dockStationIcon} viewBox="0 0 48 48" aria-hidden="true">
-                  <rect width="48" height="48" rx="12" fill="#FF9F0A" />
+                  <rect width="48" height="48" rx="12" fill="var(--apple-system-orange)" />
                 </svg>
                 <span className={styles.dockStationDot} />
               </button>
               <button className={styles.dockStation} type="button" data-label="Engine" aria-label="Engine">
                 <svg className={styles.dockStationIcon} viewBox="0 0 48 48" aria-hidden="true">
-                  <rect width="48" height="48" rx="12" fill="#1C1C1E" />
-                  <circle cx="24" cy="24" r="8" fill="none" stroke="#6FE3FF" strokeWidth="2" />
+                  <rect width="48" height="48" rx="12" fill="var(--apple-bg-elevated)" />
+                  <circle cx="24" cy="24" r="8" fill="none" stroke="var(--hv-accent)" strokeWidth="2" />
                 </svg>
                 <span className={styles.dockStationDot} />
               </button>
@@ -202,7 +202,7 @@ export function GalleryPage() {
                 aria-label="School magnified"
               >
                 <svg className={styles.dockStationIcon} viewBox="0 0 48 48" aria-hidden="true">
-                  <rect width="48" height="48" rx="12" fill="#FF9F0A" />
+                  <rect width="48" height="48" rx="12" fill="var(--apple-system-orange)" />
                 </svg>
               </button>
             </div>
@@ -214,7 +214,7 @@ export function GalleryPage() {
                 aria-label="Fitness focused"
               >
                 <svg className={styles.dockStationIcon} viewBox="0 0 48 48" aria-hidden="true">
-                  <rect width="48" height="48" rx="12" fill="#FF375F" />
+                  <rect width="48" height="48" rx="12" fill="var(--apple-system-pink)" />
                 </svg>
               </button>
             </div>

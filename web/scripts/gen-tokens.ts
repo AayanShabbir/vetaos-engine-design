@@ -183,9 +183,137 @@ function emitBlock(selector: string, entries: Array<[string, string]>, indent = 
   return lines;
 }
 
+export function assertNoDuplicateJsonKeys(rawText: string): void {
+  let i = 0;
+  const n = rawText.length;
+
+  function skipWs(): void {
+    while (
+      i < n &&
+      (rawText[i] === ' ' || rawText[i] === '\t' || rawText[i] === '\n' || rawText[i] === '\r')
+    ) {
+      i++;
+    }
+  }
+
+  function parseString(): string {
+    const start = i;
+    i++;
+    while (i < n) {
+      const ch = rawText[i];
+      if (ch === '\\') {
+        i += 2;
+        continue;
+      }
+      if (ch === '"') {
+        const slice = rawText.slice(start, i + 1);
+        i++;
+        return JSON.parse(slice) as string;
+      }
+      i++;
+    }
+    throw new SyntaxError('Unterminated JSON string');
+  }
+
+  function parseValue(pathStr: string): void {
+    skipWs();
+    if (i >= n) throw new SyntaxError('Unexpected end of JSON input');
+    const ch = rawText[i];
+    if (ch === '{') {
+      parseObject(pathStr);
+    } else if (ch === '[') {
+      parseArray(pathStr);
+    } else if (ch === '"') {
+      parseString();
+    } else {
+      while (
+        i < n &&
+        rawText[i] !== ',' &&
+        rawText[i] !== '}' &&
+        rawText[i] !== ']' &&
+        !/\s/.test(rawText[i] ?? '')
+      ) {
+        i++;
+      }
+    }
+  }
+
+  function parseObject(pathStr: string): void {
+    i++;
+    skipWs();
+    const seen = new Set<string>();
+    if (rawText[i] === '}') {
+      i++;
+      return;
+    }
+    while (i < n) {
+      skipWs();
+      if (rawText[i] !== '"') {
+        throw new SyntaxError(`Expected JSON object key at index ${i}`);
+      }
+      const key = parseString();
+      const keyPath = pathStr ? `${pathStr}.${key}` : key;
+      if (seen.has(key)) {
+        throw new Error(`Duplicate JSON key "${key}" at "${keyPath}"`);
+      }
+      seen.add(key);
+      skipWs();
+      if (rawText[i] !== ':') {
+        throw new SyntaxError(`Expected ":" after key "${key}" at index ${i}`);
+      }
+      i++;
+      parseValue(keyPath);
+      skipWs();
+      if (rawText[i] === ',') {
+        i++;
+        continue;
+      }
+      if (rawText[i] === '}') {
+        i++;
+        return;
+      }
+      throw new SyntaxError(`Expected "," or "}" in object at index ${i}`);
+    }
+    throw new SyntaxError('Unterminated JSON object');
+  }
+
+  function parseArray(pathStr: string): void {
+    i++;
+    skipWs();
+    if (rawText[i] === ']') {
+      i++;
+      return;
+    }
+    let idx = 0;
+    while (i < n) {
+      parseValue(`${pathStr}[${idx}]`);
+      idx++;
+      skipWs();
+      if (rawText[i] === ',') {
+        i++;
+        continue;
+      }
+      if (rawText[i] === ']') {
+        i++;
+        return;
+      }
+      throw new SyntaxError(`Expected "," or "]" in array at index ${i}`);
+    }
+    throw new SyntaxError('Unterminated JSON array');
+  }
+
+  skipWs();
+  parseValue('');
+}
+
+export function parseTokensJson(rawText: string): Record<string, unknown> {
+  assertNoDuplicateJsonKeys(rawText);
+  return JSON.parse(rawText) as Record<string, unknown>;
+}
+
 export function generateTokensCss(tokensJsonPath = TOKENS_JSON_PATH): string {
   const rawText = fs.readFileSync(tokensJsonPath, 'utf8');
-  const data = JSON.parse(rawText) as Record<string, unknown>;
+  const data = parseTokensJson(rawText);
 
   const leaves: TokenLeaf[] = [];
   const seenVars = new Set<string>();

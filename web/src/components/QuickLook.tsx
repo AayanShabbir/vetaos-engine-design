@@ -19,10 +19,10 @@ export interface QuickLookProps {
 }
 
 const COURSE_COLORS: Record<string, string> = {
-  'CHEM-107': '#30D158',
-  'PHYS-131': '#0A84FF',
-  'MATH-224/225': '#FF9F0A',
-  'PHIL-150': '#BF5AF2',
+  'CHEM-107': 'var(--apple-system-green)',
+  'PHYS-131': 'var(--apple-system-blue)',
+  'MATH-224/225': 'var(--apple-system-orange)',
+  'PHIL-150': 'var(--apple-system-purple)',
 };
 
 const DEFAULT_PROMPTS: Record<string, string> = {
@@ -77,24 +77,24 @@ export function QuickLookArtwork({
   item: Pick<QuickLookItem, 'course' | 'text' | 'meta'>;
   color?: string;
 }) {
-  const accent = color || COURSE_COLORS[item.course] || '#8e8e93';
+  const accent = color || COURSE_COLORS[item.course] || 'var(--apple-ql-neutral)';
   const kind = classifyQuickLookItem(item);
 
   return (
     <svg viewBox="0 0 56 72" aria-hidden="true" focusable="false">
-      <rect x={0} y={0} width={56} height={72} fill="#f7f7f5" />
+      <rect x={0} y={0} width={56} height={72} fill="var(--apple-ql-paper)" />
       <rect x={0} y={0} width={56} height={4} fill={accent} />
-      <rect x={7} y={10} width={27} height={2} fill="#555b61" />
-      <rect x={7} y={15} width={39} height={1} fill="#b4b6b8" />
+      <rect x={7} y={10} width={27} height={2} fill="var(--apple-ql-ink-strong)" />
+      <rect x={7} y={15} width={39} height={1} fill="var(--apple-ql-ink-faint)" />
 
       {kind === 'lab' && (
         <>
-          <rect x={7} y={20} width={42} height={7} fill="#e1e3e4" />
+          <rect x={7} y={20} width={42} height={7} fill="var(--apple-ql-rule-bg)" />
           {[30, 38, 46, 54, 62].map((y) => (
-            <line key={`h-${y}`} x1={7} y1={y} x2={49} y2={y} stroke="#a5a7aa" strokeWidth="0.7" />
+            <line key={`h-${y}`} x1={7} y1={y} x2={49} y2={y} stroke="var(--apple-ql-rule)" strokeWidth="0.7" />
           ))}
           {[7, 21, 35, 49].map((x) => (
-            <line key={`v-${x}`} x1={x} y1={30} x2={x} y2={62} stroke="#a5a7aa" strokeWidth="0.7" />
+            <line key={`v-${x}`} x1={x} y1={30} x2={x} y2={62} stroke="var(--apple-ql-rule)" strokeWidth="0.7" />
           ))}
         </>
       )}
@@ -104,7 +104,7 @@ export function QuickLookArtwork({
           const y = 23 + i * 11;
           return (
             <g key={`q-${i}`}>
-              <line x1={7} y1={y} x2={47} y2={y} stroke="#a5a7aa" strokeWidth="0.7" />
+              <line x1={7} y1={y} x2={47} y2={y} stroke="var(--apple-ql-rule)" strokeWidth="0.7" />
               {[0, 1, 2].map((j) => (
                 <circle
                   key={`c-${i}-${j}`}
@@ -112,7 +112,7 @@ export function QuickLookArtwork({
                   cy={y + 4}
                   r={1.3}
                   fill="none"
-                  stroke="#9da2a5"
+                  stroke="var(--apple-ql-rule-mid)"
                   strokeWidth="0.6"
                 />
               ))}
@@ -124,13 +124,13 @@ export function QuickLookArtwork({
         [22, 34, 46, 58].map((y) =>
           [7, 29].map((x) => (
             <g key={`e-${x}-${y}`}>
-              <rect x={x} y={y} width={19} height={9} fill="#e7e8e8" />
+              <rect x={x} y={y} width={19} height={9} fill="var(--apple-ql-block)" />
               <line
                 x1={x + 3}
                 y1={y + 4}
                 x2={x + 16}
                 y2={y + 4}
-                stroke="#a5a7aa"
+                stroke="var(--apple-ql-rule)"
                 strokeWidth="0.7"
               />
             </g>
@@ -158,20 +158,20 @@ export function QuickLookArtwork({
                 y1={23 + i * 8}
                 x2={29}
                 y2={23 + i * 8}
-                stroke="#a5a7aa"
+                stroke="var(--apple-ql-rule)"
                 strokeWidth="0.7"
               />
             </g>
           ))}
-          <rect x={34} y={27} width={14} height={20} fill="#e7e8e8" />
-          <line x1={36} y1={44} x2={46} y2={30} stroke="#a5a7aa" strokeWidth="0.7" />
+          <rect x={34} y={27} width={14} height={20} fill="var(--apple-ql-block)" />
+          <line x1={36} y1={44} x2={46} y2={30} stroke="var(--apple-ql-rule)" strokeWidth="0.7" />
         </>
       )}
 
       {kind === 'calculus' && (
         <>
-          <line x1={10} y1={58} x2={48} y2={58} stroke="#71777b" strokeWidth="0.7" />
-          <line x1={14} y1={62} x2={14} y2={22} stroke="#71777b" strokeWidth="0.7" />
+          <line x1={10} y1={58} x2={48} y2={58} stroke="var(--apple-ql-axis)" strokeWidth="0.7" />
+          <line x1={14} y1={62} x2={14} y2={22} stroke="var(--apple-ql-axis)" strokeWidth="0.7" />
           <path
             d="M16 54 C24 54 24 43 30 42 S40 32 47 24"
             fill="none"
@@ -190,7 +190,7 @@ export function QuickLookArtwork({
               y1={y}
               x2={y === 52 ? 35 : 48}
               y2={y}
-              stroke="#a5a7aa"
+              stroke="var(--apple-ql-rule)"
               strokeWidth="0.7"
             />
           ))}

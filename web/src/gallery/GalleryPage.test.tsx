@@ -36,7 +36,7 @@ const CHART_AND_WIDGET_IDS = [
 ] as const;
 
 describe('GalleryPage', () => {
-  it('renders all 19 sections, all 26 legacy IDs, and 30 harness orbs (3 states × 10 harnesses)', () => {
+  it('renders all 19 sections, all 27 legacy IDs, and 30 harness orbs (3 states × 10 harnesses)', () => {
     const { container } = render(<GalleryPage />);
     expect(container.querySelector('h1')).toHaveTextContent('VetaOS components');
 

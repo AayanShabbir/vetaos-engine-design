@@ -1,7 +1,8 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { generateTokensCss, MODE_SELECTOR_MAP } from './gen-tokens';
+import { generateTokensCss, MODE_SELECTOR_MAP, parseTokensJson } from './gen-tokens';
 
 const TOKENS_CSS_PATH = path.resolve(__dirname, '../src/tokens/tokens.css');
 
@@ -32,5 +33,22 @@ describe('gen-tokens', () => {
     expect(generated).not.toMatch(/#[a-zA-Z_-]+\s*[,{]/);
     expect(generated).toContain("url('/assets/hubble-backdrop.jpg')");
     expect(generated).toContain("[data-space='engine'] {");
+  });
+
+  it('rejects duplicate root and nested JSON keys', () => {
+    expect(() => parseTokensJson('{"meta": {}, "meta": {}}')).toThrow(/Duplicate JSON key "meta"/);
+    expect(() => parseTokensJson('{"color": {"bg": {"a": 1, "a": 2}}}')).toThrow(
+      /Duplicate JSON key "a" at "color\.bg\.a"/,
+    );
+
+    const tmpPath = path.join(os.tmpdir(), `dup-tokens-${Date.now()}.json`);
+    const validRaw = fs.readFileSync(path.resolve(__dirname, '../../tokens.json'), 'utf8');
+    const dupRaw = validRaw.replace('"meta": {', '"meta": {"_dup": 1},\n  "meta": {');
+    fs.writeFileSync(tmpPath, dupRaw, 'utf8');
+    try {
+      expect(() => generateTokensCss(tmpPath)).toThrow(/Duplicate JSON key "meta"/);
+    } finally {
+      fs.rmSync(tmpPath, { force: true });
+    }
   });
 });

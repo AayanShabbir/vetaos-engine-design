@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CHART_PALETTE } from '../tokens/palette';
 import chamferStyles from './chamfer.module.css';
 import styles from './Chart.module.css';
 
@@ -109,13 +110,13 @@ declare global {
   }
 }
 
-const APPLE_BLUE = '#0A84FF';
+const APPLE_BLUE = CHART_PALETTE.appleBlue;
 const INK = 'rgba(255,255,255,0.92)';
 const MUTED = 'rgba(235,235,245,0.60)';
 const GRID = 'rgba(255,255,255,0.12)';
 const AXIS_FONT = '12px Geist, system-ui, sans-serif';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const RING_COLORS = ['#FA114F', '#92E82A', '#1EEAEF'];
+const RING_COLORS = CHART_PALETTE.ringColors;
 
 let measureCtx: CanvasRenderingContext2D | null = null;
 
@@ -296,9 +297,10 @@ function UPlotChart({ spec }: { spec: LineChartSpec | PriceChartSpec }) {
         yPreview.map((v) => `$${Number(v).toFixed(digits)}`),
         56,
       );
-      const accent = spec.accent || '#30D158';
+      const accent = spec.accent || CHART_PALETTE.appleGreen;
       const fill =
-        spec.fill || (accent === '#FF453A' ? 'rgba(255,69,58,0.20)' : 'rgba(48,209,88,0.20)');
+        spec.fill ||
+        (accent === CHART_PALETTE.appleRed ? 'rgba(255,69,58,0.20)' : 'rgba(48,209,88,0.20)');
       const formatTick = (ts: number) => {
         if (spec.tickLabel) return spec.tickLabel(ts);
         return new Date(ts * 1000).toLocaleTimeString('en-US', {

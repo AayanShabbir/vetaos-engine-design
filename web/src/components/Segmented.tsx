@@ -64,16 +64,11 @@ export function Segmented<T extends string>({
     );
   }
 
-  const moveFocus = (nextIdx: number) => {
-    const enabled = options
-      .map((o, i) => ({ o, i }))
-      .filter(({ o }) => !o.disabled);
-    if (enabled.length === 0) return;
-    let targetIdx = nextIdx;
-    const firstEnabled = enabled[0];
-    if (options[targetIdx]?.disabled && firstEnabled) {
-      targetIdx = firstEnabled.i;
-    }
+  const enabledIndices = options
+    .map((o, i) => (o.disabled ? -1 : i))
+    .filter((i) => i >= 0);
+
+  const focusEnabledAt = (targetIdx: number) => {
     const opt = options[targetIdx];
     if (opt && !opt.disabled) {
       onChange(opt.value);
@@ -82,18 +77,30 @@ export function Segmented<T extends string>({
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    if (e.key === 'ArrowRight') {
+    if (enabledIndices.length === 0) return;
+    const pos = enabledIndices.indexOf(idx);
+
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
-      moveFocus((idx + 1) % options.length);
-    } else if (e.key === 'ArrowLeft') {
+      const nextPos = pos === -1 ? 0 : (pos + 1) % enabledIndices.length;
+      const targetIdx = enabledIndices[nextPos];
+      if (targetIdx !== undefined) focusEnabledAt(targetIdx);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       e.preventDefault();
-      moveFocus((idx - 1 + options.length) % options.length);
+      const prevPos =
+        pos === -1
+          ? enabledIndices.length - 1
+          : (pos - 1 + enabledIndices.length) % enabledIndices.length;
+      const targetIdx = enabledIndices[prevPos];
+      if (targetIdx !== undefined) focusEnabledAt(targetIdx);
     } else if (e.key === 'Home') {
       e.preventDefault();
-      moveFocus(0);
+      const targetIdx = enabledIndices[0];
+      if (targetIdx !== undefined) focusEnabledAt(targetIdx);
     } else if (e.key === 'End') {
       e.preventDefault();
-      moveFocus(options.length - 1);
+      const targetIdx = enabledIndices[enabledIndices.length - 1];
+      if (targetIdx !== undefined) focusEnabledAt(targetIdx);
     }
   };
 
