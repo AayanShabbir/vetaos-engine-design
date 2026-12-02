@@ -1,0 +1,632 @@
+.overviewContainer {
+  width: 100%;
+  max-width: 2200px;
+  margin: 0 auto;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 64px 16px 44px 88px;
+  overflow: hidden;
+  pointer-events: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--hv-text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+:where(.overviewContainer) button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0;
+  border-bottom: 0;
+  flex-wrap: wrap;
+}
+
+.mastCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mastTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.35vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.mastSubtitle {
+  margin: 0;
+  font-size: clamp(13px, 0.85vw, 15px);
+  color: var(--text-secondary);
+}
+
+.mastMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hairline);
+  min-height: 22px;
+  padding: 2px var(--space-1);
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    100% 0,
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    0 100%,
+    0 var(--hv-chamfer-sm)
+  );
+  border: 1px solid var(--border-hairline);
+  background-color: var(--surface-recessed-bg);
+  font-family: var(--font-ui);
+  font-size: var(--text-cockpit-micro);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.badgeBlue {
+  border-color: var(--apple-blue-border);
+  background-color: var(--apple-blue-soft);
+  color: var(--apple-blue-label);
+}
+
+.badgeNeutral {
+  border-color: var(--status-neutral-border);
+  background-color: var(--status-neutral-soft);
+  color: var(--text-secondary);
+}
+
+.provenanceDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--apple-blue);
+}
+
+.overviewBento {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.bentoCard {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--hv-surface) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hv-accent) 18%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 10%, transparent);
+  backdrop-filter: blur(14px);
+  clip-path: polygon(
+    var(--hv-chamfer-md) 0,
+    calc(100% - var(--hv-chamfer-md)) 0,
+    100% var(--hv-chamfer-md),
+    100% calc(100% - var(--hv-chamfer-md)),
+    calc(100% - var(--hv-chamfer-md)) 100%,
+    var(--hv-chamfer-md) 100%,
+    0 calc(100% - var(--hv-chamfer-md)),
+    0 var(--hv-chamfer-md)
+  );
+}
+
+.bentoCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bentoCard > * {
+  position: relative;
+  z-index: 1;
+}
+
+.workstreamsCard {
+  grid-column: span 7;
+  gap: 6px;
+}
+
+.statusQueueCard {
+  grid-column: span 5;
+}
+
+.runStreamCard {
+  grid-column: span 4;
+}
+
+.matrixCard {
+  grid-column: span 4;
+}
+
+.scheduleCard {
+  grid-column: span 4;
+}
+
+.topologyHead,
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-height: 24px;
+  flex-wrap: wrap;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.panelMeta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  color: var(--text-tertiary);
+}
+
+.topologyActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.bentoTableScroll,
+.bentoQueueList,
+.bentoStreamList,
+.bentoMatrixList,
+.bentoScheduleList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  list-style: none;
+  mask-image: var(--scroll-edge-mask);
+}
+
+.bentoStreamList,
+.bentoMatrixList,
+.bentoScheduleList {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bentoMatrixList {
+  mask-image: none;
+  padding-bottom: 0;
+}
+
+.denseTable {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--text-cockpit-body);
+}
+
+.denseTable th {
+  padding: 4px 6px;
+  border-bottom: 0;
+  text-align: left;
+  font-size: var(--text-cockpit-micro);
+  font-weight: 600;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.denseTable th:first-child { width: 55%; }
+.denseTable th:nth-child(2) { width: 25%; }
+
+.denseTable th:nth-child(3),
+.denseTable th:nth-child(4) { width: 10%; }
+
+.denseTable td {
+  padding: 4px 6px;
+  border-bottom: 0;
+  font-size: var(--text-cockpit-micro);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.denseTable tr {
+  height: 32px;
+}
+
+.overviewTableRow {
+  display: table-row;
+  clip-path: none;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-settle);
+}
+
+.overviewTableRow::before,
+.overviewTableRow::after {
+  content: none;
+  display: none;
+}
+
+.overviewTableRow:nth-child(even) {
+  background-color: var(--hv-row-zebra);
+}
+
+.overviewTableRow:hover {
+  background-color: var(--hv-glass-hover);
+}
+
+.numCol {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--text-cockpit-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.denseTable th.numCol {
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+.topologyStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.topologyNodeBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-1);
+  border-radius: var(--radius-row);
+  border: 1px solid var(--border-hairline-subtle);
+  background-color: var(--surface-content-regular);
+  text-align: left;
+}
+
+.topologyNodeBtn:hover {
+  background-color: var(--surface-content-hover);
+  border-color: var(--apple-blue-border);
+}
+
+.topologyNodeTitle {
+  font-size: var(--text-cockpit-micro);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.topologyNodeMeta {
+  font-family: var(--font-mono);
+  font-size: var(--text-cockpit-micro);
+  color: var(--text-tertiary);
+}
+
+.topologyEmpty {
+  border: 1px dashed var(--border-hairline);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  padding: 4px 8px;
+  align-self: center;
+}
+
+.miniTopology {
+  display: block;
+  width: 100%;
+  height: 30px;
+}
+
+.miniEdge {
+  fill: none;
+  stroke: var(--apple-blue-label);
+  stroke-width: 1.5;
+}
+
+.miniNode {
+  fill: var(--apple-blue-label);
+}
+
+.kpiStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.kpiCell {
+  background-color: var(--surface-content-regular);
+  border: 1px solid var(--border-hairline-subtle);
+  border-radius: var(--radius-row);
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kpiLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  color: var(--text-tertiary);
+}
+
+.kpiValue {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 1.7vw, 30px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.kpiSub {
+  font-size: var(--text-cockpit-micro);
+  color: var(--text-tertiary);
+}
+
+.priorityStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.priorityCell {
+  background-color: var(--surface-content-regular);
+  border: 1px solid var(--border-hairline-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-hairline) var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.priorityHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-cockpit-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.priorityTrack {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border-subtle);
+  border: 1px solid var(--border-hairline-subtle);
+  overflow: hidden;
+}
+
+.priorityFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.isP0 { width: 22%; background-color: var(--apple-red); }
+.isP1 { width: 42%; background-color: var(--apple-amber); }
+.isP2 { width: 64%; background-color: var(--apple-blue); }
+
+.overviewRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: 5px var(--space-hairline);
+  min-height: 32px;
+  border-radius: var(--hv-radius-sharp);
+  backdrop-filter: none;
+  transition: background-color var(--motion-fast) var(--ease-settle);
+}
+
+.overviewRow:nth-child(even) {
+  background-color: var(--hv-row-zebra);
+}
+
+.overviewRow:hover {
+  background-color: var(--hv-glass-hover);
+}
+
+.overviewRow > span:not(.harness-orb, .hv-notch-meter) {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.denseMono {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--text-cockpit-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.denseMeta {
+  font-family: var(--font-mono);
+  font-size: var(--text-cockpit-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.statusGlyph {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.isWorking { color: var(--hv-status-working); }
+.isIdle, .isAttention { color: var(--hv-status-idle); }
+.isOffline { color: var(--hv-status-offline); }
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hairline);
+  padding: 2px var(--space-1);
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    100% 0,
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    0 100%,
+    0 var(--hv-chamfer-sm)
+  );
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-ui);
+  font-size: var(--text-cockpit-micro);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.queueRow {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-hairline);
+  min-height: 27px;
+  cursor: pointer;
+}
+
+.queueRow .statusPill {
+  min-width: 84px;
+  justify-content: center;
+}
+
+.streamRow {
+  display: grid;
+  grid-template-columns: 42px 86px minmax(0, 1fr) 44px 16px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px var(--space-hairline);
+  min-height: 28px;
+}
+
+.streamRow > .denseMono {
+  text-align: left;
+}
+
+.streamRow > .denseMeta {
+  text-align: right;
+}
+
+.streamRow > .statusGlyph {
+  justify-self: center;
+}
+
+.matrixRow {
+  display: grid;
+  grid-template-columns: 16px minmax(65px, 1fr) minmax(55px, 1fr) minmax(50px, 0.8fr) 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  min-height: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.matrixRow > .denseMeta {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scheduleRow {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-hairline);
+  min-height: 28px;
+}
+
+.scheduleRow .statusPill {
+  width: 88px;
+  min-width: 88px;
+  justify-content: center;
+}
+
+.queueTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pillBlue {
+  border-color: var(--apple-blue-border);
+  background-color: var(--apple-blue-soft);
+  color: var(--apple-blue-label);
+}
+
+.pillAmber {
+  border-color: var(--apple-amber-border);
+  background-color: var(--apple-amber-soft);
+  color: var(--apple-amber-label);
+}
+
+.pillRed {
+  border-color: var(--apple-red-border);
+  background-color: var(--apple-red-soft);
+  color: var(--apple-red-label);
+}
+
+.pillGreen {
+  border-color: var(--apple-green-border);
+  background-color: var(--apple-green-soft);
+  color: var(--apple-green-label);
+}
+
+.pillNeutral {
+  border-color: var(--status-neutral-border);
+  background-color: var(--status-neutral-soft);
+  color: var(--text-secondary);
+}
