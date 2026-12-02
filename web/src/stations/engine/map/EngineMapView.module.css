@@ -10,12 +10,13 @@
 
   font-variant-numeric: tabular-nums;
   font-size: 13px;
+  line-height: 1.45;
   color: var(--hv-text-primary);
   font-family: var(--font-ui);
 }
 
-.overlay button,
-.overlay input {
+:where(.overlay) button,
+:where(.overlay) input {
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;
@@ -30,10 +31,29 @@
 }
 
 .glass {
+  position: relative;
+  isolation: isolate;
   background: color-mix(in srgb, var(--hv-surface) 55%, transparent);
   border: 1px solid color-mix(in srgb, var(--hv-accent) 18%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 10%, transparent);
   backdrop-filter: blur(14px);
+}
+
+.glass::after,
+.commBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass > *,
+.commBar > * {
+  position: relative;
+  z-index: 1;
 }
 
 .island {
@@ -86,6 +106,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding-bottom: 4px;
   flex: none;
 }
 
@@ -99,7 +120,7 @@
 
 .panelTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -139,7 +160,46 @@
   background: var(--surface-control);
   color: var(--text-primary);
   font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
+}
+
+.toggleBtn {
+  position: relative;
+  width: var(--hit-target-min);
+  height: var(--hit-target-min);
+  min-width: var(--hit-target-min);
+  min-height: var(--hit-target-min);
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-recessed-bg);
+  color: var(--text-secondary);
+  text-indent: 200%;
+  overflow: hidden;
+  white-space: nowrap;
+  flex: none;
+}
+
+.toggleBtn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.75px solid currentcolor;
+  border-bottom: 1.75px solid currentcolor;
+  transform: translate(-65%, -50%) rotate(-45deg);
+}
+
+.toggleBtn[aria-expanded='false']::after,
+.toggleDock::after {
+  transform: translate(-35%, -50%) rotate(135deg);
+}
+
+.toggleDock[aria-expanded='false']::after {
+  transform: translate(-65%, -50%) rotate(-45deg);
 }
 
 .pillBtn {
@@ -166,11 +226,12 @@
 .searchField {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
+  gap: 8px;
+  height: 30px;
+  min-height: 30px;
   padding: 0 8px;
   border: 1px solid var(--border-hairline);
-  background: var(--surface-control);
+  background: var(--surface-recessed-bg);
 }
 
 .searchIcon {
@@ -181,6 +242,8 @@
 .searchInput {
   flex: 1;
   min-width: 0;
+  height: 28px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--text-primary);
@@ -458,16 +521,19 @@
 .actionGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  gap: 8px;
 }
 
 .actionBtn {
   position: relative;
   isolation: isolate;
+  gap: 8px;
   border: 0;
   border-radius: 0;
   background: var(--hv-accent);
   color: var(--hv-accent);
+  font-weight: 500;
+  line-height: 1.2;
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 }
 
@@ -520,7 +586,8 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 .commLine:nth-last-child(n + 4) {
@@ -570,14 +637,18 @@
 }
 
 .commBar {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 4px 6px 4px 8px;
   pointer-events: auto;
-  background: color-mix(in srgb, var(--hv-surface) 72%, transparent);
+  background: var(--hv-glass-active-bg);
+  border: 1px solid var(--hv-card-border);
   border-left: 3px solid var(--hv-accent);
-  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 var(--hv-edge-inner), var(--hv-glass-shadow);
+  backdrop-filter: blur(var(--hv-glass-blur-fast)) saturate(1.15);
   clip-path: polygon(
     var(--hv-chamfer-md) 0,
     100% 0,
@@ -603,16 +674,27 @@
   padding: 2px 8px;
   background: var(--surface-recessed-bg);
   border: 1px solid var(--border-hairline);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
 }
 
 .commMode {
   color: var(--text-secondary);
   font-size: 11px;
+  font-weight: 500;
+}
+
+.commSend {
+  padding: 4px 16px;
 }
 
 .commInput {
   flex: 1;
   min-width: 0;
+  height: 28px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--text-primary);

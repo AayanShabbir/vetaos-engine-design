@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { HarnessOrb } from '../components/HarnessOrb';
-import { HARNESS_SPECS } from '../data/harnesses';
+import { canonicalHarnessName, HARNESS_SPECS } from '../data/harnesses';
 import { useEngineMap } from '../data/engineMapStore';
 import { HARNESS_PROVENANCE, UNMAPPED_CLUSTER_IDS } from '../data/engineProvenance';
 import { useOptics } from '../hooks/useOptics';
@@ -21,6 +21,84 @@ declare global {
 
 export interface EarthStageProps {
   loadEarthEngine?: () => Promise<unknown>;
+}
+
+function syncEarthMarkerLabels() {
+  const mappedByAnchor = new Map(
+    HARNESS_PROVENANCE.filter((h) => h.mapped && h.earthAnchorId).map((h) => [h.earthAnchorId as string, h]),
+  );
+
+  const markersLayer = document.getElementById('earth-markers-layer');
+  if (markersLayer) {
+    markersLayer.querySelectorAll('.earth-marker-btn[data-marker-id]').forEach((btn) => {
+      const anchorId = btn.getAttribute('data-marker-id');
+      if (!anchorId) return;
+      const h = mappedByAnchor.get(anchorId);
+      if (!h) return;
+      btn.setAttribute('data-harness', h.id);
+      const displayName = canonicalHarnessName(h.name);
+      btn.setAttribute('aria-label', `${displayName} — ${h.locationChip}`);
+      const nameSpan = btn.querySelector('.earth-marker-name');
+      if (nameSpan && nameSpan.textContent !== displayName) nameSpan.textContent = displayName;
+      const citySpan = btn.querySelector('.earth-marker-city');
+      if (citySpan && citySpan.textContent !== h.locationChip) citySpan.textContent = h.locationChip;
+    });
+  }
+
+  const fallbackPins = document.getElementById('earth-fallback-pins');
+  if (fallbackPins) {
+    fallbackPins.querySelectorAll('[data-fallback-pin]').forEach((pinEl) => {
+      const anchorId = pinEl.getAttribute('data-fallback-pin');
+      if (!anchorId) return;
+      const h = mappedByAnchor.get(anchorId);
+      if (!h) return;
+      pinEl.setAttribute('aria-label', `Select ${h.name} in ${h.location}`);
+      const labelEl = pinEl.querySelector('.earth-fallback-pin-label');
+      if (labelEl && labelEl.textContent !== h.name) labelEl.textContent = h.name;
+    });
+  }
+}
+
+function layoutEarthMarkerLabels() {
+  const layer = document.getElementById('earth-markers-layer');
+  if (!layer) return;
+  const orbPanel = document.getElementById('panel-orbital');
+  if (orbPanel && orbPanel.classList.contains('is-entering')) return;
+  const btns = Array.from(layer.querySelectorAll<HTMLElement>('.earth-marker-btn'));
+  const rects: { btn: HTMLElement; rect: DOMRect }[] = [];
+  for (const btn of btns) {
+    if (btn.style.display === 'none') continue;
+    if (btn.style.translate) {
+      btn.style.translate = '';
+      btn.style.removeProperty('--label-offset');
+    }
+    rects.push({ btn, rect: btn.getBoundingClientRect() });
+  }
+  const boxes: { left: number; right: number; top: number; bottom: number }[] = [];
+  for (const { btn, rect } of rects) {
+    let offset = 0;
+    for (let attempts = 0; attempts < boxes.length + 1; attempts++) {
+      const collision = boxes.find(
+        (b) =>
+          rect.left < b.right &&
+          rect.right > b.left &&
+          rect.top + offset < b.bottom + 4 &&
+          rect.bottom + offset > b.top - 4,
+      );
+      if (!collision) break;
+      offset = collision.bottom + 4 - rect.top;
+    }
+    if (offset) {
+      btn.style.translate = `0 ${offset}px`;
+      btn.style.setProperty('--label-offset', `${offset}px`);
+    }
+    boxes.push({
+      left: rect.left,
+      right: rect.right,
+      top: rect.top + offset,
+      bottom: rect.bottom + offset,
+    });
+  }
 }
 
 function specFor(id: string) {
@@ -88,6 +166,11 @@ export function EarthStage({ loadEarthEngine }: EarthStageProps) {
   const reduced =
     optics.reducedMotion || document.documentElement.getAttribute('data-motion') === 'reduced';
 
+  const selectedHarnessRef = useRef(selectedHarnessId);
+  useEffect(() => {
+    selectedHarnessRef.current = selectedHarnessId;
+  }, [selectedHarnessId]);
+
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
@@ -96,6 +179,15 @@ export function EarthStage({ loadEarthEngine }: EarthStageProps) {
         else {
           const specifier = '/js/earth.js';
           await import(/* @vite-ignore */ specifier);
+        }
+        if (!cancelled) {
+          syncEarthMarkerLabels();
+          window.dispatchEvent(
+            new CustomEvent('veta:harness-select', {
+              detail: { harness: { id: selectedHarnessRef.current } },
+            }),
+          );
+          layoutEarthMarkerLabels();
         }
       } catch {
         if (!cancelled) setImportFailed(true);
@@ -108,6 +200,72 @@ export function EarthStage({ loadEarthEngine }: EarthStageProps) {
       delete window.VetaV3Shell;
     };
   }, [loadEarthEngine]);
+
+  useEffect(() => {
+    if (!isEngine) return;
+    syncEarthMarkerLabels();
+    window.dispatchEvent(
+      new CustomEvent('veta:harness-select', {
+        detail: { harness: { id: selectedHarnessId } },
+      }),
+    );
+    if (isOrbital) {
+      layoutEarthMarkerLabels();
+    }
+  }, [isEngine, isOrbital, selectedHarnessId]);
+
+  useEffect(() => {
+    if (typeof MutationObserver !== 'function') return;
+    const markersLayer = document.getElementById('earth-markers-layer');
+    const fallbackPins = document.getElementById('earth-fallback-pins');
+    let syncRaf = 0;
+    let layoutRaf = 0;
+    const previous = new WeakMap<Element, string>();
+
+    const labelObs = new MutationObserver(() => {
+      if (syncRaf) return;
+      syncRaf = requestAnimationFrame(() => {
+        syncRaf = 0;
+        syncEarthMarkerLabels();
+      });
+    });
+    if (markersLayer) labelObs.observe(markersLayer, { childList: true });
+    if (fallbackPins) labelObs.observe(fallbackPins, { childList: true });
+
+    const layoutObs = new MutationObserver((records) => {
+      if (!isOrbital) return;
+      const changed = records.some((record) => {
+        if (record.type === 'childList') return true;
+        const target = record.target;
+        if (!(target instanceof HTMLElement) || !target.classList.contains('earth-marker-btn')) return false;
+        const projection = `${target.style.transform}|${target.style.display}`;
+        if (previous.get(target) === projection) return false;
+        previous.set(target, projection);
+        return true;
+      });
+      if (changed && !layoutRaf) {
+        layoutRaf = requestAnimationFrame(() => {
+          layoutRaf = 0;
+          layoutEarthMarkerLabels();
+        });
+      }
+    });
+    if (markersLayer) {
+      layoutObs.observe(markersLayer, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style'],
+      });
+    }
+
+    return () => {
+      labelObs.disconnect();
+      layoutObs.disconnect();
+      if (syncRaf) cancelAnimationFrame(syncRaf);
+      if (layoutRaf) cancelAnimationFrame(layoutRaf);
+    };
+  }, [isOrbital]);
 
   useEffect(() => {
     window.VetaV3Shell = {

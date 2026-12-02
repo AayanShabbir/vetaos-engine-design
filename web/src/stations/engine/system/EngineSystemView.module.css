@@ -4,17 +4,18 @@
   height: 100%;
   box-sizing: border-box;
   flex-direction: column;
-  gap: 16px;
-  padding: 78px 16px 44px 88px;
+  gap: clamp(12px, 1.2vw, 18px);
+  padding: 64px 16px 44px 88px;
   overflow: hidden;
   pointer-events: auto;
   font-variant-numeric: tabular-nums;
   color: var(--hv-text-primary);
   font-family: var(--font-ui);
   font-size: 13px;
+  line-height: 1.45;
 }
 
-.layout button {
+:where(.layout) button {
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;
@@ -26,32 +27,41 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-2);
+  padding-bottom: 6px;
+}
+
+.mastCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .mastTitle {
   margin: 0;
+  font-family: var(--font-display);
   font-size: clamp(18px, 1.35vw, 24px);
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.1;
 }
 
 .mastSubtitle {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: clamp(13px, 0.85vw, 15px);
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   min-height: 22px;
   padding: 2px 8px;
   border: 1px solid var(--apple-blue-border);
   background: var(--apple-blue-soft);
   color: var(--apple-blue-label);
   font-size: 11px;
+  font-weight: 500;
   clip-path: polygon(
     var(--hv-chamfer-sm) 0,
     100% 0,
@@ -72,11 +82,13 @@
 }
 
 .card {
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-height: 0;
   flex-direction: column;
   gap: 12px;
-  padding: 12px;
+  padding: 16px;
   overflow: auto;
   background: color-mix(in srgb, var(--hv-surface) 55%, transparent);
   border: 1px solid color-mix(in srgb, var(--hv-accent) 18%, transparent);
@@ -90,6 +102,26 @@
     0 100%,
     0 var(--hv-chamfer-panel)
   );
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.opticsCard {
+  gap: 4px;
+  justify-content: space-between;
 }
 
 .grid > .card:nth-child(1),
@@ -130,6 +162,11 @@
   margin: 0;
 }
 
+.card > .facts {
+  flex: 1;
+  justify-content: space-between;
+}
+
 .facts div {
   display: flex;
   justify-content: space-between;
@@ -157,7 +194,7 @@
   grid-template-columns: 40px 1fr 128px;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
 .resource > span:last-child {
@@ -335,6 +372,9 @@
   gap: 8px;
   min-height: 44px;
   padding: 1px 8px;
+  background: var(--surface-content-regular);
+  border: 1px solid var(--border-hairline-subtle);
+  border-radius: var(--radius-panel);
 }
 
 .switchCopy {
@@ -381,6 +421,12 @@
 .switch[aria-checked='true'] .switchThumb {
   background: var(--hv-accent);
   transform: translateX(20px);
+}
+
+@media (width <= 1599px) {
+  .card {
+    padding: 12px;
+  }
 }
 
 @media (width <= 900px) {

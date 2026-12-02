@@ -51,7 +51,7 @@ export function SystemOpticsCard() {
   ];
 
   return (
-    <section id="system-optics-studio" className={styles.card}>
+    <section id="system-optics-studio" className={`${styles.card} ${styles.opticsCard}`}>
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>Appearance</h2>
       </div>

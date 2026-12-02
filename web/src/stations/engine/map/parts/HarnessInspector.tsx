@@ -36,7 +36,7 @@ export function HarnessInspector() {
         </div>
         <button
           id="btn-toggle-inspector"
-          className={styles.ghostBtn}
+          className={`${styles.ghostBtn} ${styles.toggleBtn}`}
           type="button"
           aria-expanded={!map.inspectorCollapsed}
           aria-controls="harness-inspector-body"

@@ -6,7 +6,7 @@ export function EngineSystemView() {
   return (
     <div className={styles.layout}>
       <header className={styles.masthead}>
-        <div>
+        <div className={styles.mastCopy}>
           <h1 className={styles.mastTitle}>System</h1>
           <p className={styles.mastSubtitle}>Rig, runtimes and harness health</p>
         </div>

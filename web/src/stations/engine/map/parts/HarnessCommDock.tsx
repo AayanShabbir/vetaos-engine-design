@@ -81,7 +81,7 @@ export function HarnessCommDock() {
             placeholder={`Message ${name}…`}
             autoComplete="off"
           />
-          <button id="btn-harness-comm-send" className={`${styles.actionBtn} ${styles.isPrimary}`} type="submit">
+          <button id="btn-harness-comm-send" className={`${styles.actionBtn} ${styles.isPrimary} ${styles.commSend}`} type="submit">
             Send
           </button>
         </form>

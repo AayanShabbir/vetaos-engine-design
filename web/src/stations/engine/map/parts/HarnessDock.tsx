@@ -90,7 +90,7 @@ export function HarnessDock() {
         </div>
         <button
           id="btn-toggle-dock"
-          className={styles.ghostBtn}
+          className={`${styles.ghostBtn} ${styles.toggleBtn} ${styles.toggleDock}`}
           type="button"
           aria-expanded={!map.dockCollapsed}
           aria-controls="harness-dock-body"

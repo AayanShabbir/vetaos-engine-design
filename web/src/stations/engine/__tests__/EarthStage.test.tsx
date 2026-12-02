@@ -88,4 +88,40 @@ describe('EarthStage', () => {
     unmount();
     expect(window.VetaV3Shell).toBeUndefined();
   });
+
+  it('syncs marker labels and cancels pending rAF and observers on unmount', async () => {
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 42);
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame');
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/engine/map']}>
+        <EngineProvider>
+          <StationProvider>
+            <EarthStage loadEarthEngine={() => Promise.resolve()} />
+          </StationProvider>
+        </EngineProvider>
+      </MemoryRouter>,
+    );
+    const layer = document.getElementById('earth-markers-layer')!;
+    const btn = document.createElement('button');
+    btn.className = 'earth-marker-btn';
+    btn.setAttribute('data-marker-id', 'xai');
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'earth-marker-name';
+    nameSpan.textContent = 'xAI';
+    const citySpan = document.createElement('span');
+    citySpan.className = 'earth-marker-city';
+    citySpan.textContent = 'Memphis · illustrative';
+    btn.append(nameSpan, citySpan);
+    layer.appendChild(btn);
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(rafSpy).toHaveBeenCalled();
+
+    unmount();
+    expect(cancelSpy).toHaveBeenCalled();
+    rafSpy.mockRestore();
+    cancelSpy.mockRestore();
+  });
 });

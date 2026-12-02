@@ -5,9 +5,9 @@
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   min-height: 28px;
-  padding: 2px 8px;
+  padding: 2px var(--space-1);
   border-radius: 999px;
   background: color-mix(in srgb, var(--hv-surface-obsidian) 92%, transparent);
   border: 1px solid color-mix(in srgb, var(--hv-accent-ice) 45%, transparent);
