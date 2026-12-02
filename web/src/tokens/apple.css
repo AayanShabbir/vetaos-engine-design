@@ -128,6 +128,21 @@
   --apple-focus-white: #fff;
   --apple-settings-sidebar-bg: rgb(16 18 24 / 22%);
   --apple-settings-sidebar-border: 1px solid rgb(255 255 255 / 10%);
+
+  /* R4 Life station tokens */
+  --apple-card-border-hover: rgb(255 255 255 / 22%);
+  --apple-life-clock-date: rgb(235 235 245 / 76%);
+  --apple-life-widget-title: rgb(235 235 245 / 80%);
+  --apple-life-row-divider: rgb(255 255 255 / 8%);
+  --apple-life-goal-divider: rgb(255 255 255 / 16%);
+  --apple-life-course-tag-bg: rgb(100 142 255 / 30%);
+  --apple-life-ask-bg: rgb(255 255 255 / 18%);
+  --apple-life-agent-status: rgb(235 235 245 / 70%);
+  --apple-life-check-muted: rgb(235 235 245 / 65%);
+  --apple-life-up-bg: rgb(48 209 88 / 12%);
+  --apple-life-down-bg: rgb(255 69 58 / 12%);
+  --apple-life-red-soft-ink: #ff6961;
+  --apple-life-move-bar: #fa114f;
 }
 
 .tabular-nums,
