@@ -2,56 +2,71 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from './App';
 
-describe('AppRoutes (R1 scaffold 15-route contract)', () => {
-  it('redirects / to /life', () => {
+describe('AppRoutes (R3 shell + /gallery contract)', () => {
+  it('renders / as Life station in Apple space', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('route-life')).toBeInTheDocument();
+    expect(document.getElementById('panel-life')).toBeInTheDocument();
+    expect(document.documentElement.dataset.domain).toBe('life');
+    expect(document.documentElement.dataset.space).toBe('apple');
   });
 
-  it('redirects /engine to /engine/map', () => {
+  it('renders /engine as Engine Map (orbital)', () => {
     render(
       <MemoryRouter initialEntries={['/engine']}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('route-engine-map')).toBeInTheDocument();
+    expect(document.getElementById('panel-orbital')).toBeInTheDocument();
+    expect(document.documentElement.dataset.domain).toBe('engine');
+    expect(document.documentElement.dataset.space).toBe('engine');
   });
 
   it.each([
-    ['/life', 'route-life', 'Life'],
-    ['/school', 'route-school', 'School'],
-    ['/fitness', 'route-fitness', 'Fitness'],
-    ['/money', 'route-money', 'Money'],
-    ['/knowledge', 'route-knowledge', 'Knowledge'],
-    ['/settings', 'route-settings', 'Settings'],
-    ['/engine/map', 'route-engine-map', 'Engine — Map'],
-    ['/engine/pipelines', 'route-engine-pipelines', 'Engine — Pipelines'],
-    ['/engine/fleet', 'route-engine-fleet', 'Engine — Fleet'],
-    ['/engine/overview', 'route-engine-overview', 'Engine — Overview'],
-    ['/engine/system', 'route-engine-system', 'Engine — System'],
-    ['/engine/workspaces', 'route-engine-workspaces', 'Engine — Workspaces'],
-    ['/gallery', 'route-gallery', 'VetaOS components'],
-  ])('renders %s with %s (%s)', (route, testId, expectedTitle) => {
+    ['/life', 'panel-life', 'Life', 'apple'],
+    ['/school', 'panel-school', 'School', 'apple'],
+    ['/fitness', 'panel-fitness', 'Fitness', 'apple'],
+    ['/money', 'panel-money', 'Money', 'apple'],
+    ['/knowledge', 'panel-knowledge', 'Knowledge', 'apple'],
+    ['/settings', 'panel-settings', 'Settings', 'apple'],
+    ['/engine/map', 'panel-orbital', 'Engine', 'engine'],
+    ['/engine/pipelines', 'panel-pipelines', 'Engine', 'engine'],
+    ['/engine/fleet', 'panel-fleet', 'Engine', 'engine'],
+    ['/engine/overview', 'panel-overview', 'Engine', 'engine'],
+    ['/engine/system', 'panel-system', 'Engine', 'engine'],
+    ['/engine/workspaces', 'panel-pipelines', 'Engine', 'engine'],
+  ])('renders %s with #%s and station %s', (route, panelId, expectedStation, space) => {
     render(
       <MemoryRouter initialEntries={[route]}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    const el = screen.getByTestId(testId);
-    expect(el).toBeInTheDocument();
-    expect(el).toHaveTextContent(expectedTitle);
+    expect(document.getElementById(panelId)).toBeInTheDocument();
+    expect(document.getElementById('veta-station-name')).toHaveTextContent(expectedStation);
+    expect(document.documentElement.dataset.space).toBe(space);
   });
 
-  it('falls back unknown routes to /life', () => {
+  it('keeps /gallery standalone outside ShellLayout', () => {
+    render(
+      <MemoryRouter initialEntries={['/gallery']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    const el = screen.getByTestId('route-gallery');
+    expect(el).toBeInTheDocument();
+    expect(el).toHaveTextContent('VetaOS components');
+    expect(document.getElementById('veta-dock')).not.toBeInTheDocument();
+  });
+
+  it('falls back unknown routes to Life', () => {
     render(
       <MemoryRouter initialEntries={['/nonexistent']}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('route-life')).toBeInTheDocument();
+    expect(document.getElementById('panel-life')).toBeInTheDocument();
   });
 });
