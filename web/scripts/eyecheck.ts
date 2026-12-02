@@ -157,6 +157,10 @@ export interface NestedRadiusViolation {
   deltaPx: number;
 }
 
+export function effectiveRadius(rawRadius: number, width: number, height: number): number {
+  return Math.max(0, Math.min(rawRadius, width / 2, height / 2));
+}
+
 export function innerRadius(outerRadius: number, gap: number, ownRadius = 0): number {
   const own = Math.max(0, ownRadius);
   if (outerRadius <= 0) return own;
@@ -291,7 +295,10 @@ export function detectNestedRadiusViolations(boxes: RulerBox[]): NestedRadiusVio
   for (let i = 0; i < boxes.length; i++) {
     const child = boxes[i]!;
     if (child.hasVisibleSurface === false) continue;
-    const childRadius = parseRadiusPx(child.borderRadius, child.rect);
+    const rawChildRadius = parseRadiusPx(child.borderRadius, child.rect);
+    const childRadius = effectiveRadius(rawChildRadius, child.rect.width, child.rect.height);
+    const childMinHalf = Math.min(child.rect.width, child.rect.height) / 2;
+    const childIsFullPill = childMinHalf > 0 && childRadius >= childMinHalf - 0.5;
 
     let candidateParents: RulerBox[] = [];
     if (child.parentIndex !== undefined) {
@@ -303,8 +310,12 @@ export function detectNestedRadiusViolations(boxes: RulerBox[]): NestedRadiusVio
     }
 
     for (const parent of candidateParents) {
-      const outerRadius = parseRadiusPx(parent.borderRadius, parent.rect);
+      const rawOuterRadius = parseRadiusPx(parent.borderRadius, parent.rect);
+      const outerRadius = effectiveRadius(rawOuterRadius, parent.rect.width, parent.rect.height);
       if (outerRadius < 6) continue;
+      const parentMinHalf = Math.min(parent.rect.width, parent.rect.height) / 2;
+      const parentIsPill = parentMinHalf > 0 && outerRadius >= parentMinHalf - 1;
+      if (childIsFullPill && !parentIsPill) continue;
 
       const insetLeft = child.rect.x - parent.rect.x;
       const insetTop = child.rect.y - parent.rect.y;
@@ -313,11 +324,12 @@ export function detectNestedRadiusViolations(boxes: RulerBox[]): NestedRadiusVio
 
       if (insetLeft < -1 || insetTop < -1 || insetRight < -1 || insetBottom < -1) continue;
 
+      const maxCornerInset = child.ownRadius !== undefined ? 2 * outerRadius - 0.001 : outerRadius;
       const adjacentCorners = [
-        insetLeft > 0.5 && insetTop > 0.5,
-        insetRight > 0.5 && insetTop > 0.5,
-        insetLeft > 0.5 && insetBottom > 0.5,
-        insetRight > 0.5 && insetBottom > 0.5,
+        insetLeft > 0.5 && insetTop > 0.5 && insetLeft <= maxCornerInset && insetTop <= maxCornerInset,
+        insetRight > 0.5 && insetTop > 0.5 && insetRight <= maxCornerInset && insetTop <= maxCornerInset,
+        insetLeft > 0.5 && insetBottom > 0.5 && insetLeft <= maxCornerInset && insetBottom <= maxCornerInset,
+        insetRight > 0.5 && insetBottom > 0.5 && insetRight <= maxCornerInset && insetBottom <= maxCornerInset,
       ];
       if (!adjacentCorners.some(Boolean)) continue;
 
@@ -325,8 +337,9 @@ export function detectNestedRadiusViolations(boxes: RulerBox[]): NestedRadiusVio
       const inset = Math.min(...positiveInsets);
       if (inset >= 2 * outerRadius) continue;
       if (inset > outerRadius && child.ownRadius === undefined) continue;
-      const own =
+      const rawOwn =
         child.ownRadius !== undefined ? parseRadiusPx(child.ownRadius, child.rect) : 0;
+      const own = effectiveRadius(rawOwn, child.rect.width, child.rect.height);
       const expected = innerRadius(outerRadius, inset, own);
       const delta = Math.abs(childRadius - expected);
 
@@ -514,13 +527,18 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec, clock:
 
     function isShown(el: Element): boolean {
       if (!el.getClientRects().length) return false;
-      if (el.closest('[hidden], [aria-hidden="true"]')) return false;
+      if (el.closest('[hidden], [aria-hidden="true"], .sr-only, .visually-hidden')) return false;
       const st = getComputedStyle(el);
       if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) <= 0) {
         return false;
       }
+      if (/rect\(\s*0(?:px)?\s*,\s*0(?:px)?\s*,\s*0(?:px)?\s*,\s*0(?:px)?\s*\)/i.test(st.clip)) {
+        return false;
+      }
+      if (/inset\(\s*50%\s*\)/i.test(st.clipPath)) return false;
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return false;
+      if (r.width <= 1 && r.height <= 1) return false;
       if (r.right <= 0 || r.bottom <= 0 || r.left >= viewW || r.top >= viewH) return false;
       return true;
     }
@@ -765,12 +783,19 @@ async function inspectDomRuler(page: Page, url: string, vp: ViewportSpec, clock:
       overflowY: string;
       intentionalScroll: boolean;
     }> = [];
+    const clippingOverflowRe = /^(hidden|clip|auto|scroll)$/;
+    const scrollOverflowRe = /^(auto|scroll)$/;
     for (const el of allEls) {
       const cw = el.clientWidth;
       const ch = el.clientHeight;
-      if (cw > 0 && (el.scrollWidth > cw + 1 || el.scrollHeight > ch + 1)) {
-        const st = getComputedStyle(el);
-        const intentionalScroll = /(auto|scroll)/.test(`${st.overflowX} ${st.overflowY}`);
+      if (cw <= 0 || ch <= 0) continue;
+      const st = getComputedStyle(el);
+      const clipsX = el.scrollWidth > cw + 1 && clippingOverflowRe.test(st.overflowX);
+      const clipsY = el.scrollHeight > ch + 1 && clippingOverflowRe.test(st.overflowY);
+      if (clipsX || clipsY) {
+        const intentionalScroll =
+          (clipsX && scrollOverflowRe.test(st.overflowX)) ||
+          (clipsY && scrollOverflowRe.test(st.overflowY));
         clips.push({
           tag: el.tagName.toLowerCase(),
           id: el.id || null,

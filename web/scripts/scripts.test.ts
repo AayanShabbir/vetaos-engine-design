@@ -3,6 +3,7 @@ import { PNG } from 'pngjs';
 import {
   detectNestedRadiusViolations,
   detectUnequalGaps,
+  effectiveRadius,
   innerRadius,
   parseEyecheckArgs,
   type RulerBox,
@@ -158,6 +159,75 @@ describe('innerRadius & detectNestedRadiusViolations', () => {
     expect(violations[0]?.expectedRadius).toBe(8);
     expect(violations[0]?.actualRadius).toBe(14);
     expect(violations[0]?.deltaPx).toBe(6);
+  });
+
+  it('clamps borderRadius to effectiveRadius and handles pill-in-pill vs pill-in-card', () => {
+    expect(effectiveRadius(999, 120, 32)).toBe(16);
+
+    // Pill-in-pill concentric: 40px tall r=999 (eff 20), 32px tall r=999 (eff 16), gap=4
+    const pillConcentric: RulerBox[] = [
+      {
+        index: 0,
+        parentIndex: null,
+        tag: 'div',
+        id: 'track',
+        testid: null,
+        rect: { x: 0, y: 0, width: 240, height: 40 },
+        borderRadius: '999px',
+      },
+      {
+        index: 1,
+        parentIndex: 0,
+        tag: 'button',
+        id: 'tab',
+        testid: null,
+        rect: { x: 4, y: 4, width: 110, height: 32 },
+        borderRadius: '999px',
+      },
+    ];
+    expect(detectNestedRadiusViolations(pillConcentric)).toEqual([]);
+
+    // Pill-in-pill mis-inset: 40px tall r=999 (eff 20), 28px tall r=4, gap=6 -> expected 14
+    const pillMisInset: RulerBox[] = [
+      pillConcentric[0]!,
+      {
+        index: 1,
+        parentIndex: 0,
+        tag: 'button',
+        id: 'tab-bad',
+        testid: null,
+        rect: { x: 6, y: 6, width: 110, height: 28 },
+        borderRadius: '4px',
+      },
+    ];
+    const misInsetViolations = detectNestedRadiusViolations(pillMisInset);
+    expect(misInsetViolations).toHaveLength(1);
+    expect(misInsetViolations[0]?.expectedRadius).toBe(14);
+    expect(misInsetViolations[0]?.actualRadius).toBe(4);
+    expect(misInsetViolations[0]?.deltaPx).toBe(10);
+
+    // Pill button (r=999, 32px tall) inside large rounded window (r=22) -> 0 false-positive corner violations
+    const pillInWindow: RulerBox[] = [
+      {
+        index: 0,
+        parentIndex: null,
+        tag: 'div',
+        id: 'window',
+        testid: null,
+        rect: { x: 0, y: 0, width: 400, height: 300 },
+        borderRadius: '22px',
+      },
+      {
+        index: 1,
+        parentIndex: 0,
+        tag: 'button',
+        id: 'pill-btn',
+        testid: null,
+        rect: { x: 12, y: 12, width: 100, height: 32 },
+        borderRadius: '999px',
+      },
+    ];
+    expect(detectNestedRadiusViolations(pillInWindow)).toEqual([]);
   });
 });
 
