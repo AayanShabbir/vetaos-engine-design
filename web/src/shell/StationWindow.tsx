@@ -48,11 +48,7 @@ export function StationWindow({ station, shellClassName, children }: StationWind
   }, [tabConfig, activeSubTab]);
 
   if (station === 'settings') {
-    return (
-      <div id="settings-root" className={styles.settingsRoot}>
-        <div className={`settings-window ${styles.settingsWindow}`} />
-      </div>
-    );
+    return <>{children}</>;
   }
 
   return (
