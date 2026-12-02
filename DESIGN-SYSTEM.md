@@ -1,7 +1,9 @@
 # VetaOS Design System
 
 - **Version:** `7.0.0` (Apple stations + Pencil Engine)
-- **Status:** Canonical in this repo. `tokens.json` stays synced 1:1 with `styles/tokens.css`. Apple tokens live in `styles/apple.css`. Engine HUD tokens live in `styles/hud.css` under `[data-space="engine"]`. The live gallery is `gallery.html`.
+- **Status:** Canonical in this repo. `tokens.json` is the source of truth; `web/src/tokens/tokens.css` is generated from it (`npm run gen:tokens:check`). The live gallery is the React route `/gallery`.
+
+Legacy root app removed 2026-12-02 (see PR).
 - **Source of truth:** owner canon decisions 5-26. Engine still reads the Pencil file `Vetaos.pen`. Code is where the system is built. Figma is a record, never a working surface. The vault mirror of this file is frozen and is not edited from this repo.
 
 Two layers share one spacing quantum. Stations other than Engine are full Apple, dark mode only. Engine is the Pencil HUD.
@@ -19,7 +21,7 @@ Two layers share one spacing quantum. Stations other than Engine are full Apple,
 
 ### 1.1 Backdrop
 
-Life, School, Fitness, Money, Knowledge and Settings use the local Sonoma wallpaper when `assets/wallpapers/local/manifest.json` exists, otherwise a dark Apple-style gradient. The Hubble sky and the Earth belong to Engine only.
+Life, School, Fitness, Money, Knowledge and Settings use generated station wallpapers under `web/public/assets/generated/wallpapers/`. The Hubble sky and the Earth belong to Engine only.
 
 ### 1.2 Liquid glass, three tiers (Engine)
 
@@ -72,7 +74,7 @@ Text must clear 4.5:1 against the surface it sits on. Focus rings clear 3:1. Dar
 
 Apple stations ship no font files. The stack is `-apple-system, BlinkMacSystemFont, "SF Pro Text"`. Numbers use `ui-monospace, "SF Mono"` plus `tabular-nums`.
 
-Engine keeps Geist and Geist Mono, self-hosted under `assets/fonts/`.
+Engine keeps Geist and Geist Mono, self-hosted under `web/public/assets/fonts/`.
 
 | Role | Size / line | Notes |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loopback-only static server and allowlisted read-only Savant snapshot bridge."""
+"""Loopback-only API-only allowlisted read-only Savant snapshot bridge."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import mimetypes
 import os
 import pathlib
 import signal
@@ -17,25 +16,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ROOT_DIR = pathlib.Path(__file__).resolve().parent
 ALLOWED_BIND_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 ALLOWED_SAVANT_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "100.70.25.125"})
 ALLOWED_SAVANT_SCHEMES = frozenset({"http", "https"})
-
-MIME_OVERRIDES = {
-    ".mjs": "application/javascript; charset=utf-8",
-    ".js": "application/javascript; charset=utf-8",
-    ".css": "text/css; charset=utf-8",
-    ".woff2": "font/woff2",
-    ".woff": "font/woff",
-    ".svg": "image/svg+xml",
-    ".png": "image/png",
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".json": "application/json; charset=utf-8",
-    ".html": "text/html; charset=utf-8",
-    ".htm": "text/html; charset=utf-8",
-}
 
 WORKSPACE_FIELDS = (
     "workspace_id",
@@ -235,62 +218,6 @@ def build_savant_snapshot(savant_base_url: str, api_key: str) -> tuple[int, dict
     }
 
 
-def resolve_static_path(raw_url_path: str) -> tuple[int, pathlib.Path | None]:
-    decoded = urllib.parse.unquote(raw_url_path)
-    if "\x00" in decoded or "\\" in decoded:
-        return HTTPStatus.FORBIDDEN, None
-
-    parts = [part for part in decoded.split("/") if part]
-    for part in parts:
-        if part == ".." or (part.startswith(".") and part != "."):
-            return HTTPStatus.FORBIDDEN, None
-
-    clean_parts = [part for part in parts if part != "."]
-    if not clean_parts:
-        candidate = ROOT_DIR / "index.html"
-    else:
-        candidate = ROOT_DIR.joinpath(*clean_parts)
-
-    try:
-        resolved = candidate.resolve(strict=True)
-    except OSError:
-        return HTTPStatus.NOT_FOUND, None
-
-    if not resolved.is_relative_to(ROOT_DIR):
-        return HTTPStatus.FORBIDDEN, None
-
-    rel_parts = resolved.relative_to(ROOT_DIR).parts
-    allowed_extensions = {
-        "assets": {".css", ".woff", ".woff2", ".svg", ".png", ".jpg", ".jpeg", ".glb"},
-        "styles": {".css"},
-        "js": {".js", ".mjs"},
-        "shaders": {".glsl"},
-    }
-    if any(part.startswith(".") for part in rel_parts):
-        return HTTPStatus.FORBIDDEN, None
-    if rel_parts not in {
-        ("index.html",),
-        ("vendor", "three.module.min.js"),
-        ("vendor", "three.core.min.js"),
-        ("vendor", "OrbitControls.js"),
-    } and (
-        len(rel_parts) < 2 or resolved.suffix.lower() not in allowed_extensions.get(rel_parts[0], set())
-    ):
-        return HTTPStatus.FORBIDDEN, None
-    if not resolved.is_file():
-        return HTTPStatus.NOT_FOUND, None
-
-    return HTTPStatus.OK, resolved
-
-
-def content_type_for(path: pathlib.Path) -> str:
-    ext = path.suffix.lower()
-    if ext in MIME_OVERRIDES:
-        return MIME_OVERRIDES[ext]
-    guessed, _ = mimetypes.guess_type(str(path))
-    return guessed or "application/octet-stream"
-
-
 class BridgeHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
@@ -405,36 +332,11 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
             )
             return
 
-        status, resolved = resolve_static_path(path)
-        if status != HTTPStatus.OK or resolved is None:
-            msg = "Forbidden" if status == HTTPStatus.FORBIDDEN else "Not Found"
-            self._send_json(
-                status,
-                {"status": "error", "error": msg},
-                head_only=head_only,
-            )
-            return
-
-        try:
-            data = resolved.read_bytes()
-        except OSError:
-            self._send_json(
-                HTTPStatus.NOT_FOUND,
-                {"status": "error", "error": "Not Found"},
-                head_only=head_only,
-            )
-            return
-
-        try:
-            self.send_response(HTTPStatus.OK)
-            self.send_header("Content-Type", content_type_for(resolved))
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.end_headers()
-            if not head_only:
-                self.wfile.write(data)
-        except (BrokenPipeError, ConnectionResetError):
-            pass
+        self._send_json(
+            HTTPStatus.NOT_FOUND,
+            {"status": "error", "error": "Not Found"},
+            head_only=head_only,
+        )
 
     def _handle_disallowed_method(self) -> None:
         path = urllib.parse.urlsplit(self.path).path
@@ -470,7 +372,7 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="VetaOS V3 loopback-only static server and read-only Savant snapshot bridge."
+        description="VetaOS loopback-only API-only read-only Savant snapshot bridge."
     )
     parser.add_argument("--host", default="127.0.0.1", help="Loopback host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8474, help="Listening port (default: 8474)")

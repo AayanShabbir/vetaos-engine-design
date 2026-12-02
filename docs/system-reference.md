@@ -1,6 +1,8 @@
 # System implementation reference
 
-The following developer reference was moved from the System screen. Asset licenses remain authoritative in `assets/harness-logos/SOURCES.md` and `LICENSES/THIRD_PARTY.md`.
+The following developer reference was moved from the System screen. Asset licenses remain authoritative in `web/public/assets/harness-logos/SOURCES.md` and `LICENSES/THIRD_PARTY.md`.
+
+Legacy root app removed 2026-12-02 (see PR). Asset paths in the register below now live under `web/public/`.
 
 ```html
       <!-- ================================================================
@@ -281,37 +283,37 @@ The following developer reference was moved from the System screen. Asset licens
                     <tr class="dense-row">
                       <td>Hubble AM 0644-741 backdrop</td>
                       <td>NASA / STScI Public</td>
-                      <td>Local asset</td><td>assets/hubble-backdrop.jpg</td>
+                      <td>Local asset</td><td>web/public/assets/hubble-backdrop.jpg</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Earth textures (5 files)</td>
                       <td>Three.js dev match</td>
                       <td>Image rights unverified</td>
-                    <td>assets/earth/</td>
+                    <td>web/public/assets/earth/</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Three.js r170+ bundle</td>
                       <td>MIT vendor bundle</td>
                       <td>Offline local module</td>
-                    <td>vendor/three.module.min.js</td>
+                    <td>web/public/vendor/three.module.min.js</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Geist / Geist Mono fonts</td>
                       <td>SIL OFL 1.1</td>
                       <td>Self-hosted WOFF2</td>
-                    <td>assets/fonts/</td>
+                    <td>web/public/assets/fonts/</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Thinking Orbs sprites</td>
                       <td>MIT (v0.3.2)</td>
                       <td>Local static sprites</td>
-                    <td>assets/sprites/orbs/</td>
+                    <td>web/public/assets/sprites/orbs/</td>
                     </tr>
                     <tr class="dense-row">
                       <td>Brand monograms (4 SVGs)</td>
                       <td>CC0 / Trademarks</td>
                       <td>Rights remain with owners</td>
-                    <td>assets/sprites/brands/</td>
+                    <td>web/public/assets/sprites/brands/</td>
                     </tr>
                     <tr class="dense-row">
                       <td>City coordinates</td>

@@ -24,7 +24,7 @@ import bmesh
 from mathutils import Euler, Matrix, Vector
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = REPO_ROOT / "assets" / "models"
+OUT_DIR = REPO_ROOT / "web" / "public" / "assets" / "models"
 
 
 def clear_scene():

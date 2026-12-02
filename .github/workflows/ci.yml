@@ -84,7 +84,7 @@ jobs:
           fi
           git diff --exit-code "$BASE_REF" HEAD -- \
             server.py \
-            js/earth.js \
+            web/public/js/earth.js \
             tests/test_bridge_host_static_security.py \
             tests/test_capture_security.py
 

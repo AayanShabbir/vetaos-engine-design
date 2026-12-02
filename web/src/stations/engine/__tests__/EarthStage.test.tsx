@@ -65,12 +65,11 @@ describe('EarthStage', () => {
     vi.useRealTimers();
   });
 
-  it('keeps the public earth.js byte-identical to the protected legacy module', () => {
-    const root = resolve(process.cwd(), '..');
-    const legacy = readFileSync(resolve(root, 'js/earth.js'));
+  it('keeps the canonical public earth.js byte-identical to the protected Earth', () => {
+    // Legacy root js/earth.js was removed 2026-12-02; this pins the same bytes it held.
     const copy = readFileSync(resolve(process.cwd(), 'public/js/earth.js'));
     expect(createHash('sha256').update(copy).digest('hex')).toBe(
-      createHash('sha256').update(legacy).digest('hex'),
+      '2d04c441bc4258f9bfcc1924d5d5e7692cea478e5928ede0f376f8154c3dd72f',
     );
   });
 

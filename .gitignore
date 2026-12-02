@@ -27,7 +27,7 @@ evidence/
 *.pem
 *.key
 
-# Private macOS wallpapers. Filled by scripts/import_wallpapers.sh. Never commit.
+# Private macOS wallpapers. Filled by scripts/import_wallpapers.sh (removed with the legacy root app, 2026-12-02). Never commit.
 assets/wallpapers/local/
 
 # React rebuild (web/)
