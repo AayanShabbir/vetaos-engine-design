@@ -1,3 +1,5 @@
+import { DOC_COLOR_LITERALS } from '../tokens/docLiterals';
+
 export type KnowledgeDocType =
   | 'specs'
   | 'decisions'
@@ -140,10 +142,10 @@ export const KNOWLEDGE_DOCS: readonly KnowledgeDoc[] = [
           'Machado-2009 deuteranopia/protanopia simulation confirms that hue alone cannot safely distinguish working, idle, attention, and offline states.',
         ],
         bullets: [
-          '● Working (#5CF2A8) = active / running.',
-          '○ Idle (#8AD8F0) = standby / queued.',
-          '▲ Attention (#FFC857) = blocked / stale / warning.',
-          '⊘ Offline (#FF8A8A) = unavailable / halted.',
+          `● Working (${DOC_COLOR_LITERALS.working}) = active / running.`,
+          `○ Idle (${DOC_COLOR_LITERALS.idle}) = standby / queued.`,
+          `▲ Attention (${DOC_COLOR_LITERALS.attention}) = blocked / stale / warning.`,
+          `⊘ Offline (${DOC_COLOR_LITERALS.offline}) = unavailable / halted.`,
         ],
       },
     ],
@@ -234,12 +236,12 @@ export const KNOWLEDGE_DOCS: readonly KnowledgeDoc[] = [
       {
         heading: 'Worst-Case Atmospheric Scrim Floors',
         paragraphs: [
-          'All text tokens are verified against worst-case composited backdrops (sunlit Earth #4a6584, hv-surface #0A141C, and light midtone #9cb0c9) to maintain >= 4.5:1 AA contrast.',
+          `All text tokens are verified against worst-case composited backdrops (sunlit Earth ${DOC_COLOR_LITERALS.sunlitEarth}, hv-surface ${DOC_COLOR_LITERALS.hvSurface}, and light midtone ${DOC_COLOR_LITERALS.lightMidtone}) to maintain >= 4.5:1 AA contrast.`,
         ],
         bullets: [
           'Dark Crystal primary text: >= 4.5:1 WCAG AA pass.',
           'Light theme primary text: 11.63:1 contrast ratio.',
-          'Non-text borders and #5FD8F2 focus rings exceed 3.0:1 across both themes.',
+          `Non-text borders and ${DOC_COLOR_LITERALS.focusRing} focus rings exceed 3.0:1 across both themes.`,
         ],
       },
     ],

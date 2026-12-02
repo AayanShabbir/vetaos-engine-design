@@ -3,6 +3,8 @@ import path from 'node:path';
 import { act, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
+import { KNOWLEDGE_DOCS } from '../../../data/knowledge';
+import { DOC_COLOR_LITERALS } from '../../../tokens/docLiterals';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
 
@@ -351,5 +353,22 @@ describe('KnowledgeStation (R4.5 1:1 port)', () => {
         expect(src).not.toMatch(rx);
       }
     }
+  });
+
+  it('T14: KNOWLEDGE_DOCS interpolates DOC_COLOR_LITERALS into legacy prose strings', () => {
+    const machado = KNOWLEDGE_DOCS.find((doc) => doc.id === 'machado-shape-color');
+    const contrast = KNOWLEDGE_DOCS.find((doc) => doc.id === 'apple-hig-contrast');
+    expect(machado?.sections[0]?.bullets).toEqual([
+      `● Working (${DOC_COLOR_LITERALS.working}) = active / running.`,
+      `○ Idle (${DOC_COLOR_LITERALS.idle}) = standby / queued.`,
+      `▲ Attention (${DOC_COLOR_LITERALS.attention}) = blocked / stale / warning.`,
+      `⊘ Offline (${DOC_COLOR_LITERALS.offline}) = unavailable / halted.`,
+    ]);
+    expect(contrast?.sections[0]?.paragraphs[0]).toContain(
+      `sunlit Earth ${DOC_COLOR_LITERALS.sunlitEarth}, hv-surface ${DOC_COLOR_LITERALS.hvSurface}, and light midtone ${DOC_COLOR_LITERALS.lightMidtone}`,
+    );
+    expect(contrast?.sections[0]?.bullets?.[2]).toContain(
+      `Non-text borders and ${DOC_COLOR_LITERALS.focusRing} focus rings`,
+    );
   });
 });

@@ -9,6 +9,7 @@
   font-family: var(--apple-font);
   font-size: 13px;
   line-height: 1.45;
+  font-variant-numeric: tabular-nums;
   color: var(--apple-label);
 }
 
@@ -44,7 +45,8 @@
 }
 
 .knRail {
-  border-left: 1px solid var(--apple-kn-divider);
+  border: var(--apple-kn-rail-border);
+  border-left-color: var(--apple-kn-divider);
 }
 
 .knPlate {
@@ -166,6 +168,11 @@
 
 .knFile.isSelected {
   background: var(--apple-kn-file-selected);
+  outline: var(--apple-kn-file-selected-outline);
+}
+
+.knSavantRow {
+  box-shadow: var(--apple-kn-savant-shadow);
 }
 
 .knChevron,
@@ -303,6 +310,7 @@
 .knBody ul {
   margin: 0 0 12px;
   padding-left: 20px;
+  list-style: none;
 }
 
 .knBody li {
@@ -361,7 +369,7 @@
   font-family: var(--apple-font);
   font-size: 13px;
   background: var(--apple-segmented-bg);
-  box-shadow: var(--apple-segmented-shadow);
+  box-shadow: none;
 }
 
 .knPillsIndicator {
@@ -467,10 +475,14 @@
 
 .kgNodeCircle {
   fill: var(--apple-kn-node-fill);
+  stroke: var(--apple-kn-node-stroke);
+  stroke-width: 1.5px;
 }
 
 .kgNodeSelected .kgNodeCircle {
-  fill: var(--apple-system-blue);
+  fill: var(--apple-kn-node-selected-fill);
+  stroke: var(--apple-kn-node-selected-stroke);
+  stroke-width: 2px;
 }
 
 .knGraphLabel {

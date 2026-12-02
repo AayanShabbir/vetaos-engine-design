@@ -89,7 +89,7 @@ export function KnowledgeSidebar({ filteredDocs, activeDocId }: KnowledgeSidebar
         type="button"
         className={`${styles.knFile} kn-file knowledge-row${
           selected ? ` ${styles.isSelected} is-selected is-active` : ''
-        }${isSavant ? ' veta-savant-card' : ''}`}
+        }${isSavant ? ` ${styles.knSavantRow} veta-savant-card` : ''}`}
         data-knowledge-doc={doc.id}
         data-savant-doc={isSavant ? doc.id : undefined}
         aria-pressed={selected ? 'true' : 'false'}
