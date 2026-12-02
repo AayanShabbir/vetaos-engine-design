@@ -2,84 +2,112 @@
 
 VetaOS is a local-first dual-surface desktop web interface pairing **6 Apple-style stations** (Life, School, Fitness, Money, Knowledge, Settings in macOS Tahoe dark Liquid Glass) with the **Engine HUD** (Map/Orbital 3D Earth core via `js/earth.js`, Pipelines, Fleet, Overview, System in `45°` chamfers and `#6FE3FF` cyan), plus the **Athena** copilot drawer and Spotlight/Command Palette.
 
-`main` holds the vanilla HTML/CSS/JS baseline while the front end is being rebuilt 1:1 into React 19 + TypeScript + Vite under `web/` (starting in Phase R1 per `.hermes/plans/2026-11-29-vetaos-react-rebuild.md`).
+The production frontend is **React 19 + TypeScript + Vite** under `web/`, served by `web/server/serve.mjs` and paired with the read-only Python Savant snapshot bridge (`server.py`).
 
 ---
 
-## Quick Start (Local Loopback Preview)
+## Quick Start (Production Loopback)
 
-```bash
+1. Build the React frontend once (or after `web/src/` edits):
+
+```sh
+cd web && npm ci && npm run build
+```
+
+2. From the repository root, start both the Python API bridge (`127.0.0.1:8474`) and the Node production host (`127.0.0.1:4173`):
+
+```sh
+./start.sh
+```
+
+3. Open:
+   - App: `http://127.0.0.1:4173/`
+   - Component Gallery: `http://127.0.0.1:4173/gallery`
+
+### Manual Split Launch
+
+Run each process in its own terminal if you need independent restarts:
+
+```sh
+# Terminal 1: Python Savant snapshot bridge (127.0.0.1:8474)
 python3 server.py --host 127.0.0.1 --port 8474
+
+# Terminal 2: Production Node static + SPA + /api proxy server (127.0.0.1:4173)
+cd web && npm run serve
 ```
 
-Open `http://127.0.0.1:8474/`. `server.py` is a hardened read-only loopback static server (`GET`/`HEAD` only, loopback Host/Origin allowlist) with a read-only Savant snapshot bridge (`/api/health`, `/api/savant/snapshot`).
+- `npm run serve` starts the Node server alone. Without `server.py` running on `127.0.0.1:8474`, static routes and the UI still load, while `/api/*` requests return `502 Bad Gateway` JSON errors.
+- `./start.sh` requires **Python >= 3.10** and **Node 22** in `PATH`, and `web/dist/index.html` already built. It refuses to start if ports `8474` or `4173` (or `VETA_WEB_PORT`) are already in use.
 
-**Static allowlist caveat:** `server.py` only serves `index.html`, `js/*.{js,mjs}`, `styles/*.css`, `assets/*.{css,woff,woff2,svg,png,jpg,jpeg,glb}`, `shaders/*.glsl`, and three Three.js files in `vendor/`. Requests to `.webp` wallpapers and `vendor/uplot/` return `403`, and `gallery.html` returns `403` through `server.py` (R1 Vite dev proxy and R6 `web/server/serve.mjs` handle full static serving).
+### Configuration & Troubleshooting
+
+- `VETA_WEB_HOST`: Loopback bind host for `serve.mjs` and `./start.sh` (default `127.0.0.1`; allowed: `127.0.0.1`, `::1`, `localhost`). **Loopback-only — do not deploy publicly.**
+- `VETA_WEB_PORT`: Bind port for `serve.mjs` and `./start.sh` (default `4173`; `8474` is reserved for `server.py` and rejected).
+- **Health check:** `curl -s http://127.0.0.1:4173/api/health` returns `{"status":"ok","read_only":true}`.
+- **`502` on `/api/*`:** `server.py` is not running or unreachable on `127.0.0.1:8474`.
+- **`504` on `/api/*`:** Upstream bridge exceeded the 12-second request deadline.
 
 ---
 
-## Verification & Tests
+## Development & Verification
 
-Python test suite (41 tests, 55 subtests):
+Frontend gates (`web/`):
 
-```bash
-env -u PYTHONPATH uv run -q --with pytest python -m pytest -q tests/
+```sh
+cd web
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run gen:tokens:check
+npm run check:src
 ```
 
-Pure-Node behavioral & unit suites:
+Backend Python test suite (CI-equivalent with temporary vault doc fixture):
 
-```bash
-node tests/test_engine_ui.cjs \
-  && node tests/test_v4_pipeline_pointer.cjs \
-  && node tests/test_earth_location_mapping.cjs \
-  && node tests/test_charts.cjs \
-  && node tests/test_orb_status.cjs \
-  && node tests/test_school_quicklook.cjs
+```sh
+FIXTURE=$(mktemp)
+python3 -c 'import pathlib,sys; pathlib.Path(sys.argv[1]).write_text("# CI Vault Fixture\n" + "frozen-mirror-fixture\n" * 20, encoding="utf-8")' "$FIXTURE"
+env -u PYTHONPATH VETA_VAULT_DESIGN_DOC="$FIXTURE" uv run -q --with pytest python -m pytest -q tests/
+rm -f "$FIXTURE"
 ```
 
-JS syntax check:
+### Legacy Vanilla Tests (`archive/pre-react`)
 
-```bash
-for f in js/*.js; do node --check "$f"; done
+The pre-React vanilla HTML/CSS/JS app is preserved at tag `archive/pre-react`. The legacy `.cjs` tests (`tests/test_charts.cjs`, `tests/test_earth_location_mapping.cjs`, `tests/test_engine_ui.cjs`, `tests/test_orb_status.cjs`, `tests/test_school_quicklook.cjs`, `tests/test_v4_pipeline_pointer.cjs`) and `tests/run_v4_capture.py` target that archived layout; run them from a detached worktree at `archive/pre-react` rather than the post-R6 checkout.
+
+### Rollback to Pre-React Baseline
+
+To inspect or roll back to the pre-R6 vanilla baseline:
+
+```sh
+git worktree add /tmp/vetaos-pre-react archive/pre-react
 ```
 
-Headed Chrome interaction runner (Mac, Phase Z):
-
-```bash
-tests/interaction/mac/run.sh
-```
+Revert the R6 merge commit on `main` via a reviewed PR if a full repository rollback is required; never force-move `archive/pre-react`.
 
 ---
 
-## Repository Layout
+## Repository Layout & Retained Compatibility Fixtures
 
 ```text
 .
-├── index.html                   # Vanilla app shell (kept through R5; replaced by web/ at R6)
-├── gallery.html                 # Component gallery (kept through R5; replaced by web/ at R6)
-├── server.py                    # Read-only loopback static server and Savant snapshot bridge
-├── tokens.json                  # Canonical W3C/DTCG tokens (1:1 with styles/tokens.css)
-├── DESIGN-SYSTEM.md             # Design system specification
+├── start.sh                     # Production launcher (starts server.py + web/server/serve.mjs)
+├── server.py                    # Read-only loopback Savant snapshot bridge (API-only supported usage)
+├── web/                         # React 19 + TypeScript + Vite application & production host
+│   ├── server/serve.mjs         # Hardened Node 22 static + SPA + /api proxy server
+│   ├── scripts/                 # Token generator, reachability checker (check:src), render/parity tools
+│   └── src/                     # Application source and Vitest suites
+├── tokens.json                  # Canonical W3C/DTCG tokens
+├── DESIGN-SYSTEM.md             # Design system specification (historical v7 paths refer to archive/pre-react)
 ├── PROVENANCE.md                # Asset provenance and license inventory
 ├── LICENSES/                    # Third-party notices
-├── js/                          # Current vanilla runtime modules
-├── styles/                      # Current stylesheets
 ├── assets/                      # Local fonts, Earth textures, sprites, wallpapers, models
-├── vendor/                      # Vendored runtime libraries (Three.js, uPlot, GridStack, etc.)
-├── scripts/                     # Asset generation and import scripts
-├── tests/                       # Python security/design/gallery tests, .cjs suites, tests/interaction/
-├── docs/
-│   ├── system-reference.md      # System tab developer reference
-│   └── archive/                 # Archived CHECKPOINT.md, HANDOFF-ANTIGRAVITY.md, 2026-11-28-vetaos-human-verified-polish.md
-└── .hermes/plans/
-    └── 2026-11-29-vetaos-react-rebuild.md  # Active v3 React rebuild plan (web/ introduced in R1)
+├── vendor/                      # Vendored runtime libraries (Three.js, uPlot, GridStack)
+└── tests/                       # Python security, design system, gallery, shell, and hygiene suites
 ```
 
----
-
-## Protected Files & Invariants
-
-- **Never edit (CI-enforced):** `server.py`, `js/earth.js`, `tests/test_bridge_host_static_security.py`, `tests/test_capture_security.py`.
-- Zero `innerHTML` / `insertAdjacentHTML` outside `js/earth.js`.
-- `tokens.json` synced 1:1 with `styles/tokens.css`.
-- Zero external CDN or font requests.
+- **Protected files (CI-enforced, never edit):** `server.py`, `js/earth.js`, `tests/test_bridge_host_static_security.py`, `tests/test_capture_security.py`.
+- **Retained compatibility fixtures:** `index.html`, `js/shell.js`, `styles/engine.css`, and `styles/tokens.css` are kept byte-identical at root for `tests/test_bridge_host_static_security.py` and `tests/test_design_system.py`; `server.py` is supported for `/api/*` bridge usage only (the production UI is served by `web/server/serve.mjs`).
+- `web/public/js/earth.js` must remain byte-identical to `js/earth.js`.
+- Zero `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `dangerouslySetInnerHTML` / `!important` / external HTTP(S) URLs in `web/src` and `web/index.html` (CI-enforced).
