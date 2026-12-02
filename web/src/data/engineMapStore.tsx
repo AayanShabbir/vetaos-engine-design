@@ -14,6 +14,9 @@ import {
 } from './engineProvenance';
 
 export type ClusterFilter = 'all' | 'mapped' | 'local';
+export type FleetFilter = 'all' | 'mapped' | 'local' | 'brand';
+export type FleetViewMode = 'table' | 'cards';
+export type FleetSimState = 'idle' | 'listening' | 'thinking' | 'tool-use' | 'focused';
 export type HarnessAction = 'approve' | 'reject' | 'pause' | 'dispatch';
 
 export interface HarnessOverride {
@@ -34,6 +37,10 @@ export interface EngineMapContextValue {
   harnessSearch: string;
   dockCollapsed: boolean;
   inspectorCollapsed: boolean;
+  fleetFilter: FleetFilter;
+  fleetView: FleetViewMode;
+  fleetSimState: FleetSimState;
+  fleetInspectorCollapsed: boolean;
   commLog: Record<string, CommMessage[]>;
   overrides: Record<string, HarnessOverride>;
   selectHarness: (id: string) => void;
@@ -42,6 +49,10 @@ export interface EngineMapContextValue {
   clearSearch: () => void;
   toggleDock: () => void;
   toggleInspector: () => void;
+  setFleetFilter: (filter: FleetFilter) => void;
+  setFleetView: (view: FleetViewMode) => void;
+  setFleetSimState: (state: FleetSimState) => void;
+  toggleFleetInspector: () => void;
   applyHarnessAction: (action: HarnessAction) => void;
   sendComm: (text: string) => void;
 }
@@ -70,6 +81,15 @@ export function EngineMapProvider({ children }: { children: ReactNode }) {
   const [harnessSearch, setHarnessSearch] = useState('');
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [fleetFilter, setFleetFilter] = useState<FleetFilter>('all');
+  const [fleetView, setFleetView] = useState<FleetViewMode>(() => {
+    if (typeof window === 'undefined') return 'table';
+    return new URLSearchParams(window.location.search).get('fleetView') === 'cards'
+      ? 'cards'
+      : 'table';
+  });
+  const [fleetSimState, setFleetSimState] = useState<FleetSimState>('idle');
+  const [fleetInspectorCollapsed, setFleetInspectorCollapsed] = useState(false);
   const [commLog, setCommLog] = useState<Record<string, CommMessage[]>>({});
   const [overrides, setOverrides] = useState<Record<string, HarnessOverride>>({});
 
@@ -96,6 +116,10 @@ export function EngineMapProvider({ children }: { children: ReactNode }) {
 
   const toggleDock = useCallback(() => setDockCollapsed((value) => !value), []);
   const toggleInspector = useCallback(() => setInspectorCollapsed((value) => !value), []);
+  const toggleFleetInspector = useCallback(
+    () => setFleetInspectorCollapsed((value) => !value),
+    [],
+  );
 
   const applyHarnessAction = useCallback(
     (action: HarnessAction) => {
@@ -185,6 +209,10 @@ export function EngineMapProvider({ children }: { children: ReactNode }) {
       harnessSearch,
       dockCollapsed,
       inspectorCollapsed,
+      fleetFilter,
+      fleetView,
+      fleetSimState,
+      fleetInspectorCollapsed,
       commLog,
       overrides,
       selectHarness,
@@ -193,6 +221,10 @@ export function EngineMapProvider({ children }: { children: ReactNode }) {
       clearSearch,
       toggleDock,
       toggleInspector,
+      setFleetFilter,
+      setFleetView,
+      setFleetSimState,
+      toggleFleetInspector,
       applyHarnessAction,
       sendComm,
     }),
@@ -202,12 +234,17 @@ export function EngineMapProvider({ children }: { children: ReactNode }) {
       harnessSearch,
       dockCollapsed,
       inspectorCollapsed,
+      fleetFilter,
+      fleetView,
+      fleetSimState,
+      fleetInspectorCollapsed,
       commLog,
       overrides,
       selectHarness,
       clearSearch,
       toggleDock,
       toggleInspector,
+      toggleFleetInspector,
       applyHarnessAction,
       sendComm,
     ],

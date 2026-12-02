@@ -18,6 +18,10 @@ export const CHART_PALETTE = {
   heatmapEmpty: 'rgba(235,235,245,0.12)',
   heatmapFill: (t: number) => `rgba(10,132,255,${(0.18 + t * 0.72).toFixed(2)})`,
   ringTrackStroke: 'rgba(255,255,255,0.12)',
+  fleetLatencyActive: '#6FE3FF',
+  fleetLatencyMuted: 'rgba(190,200,210,0.25)',
+  fleetGatesUnverified: '#88939e',
+  fleetGatesBlocked: '#FF6B6B',
 } as const;
 
 export const STATION_COLORS = {

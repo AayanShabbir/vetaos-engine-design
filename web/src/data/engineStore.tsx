@@ -52,6 +52,7 @@ export interface EngineContextValue {
   resetFilters: () => void;
   selectWorkspace: (workspaceId: string) => void;
   selectTask: (taskId: string) => void;
+  jumpToPipelineWorkspace: (workspaceId: string, taskId?: string | null) => void;
   setUnlinkedExpanded: (expanded: boolean) => void;
   toggleUnlinked: () => void;
   setNodePosition: (taskId: string, x: number, y: number) => void;
@@ -219,6 +220,23 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     setSelectedTaskId(String(taskId));
   }, []);
 
+  const jumpToPipelineWorkspace = useCallback(
+    (workspaceId: string, taskId?: string | null) => {
+      const targetId = String(workspaceId || '');
+      setModeState('demo');
+      setWorkspaceFilter('all');
+      setStatusFilters(new Set());
+      setPriorityFilters(new Set());
+      setSearchQuery('');
+      if (targetId) {
+        setSelectedWorkspaceId(targetId);
+      }
+      setSelectedTaskId(taskId ? String(taskId) : null);
+      setUnlinkedExpanded(false);
+    },
+    [],
+  );
+
   const toggleUnlinked = useCallback(() => {
     setUnlinkedExpanded((prev) => !prev);
   }, []);
@@ -333,6 +351,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
       resetFilters,
       selectWorkspace,
       selectTask,
+      jumpToPipelineWorkspace,
       setUnlinkedExpanded,
       toggleUnlinked,
       setNodePosition,
@@ -364,6 +383,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
       resetFilters,
       selectWorkspace,
       selectTask,
+      jumpToPipelineWorkspace,
       toggleUnlinked,
       setNodePosition,
       approveSelectedTask,
