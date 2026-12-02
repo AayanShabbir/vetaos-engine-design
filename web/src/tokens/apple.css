@@ -207,6 +207,23 @@
   --apple-kn-node-stroke: rgb(48 168 255 / 78%);
   --apple-kn-node-selected-fill: rgb(0 145 255 / 16%);
   --apple-kn-node-selected-stroke: rgb(255 146 32);
+
+  /* R4 Settings station tokens. Values equal legacy computed values. */
+  --apple-settings-avatar-bg: #4a5968;
+  --apple-settings-search-bg: rgb(255 255 255 / 10%);
+  --apple-settings-nav-active: rgb(255 255 255 / 20%);
+  --apple-settings-nav-hover: rgb(255 255 255 / 12%);
+  --apple-settings-row-divider: rgb(255 255 255 / 9%);
+  --apple-settings-note-ink: #b5b5bd;
+  --apple-settings-storage-track: rgb(255 255 255 / 15%);
+  --apple-settings-ink: #f5f5f7;
+  --apple-settings-muted: rgb(235 235 245 / 60%);
+  --apple-settings-chip-gray: #8e8e93;
+  --apple-settings-chip-cyan: #30b0c7;
+  --apple-settings-chip-mint: #64d2c3;
+  --apple-settings-deepseek-brand: #4d78ff;
+  --apple-settings-perplexity-brand: #20b2aa;
+  --apple-settings-grok-brand: #a0a6b1;
 }
 
 .tabular-nums,

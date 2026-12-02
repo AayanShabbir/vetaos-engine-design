@@ -152,5 +152,10 @@ export function useOptics() {
     }));
   }, []);
 
-  return { optics, setTheme, setGlass, setReducedMotion };
+  const setReduceTransparency = useCallback((reduced: boolean) => {
+    writeStorage('vetaos.v4.reduceTransparency', String(reduced));
+    setOptics((prev) => ({ ...prev, reduceTransparency: reduced }));
+  }, []);
+
+  return { optics, setTheme, setGlass, setReducedMotion, setReduceTransparency };
 }
