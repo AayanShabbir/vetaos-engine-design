@@ -81,7 +81,12 @@ export function StationWindow({ station, shellClassName, children }: StationWind
                 aria-selected={isSelected}
                 onClick={() => selectSubTab(station, tab.id)}
               >
-                {tab.label}
+                <span
+                  data-testid={`menubar-word-${tab.id}`}
+                  aria-pressed={isSelected ? 'true' : 'false'}
+                >
+                  {tab.label}
+                </span>
               </button>
             );
           })}

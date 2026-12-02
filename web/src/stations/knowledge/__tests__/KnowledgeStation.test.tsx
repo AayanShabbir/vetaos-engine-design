@@ -251,7 +251,7 @@ describe('KnowledgeStation (R4.5 1:1 port)', () => {
     );
   });
 
-  it('T10: exact 3 station testids and 15 station DOM ids inside #panel-knowledge', () => {
+  it('T10: station testids include Knowledge panes and moved menu words', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=knowledge']}>
         <AppRoutes />
@@ -264,8 +264,11 @@ describe('KnowledgeStation (R4.5 1:1 port)', () => {
     );
     expect(testIds).toEqual([
       'knowledge-tab-graph',
+      'menubar-word-graph',
       'knowledge-tab-outline',
+      'menubar-word-outline',
       'knowledge-tab-properties',
+      'menubar-word-properties',
     ]);
 
     const ids = Array.from(panel.querySelectorAll('[id]')).map((el) => el.id).sort();

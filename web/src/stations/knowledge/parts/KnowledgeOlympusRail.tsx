@@ -110,7 +110,12 @@ export function KnowledgeOlympusRail({ activeDoc, filteredDocs }: KnowledgeOlymp
               aria-selected={selected ? 'true' : 'false'}
               onClick={() => selectSubTab('knowledge', tab.id)}
             >
-              <span>{tab.label}</span>
+              <span
+                data-testid={`menubar-word-${tab.id}`}
+                aria-pressed={selected ? 'true' : 'false'}
+              >
+                {tab.label}
+              </span>
             </button>
           );
         })}

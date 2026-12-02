@@ -2,10 +2,8 @@ import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useOptics } from '../hooks/useOptics';
 import { AthenaDrawer } from './AthenaDrawer';
 import { CommandPalette } from './CommandPalette';
-import { Dock } from './Dock';
 import { EarthStage } from './EarthStage';
 import { EngineChrome } from './EngineChrome';
-import { MenuBar } from './MenuBar';
 import { Spotlight } from './Spotlight';
 import { StationSwitcher } from './StationSwitcher';
 import { useStation } from './useStation';
@@ -27,12 +25,10 @@ export function ViewportShell() {
     >
       <Wallpaper />
       <EarthStage />
-      <MenuBar />
       <main id="v4-stage-viewport" className={`v4-stage-viewport ${styles.stageViewport}`}>
         <StationSwitcher />
       </main>
       <EngineChrome />
-      <Dock />
       <Spotlight />
       <AthenaDrawer />
       <CommandPalette />

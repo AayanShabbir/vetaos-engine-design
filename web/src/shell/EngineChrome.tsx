@@ -5,6 +5,7 @@ import {
   ENGINE_TAB_ORDER,
   STATIONS,
   type EngineTabId,
+  type StationId,
 } from '../data/shell';
 import { useStation } from './useStation';
 import styles from './EngineChrome.module.css';
@@ -16,6 +17,21 @@ function formatEngineClock(now: Date): string {
     minute: '2-digit',
     second: '2-digit',
   });
+}
+
+function formatMenuClock(now: Date) {
+  return {
+    iso: now.toISOString(),
+    date: now.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    }),
+    time: now.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    }),
+  };
 }
 
 function EngineTabIcon({ tab }: { tab: EngineTabId }) {
@@ -62,21 +78,88 @@ function EngineTabIcon({ tab }: { tab: EngineTabId }) {
   );
 }
 
+function StationRailIcon({ id }: { id: StationId }) {
+  if (id === 'life') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 11 L12 4 L20 11 V20 H4 Z M9 20 V14 H15 V20" />
+      </svg>
+    );
+  }
+  if (id === 'school') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 10 L12 5 L21 10 L12 15 Z M7 12.5 V17 C7 18.5 17 18.5 17 17 V12.5" />
+      </svg>
+    );
+  }
+  if (id === 'fitness') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="4" />
+      </svg>
+    );
+  }
+  if (id === 'money') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 17 L9 12 L13 15 L20 7 M16 7 H20 V11" />
+      </svg>
+    );
+  }
+  if (id === 'knowledge') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 6 H12 V19 H5 Z M12 6 H19 V19 H12 Z" />
+      </svg>
+    );
+  }
+  if (id === 'engine') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-24 12 12)" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6l1.4 1.4 M17 17l1.4 1.4 M18.4 5.6 17 7 M7 17l-1.4 1.4" />
+    </svg>
+  );
+}
+
 export function EngineChrome() {
-  const { activeDomain, activeEngineTab, previousStation, selectEngineTab, leaveEngine } =
-    useStation();
+  const {
+    activeDomain,
+    activeEngineTab,
+    athenaOpen,
+    previousStation,
+    selectEngineTab,
+    selectStation,
+    leaveEngine,
+    toggleAthena,
+    openCommandPalette,
+  } = useStation();
   const isEngine = activeDomain === 'engine';
   const prevLabel = STATIONS.find((s) => s.id === previousStation)?.label ?? 'Life';
+  const stationMeta = STATIONS.find((s) => s.id === activeDomain) ?? STATIONS[0]!;
+  const activeTabLabel = isEngine ? ENGINE_TAB_LABELS[activeEngineTab] : stationMeta.label;
 
-  const [clockText, setClockText] = useState(() => formatEngineClock(new Date()));
+  const [clock, setClock] = useState(() => new Date());
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setClockText(formatEngineClock(new Date()));
+      setClock(new Date());
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  const menuClock = formatMenuClock(clock);
+  const engineClock = formatEngineClock(clock);
 
   const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
     let nextIdx: number | null = null;
@@ -140,46 +223,77 @@ export function EngineChrome() {
       <div
         id="prism-dock-wrap"
         className={`prism-dock-wrap ${styles.prismDockWrap}`}
-        hidden={!isEngine}
+        data-space={isEngine ? 'engine' : 'apple'}
       >
-        <nav
-          id="prism-dock"
-          className={`prism-dock v4-liquid-glass ${styles.prismDock}`}
-          role="tablist"
-          aria-label="VetaOS Engine Sectors"
-          aria-orientation="vertical"
-        >
-          {ENGINE_TAB_ORDER.map((tab, idx) => {
-            const active = activeEngineTab === tab;
-            const label = ENGINE_TAB_LABELS[tab];
-            return (
-              <button
-                key={tab}
-                ref={(el) => {
-                  tabRefs.current[idx] = el;
-                }}
-                id={`tab-btn-${tab}`}
-                className={`dock-tab ${active ? `is-active ${styles.dockTabActive}` : ''} ${styles.dockTab}`}
-                type="button"
-                role="tab"
-                data-v4-tab={tab}
-                data-tab={tab}
-                data-testid={`engine-tab-${tab}`}
-                aria-controls={`panel-${tab}`}
-                aria-selected={active}
-                aria-current={active ? 'page' : undefined}
-                aria-label={label}
-                title={label}
-                tabIndex={active ? 0 : -1}
-                onClick={() => selectEngineTab(tab)}
-                onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              >
-                <EngineTabIcon tab={tab} />
-                <span className="sr-only">{label}</span>
-              </button>
-            );
-          })}
-        </nav>
+        {isEngine ? (
+          <nav
+            id="prism-dock"
+            className={`prism-dock v4-liquid-glass ${styles.prismDock}`}
+            role="tablist"
+            aria-label="VetaOS Engine Sectors"
+            aria-orientation="vertical"
+          >
+            {ENGINE_TAB_ORDER.map((tab, idx) => {
+              const active = activeEngineTab === tab;
+              const label = ENGINE_TAB_LABELS[tab];
+              return (
+                <button
+                  key={tab}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`tab-btn-${tab}`}
+                  className={`dock-tab ${active ? `is-active ${styles.dockTabActive}` : ''} ${styles.dockTab}`}
+                  type="button"
+                  role="tab"
+                  data-v4-tab={tab}
+                  data-tab={tab}
+                  data-testid={`engine-tab-${tab}`}
+                  aria-controls={`panel-${tab}`}
+                  aria-selected={active}
+                  aria-current={active ? 'page' : undefined}
+                  aria-label={label}
+                  title={label}
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => selectEngineTab(tab)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                >
+                  <EngineTabIcon tab={tab} />
+                  <span className="sr-only">{label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        ) : (
+          <nav
+            id="prism-dock"
+            className={`prism-dock v4-liquid-glass ${styles.prismDock}`}
+            role="navigation"
+            aria-label="Stations"
+          >
+            {STATIONS.map((station) => {
+              const active = activeDomain === station.id;
+              return (
+                <button
+                  key={station.id}
+                  id={`domain-btn-${station.id}`}
+                  className={`dock-tab ${active ? `is-active ${styles.dockTabActive}` : ''} ${styles.dockTab}`}
+                  type="button"
+                  data-veta-domain={station.id}
+                  data-testid={`dock-${station.id}`}
+                  data-label={station.label}
+                  aria-label={station.label}
+                  aria-current={active ? 'page' : 'false'}
+                  title={station.label}
+                  onClick={() => selectStation(station.id)}
+                >
+                  <StationRailIcon id={station.id} />
+                  <span className="sr-only">{station.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </div>
 
       <footer
@@ -202,9 +316,62 @@ export function EngineChrome() {
           Harnesses {ENGINE_STATUSBAR_METRICS.totalHarnesses} ·{' '}
           {ENGINE_STATUSBAR_METRICS.mappedHarnesses} mapped
         </span>
-        <time id="engine-status-clock" aria-label="Local time">
-          {clockText}
-        </time>
+        <span id="veta-station-name" className={styles.footerLabel}>
+          {stationMeta.label}
+        </span>
+        <span id="veta-status" className={styles.footerReady} title="Ready" aria-label="Ready">
+          <span className={styles.statusDot} aria-hidden="true">
+            ●
+          </span>
+        </span>
+        <button
+          id="btn-veta-ai-toggle"
+          className={styles.footerBtn}
+          type="button"
+          aria-expanded={athenaOpen}
+          aria-controls="veta-ai-drawer"
+          aria-label="Athena"
+          data-testid="menubar-athena"
+          onClick={toggleAthena}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M6 1.5 7.3 5 11 6.3 7.3 7.6 6 11.5 4.7 7.6 1 6.3 4.7 5 6 1.5ZM12.5 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"
+              fill="none"
+              stroke="currentColor"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          id="command-palette-trigger"
+          className={styles.footerBtn}
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="command-palette"
+          aria-label="Search"
+          data-testid="menubar-search"
+          onClick={openCommandPalette}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" />
+            <path d="m10.5 10.5 3.5 3.5" />
+          </svg>
+        </button>
+        <span className={styles.footerClock}>
+          <time id="veta-date" dateTime={menuClock.iso}>
+            {menuClock.date}
+          </time>
+          <time id="veta-clock" className="tabular-nums" dateTime={menuClock.iso}>
+            {menuClock.time}
+          </time>
+          <time id="engine-status-clock" aria-label="Local time">
+            {engineClock}
+          </time>
+        </span>
+        <span id="v4-active-tab-name" className="sr-only">
+          {activeTabLabel}
+        </span>
       </footer>
     </>
   );

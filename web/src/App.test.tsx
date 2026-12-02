@@ -58,7 +58,7 @@ describe('AppRoutes (R3 shell + /gallery contract)', () => {
     const el = screen.getByTestId('route-gallery');
     expect(el).toBeInTheDocument();
     expect(el).toHaveTextContent('VetaOS components');
-    expect(document.getElementById('veta-dock')).not.toBeInTheDocument();
+    expect(document.getElementById('prism-dock')).not.toBeInTheDocument();
   });
 
   it('falls back unknown routes to Life', () => {

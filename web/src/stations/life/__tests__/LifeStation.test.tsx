@@ -76,7 +76,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(panel?.querySelectorAll('.life-recent .life-recent-row')).toHaveLength(4);
   });
 
-  it('syncs sub-tab switching across StationWindow, MenuBar, and LifeStation panes', () => {
+  it('syncs sub-tab switching across StationWindow after MenuBar removal', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=life']}>
         <AppRoutes />
