@@ -57,7 +57,7 @@ export function LifeStation() {
         {activePane === 'week' ? <LifeWeekList now={now} /> : null}
         {activePane === 'goals' ? <LifeGoalsList now={now} /> : null}
       </aside>
-      <aside id="life-inspector" className={`${planetGlass} ${styles.lifeInspector}`}>
+      <aside id="life-inspector" className={`${planetGlass} ${styles.lifeInspector} ${selectedId === 'life-tab-today' ? styles.lifeTodayInspector : ''}`}>
         <LifeInspector now={now} pane={activePane} />
       </aside>
       {activePane === 'today' ? (
