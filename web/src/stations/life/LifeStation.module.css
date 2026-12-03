@@ -454,6 +454,22 @@
   gap: 4px;
 }
 
+.lifeBlock :global(.life-athena-title) {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.lifeBlock:global(.life-athena) p {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.lifeAgent :global(.life-agent-status) {
+  font-size: 11px;
+  line-height: 16px;
+}
+
 .lifeBack {
   align-self: flex-start;
   height: 32px;
