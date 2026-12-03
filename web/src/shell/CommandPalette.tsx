@@ -136,6 +136,7 @@ export function CommandPalette() {
       execute(filtered[activeIdx]);
     } else if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
       closeCommandPalette();
     }
   };

@@ -1,318 +1,305 @@
-.lifeShell[data-pane] {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 4px 16px 24px;
-  overflow: auto;
+.lifeShell {
+  --engine-roster: 280px;
+  --engine-inspector: 340px;
+
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
   font-family: var(--font-ui);
-  font-size: 13px;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--hv-text-primary);
 }
 
-.lifeHero {
+@media (width >= 1920px) {
+  .lifeShell {
+    --engine-roster: 320px;
+    --engine-inspector: 400px;
+  }
+}
+
+.lifeList.lifeList,
+.lifeInspector.lifeInspector {
+  position: fixed;
+  top: 64px;
+  bottom: 44px;
+  z-index: 15;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 12px;
-  min-height: 204px;
-  max-width: 580px;
+  gap: 8px;
+  padding: 8px;
+  overflow: auto;
+  pointer-events: auto;
 }
 
-.lifeShell:not([data-pane='today']) .lifeHero {
-  display: none;
+.lifeStrip.lifeStrip {
+  position: fixed;
 }
 
-.lifeClock {
-  flex: none;
+.lifeList {
+  left: 88px;
+  width: var(--engine-roster);
+}
+
+.lifeInspector {
+  right: 16px;
+  width: var(--engine-inspector);
+}
+
+.lifeStrip {
+  position: fixed;
+  left: calc(88px + var(--engine-roster) + 16px);
+  right: calc(16px + var(--engine-inspector) + 16px);
+  bottom: 44px;
+  z-index: 15;
+  display: flex;
+  gap: 8px;
+  height: 100px;
+  padding: 8px;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.lifeScroll {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden auto;
+}
+
+.lifeHeader,
+.lifeOption,
+.lifeStockRow,
+.lifeCalendarRow,
+.lifeDayEvent,
+.lifeRecentRow,
+.lifeGoalItem,
+.lifeSummaryItems {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lifeHeader {
+  min-height: 32px;
+}
+
+.lifeWord,
+.lifeSectionTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.lifeMeta,
+.lifeSectionDate,
+.lifeAgentStatus,
+.lifeDueDate {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--hv-text-secondary);
+}
+
+.lifeSectionDate {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lifeTabs {
+  display: flex;
+  height: 32px;
+  margin-left: auto;
+  gap: 4px;
+}
+
+.lifeTab,
+.lifeOption,
+.lifeAsk,
+.lifeGoalItem,
+.lifeSummaryItem {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  backdrop-filter: none;
+}
+
+.lifeTab {
+  height: 32px;
+  padding: 0 8px;
+  color: var(--hv-text-secondary);
+}
+
+.lifeTab[aria-selected='true'],
+.lifeOption[aria-selected='true'] {
+  background: var(--hv-prism-tab-active-bg);
+  outline: 1px solid var(--hv-selection-outline);
+  box-shadow: var(--hv-selection-glow);
+  color: var(--hv-text-primary);
+}
+
+.lifeOption,
+.lifeGoalItem {
+  width: 100%;
+  min-height: 32px;
+  padding: 8px;
 }
 
 .lifeClockTime {
   font-family: var(--font-mono);
-  font-size: clamp(84px, 8vw, 116px);
-  line-height: 1.05;
-  font-weight: 300;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--hv-text-primary);
-}
-
-.lifeClockDate {
-  font-size: 18px;
-  color: var(--hv-text-secondary);
-}
-
-.lifeGlance {
-  display: flex;
-  gap: 12px;
-  padding-bottom: 4px;
-}
-
-.lifeGlanceStat {
-  min-width: 168px;
-  padding: 16px 20px;
-  border-radius: 0;
-  background: var(--hud-card-bg);
-  border: 0;
-  backdrop-filter: none;
-}
-
-.lifeGlanceValue {
-  font-family: var(--font-mono);
-  font-size: 34px;
-  line-height: 40px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--hv-text-primary);
-}
-
-.lifeGlanceLabel {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--hv-text-secondary);
-}
-
-@media (width <= 1599px) {
-  .lifeGlanceStat {
-    min-width: 140px;
-    padding: 12px 16px;
-  }
-
-  .lifeGlanceValue {
-    font-size: 28px;
-    line-height: 34px;
-  }
-}
-
-.lifeSectionHeader {
-  display: none;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.lifeShell:not([data-pane='today']) .lifeSectionHeader {
-  display: flex;
-}
-
-.lifeSectionTitle {
-  margin: 0;
-  font-size: 28px;
+  font-size: 20px;
   font-weight: 600;
-  color: var(--hv-text-primary);
+  line-height: 24px;
 }
 
-.lifeSectionDate {
-  font-family: var(--font-mono);
-  font-size: 13px;
+.lifeClockDate,
+.lifeMuted,
+.lifeWidgetFoot,
+.lifeClassKind {
   color: var(--hv-text-secondary);
+  font-size: 12px;
 }
 
-.lifeWidget {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  min-height: 0;
-  padding: 16px;
-  border-radius: 0;
-  background: var(--hud-card-bg);
-  border: 0;
-  backdrop-filter: none;
-  overflow: hidden;
-  color: var(--hv-text-primary);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lifeWidget:hover {
-  transform: translateY(-2px);
-  background: var(--hud-card-bg-hover);
-}
-
-.lifeWidget:hover::after {
-  background: var(--hv-edge);
-}
-
-.lifeWidget:active {
-  transform: scale(0.97);
-}
-
+.lifeLabel,
 .lifeWidgetTitle {
   margin: 0;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
-.lifeMuted {
-  color: var(--hv-text-secondary);
-  font-size: 12px;
+.lifeRowText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lifeWrap {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.isEmpty {
+  color: var(--hv-text-tertiary);
 }
 
 .lifeCourse {
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 600;
   color: var(--hv-accent);
+  font-size: 20px;
+  font-weight: 600;
 }
 
-.lifeClassKind {
-  font-size: 14px;
-  margin: 8px 0;
+.lifeGlanceValue,
+.lifeSummaryItem strong {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
 }
 
-.lifeWidgetFoot {
-  margin-top: auto;
-  padding-top: 12px;
-  font-size: 12px;
+.inspectorValue {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 40px;
+}
+
+.lifeStripCell {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+  container-type: inline-size;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.lifeMoveWeek {
+  display: none;
+  overflow: auto;
+  min-height: 0;
+}
+
+@container (min-width: 200px) {
+  .lifeMoveWeek {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.lifeMoveBars {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  height: 28px;
+  overflow: auto;
+  min-width: 0;
+}
+
+.lifeMoveDay {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--hv-text-secondary);
 }
 
-.lifeGrid {
-  flex: 1;
-  min-height: 0;
+.lifeMoveBar {
+  display: block;
+  width: 70%;
+  background: var(--hv-accent);
+}
+
+.lifeAgentGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
 }
 
-.lifeGrid[hidden],
-.lifeWeek[hidden],
-.lifeGoals[hidden] {
-  display: none;
-}
-
-.lifeClass,
-.lifeDue,
-.lifeActivity,
-.lifeStocks,
-.lifeAthena,
-.lifeCalendar {
-  grid-column: span 1;
-}
-
-.lifeAgents {
-  grid-column: span 2;
-}
-
-.lifeRecent,
-.lifeGoalSummary,
-.lifeWideDetail {
-  display: none;
-}
-
-.lifeDueRow,
-.lifeStockRow {
+.lifeAgent {
   display: flex;
-  align-items: center;
-  gap: 8px;
   min-width: 0;
-  min-height: 30px;
-  padding: 4px 0;
-  font-size: 12px;
-  border-bottom: 1px solid var(--hud-row-divider);
-}
-
-.lifeCalendarRow {
-  display: grid;
-  grid-template-columns: 78px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 30px;
-  padding: 4px 0;
-  font-size: 12px;
-  border-bottom: 1px solid var(--hud-row-divider);
-}
-
-.lifeCalendarRow > span:nth-child(2) {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lifeDueRow:last-child,
-.lifeCalendarRow:last-child {
-  border-bottom: 0;
-}
-
-.lifeRowText {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lifeDueRow .lifeRowText {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  white-space: normal;
-  text-wrap: pretty;
-  overflow: hidden;
-  overflow-wrap: break-word;
-}
-
-.lifeCourseTag {
-  flex: none;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.2;
-  padding: 3px 6px;
-  border-radius: 0;
+  flex-direction: column;
+  gap: 2px;
   border: 0;
-  color: var(--hv-accent);
-  background: var(--hud-badge-bg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.lifeDueDate {
-  flex: none;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  margin-left: auto;
-  text-align: right;
-}
-
-.lifeStockRow {
-  gap: 6px;
-}
-
-.lifeStockRow strong {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.lifeStockRow svg {
-  flex: none;
-}
-
-.lifeStockRow .lifeRowText {
-  font-family: var(--font-mono);
+.lifeAgentName {
+  overflow: hidden;
   font-size: 11px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  overflow: visible;
-  text-overflow: clip;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .lifeStockSparkPath {
   fill: none;
   stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .lifeStockSparkPath.isUp {
@@ -324,14 +311,10 @@
 }
 
 .lifeStockChange {
-  flex: none;
   margin-left: auto;
-  border-radius: 0;
   padding: 2px 6px;
   font-family: var(--font-mono);
   font-size: 11px;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
 }
 
 .lifeStockChange.isUp {
@@ -344,496 +327,142 @@
   background: var(--hud-status-down-bg);
 }
 
-.lifeStocks .lifeDetailRow {
-  margin-top: auto;
-  padding-top: 8px;
+.lifeCourseTag {
+  flex: none;
+  padding: 2px 6px;
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--hv-text-secondary);
-}
-
-.lifeAthena {
-  gap: 4px;
-}
-
-.lifeAthenaTitle {
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.lifeAthena p {
-  margin: 0;
-  max-width: 35ch;
-  line-height: 1.45;
-}
-
-.lifePriorities {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lifePriorities .lifeDetailRow {
-  text-wrap: pretty;
+  color: var(--hv-accent);
+  background: var(--hud-badge-bg);
 }
 
 .lifeAsk {
   align-self: flex-start;
-  margin-top: 2px;
-  border: 0;
-  border-radius: 0;
-  padding: 6px 14px;
-  font: inherit;
+  padding: 6px 8px;
   font-weight: 600;
-  color: var(--hv-text-primary);
   background: var(--hv-prism-tab-active-bg);
-  cursor: pointer;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lifeAsk:hover {
-  background: var(--hud-card-bg-hover);
-}
-
-.lifeAsk:active {
-  transform: scale(0.97);
-}
-
-.lifeAsk:focus-visible {
-  outline: 2px solid var(--hv-focus-ring);
-  outline-offset: 2px;
-}
-
-.lifeAgentGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  flex: 1;
-  align-content: center;
-}
-
-.lifeAgent {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-  flex-direction: column;
-  font-size: 11px;
-}
-
-.lifeAgentName {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lifeAgentStatus {
-  color: var(--hv-text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--type-min, 11px);
-}
-
-.lifeRings {
-  display: block;
-}
-
-.lifeRings .lifeChartRings {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
-  justify-content: flex-start;
-  min-height: 0;
-}
-
-.lifeChartRingValues li {
-  gap: 5px;
-}
-
-.lifeRings svg {
-  width: min(50%, 140px);
-  height: auto;
-  flex: none;
-}
-
-@media (width <= 1599px) {
-  .lifeRings svg {
-    width: min(34%, 92px);
-  }
-}
-
-.lifeChartRingValues {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: -0.02em;
-  margin-left: 0;
-  text-align: left;
-  white-space: nowrap;
-  line-height: 1.7;
-  gap: 0;
-}
-
-.lifeMoveWeek {
-  margin-top: 8px;
-}
-
-.lifeMoveBars {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 4px;
-  height: 52px;
-}
-
-.lifeMoveDay {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: end;
-  gap: 2px;
-  flex: 1;
-  color: var(--hv-text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--type-min, 11px);
-}
-
-.lifeMoveDay small {
-  font-size: inherit;
-}
-
-.lifeMoveBar {
-  display: block;
-  width: 70%;
-  max-width: 20px;
-  background: var(--hv-accent);
-  border-radius: 0;
-}
-
-.lifeRecentRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-height: 0;
-  border-bottom: 1px solid var(--hud-row-divider);
-  font-size: 12px;
-}
-
-.lifeWeek {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.lifeAgenda {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 12px;
-  flex: 1;
-  min-height: 0;
-}
-
-.lifeDay {
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  line-height: 1.35;
-  font-size: 12px;
-}
-
-.lifeDayEvent {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  height: 48px;
-  min-height: 48px;
-  padding: 4px 0;
-  gap: 6px;
-  border-bottom: 1px solid var(--hud-row-divider);
-}
-
-.lifeDayEvent:last-child {
-  border-bottom: 0;
-}
-
-.lifeDayEvent .lifeMuted {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.lifeDayEvent .lifeRowText {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: break-word;
-}
-
-.lifeWeekChart {
-  min-height: 224px;
-}
-
-.lifeFocusChart {
-  width: 100%;
-}
-
-.lifeGoals {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.lifeGoal {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-}
-
-.lifeGoalChart {
-  width: 100%;
-}
-
-.lifeGoalList {
-  flex: 1;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lifeGoalList.isTwoCol {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(28px, 1fr);
-  gap: 4px 16px;
-  align-content: stretch;
-  overflow: auto;
-}
-
-.lifeGoalItem {
-  appearance: none;
-  width: 100%;
-  padding: 2px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-  font-size: 12px;
-  border-bottom: 1px solid var(--hud-row-divider);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lifeGoalItem:active {
-  transform: scale(0.97);
-}
-
-.lifeGoalItem:focus-visible {
-  outline: 2px solid var(--hv-focus-ring);
-  outline-offset: 2px;
-}
-
-.lifeGoalList.isTwoCol .lifeGoalItem {
-  min-width: 0;
-}
-
-.lifeGoalItem .lifeRowText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lifeGoalCheck {
-  color: var(--hv-text-secondary);
-  flex: none;
-}
-
-.lifeGoalCheck.isDone {
+.lifeGoalCheck.isDone,
+.doneText {
   color: var(--hv-status-working);
-}
-
-.lifeGoalSummary {
-  width: 100%;
 }
 
 .lifeSummaryItems {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  flex: 1;
-  align-items: center;
-  gap: 16px;
+  gap: 8px;
+  width: 100%;
 }
 
 .lifeSummaryItem {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
-.lifeSummaryItem strong {
-  font-family: var(--font-mono);
-  font-size: 20px;
+.lifeDay {
+  display: flex;
+  flex-direction: column;
 }
 
-@media (width <= 900px) {
-  .lifeGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: none;
-    grid-auto-rows: minmax(180px, auto);
-  }
+.lifeRings {
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
 }
 
-@media (width <= 1600px) {
-  .lifeMoveWeek {
-    display: none;
-  }
+.lifeMoveDay small {
+  font-size: 11px;
 }
 
-@media (width >= 1700px) {
-  .lifeHero {
-    min-height: 270px;
-    max-width: 680px;
-    gap: 16px;
-  }
+.lifeFocusChart {
+  height: 72px;
+  min-height: 0;
+  overflow: auto;
+}
 
-  .lifeGrid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
+.lifeAnchorLayer,
+.lifeTether {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
 
-  .lifeGrid > .lifeWidget {
-    grid-column: span 2;
-  }
+.lifeAnchorLayer {
+  z-index: 12;
+}
 
-  .lifeClass,
-  .lifeDue,
-  .lifeActivity,
-  .lifeStocks,
-  .lifeAthena,
-  .lifeCalendar,
-  .lifeAgents,
-  .lifeRecent {
-    display: flex;
-    flex-direction: column;
-  }
+.lifeTether {
+  z-index: 11;
+}
 
-  .lifeClass > :not(.lifeWidgetTitle) {
-    flex: 1;
-  }
+.lifePill {
+  border-radius: 0;
+  pointer-events: none;
+  transform: none;
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    calc(100% - var(--hv-chamfer-sm)) 0,
+    100% var(--hv-chamfer-sm),
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    var(--hv-chamfer-sm) 100%,
+    0 calc(100% - var(--hv-chamfer-sm)),
+    0 var(--hv-chamfer-sm)
+  );
+}
 
-  .lifeWideDetail {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+.lifePill::before {
+  display: none;
+}
 
-  .lifeDetailRow {
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--hv-text-secondary);
-  }
+:root[data-glass='frosted'] .lifeList,
+:root[data-glass='frosted'] .lifeInspector,
+:root[data-glass='frosted'] .lifeStrip {
+  backdrop-filter: blur(22px);
+}
 
-  .lifeClass > .lifeWideDetail {
-    flex: 1.5;
-  }
+:root[data-glass='solid'] .lifeList,
+:root[data-glass='solid'] .lifeInspector,
+:root[data-glass='solid'] .lifeStrip {
+  backdrop-filter: blur(6px);
+}
 
-  .lifeDueRow,
-  .lifeStockRow,
-  .lifeCalendarRow {
-    flex: 1;
-  }
+:root[data-transparency='reduced'] .lifeList,
+:root[data-transparency='reduced'] .lifeInspector,
+:root[data-transparency='reduced'] .lifeStrip {
+  backdrop-filter: none;
+  background: var(--hud-card-bg);
+}
 
-  .lifeRings {
-    flex: 1;
-    display: flex;
-    align-items: center;
-  }
-
-  .lifeAgentGrid {
-    flex: 1;
-    align-content: space-evenly;
-    grid-template-rows: repeat(2, 1fr);
-  }
-
-  .lifeAgent {
-    justify-content: center;
-  }
-
-  .lifeAthena p {
-    flex: 0;
-  }
-
-  .lifePriorities {
-    flex: 1;
-    justify-content: space-evenly;
-  }
-
-  .lifeRecentRow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    min-height: 0;
-    border-bottom: 1px solid var(--hud-row-divider);
-    font-size: 12px;
-  }
-
-  .lifeGoals {
-    grid-template-rows: repeat(2, minmax(0, 1fr)) 120px;
-  }
-
-  .lifeGoalList {
-    justify-content: space-around;
-  }
-
-  .lifeGoalItem {
-    min-height: 0;
-    border-bottom: 1px solid var(--hud-row-divider);
-  }
-
-  .lifeGoalSummary {
-    display: flex;
-    flex-direction: column;
-    grid-column: 1 / -1;
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency='full']) .lifeList,
+  :root:not([data-transparency='full']) .lifeInspector,
+  :root:not([data-transparency='full']) .lifeStrip {
+    backdrop-filter: none;
+    background: var(--hud-card-bg);
   }
 }
 
-:root[data-motion='reduced'] .lifeWidget,
-:root[data-motion='reduced'] .lifeAsk,
-:root[data-motion='reduced'] .lifeGoalItem {
-  transition: none;
+.lifeTab:focus-visible,
+.lifeOption:focus-visible,
+.lifeAsk:focus-visible,
+.lifeGoalItem:focus-visible,
+.lifeSummaryItem:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
 }
 
-:root[data-motion='reduced'] .lifeWidget:hover,
-:root[data-motion='reduced'] .lifeWidget:active,
+:root[data-motion='reduced'] .lifeOption:active,
 :root[data-motion='reduced'] .lifeAsk:active,
 :root[data-motion='reduced'] .lifeGoalItem:active {
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lifeWidget,
-  .lifeAsk,
-  .lifeGoalItem {
-    transition: none;
-  }
-
-  .lifeWidget:hover,
-  .lifeWidget:active,
+  .lifeOption:active,
   .lifeAsk:active,
   .lifeGoalItem:active {
     transform: none;

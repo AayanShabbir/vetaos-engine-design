@@ -53,16 +53,18 @@ export function StationWindow({ station, shellClassName, children }: StationWind
   }
 
   const isHud = station === 'life';
+  const showTabs = Boolean(tabConfig) && station !== 'life';
 
   return (
     <div
       className={`veta-station-window liquid-glass ${styles.vetaStationWindow} ${
-        isHud ? `${chamferStyles.chamfer} ${chamferStyles.chXl}` : ''
+        isHud ? `${chamferStyles.chamfer} ${chamferStyles.chXl} ${styles.lifeFrame}` : ''
       }`.trim()}
       data-hud={isHud ? 'on' : undefined}
       data-planet={isHud ? 'earth' : undefined}
+      data-station={isHud ? 'life' : undefined}
     >
-      {tabConfig && (
+      {showTabs && tabConfig && (
         <div
           className={`veta-station-tabs liquid-glass motion-segmented ${styles.vetaStationTabs} ${
             isHud ? `${chamferStyles.chamfer} ${chamferStyles.chSm}` : ''

@@ -122,4 +122,23 @@ describe('Global keyboard shortcuts', () => {
     expect(document.documentElement.dataset.domain).toBe('school');
     input.remove();
   });
+
+  it('closes the palette on one Escape without leaving Engine', () => {
+    render(
+      <MemoryRouter initialEntries={['/engine/map']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    const input = document.getElementById('command-palette-input');
+    expect(input).toBeTruthy();
+    fireEvent.keyDown(input!, { key: 'Escape' });
+    expect(document.getElementById('command-palette')).not.toHaveAttribute('open');
+    expect(document.documentElement.dataset.domain).toBe('engine');
+    expect(document.getElementById('panel-orbital')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.documentElement.dataset.domain).not.toBe('engine');
+  });
 });

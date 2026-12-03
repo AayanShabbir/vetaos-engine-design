@@ -9,7 +9,9 @@ import type { SolarFocusTarget } from './backdropArbiter';
 import { FALLBACK_STILLS } from './solar/solarConfig';
 import {
   createSolarController,
+  type SolarAnchorState,
   type SolarController,
+  type SolarEarthProjection,
   type SolarFallbackReason,
   type SolarSceneState,
   type SolarScheduler,
@@ -38,6 +40,9 @@ declare global {
     __vetaSolar?: {
       getState: () => SolarSceneState & { fallbackReason: SolarFallbackReason | null };
       setFocus: (focus: SolarFocusTarget) => void;
+      setAnchor?: (anchor: { lat: number; lon: number } | null) => void;
+      getAnchor?: () => SolarAnchorState;
+      projectEarth?: () => SolarEarthProjection | null;
     };
   }
 }
@@ -97,6 +102,19 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
       setFocus: (nextFocus: SolarFocusTarget) => {
         controllerRef.current?.setFocus(nextFocus);
       },
+      setAnchor: (anchor) => {
+        controllerRef.current?.setAnchor(anchor);
+      },
+      getAnchor: () => controllerRef.current?.getAnchor() ?? {
+        yaw: 2.1,
+        targetYaw: 2.1,
+        yawVel: 0,
+        settled: true,
+        bearing: 0,
+        restYaw: 2.1,
+        anchor: null,
+      },
+      projectEarth: () => controllerRef.current?.projectEarth() ?? null,
     };
     return () => {
       delete window.__vetaSolar;
@@ -140,6 +158,9 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
           },
         });
         controllerRef.current = ctrl;
+        if (window.__lifePendingAnchor !== undefined) {
+          ctrl.setAnchor(window.__lifePendingAnchor);
+        }
         if (activeRef.current) {
           ctrl.start();
         }

@@ -157,6 +157,20 @@
   box-shadow: var(--hv-selection-glow);
 }
 
+.vetaStationWindow[data-station='life'] {
+  background: transparent;
+  pointer-events: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+
+.lifeFrame .vetaPillarShell {
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
 .vetaStationWindow[data-hud='on'] .vetaStationTab:focus-visible {
   outline: 2px solid var(--hv-focus-ring);
   outline-offset: 2px;

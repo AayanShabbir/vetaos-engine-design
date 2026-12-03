@@ -57,7 +57,7 @@
   --hv-edge-dim: #7fe3ff40;
   --hv-edge-dim-solid: #7fb6c4;
   --hv-focus-ring: #6fe3ff;
-  --hv-selection-glow: 0 0 12px rgb(111 227 255 / 22%);
+  --hv-selection-glow: 0 0 0 1px var(--hv-edge), 0 0 14px var(--hv-edge-inner);
   --hv-surface: #0a141c;
   --hv-text-primary: #f2f7fa;
   --hv-text-secondary: #b4c4cd;
