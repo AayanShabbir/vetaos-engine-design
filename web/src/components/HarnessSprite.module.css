@@ -24,6 +24,10 @@
   transform-origin: 50% 100%;
 }
 
+.socket circle {
+  fill: var(--sprite-fill);
+}
+
 .eyesOpen circle {
   fill: var(--hv-orb-disc-bg);
 }
@@ -93,7 +97,7 @@
 
 @keyframes harness-sprite-breathe {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+  50% { transform: scale(1.03); }
 }
 
 @keyframes harness-sprite-blink {
@@ -103,7 +107,7 @@
 
 @keyframes harness-sprite-bounce {
   0% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
+  50% { transform: translateY(-1px); }
 }
 
 @keyframes harness-sprite-sleep {

@@ -33,6 +33,9 @@ export function HarnessSprite({ harnessId, state, size = 32, x, y, className }: 
   if (!mark) return null;
   const fill = { '--sprite-fill': `var(--hv-harness-${harnessId}, var(--hv-text-primary))` } as CSSProperties;
   const [[lx, ly], [rx, ry]] = mark.eyes;
+  // One glyph box for every harness: content centred at (24, 19.5), scaled so its longest side is 26 units (72% of the 36-unit orb).
+  const { cx, cy, k } = mark.fit;
+  const fit = `translate(24 19.5) scale(${k}) translate(${-cx} ${-cy})`;
 
   return (
     <svg
@@ -51,14 +54,19 @@ export function HarnessSprite({ harnessId, state, size = 32, x, y, className }: 
     >
       <g className={styles.reactor}>
         <g className={styles.body}>
-          <g transform="translate(12 3)">
+          <g transform={fit} data-glyph="">
             <g className={styles.mark}>{mark.shapes.map(renderShape)}</g>
+            {/* Brand-coloured socket behind each eye, so the eye reads on any mark. */}
+            <g className={styles.socket}>
+              <circle cx={lx} cy={ly} r={3.4} />
+              <circle cx={rx} cy={ry} r={3.4} />
+            </g>
             <g className={styles.eyesOpen}>
-              <circle cx={lx} cy={ly} r={1.6} />
-              <circle cx={rx} cy={ry} r={1.6} />
+              <circle cx={lx} cy={ly} r={2.2} />
+              <circle cx={rx} cy={ry} r={2.2} />
             </g>
             <g className={styles.eyesClosed}>
-              <path d={`M${lx - 1.6} ${ly}h3.2M${rx - 1.6} ${ry}h3.2`} />
+              <path d={`M${lx - 2.2} ${ly}h4.4M${rx - 2.2} ${ry}h4.4`} />
             </g>
           </g>
         </g>
