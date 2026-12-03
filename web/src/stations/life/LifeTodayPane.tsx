@@ -1,257 +1,232 @@
+import type { CSSProperties } from 'react';
 import { Chart, HarnessOrb } from '../../components';
+import chamferStyles from '../../components/chamfer.module.css';
 import { useDomains } from '../../data/domainsStore';
-import {
-  DEMO_ACTIVITY,
-  DEMO_FITNESS_HISTORY,
-  DEMO_FITNESS_WEEK,
-} from '../../data/fitness';
+import { DEMO_ACTIVITY, DEMO_FITNESS_HISTORY } from '../../data/fitness';
 import { HARNESS_SPECS, type HoloStatus } from '../../data/harnesses';
-import { getTodaySchedule } from '../../data/life';
-import {
-  DEMO_MONEY_PAPER,
-  demoMoneySeries,
-  moneyPct,
-  moneyQuote,
-  moneyUsd,
-} from '../../data/money';
+import { computeFocusWeekHours, formatLifeClockDate, formatLifeClockTime, getTodaySchedule } from '../../data/life';
+import { DEMO_MONEY_PAPER, demoMoneySeries, moneyPct, moneyQuote, moneyUsd } from '../../data/money';
+import { schoolDueDate } from '../../data/school';
 import { useStation } from '../../shell';
+import { innerChamfer } from '../../tokens/radius';
+import { LifeOption } from './LifeChrome';
+import { selectLife } from './lifeSelection';
 import styles from './LifeStation.module.css';
 
-function sparklinePoints(values: number[]): string {
-  const w = 56;
-  const h = 24;
-  const pad = 2;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  return values
-    .map((value, index) => {
-      const x = pad + (index / (values.length - 1)) * (w - pad * 2);
-      const y = h - pad - ((value - min) / span) * (h - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-}
+const TAG_CUT = { '--cut': `${innerChamfer(6, 8)}px` } as CSSProperties;
+const ASK_CUT = { '--cut': `${innerChamfer(8, 8)}px` } as CSSProperties;
 
-function harnessStatusLabel(status: HoloStatus): string {
+export function statusLabel(status: HoloStatus): string {
   if (status === 'working') return 'Running';
   if (status === 'attention') return 'Error';
   if (status === 'offline') return 'Offline';
   return 'Idle';
 }
 
-function harnessOrbStatus(status: HoloStatus): 'working' | 'idle' | 'error' | 'offline' {
-  if (status === 'attention') return 'error';
-  return status;
+function sparklinePoints(values: number[]): string {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  return values
+    .map((value, index) => {
+      const x = 2 + (index / (values.length - 1)) * 52;
+      const y = 22 - ((value - min) / span) * 20;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
 }
 
-export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
-  const { schoolDueItems, lifeTasks } = useDomains();
-  const { openAthena } = useStation();
-
+export function LifeTodayList({ now }: { now: Date }) {
+  const { schoolDueItems } = useDomains();
   const { day, isToday, footLabel } = getTodaySchedule(now);
-  const next = day.blocks[0]!;
+  const next = day.blocks[0];
   const openSchoolItems = schoolDueItems.filter((item) => !item.done);
-  const openLifeTasks = lifeTasks.filter((item) => !item.done);
+  const focus = computeFocusWeekHours().toFixed(1);
+  const agents = HARNESS_SPECS.filter((h) => h.holoStatus === 'working').length;
+  const glances = [
+    ['glance-focus', `${focus} h`, 'Focus this week'],
+    ['glance-school', String(openSchoolItems.length), 'School items open'],
+    ['glance-agents', String(agents), 'Agents running'],
+  ] as const;
 
-  const holdingsEntries = Object.entries(DEMO_MONEY_PAPER.holdings);
-  const paperSummary = holdingsEntries.reduce(
+  return (
+    <div className={`${styles.lifeScroll} life-grid`} data-life-pane="today">
+      <div className={`${styles.lifeHero} life-hero`}>
+        <div className="life-clock">
+          <div className={`${styles.lifeClockTime} life-clock-time`}>{formatLifeClockTime(now)}</div>
+          <div className={`${styles.lifeClockDate} life-clock-date`}>{formatLifeClockDate(now)}</div>
+        </div>
+      </div>
+      <div className="life-glance">
+        {glances.map(([id, value, label]) => (
+          <LifeOption key={id} id={id} label={label} className="life-glance-stat">
+            <span className={`${styles.lifeGlanceValue} life-glance-value`}>{value}</span>
+            <span className="life-glance-label">{label}</span>
+          </LifeOption>
+        ))}
+      </div>
+      <div className={`${styles.lifeLabel} life-widget-title`}>Schedule</div>
+      <LifeOption id="class-next" label={next?.course ?? '—'} className={`life-class ${styles.lifeClassCard}`}>
+        <span className={styles.lifeClassRow}>
+          <span className={`${styles.lifeCourse} life-course`}>{next?.course ?? '—'}</span>
+          <span className="life-class-kind">{next?.kind ?? '—'}</span>
+        </span>
+        <span className={styles.lifeClassRow}>
+          <span className={`${styles.lifeRowMeta} life-muted`}>{next ? `${next.time} · ${next.room}` : '—'}</span>
+          <span className={`${styles.lifeWidgetFoot} life-widget-foot`}>{footLabel}</span>
+        </span>
+      </LifeOption>
+      {day.blocks.slice(1, 3).map((block, index) => (
+        <LifeOption
+          key={`${block.course}-${block.time}`}
+          id={`class-block-${index + 1}`}
+          label={block.course}
+          className="life-wide-detail life-detail-row"
+        >
+          <span className="life-row-text">{`${block.time} · ${block.course} · ${block.room}`}</span>
+        </LifeOption>
+      ))}
+      <div className={`${styles.lifeLabel} life-widget-title`}>Due soon</div>
+      <div className="life-due">
+        {openSchoolItems.length === 0 ? (
+          <div className="life-muted">No school items open.</div>
+        ) : (
+          openSchoolItems.slice(0, 4).map((item) => (
+            <LifeOption key={item.id} id={`due-${item.id}`} label={item.text} className={`life-due-row ${styles.lifeTwoLine}`}>
+              <span className={`${styles.lifeRowText} life-row-text`}>{item.text}</span>
+              <span className={`${styles.lifeRowMeta} life-muted`}>
+                <span className={`${chamferStyles.chamfer} ${styles.lifeCourseTag} life-course-tag`} style={TAG_CUT}>
+                  {item.course}
+                </span>
+                <span className={`${styles.lifeDueDate} life-due-date`}>
+                  {schoolDueDate(item, now)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) ?? '—'}
+                </span>
+              </span>
+            </LifeOption>
+          ))
+        )}
+      </div>
+      <div className={`${styles.lifeLabel} life-widget-title`}>Today calendar</div>
+      <div className="life-calendar">
+        {!isToday ? <div className="life-muted">{`No classes today. ${footLabel}`}</div> : null}
+        {day.blocks.length === 0 ? <div className="life-muted">{`No classes today. ${footLabel}`}</div> : null}
+        {day.blocks.slice(0, isToday ? 3 : 2).map((block, index) => (
+          <LifeOption
+            key={`${block.course}-${block.time}`}
+            id={index === 0 ? 'class-next' : `cal-${block.course}-${block.time}`}
+            label={block.course}
+            className="life-calendar-row"
+          >
+            <span className={`${styles.lifeRowMeta} life-muted`}>{block.time}</span>
+            <span className={`${styles.lifeRowText} life-row-text`}>{`${block.course} · ${block.kind}`}</span>
+            <span className={`${styles.lifeRowMeta} life-muted`}>{block.room}</span>
+          </LifeOption>
+        ))}
+      </div>
+      <div className={`${styles.lifeLabel} life-widget-title`}>Recent</div>
+      <div className="life-recent">
+        {DEMO_FITNESS_HISTORY.slice(0, 4).map((item) => (
+          <LifeOption key={item.title} id={`recent-${item.title}`} label={item.title} className={`life-recent-row ${styles.lifeTwoLine}`}>
+            <span className={`${styles.lifeRowText} life-row-text`}>{item.title}</span>
+            <span className={`${styles.lifeRowMeta} life-muted`}>{item.meta}</span>
+          </LifeOption>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function LifeTodayStrip() {
+  const holdings = Object.entries(DEMO_MONEY_PAPER.holdings);
+  const paper = holdings.reduce(
     (sum, [symbol, holding]) => {
-      const q = moneyQuote(symbol);
-      sum.value += holding.shares * q.price;
-      sum.day += holding.shares * q.change;
+      const quote = moneyQuote(symbol);
+      sum.value += holding.shares * quote.price;
+      sum.day += holding.shares * quote.change;
       return sum;
     },
     { value: 0, day: 0 },
   );
 
   return (
-    <div
-      className={`${styles.lifeGrid} life-grid`}
-      data-life-pane="today"
-      hidden={hidden}
-    >
-      {/* 1. Next class */}
-      <section className={`${styles.lifeWidget} ${styles.lifeClass} life-widget life-class`}>
-        <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Next class</h2>
-        <div className={`${styles.lifeCourse} life-course`}>{next.course}</div>
-        <div className={`${styles.lifeClassKind} life-class-kind`}>{next.kind}</div>
-        <div className={`${styles.lifeMuted} life-muted`}>
-          {`${next.time} · ${next.room}`}
-        </div>
-        <div className={`${styles.lifeWidgetFoot} life-widget-foot`}>{footLabel}</div>
-        <div className={`${styles.lifeWideDetail} life-wide-detail`}>
-          {day.blocks.slice(1, 3).map((block) => (
-            <div
-              key={`${block.course}-${block.time}`}
-              className={`${styles.lifeDetailRow} life-detail-row`}
-            >
-              {`${block.time} · ${block.course} · ${block.room}`}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 2. Due soon */}
-      <section className={`${styles.lifeWidget} ${styles.lifeDue} life-widget life-due`}>
-        <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Due soon</h2>
-        {openSchoolItems.slice(0, 4).map((item) => (
-          <div key={item.id} className={`${styles.lifeDueRow} life-due-row`}>
-            <span className={`${styles.lifeCourseTag} life-course-tag`}>{item.course}</span>
-            <span className={`${styles.lifeRowText} life-row-text`}>{item.text}</span>
-            {item.dueDate ? (
-              <span className={`${styles.lifeMuted} ${styles.lifeDueDate} life-muted life-due-date`}>
-                {item.dueDate}
-              </span>
-            ) : null}
-          </div>
-        ))}
-      </section>
-
-      {/* 3. Activity */}
-      <section className={`${styles.lifeWidget} ${styles.lifeActivity} life-widget life-activity`}>
-        <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Activity</h2>
+    <>
+      <button type="button" className={`${styles.lifeStripCell} life-activity life-widget`} data-life-id="activity" data-life-label="Activity" onClick={() => selectLife('activity')}>
+        <span className="life-widget-title">Activity</span>
         <div className={`${styles.lifeRings} life-rings`}>
-          <Chart
-            spec={{ kind: 'rings', rings: [...DEMO_ACTIVITY] }}
-            hideSummary
-            classNames={{
-              rings: `${styles.lifeChartRings} chart-rings`,
-              ringValues: `${styles.lifeChartRingValues} chart-ring-values`,
-            }}
-          />
+          <Chart spec={{ kind: 'rings', rings: [...DEMO_ACTIVITY] }} hideSummary classNames={{ rings: 'life-chart-rings chart-rings', ringValues: 'life-chart-ring-values chart-ring-values' }} />
         </div>
-        <div className={`${styles.lifeMoveWeek} life-move-week`}>
-          <span className={`${styles.lifeMuted} life-muted`}>7-day Move</span>
-          <div className={`${styles.lifeMoveBars} life-move-bars`}>
-            {DEMO_FITNESS_WEEK.map((d) => {
-              const barH = Math.max(4, Math.round((d.kcal / 640) * 32));
-              return (
-                <div key={d.label} className={`${styles.lifeMoveDay} life-move-day`}>
-                  <span
-                    className={`${styles.lifeMoveBar} life-move-bar`}
-                    style={{ height: `${barH}px` }}
-                    title={`${d.label}: ${d.kcal} kcal`}
-                  />
-                  <small>{d.label}</small>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Stocks · Paper account */}
-      <section className={`${styles.lifeWidget} ${styles.lifeStocks} life-widget life-stocks`}>
-        <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Stocks · Paper account</h2>
-        {holdingsEntries.map(([symbol, holding]) => {
+      </button>
+      <div className={`${styles.lifeStripCell} life-stocks life-widget`}>
+        <span className="life-widget-title">Stocks · Paper account</span>
+        {holdings.slice(0, 3).map(([symbol, holding]) => {
           const quote = moneyQuote(symbol);
           const series = demoMoneySeries(quote, '1D');
           const latest = series.values[series.values.length - 1] ?? quote.price;
           const change = (latest / series.prevClose - 1) * 100;
           const isUp = change >= 0;
           return (
-            <div key={symbol} className={`${styles.lifeStockRow} life-stock-row`}>
+            <LifeOption key={symbol} id={`stock-${symbol}`} label={symbol} className={`${styles.lifeStockRow} life-stock-row`}>
               <strong>{symbol}</strong>
-              <span className={`${styles.lifeMuted} ${styles.lifeRowText} life-muted life-row-text`}>
-                {`${holding.shares} sh · ${moneyUsd(holding.shares * latest)}`}
-              </span>
-              <svg
-                className="money-spark"
-                viewBox="0 0 56 24"
-                width="56"
-                height="24"
-                aria-hidden="true"
-              >
-                <polyline
-                  points={sparklinePoints(series.values)}
-                  className={`${styles.lifeStockSparkPath} ${isUp ? styles.isUp : styles.isDown}`}
-                />
+              <span className={`${styles.lifeRowMeta} life-muted`}>{`${holding.shares} sh · ${moneyUsd(holding.shares * latest)}`}</span>
+              <svg viewBox="0 0 56 24" width="44" height="20" aria-hidden="true">
+                <polyline points={sparklinePoints(series.values)} className={`${styles.lifeStockSparkPath} ${isUp ? 'is-up' : 'is-down'} life-stock-spark-path`} />
               </svg>
-              <span
-                className={`${styles.lifeStockChange} ${
-                  isUp ? `${styles.isUp} is-up` : `${styles.isDown} is-down`
-                } life-stock-change`}
-              >
-                {moneyPct(change)}
-              </span>
-            </div>
+              <span className={`${styles.lifeStockChange} ${isUp ? 'is-up' : 'is-down'} life-stock-change`}>{moneyPct(change)}</span>
+            </LifeOption>
           );
         })}
-        <div className={`${styles.lifeDetailRow} life-detail-row`}>
-          {`Total ${moneyUsd(paperSummary.value)} · Day ${paperSummary.day >= 0 ? '+' : '−'}${moneyUsd(Math.abs(paperSummary.day))}`}
-        </div>
-      </section>
+        <div className="life-detail-row">{`Total ${moneyUsd(paper.value)} · Day ${paper.day >= 0 ? '+' : '−'}${moneyUsd(Math.abs(paper.day))}`}</div>
+      </div>
+    </>
+  );
+}
 
-      {/* 5. Athena */}
-      <section className={`${styles.lifeWidget} ${styles.lifeAthena} life-widget life-athena`}>
-        <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Athena</h2>
-        <div className={`${styles.lifeAthenaTitle} life-athena-title`}>Your day at a glance</div>
-        <p className={`${styles.lifeMuted} life-muted`}>
-          {`${openSchoolItems.length} school items are open. Review your priorities and plan a focus block.`}
-        </p>
-        <div className={`${styles.lifePriorities} life-priorities`}>
-          {openLifeTasks.slice(0, 3).map((item) => (
-            <div key={item.id} className={`${styles.lifeDetailRow} life-detail-row`}>
-              {item.text}
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          className={`${styles.lifeAsk} life-ask`}
-          onClick={() => openAthena()}
-        >
-          Ask Athena
-        </button>
-      </section>
+export function LifeAthenaBlock() {
+  const { schoolDueItems, lifeTasks } = useDomains();
+  const { openAthena } = useStation();
+  const openSchoolItems = schoolDueItems.filter((item) => !item.done);
+  const openLifeTasks = lifeTasks.filter((item) => !item.done);
 
-      {/* 6. Running agents */}
-      <section className={`${styles.lifeWidget} ${styles.lifeAgents} life-widget life-agents`}>
-        <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Running agents</h2>
-        <div className={`${styles.lifeAgentGrid} life-agent-grid`}>
-          {HARNESS_SPECS.map((harness) => (
-            <div key={harness.id} className={`${styles.lifeAgent} life-agent`}>
-              <HarnessOrb harness={harness} status={harnessOrbStatus(harness.holoStatus)} size={32} />
-              <span className={`${styles.lifeAgentName} life-agent-name`}>{harness.name}</span>
-              <span className={`${styles.lifeAgentStatus} life-agent-status`}>
-                {harnessStatusLabel(harness.holoStatus)}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 7. Today calendar */}
-      <section className={`${styles.lifeWidget} ${styles.lifeCalendar} life-widget life-calendar`}>
-        <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Today calendar</h2>
-        {!isToday ? (
-          <div className={`${styles.lifeMuted} life-muted`}>
-            {`No classes today. Next: ${footLabel}`}
-          </div>
-        ) : null}
-        {day.blocks.slice(0, isToday ? 3 : 2).map((block) => (
-          <div
-            key={`${block.course}-${block.time}`}
-            className={`${styles.lifeCalendarRow} life-calendar-row`}
-          >
-            <span className={`${styles.lifeMuted} life-muted`}>{block.time}</span>
-            <span>{`${block.course} · ${block.kind}`}</span>
-            <span className={`${styles.lifeMuted} life-muted`}>{block.room}</span>
-          </div>
+  return (
+    <div className={`${styles.lifeBlock} life-athena life-widget`} data-life-id="athena" data-life-label="Athena" onClick={() => selectLife('athena')} role="button" tabIndex={0}>
+      <span className="life-widget-title">Athena</span>
+      <div className="life-athena-title">Your day at a glance</div>
+      <p className="life-muted">{`${openSchoolItems.length} school items are open. Review your priorities and plan a focus block.`}</p>
+      <div className="life-priorities">
+        {openLifeTasks.slice(0, 3).map((item) => (
+          <div key={item.id} className="life-detail-row">{item.text}</div>
         ))}
-      </section>
-
-      {/* 8. Recent activity (shown at >= 1700px) */}
-      <section className={`${styles.lifeWidget} ${styles.lifeRecent} life-widget life-recent`}>
-        <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Recent activity</h2>
-        {DEMO_FITNESS_HISTORY.slice(0, 4).map((item) => (
-          <div key={item.title} className={`${styles.lifeRecentRow} life-recent-row`}>
-            <span className={`${styles.lifeRowText} life-row-text`}>{item.title}</span>
-            <span className={`${styles.lifeMuted} life-muted`}>{item.meta}</span>
-          </div>
-        ))}
-      </section>
+      </div>
+      <button type="button" className={`${chamferStyles.chamfer} ${styles.lifeAsk} life-ask`} style={ASK_CUT} onClick={(event) => { event.stopPropagation(); openAthena(); }}>
+        Ask Athena
+      </button>
     </div>
+  );
+}
+
+export function LifeAgentsBlock() {
+  return (
+    <div className={`${styles.lifeBlock} life-agents life-widget`}>
+      <span className="life-widget-title">Running agents</span>
+      <div className={`${styles.lifeAgentGrid} life-agent-grid`}>
+        {HARNESS_SPECS.map((harness) => (
+          <button key={harness.id} type="button" className={`${styles.lifeAgent} life-agent`} data-life-id={`agent-${harness.id}`} data-life-label={harness.name} onClick={() => selectLife(`agent-${harness.id}`)}>
+            <HarnessOrb harness={harness} status={harness.holoStatus === 'attention' ? 'error' : harness.holoStatus} size={16} />
+            <span className="life-agent-name">{harness.name}</span>
+            <span className="life-agent-status">{statusLabel(harness.holoStatus)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Today's inspector summary: the Athena block, then Running agents. */
+export function LifeTodayInspector() {
+  return (
+    <>
+      <LifeAthenaBlock />
+      <LifeAgentsBlock />
+    </>
   );
 }

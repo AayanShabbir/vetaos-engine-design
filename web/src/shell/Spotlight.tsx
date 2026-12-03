@@ -36,6 +36,8 @@ export function Spotlight() {
       id="veta-spotlight"
       className={`veta-spotlight liquid-glass apple-material-thick ${styles.vetaSpotlight}`}
       data-shell-chrome=""
+      data-hud={activeDomain === 'life' || activeDomain === 'engine' ? 'on' : undefined}
+      data-planet={activeDomain === 'life' ? 'earth' : undefined}
       role="dialog"
       aria-label="Ask Athena"
       hidden={!spotlightOpen}

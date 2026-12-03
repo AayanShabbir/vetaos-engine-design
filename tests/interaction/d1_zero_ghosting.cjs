@@ -82,7 +82,7 @@ function startStaticServer(rootDir) {
             });
           }
         };
-        add(document.getElementById('veta-clock'));
+        add(document.getElementById('engine-status-clock'));
         document.querySelectorAll('.v4-tab-panel.is-active .life-clock-time').forEach((el) => add(el));
         document.querySelectorAll('.v4-tab-panel.is-active .harness-orb.is-thinking').forEach((el) => add(el));
         document.querySelectorAll('.v4-tab-panel.is-active .fitness-scan-stage').forEach((el) => add(el));

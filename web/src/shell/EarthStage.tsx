@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, memo, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { HarnessOrb } from '../components/HarnessOrb';
 import { canonicalHarnessName, HARNESS_SPECS } from '../data/harnesses';
 import { useEngineMap } from '../data/engineMapStore';
@@ -7,9 +7,19 @@ import { useOptics } from '../hooks/useOptics';
 import { useStation } from './useStation';
 import './earthInjected.css';
 import styles from './EarthStage.module.css';
+import { curve } from './tetherCurve';
+
+export interface VetaEarthBridge {
+  getState?: () => { mode?: string } | null;
+  simulateWebGLFallback?: (enable: boolean) => unknown;
+  setPreset?: (preset: string) => void;
+  selectHarness?: (id: string) => void;
+  setReducedMotion?: (reduced: boolean) => void;
+}
 
 declare global {
   interface Window {
+    __vetaEngine?: VetaEarthBridge;
     VetaV3Shell?: {
       selectHarness: (id: string) => void;
       getState: () => { selectedHarnessId: string; reducedMotion: boolean };
@@ -74,7 +84,18 @@ async function recordVetaWindowListeners(
   return recorded;
 }
 
+const EARTH_SPECIFIER = '/js/earth.js';
+let earthInFlightImport: Promise<RecordedEarthListener[]> | null = null;
+
+export type EarthImportState = 'idle' | 'loading' | 'ready' | 'failed';
+
+export interface EarthStageHandle {
+  pause: () => void;
+}
+
 export interface EarthStageProps {
+  active?: boolean;
+  onImportStateChange?: (state: EarthImportState) => void;
   loadEarthEngine?: () => Promise<unknown>;
 }
 
@@ -199,16 +220,10 @@ const EarthHost = memo(function EarthHost({ forceFallback }: { forceFallback: bo
   );
 });
 
-function curve(x1: number, y1: number, x2: number, y2: number, vertical = false): string {
-  if (vertical) {
-    const cy = y1 + (y2 - y1) * 0.45;
-    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${cy.toFixed(1)}, ${x2.toFixed(1)} ${cy.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-  }
-  const mx = (x1 + x2) * 0.5;
-  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-}
-
-export function EarthStage({ loadEarthEngine }: EarthStageProps) {
+export const EarthStage = forwardRef<EarthStageHandle, EarthStageProps>(function EarthStage(
+  { active, onImportStateChange, loadEarthEngine },
+  ref,
+) {
   const { activeDomain, activeEngineTab } = useStation();
   const { optics, setReducedMotion } = useOptics();
   const { selectedHarnessId, selectHarness } = useEngineMap();
@@ -216,37 +231,116 @@ export function EarthStage({ loadEarthEngine }: EarthStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const tetherRef = useRef<SVGSVGElement>(null);
   const isEngine = activeDomain === 'engine';
+  const isEarthActive = active ?? isEngine;
   const isOrbital = isEngine && activeEngineTab === 'orbital';
   const showTethers = isOrbital && optics.earthBackdrop === 'on';
   const reduced =
     optics.reducedMotion || document.documentElement.getAttribute('data-motion') === 'reduced';
+
+  const activeRef = useRef(isEarthActive);
+  activeRef.current = isEarthActive;
+  const pausedByArbiterRef = useRef(false);
+  const customLoadedRef = useRef(false);
+  const unmountedRef = useRef(false);
+  const onImportStateChangeRef = useRef(onImportStateChange);
+  onImportStateChangeRef.current = onImportStateChange;
 
   const selectedHarnessRef = useRef(selectedHarnessId);
   useEffect(() => {
     selectedHarnessRef.current = selectedHarnessId;
   }, [selectedHarnessId]);
 
+  const pauseEarthIfWebgl = () => {
+    if (pausedByArbiterRef.current) return;
+    const eng = window.__vetaEngine;
+    if (eng?.getState?.()?.mode === 'webgl' && typeof eng.simulateWebGLFallback === 'function') {
+      pausedByArbiterRef.current = true;
+      document.documentElement.classList.add('is-earth-paused-hidden');
+      eng.simulateWebGLFallback(true);
+    }
+  };
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      pause: () => {
+        pauseEarthIfWebgl();
+      },
+    }),
+    [],
+  );
+
   useEffect(() => {
-    let cancelled = false;
-    const run = async () => {
-      try {
-        if (loadEarthEngine) {
-          const recorded = await recordVetaWindowListeners(loadEarthEngine);
-          earthModuleListeners.length = 0;
-          earthModuleListeners.push(...recorded);
-          earthListenersDetached = false;
-        } else if (!earthModuleBootstrapped) {
-          const specifier = '/js/earth.js';
-          const recorded = await recordVetaWindowListeners(() => import(/* @vite-ignore */ specifier));
-          earthModuleListeners.length = 0;
-          earthModuleListeners.push(...recorded);
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      pausedByArbiterRef.current = false;
+      document.documentElement.classList.remove('is-earth-paused-hidden');
+      window.__vetaEngine?.simulateWebGLFallback?.(true);
+      detachRecordedEarthListeners();
+      delete window.VetaV3Shell;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isEarthActive) {
+      pauseEarthIfWebgl();
+      return;
+    }
+
+    if (pausedByArbiterRef.current) {
+      pausedByArbiterRef.current = false;
+      document.documentElement.classList.remove('is-earth-paused-hidden');
+      window.__vetaEngine?.simulateWebGLFallback?.(false);
+      window.dispatchEvent(new CustomEvent('veta:tab-change'));
+    }
+
+    const alreadyLoaded = loadEarthEngine ? customLoadedRef.current : earthModuleBootstrapped;
+    if (alreadyLoaded) {
+      attachRecordedEarthListeners();
+      syncEarthMarkerLabels();
+      window.dispatchEvent(
+        new CustomEvent('veta:harness-select', {
+          detail: { harness: { id: selectedHarnessRef.current } },
+        }),
+      );
+      layoutEarthMarkerLabels();
+      onImportStateChangeRef.current?.('ready');
+      return;
+    }
+
+    onImportStateChangeRef.current?.('loading');
+
+    const startImport = async (): Promise<RecordedEarthListener[]> => {
+      if (loadEarthEngine) {
+        const recorded = await recordVetaWindowListeners(loadEarthEngine);
+        customLoadedRef.current = true;
+        return recorded;
+      }
+      if (!earthInFlightImport) {
+        earthInFlightImport = recordVetaWindowListeners(
+          () => import(/* @vite-ignore */ EARTH_SPECIFIER),
+        ).then((recorded) => {
           earthModuleBootstrapped = true;
-          earthListenersDetached = false;
-        } else {
-          attachRecordedEarthListeners();
-        }
-        if (cancelled) {
+          earthInFlightImport = null;
+          return recorded;
+        });
+      }
+      return earthInFlightImport;
+    };
+
+    void startImport()
+      .then((recorded) => {
+        earthModuleListeners.length = 0;
+        earthModuleListeners.push(...recorded);
+        earthListenersDetached = false;
+        if (unmountedRef.current) {
           detachRecordedEarthListeners();
+          return;
+        }
+        if (!activeRef.current) {
+          pauseEarthIfWebgl();
+          onImportStateChangeRef.current?.('ready');
           return;
         }
         syncEarthMarkerLabels();
@@ -256,21 +350,19 @@ export function EarthStage({ loadEarthEngine }: EarthStageProps) {
           }),
         );
         layoutEarthMarkerLabels();
-      } catch {
-        if (!cancelled) setImportFailed(true);
-      }
-    };
-    void run();
-    return () => {
-      cancelled = true;
-      window.__vetaEngine?.simulateWebGLFallback?.(true);
-      detachRecordedEarthListeners();
-      delete window.VetaV3Shell;
-    };
-  }, [loadEarthEngine]);
+        onImportStateChangeRef.current?.('ready');
+      })
+      .catch(() => {
+        earthInFlightImport = null;
+        if (!unmountedRef.current) {
+          setImportFailed(true);
+          onImportStateChangeRef.current?.('failed');
+        }
+      });
+  }, [isEarthActive, loadEarthEngine]);
 
   useEffect(() => {
-    if (!isEngine) return;
+    if (!isEarthActive) return;
     syncEarthMarkerLabels();
     window.dispatchEvent(
       new CustomEvent('veta:harness-select', {
@@ -280,7 +372,7 @@ export function EarthStage({ loadEarthEngine }: EarthStageProps) {
     if (isOrbital) {
       layoutEarthMarkerLabels();
     }
-  }, [isEngine, isOrbital, selectedHarnessId]);
+  }, [isEarthActive, isOrbital, selectedHarnessId]);
 
   useEffect(() => {
     if (typeof MutationObserver !== 'function') return;
@@ -470,4 +562,4 @@ export function EarthStage({ loadEarthEngine }: EarthStageProps) {
       />
     </>
   );
-}
+});

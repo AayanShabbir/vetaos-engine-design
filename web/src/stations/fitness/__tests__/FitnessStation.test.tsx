@@ -116,7 +116,7 @@ describe('FitnessStation (R4.3 1:1 port)', () => {
     const panel = document.getElementById('panel-fitness')!;
     expect(panel.querySelectorAll('[data-testid^="fitness-range-"]')).toHaveLength(6);
     expect(panel.querySelectorAll('[data-testid^="fitness-tab-"]')).toHaveLength(3);
-    expect(panel.querySelectorAll('[data-testid]')).toHaveLength(9);
+    expect(panel.querySelectorAll('[data-testid]')).toHaveLength(12);
 
     const rangeGroup = panel.querySelector('div.fitness-range[role="group"][aria-label="Weight range"]')!;
     expect(rangeGroup).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe('FitnessStation (R4.3 1:1 port)', () => {
     expect(pts3m[0]!.label).toBe('Sep 3');
   });
 
-  it('T11-T13: switches sub-views with MenuBar sync, renders Workouts and Trends panes', () => {
+  it('T11-T13: switches sub-views after MenuBar removal, renders Workouts and Trends panes', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=fitness']}>
         <AppRoutes />

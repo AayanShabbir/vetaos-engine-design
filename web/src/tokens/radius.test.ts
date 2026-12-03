@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { effectiveRadius, innerRadius, RADII } from './radius';
+import { effectiveRadius, innerChamfer, innerRadius, RADII } from './radius';
 
 describe('radius helpers (Ariakit 4-zone concentric rule)', () => {
   it('clamps effectiveRadius to half of the shorter box edge', () => {
@@ -31,5 +31,13 @@ describe('radius helpers (Ariakit 4-zone concentric rule)', () => {
     expect(RADII.sm).toBe(6);
     expect(RADII.window).toBe(24);
     expect(RADII.pill).toBe(999);
+  });
+
+  it('computes innerChamfer with a 4px floor', () => {
+    expect(innerChamfer(14, 6)).toBe(8);
+    expect(innerChamfer(12, 6)).toBe(6);
+    expect(innerChamfer(14, 16)).toBe(4);
+    expect(innerChamfer(8, 8)).toBe(4);
+    expect(innerChamfer(6, 12)).toBe(4);
   });
 });

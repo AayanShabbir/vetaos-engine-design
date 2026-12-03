@@ -24,14 +24,40 @@
   --hv-engine-back-kbd-border: 1px solid rgb(111 227 255 / 45%);
   --hv-prism-tab-active-bg: rgb(111 227 255 / 12%);
   --hv-harness-opencode-bar: #000;
+
+  /* E1 Solar backdrop tokens */
+  --solar-bg: #05080f;
+  --solar-starfield: #dce8ff;
+  --solar-sun-color: #ffd88a;
+  --solar-sun-glow: #ff9f43;
+  --solar-ambient-light: #304060;
+  --solar-sun-light: #fff3dc;
+  --solar-orbit-ring: rgb(111 227 255 / 14%);
+  --solar-orbit-ring-active: rgb(111 227 255 / 42%);
+  --solar-earth-atmosphere: #5fb4ff;
+  --solar-fallback-scrim: rgb(5 8 15 / 35%);
+
+  /* E1 Planet accent tokens (R-f) */
+  --planet-earth: #4ea8ff;
+  --planet-earth-edge: #86c7ff;
+  --planet-earth-dim: rgb(78 168 255 / 28%);
+  --planet-earth-glow: rgb(78 168 255 / 24%);
+  --planet-mars: #ff7a59;
+  --planet-jupiter: #e5a96d;
+  --planet-venus: #f2c97d;
+  --planet-saturn: #d8c088;
+  --planet-mercury: #9bb4cc;
+  --planet-sun: #ffd88a;
 }
 
-[data-space='engine'] {
+[data-space='engine'],
+[data-hud='on'] {
   --hv-accent: #6fe3ff;
   --hv-edge: #9febff;
   --hv-edge-dim: #7fe3ff40;
   --hv-edge-dim-solid: #7fb6c4;
   --hv-focus-ring: #6fe3ff;
+  --hv-selection-glow: 0 0 0 1px var(--hv-edge), 0 0 14px var(--hv-edge-inner);
   --hv-surface: #0a141c;
   --hv-text-primary: #f2f7fa;
   --hv-text-secondary: #b4c4cd;
@@ -44,12 +70,21 @@
   --hv-status-idle: #ffc857;
   --hv-status-attention: #ffc857;
   --hv-status-offline: #ff8a8a;
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(10 16 26 / 68%);
+  --hud-card-bg-hover: rgb(16 26 40 / 82%);
+  --hud-card-border: var(--hv-edge-dim);
+  --hud-row-divider: rgb(148 184 218 / 14%);
+  --hud-badge-bg: rgb(111 227 255 / 14%);
+  --hud-status-up-bg: rgb(92 242 168 / 14%);
+  --hud-status-down-bg: rgb(255 138 138 / 14%);
   --font-ui: 'Geist', 'Geist Fallback', -apple-system, blinkmacsystemfont, sans-serif;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
   --hud-rail: 56px;
   --hud-inspector: 280px;
   --hud-inspector-wide: 320px;
-  --hud-statusbar: 24px;
+  --hud-statusbar: 28px;
   --engine-roster: 280px;
   --engine-inspector: 340px;
   --pipeline-backdrop-bg: color-mix(in srgb, var(--hv-surface-obsidian) 72%, transparent);
@@ -69,15 +104,70 @@
   color: var(--hv-text-primary);
 }
 
+[data-hud='on'][data-planet='earth'] {
+  --hv-accent: var(--planet-earth);
+  --hv-edge: var(--planet-earth-edge);
+  --hv-edge-dim: var(--planet-earth-dim);
+  --hv-focus-ring: var(--planet-earth);
+  --hv-selection-outline: var(--planet-earth-edge);
+  --hv-selection-glow: 0 0 12px var(--planet-earth-glow);
+  --hv-prism-tab-active-bg: rgb(78 168 255 / 16%);
+  --hud-badge-bg: rgb(78 168 255 / 16%);
+  --hud-card-border: var(--planet-earth-dim);
+}
+
+:root[data-glass='crystal'] [data-hud='on'] {
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(10 16 26 / 54%);
+}
+
+:root[data-glass='frosted'] [data-hud='on'] {
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(10 16 26 / 68%);
+}
+
+:root[data-glass='solid'] [data-hud='on'] {
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(10 16 26 / 90%);
+}
+
+:root[data-theme='light'] [data-hud='on'] {
+  --hv-text-primary: #f5f9fc;
+  --hv-text-secondary: #c2d2de;
+  --hud-card-bg: rgb(15 24 38 / 78%);
+  --hud-card-bg-hover: rgb(22 34 52 / 88%);
+}
+
+:root[data-transparency='reduced'] [data-hud='on'] {
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(11 15 23);
+  --hud-card-bg-hover: #182233;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency='full']) [data-hud='on'] {
+    --hud-window-bg: rgb(8 12 20 / 12%);
+    --hud-window-filter: none;
+    --hud-card-bg: rgb(11 15 23);
+    --hud-card-bg-hover: #182233;
+  }
+}
+
 @media (width >= 1920px) {
-  [data-space='engine'] {
+  [data-space='engine'],
+  [data-hud='on'] {
     --hud-inspector: 320px;
     --engine-roster: 320px;
     --engine-inspector: 400px;
   }
 }
 
-[data-space='engine'] .tabular-nums {
+[data-space='engine'] .tabular-nums,
+[data-hud='on'] .tabular-nums {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }

@@ -47,7 +47,15 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
     const orbRows = panel?.querySelectorAll('.settings-row .harness-orb') ?? [];
     expect(orbRows).toHaveLength(10);
 
-    expect(panel?.querySelectorAll('[data-testid]')).toHaveLength(0);
+    const testIds = Array.from(panel?.querySelectorAll('[data-testid]') ?? []).map((el) =>
+      el.getAttribute('data-testid'),
+    );
+    expect(testIds.sort()).toEqual([
+      'menubar-word-appearance',
+      'menubar-word-general',
+      'menubar-word-harnesses',
+      'menubar-word-stations',
+    ]);
     const panelIds = Array.from(panel?.querySelectorAll('[id]') ?? []).map((el) => el.id);
     expect(panelIds).toEqual(['settings-root']);
   });
@@ -81,7 +89,7 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
     expect(restoredRows).toHaveLength(8);
   });
 
-  it('T3: category navigation updates URL ?settings= and MenuBar aria-pressed state', () => {
+  it('T3: category navigation updates URL ?settings= and moved MenuBar aria-pressed state', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=settings']}>
         <AppRoutes />
@@ -167,7 +175,7 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
     }
   });
 
-  it('T6: MenuBar-to-Settings sync switches Settings page and URL', () => {
+  it('T6: MenuBar removal keeps Settings page and URL in sync from the HUD strip', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=settings']}>
         <AppRoutes />

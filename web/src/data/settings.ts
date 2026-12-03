@@ -260,16 +260,16 @@ export const SETTINGS_PAGE_GROUPS: Record<SettingsPageId, readonly SettingsGroup
         },
         control: { kind: 'controls-value', text: 'Visible' },
       })),
-      footer: 'Stations available in the Dock.',
+      footer: 'Stations available in the left rail.',
     },
   ],
   wallpaper: [
     {
       id: 'wallpaper-main',
       rows: [
-        { id: 'backdrop', label: 'Backdrop', control: { kind: 'value', text: 'Deep space' } },
+        { id: 'backdrop', label: 'Backdrop', control: { kind: 'value', text: 'Solar system' } },
       ],
-      footer: 'The same space backdrop is used across stations.',
+      footer: 'Interactive 3D solar system backdrop focused per station; Engine tabs keep the Earth.',
     },
   ],
   notifications: [

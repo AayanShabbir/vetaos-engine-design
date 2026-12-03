@@ -7,7 +7,7 @@
     {
       "action": "hover",
       "target": "[data-testid=\"dock-school\"]",
-      "expect": { "visible": "#veta-dock" }
+      "expect": { "visible": "#prism-dock" }
     },
     {
       "action": "click",
@@ -38,7 +38,7 @@
       "action": "click",
       "target": "[data-testid=\"engine-back\"]",
       "strip": true,
-      "expect": { "visible": ["#panel-life.is-active", "#veta-dock"] }
+      "expect": { "visible": ["#panel-life.is-active", "#prism-dock"] }
     },
     {
       "action": "click",

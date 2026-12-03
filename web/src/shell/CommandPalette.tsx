@@ -12,7 +12,7 @@ interface PaletteCommand {
 }
 
 export function CommandPalette() {
-  const { commandPaletteOpen, closeCommandPalette, selectStation, selectEngineTab } =
+  const { activeDomain, commandPaletteOpen, closeCommandPalette, selectStation, selectEngineTab } =
     useStation();
   const { optics, setTheme, setGlass, setReducedMotion } = useOptics();
   const [query, setQuery] = useState('');
@@ -136,6 +136,7 @@ export function CommandPalette() {
       execute(filtered[activeIdx]);
     } else if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
       closeCommandPalette();
     }
   };
@@ -145,6 +146,8 @@ export function CommandPalette() {
       ref={dialogRef}
       id="command-palette"
       className={`v4-command-palette v4-liquid-glass hv-glass-island ${styles.commandPalette}`}
+      data-hud={activeDomain === 'life' || activeDomain === 'engine' ? 'on' : undefined}
+      data-planet={activeDomain === 'life' ? 'earth' : undefined}
       aria-labelledby="command-palette-label"
       onCancel={(e) => {
         e.preventDefault();

@@ -16,7 +16,7 @@
           ".life-athena .life-widget-title",
           ".life-agents .life-widget-title"
         ],
-        "noOverlap": [[".life-class", ".life-due"], ["#veta-menubar", ".life-hero"]]
+        "noOverlap": [[".life-class", ".life-due"], ["#prism-dock", ".life-hero"], ["#engine-statusbar", ".life-hero"]]
       }
     },
     {

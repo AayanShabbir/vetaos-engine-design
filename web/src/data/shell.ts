@@ -130,21 +130,6 @@ export const STATION_WINDOW_TABS: Record<
   },
 };
 
-export const STATION_WALLPAPERS: Record<AppleStationId, string> = {
-  life: '/assets/generated/wallpapers/life.webp',
-  school: '/assets/generated/wallpapers/school.webp',
-  fitness: '/assets/generated/wallpapers/fitness.webp',
-  money: '/assets/generated/wallpapers/money.webp',
-  knowledge: '/assets/generated/wallpapers/knowledge.webp',
-  settings: '/assets/generated/wallpapers/settings.webp',
-};
-
-export const PRELOAD_ASSETS: readonly string[] = [
-  ...Object.values(STATION_WALLPAPERS),
-  '/assets/generated/space-plate.webp',
-  '/assets/hubble-backdrop.jpg',
-];
-
 export const SPOTLIGHT_ASKS: Record<StationId, readonly [string, string, string]> = {
   life: ['Triage all urgent tasks', 'Open School Brightspace', 'Focus Lumbar EDITH zone'],
   school: [

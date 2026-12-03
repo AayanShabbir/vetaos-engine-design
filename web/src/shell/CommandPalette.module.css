@@ -124,3 +124,47 @@
   color: var(--apple-secondary-label);
   font-family: var(--font-mono);
 }
+
+.commandPalette[data-hud='on'] {
+  border-radius: 0;
+  border: 1px solid var(--hv-edge-dim);
+  background: var(--hud-window-bg);
+  backdrop-filter: var(--hud-window-filter);
+  color: var(--hv-text-primary);
+  font-family: var(--font-ui);
+}
+
+.commandPalette[data-hud='on'] .cmdHeader {
+  border-bottom: 1px solid var(--hud-row-divider);
+}
+
+.commandPalette[data-hud='on'] .cmdFooter {
+  border-top: 1px solid var(--hud-row-divider);
+  color: var(--hv-text-secondary);
+}
+
+.commandPalette[data-hud='on'] .cmdClose,
+.commandPalette[data-hud='on'] .cmdItem {
+  border-radius: 0;
+  color: var(--hv-text-primary);
+}
+
+.commandPalette[data-hud='on'] .cmdClose {
+  border: 1px solid var(--hv-edge-dim);
+  color: var(--hv-text-secondary);
+}
+
+.commandPalette[data-hud='on'] .cmdItemActive,
+.commandPalette[data-hud='on'] .cmdItem:hover {
+  background: var(--hv-prism-tab-active-bg);
+}
+
+.commandPalette[data-hud='on'] .cmdInput {
+  color: var(--hv-text-primary);
+}
+
+.commandPalette[data-hud='on'] .cmdItem:focus-visible,
+.commandPalette[data-hud='on'] .cmdClose:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
+}

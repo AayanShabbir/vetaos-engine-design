@@ -1,0 +1,242 @@
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import type { SolarFocusTarget } from './backdropArbiter';
+import { FALLBACK_STILLS } from './solar/solarConfig';
+import {
+  createSolarController,
+  type SolarAnchorState,
+  type SolarController,
+  type SolarEarthProjection,
+  type SolarFallbackReason,
+  type SolarSceneState,
+  type SolarScheduler,
+  type ThreeModuleLike,
+} from './solar/solarScene';
+import styles from './SolarStage.module.css';
+
+const THREE_SPECIFIER = '/vendor/three.module.min.js';
+
+export interface SolarStageHandle {
+  stop: () => void;
+  start: () => void;
+  getState: () => SolarSceneState;
+}
+
+export interface SolarStageProps {
+  active: boolean;
+  focus: SolarFocusTarget;
+  reducedMotion: boolean;
+  loadThree?: () => Promise<unknown>;
+  scheduler?: SolarScheduler;
+}
+
+declare global {
+  interface Window {
+    __vetaSolar?: {
+      getState: () => SolarSceneState & { fallbackReason: SolarFallbackReason | null };
+      setFocus: (focus: SolarFocusTarget) => void;
+      setAnchor?: (anchor: { lat: number; lon: number } | null) => void;
+      getAnchor?: () => SolarAnchorState;
+      projectEarth?: () => SolarEarthProjection | null;
+    };
+  }
+}
+
+export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function SolarStage(
+  { active, focus, reducedMotion, loadThree, scheduler },
+  ref,
+) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const controllerRef = useRef<SolarController | null>(null);
+  const activeRef = useRef(active);
+  const focusRef = useRef(focus);
+  const reducedMotionRef = useRef(reducedMotion);
+  const [fallbackReason, setFallbackReason] = useState<SolarFallbackReason | null>(null);
+
+  activeRef.current = active;
+  focusRef.current = focus;
+  reducedMotionRef.current = reducedMotion;
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      stop: () => {
+        controllerRef.current?.stop();
+      },
+      start: () => {
+        if (activeRef.current) {
+          controllerRef.current?.start();
+        }
+      },
+      getState: () =>
+        controllerRef.current?.getState() ?? {
+          mode: fallbackReason ? 'fallback' : 'paused',
+          focus: focusRef.current,
+          settled: true,
+          frameCount: 0,
+          texturedFrames: 0,
+          running: false,
+        },
+    }),
+    [fallbackReason],
+  );
+
+  useEffect(() => {
+    window.__vetaSolar = {
+      getState: () => ({
+        ...(controllerRef.current?.getState() ?? {
+          mode: fallbackReason ? 'fallback' : 'paused',
+          focus: focusRef.current,
+          settled: true,
+          frameCount: 0,
+          texturedFrames: 0,
+          running: false,
+        }),
+        fallbackReason,
+      }),
+      setFocus: (nextFocus: SolarFocusTarget) => {
+        controllerRef.current?.setFocus(nextFocus);
+      },
+      setAnchor: (anchor) => {
+        controllerRef.current?.setAnchor(anchor);
+      },
+      getAnchor: () => controllerRef.current?.getAnchor() ?? {
+        yaw: 2.1,
+        targetYaw: 2.1,
+        yawVel: 0,
+        settled: true,
+        bearing: 0,
+        restYaw: 2.1,
+        anchor: null,
+      },
+      projectEarth: () => controllerRef.current?.projectEarth() ?? null,
+    };
+    return () => {
+      delete window.__vetaSolar;
+    };
+  }, [fallbackReason]);
+
+  const inFlightThreeRef = useRef<Promise<ThreeModuleLike> | null>(null);
+
+  useEffect(() => {
+    if (!active) {
+      controllerRef.current?.stop();
+      return;
+    }
+
+    if (controllerRef.current) {
+      controllerRef.current.setFocus(focusRef.current);
+      controllerRef.current.setReducedMotion(reducedMotionRef.current);
+      controllerRef.current.start();
+      return;
+    }
+
+    let cancelled = false;
+    if (!inFlightThreeRef.current) {
+      const loader = loadThree ?? (() => import(/* @vite-ignore */ THREE_SPECIFIER));
+      inFlightThreeRef.current = loader() as Promise<ThreeModuleLike>;
+    }
+
+    void inFlightThreeRef.current
+      .then((mod) => {
+        if (cancelled || controllerRef.current) return;
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctrl = createSolarController({
+          three: mod,
+          canvas,
+          initialFocus: focusRef.current,
+          reducedMotion: reducedMotionRef.current,
+          scheduler,
+          onFallback: (reason) => {
+            setFallbackReason(reason);
+          },
+        });
+        controllerRef.current = ctrl;
+        if (window.__lifePendingAnchor !== undefined) {
+          ctrl.setAnchor(window.__lifePendingAnchor);
+        }
+        if (activeRef.current) {
+          ctrl.start();
+        }
+      })
+      .catch(() => {
+        inFlightThreeRef.current = null;
+        if (!cancelled) {
+          setFallbackReason('import-error');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [active, loadThree, scheduler]);
+
+  useEffect(() => {
+    controllerRef.current?.setFocus(focus);
+  }, [focus]);
+
+  useEffect(() => {
+    controllerRef.current?.setReducedMotion(reducedMotion);
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    const handleSolarResize = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      controllerRef.current?.resize(w, h);
+    };
+    window.addEventListener('resize', handleSolarResize);
+    return () => {
+      window.removeEventListener('resize', handleSolarResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      controllerRef.current?.dispose();
+      controllerRef.current = null;
+    };
+  }, []);
+
+  const showFallback = fallbackReason !== null;
+
+  return (
+    <div
+      id="solar-stage"
+      className={styles.solarStage}
+      data-active={active ? 'true' : 'false'}
+      data-focus={focus}
+      data-mode={showFallback ? 'fallback' : active ? 'webgl' : 'paused'}
+      aria-hidden="true"
+    >
+      <canvas ref={canvasRef} id="solar-webgl-canvas" className={styles.webglCanvas} />
+      <img
+        id="solar-fallback-still"
+        className={styles.fallbackStill}
+        src={FALLBACK_STILLS[focus]}
+        alt=""
+        hidden={!showFallback}
+      />
+      <div className={styles.hudOverlay} aria-hidden="true">
+        <svg
+          className={styles.hudRings}
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <circle className={styles.hudRing} cx="720" cy="450" r="290" />
+          <circle className={styles.hudRingDashed} cx="720" cy="450" r="440" />
+          <circle className={styles.hudRing} cx="720" cy="450" r="610" />
+        </svg>
+      </div>
+      <div className={styles.scrim} aria-hidden="true" />
+    </div>
+  );
+});

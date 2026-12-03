@@ -144,7 +144,7 @@ describe('MoneyStation (R4.4 1:1 port)', () => {
     expect(indicator.style.transform).toBe('translate(84px, 2px)');
   });
 
-  it('T6-T8: budget & paper panes sync MenuBar, render charts, and paper row selects symbol', () => {
+  it('T6-T8: budget and paper panes after MenuBar removal, render charts, and paper row selects symbol', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=money']}>
         <AppRoutes />
@@ -202,7 +202,7 @@ describe('MoneyStation (R4.4 1:1 port)', () => {
     );
 
     const panel = document.getElementById('panel-money')!;
-    expect(panel.querySelectorAll('[data-testid]')).toHaveLength(11);
+    expect(panel.querySelectorAll('[data-testid]')).toHaveLength(14);
     expect(panel.querySelectorAll('[id]')).toHaveLength(0);
     expect(DEMO_MONEY_PAPER.equity).toBeCloseTo(147350.86, 2);
     expect(moneyQuote('NVDA').price).toBe(146.13);

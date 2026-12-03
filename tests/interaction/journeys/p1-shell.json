@@ -7,13 +7,13 @@
       "action": "hover",
       "target": "[data-testid=\"dock-life\"]",
       "expect": {
-        "visible": "#veta-dock",
-        "noOverlap": ["#veta-menubar", "#veta-dock"],
+        "visible": "#prism-dock",
+        "noOverlap": ["#prism-dock", "#engine-statusbar"],
         "js": [
-          "[document.getElementById('veta-dock'), ...document.querySelectorAll('#veta-dock *')].filter(el => { const s = getComputedStyle(el); const b = s.backdropFilter || s.webkitBackdropFilter || 'none'; return b && b !== 'none'; }).length === 1",
-          "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()",
-          "document.querySelectorAll('#veta-dock .dock-station-icon').length === 7 && document.querySelectorAll('#veta-dock svg text, #veta-dock img').length === 0",
-          "document.querySelectorAll('#apple-wallpaper .wallpaper-layer').length === 2"
+          "[document.getElementById('prism-dock'), ...document.querySelectorAll('#prism-dock *')].filter(el => { const s = getComputedStyle(el); const b = s.backdropFilter || s.webkitBackdropFilter || 'none'; return b && b !== 'none'; }).length === 1",
+          "(() => { const rail = document.getElementById('prism-dock').getBoundingClientRect(); const bar = document.getElementById('engine-statusbar').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (w.left - rail.right) >= 12 && (bar.top - w.bottom) >= 12; })()",
+          "document.querySelectorAll('#prism-dock button').length === 7 && document.querySelectorAll('#prism-dock svg text, #prism-dock img').length === 0",
+          "document.querySelectorAll('#solar-stage #solar-webgl-canvas').length === 1"
         ]
       }
     },
@@ -26,8 +26,7 @@
       "target": "[data-testid=\"dock-money\"]",
       "strip": true,
       "expect": {
-        "visible": "[data-testid=\"dock-money\"]",
-        "js": "document.querySelector('[data-testid=\"dock-money\"] .dock-station-icon').getBoundingClientRect().width > document.querySelector('[data-testid=\"dock-life\"] .dock-station-icon').getBoundingClientRect().width"
+        "visible": "[data-testid=\"dock-money\"]"
       }
     },
     {
@@ -154,7 +153,7 @@
         "countExactly": { "sel": "#v4-stage-viewport > .v4-tab-panel", "n": 1 },
         "js": [
           "(() => { const p = document.getElementById('panel-life'); const s = getComputedStyle(p); return p.classList.contains('is-active') && s.opacity === '1' && (s.transform === 'none' || s.transform === 'matrix(1, 0, 0, 1, 0, 0)'); })()",
-          "document.querySelectorAll('#veta-dock .dock-station-icon.is-bouncing').length === 0"
+          "document.querySelectorAll('#prism-dock button').length === 7"
         ]
       }
     },
@@ -163,8 +162,8 @@
       "target": "[data-testid=\"dock-engine\"]",
       "strip": true,
       "expect": {
-        "visible": ["#panel-orbital.is-active", "[data-testid=\"engine-back\"]"],
-        "hidden": "#veta-dock"
+        "visible": ["#panel-orbital.is-active", "[data-testid=\"engine-back\"]", "#prism-dock"],
+        "hidden": "[data-testid=\"dock-life\"]"
       }
     },
     {
@@ -172,7 +171,7 @@
       "target": "[data-testid=\"engine-back\"]",
       "strip": true,
       "expect": {
-        "visible": ["#panel-life.is-active", "#veta-dock"],
+        "visible": ["#panel-life.is-active", "#prism-dock"],
         "hidden": "#panel-orbital.is-active"
       }
     },
@@ -210,36 +209,36 @@
       "action": "resize",
       "value": [1280, 800],
       "expect": {
-        "visible": ["#veta-menubar", "#veta-dock"],
-        "noOverlap": ["#veta-menubar", "#veta-dock"],
-        "js": "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()"
+        "visible": ["#prism-dock", "#engine-statusbar"],
+        "noOverlap": ["#prism-dock", "#engine-statusbar"],
+        "js": "(() => { const rail = document.getElementById('prism-dock').getBoundingClientRect(); const bar = document.getElementById('engine-statusbar').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (w.left - rail.right) >= 12 && (bar.top - w.bottom) >= 12; })()"
       }
     },
     {
       "action": "resize",
       "value": [1440, 900],
       "expect": {
-        "visible": ["#veta-menubar", "#veta-dock"],
-        "noOverlap": ["#veta-menubar", "#veta-dock"],
-        "js": "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()"
+        "visible": ["#prism-dock", "#engine-statusbar"],
+        "noOverlap": ["#prism-dock", "#engine-statusbar"],
+        "js": "(() => { const rail = document.getElementById('prism-dock').getBoundingClientRect(); const bar = document.getElementById('engine-statusbar').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (w.left - rail.right) >= 12 && (bar.top - w.bottom) >= 12; })()"
       }
     },
     {
       "action": "resize",
       "value": [1920, 1080],
       "expect": {
-        "visible": ["#veta-menubar", "#veta-dock"],
-        "noOverlap": ["#veta-menubar", "#veta-dock"],
-        "js": "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()"
+        "visible": ["#prism-dock", "#engine-statusbar"],
+        "noOverlap": ["#prism-dock", "#engine-statusbar"],
+        "js": "(() => { const rail = document.getElementById('prism-dock').getBoundingClientRect(); const bar = document.getElementById('engine-statusbar').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (w.left - rail.right) >= 12 && (bar.top - w.bottom) >= 12; })()"
       }
     },
     {
       "action": "resize",
       "value": [2560, 1440],
       "expect": {
-        "visible": ["#veta-menubar", "#veta-dock"],
-        "noOverlap": ["#veta-menubar", "#veta-dock"],
-        "js": "(() => { const d = document.getElementById('veta-dock').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (window.innerHeight - d.bottom) >= 12 && (d.top - w.bottom) >= 12; })()"
+        "visible": ["#prism-dock", "#engine-statusbar"],
+        "noOverlap": ["#prism-dock", "#engine-statusbar"],
+        "js": "(() => { const rail = document.getElementById('prism-dock').getBoundingClientRect(); const bar = document.getElementById('engine-statusbar').getBoundingClientRect(); const w = document.querySelector('#v4-stage-viewport > .v4-tab-panel.is-active .veta-station-window').getBoundingClientRect(); return (w.left - rail.right) >= 12 && (bar.top - w.bottom) >= 12; })()"
       }
     }
   ]

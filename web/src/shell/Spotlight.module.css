@@ -91,3 +91,38 @@
 .vetaSpotlightNoteError {
   color: var(--apple-system-red);
 }
+
+.vetaSpotlight[data-hud='on'] {
+  border-radius: 0;
+  background: var(--hud-window-bg);
+  backdrop-filter: var(--hud-window-filter);
+  border: 1px solid var(--hv-edge-dim);
+  font-family: var(--font-ui);
+  color: var(--hv-text-primary);
+}
+
+.vetaSpotlight[data-hud='on'] .vetaSpotlightInput,
+.vetaSpotlight[data-hud='on'] .vetaSpotlightAsk {
+  border-radius: 0;
+}
+
+.vetaSpotlight[data-hud='on'] .vetaSpotlightInput {
+  border: 1px solid var(--hv-edge-dim);
+  background: var(--hud-card-bg);
+  color: var(--hv-text-primary);
+}
+
+.vetaSpotlight[data-hud='on'] .vetaSpotlightAsk {
+  color: var(--hv-text-primary);
+}
+
+.vetaSpotlight[data-hud='on'] .vetaSpotlightInput:focus-visible,
+.vetaSpotlight[data-hud='on'] .vetaSpotlightAsk:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
+}
+
+.vetaSpotlight[data-hud='on'] .vetaSpotlightAsk:hover,
+.vetaSpotlight[data-hud='on'] .vetaSpotlightAsk:focus-visible {
+  background: var(--hv-prism-tab-active-bg);
+}

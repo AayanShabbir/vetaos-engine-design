@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { act, render, screen } from '@testing-library/react';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { AppRoutes } from './App';
 
 describe('AppRoutes (R3 shell + /gallery contract)', () => {
@@ -58,7 +58,7 @@ describe('AppRoutes (R3 shell + /gallery contract)', () => {
     const el = screen.getByTestId('route-gallery');
     expect(el).toBeInTheDocument();
     expect(el).toHaveTextContent('VetaOS components');
-    expect(document.getElementById('veta-dock')).not.toBeInTheDocument();
+    expect(document.getElementById('prism-dock')).not.toBeInTheDocument();
   });
 
   it('falls back unknown routes to Life', () => {
@@ -68,5 +68,52 @@ describe('AppRoutes (R3 shell + /gallery contract)', () => {
       </MemoryRouter>,
     );
     expect(document.getElementById('panel-life')).toBeInTheDocument();
+  });
+
+  it('reloads document when navigating across shell<->/gallery and not on shell->shell', () => {
+    const reloadMock = vi.fn();
+    const origLocation = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...origLocation, reload: reloadMock },
+    });
+
+    let nav!: (to: string) => void;
+    function NavHarness() {
+      nav = useNavigate();
+      return <AppRoutes />;
+    }
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/engine/map']}>
+          <NavHarness />
+        </MemoryRouter>,
+      );
+      expect(reloadMock).not.toHaveBeenCalled();
+
+      // shell -> shell: no reload
+      act(() => {
+        nav('/life');
+      });
+      expect(reloadMock).not.toHaveBeenCalled();
+
+      // shell -> /gallery: reloads
+      act(() => {
+        nav('/gallery');
+      });
+      expect(reloadMock).toHaveBeenCalledTimes(1);
+
+      // /gallery -> shell: reloads
+      act(() => {
+        nav('/engine/map');
+      });
+      expect(reloadMock).toHaveBeenCalledTimes(2);
+    } finally {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: origLocation,
+      });
+    }
   });
 });

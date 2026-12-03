@@ -323,9 +323,9 @@ describe('SchoolStation (R4 1:1 port)', () => {
     }
   });
 
-  it('T22 station-scoped data-testid count is 79 with Quick Look closed', () => {
+  it('T22 station-scoped data-testid count is 82 with Quick Look closed', () => {
     renderAt('/?tab=school');
-    expect(panel().querySelectorAll('[data-testid]')).toHaveLength(79);
+    expect(panel().querySelectorAll('[data-testid]')).toHaveLength(82);
     fireEvent.click(screen.getByTestId('school-ql-thumb-sch-1'));
     expect(document.querySelectorAll('[data-testid="school-ql-close"]')).toHaveLength(1);
   });

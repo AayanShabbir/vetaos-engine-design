@@ -1,8 +1,6 @@
 export { AthenaDrawer } from './AthenaDrawer';
 export { CommandPalette } from './CommandPalette';
-export { Dock } from './Dock';
 export { EngineChrome } from './EngineChrome';
-export { MenuBar } from './MenuBar';
 export { Spotlight } from './Spotlight';
 export { StationSwitcher } from './StationSwitcher';
 export { StationWindow } from './StationWindow';

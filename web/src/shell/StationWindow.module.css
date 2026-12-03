@@ -90,6 +90,14 @@
   padding: 16px 24px 32px;
 }
 
+[data-motion='reduced'] .motionIndicator {
+  transition: none;
+}
+
+[data-motion='reduced'] .vetaStationTab {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motionIndicator {
     transition: none;
@@ -102,4 +110,68 @@
   .vetaStationTab:active {
     transform: none;
   }
+}
+
+.vetaStationWindow[data-hud='on'] {
+  position: absolute;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  font-family: var(--font-ui);
+  color: var(--hv-text-primary);
+  background: var(--hud-window-bg);
+  backdrop-filter: var(--hud-window-filter);
+}
+
+.vetaStationWindow[data-hud='on'] .vetaStationTabs {
+  border-radius: 0;
+  font-family: var(--font-ui);
+  background: var(--hud-card-bg);
+  box-shadow: none;
+}
+
+.vetaStationWindow[data-hud='on'] .motionIndicator {
+  position: absolute;
+  border-radius: 0;
+  background: var(--hv-prism-tab-active-bg);
+  border: 0;
+  box-shadow: var(--hv-selection-glow);
+}
+
+.vetaStationWindow[data-hud='on'] .vetaStationTab {
+  border-radius: 0;
+  color: var(--hv-text-secondary);
+}
+
+[data-motion='reduced'] .vetaStationTab:active {
+  transform: none;
+}
+
+.vetaStationWindow[data-hud='on'] .vetaStationTab[aria-selected='true'] {
+  color: var(--hv-accent);
+  font-weight: 600;
+}
+
+.vetaStationWindow[data-hud='on'] .vetaStationTabFallbackActive[aria-selected='true'] {
+  background: var(--hv-prism-tab-active-bg);
+  box-shadow: var(--hv-selection-glow);
+}
+
+.vetaStationWindow[data-station='life'] {
+  background: transparent;
+  pointer-events: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+
+.lifeFrame .vetaPillarShell {
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.vetaStationWindow[data-hud='on'] .vetaStationTab:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
 }

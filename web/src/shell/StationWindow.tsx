@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import chamferStyles from '../components/chamfer.module.css';
 import {
   STATION_WINDOW_TABS,
   type AppleStationId,
@@ -51,17 +52,32 @@ export function StationWindow({ station, shellClassName, children }: StationWind
     return <>{children}</>;
   }
 
+  const isHud = station === 'life';
+  const showTabs = Boolean(tabConfig) && station !== 'life';
+
   return (
-    <div className={`veta-station-window liquid-glass ${styles.vetaStationWindow}`}>
-      {tabConfig && (
+    <div
+      className={`veta-station-window liquid-glass ${styles.vetaStationWindow} ${
+        isHud ? `${chamferStyles.chamfer} ${chamferStyles.chXl} ${styles.lifeFrame}` : ''
+      }`.trim()}
+      data-hud={isHud ? 'on' : undefined}
+      data-planet={isHud ? 'earth' : undefined}
+      data-station={isHud ? 'life' : undefined}
+    >
+      {showTabs && tabConfig && (
         <div
-          className={`veta-station-tabs liquid-glass motion-segmented ${styles.vetaStationTabs}`}
+          className={`veta-station-tabs liquid-glass motion-segmented ${styles.vetaStationTabs} ${
+            isHud ? `${chamferStyles.chamfer} ${chamferStyles.chSm}` : ''
+          }`.trim()}
           role="tablist"
           aria-label={tabConfig.ariaLabel}
         >
           <span
             ref={indicatorRef}
-            className={`motion-indicator ${styles.motionIndicator}`}
+            className={`motion-indicator ${styles.motionIndicator} ${
+              isHud ? chamferStyles.chamfer : ''
+            }`.trim()}
+            style={isHud ? ({ '--cut': '4px' } as CSSProperties) : undefined}
             aria-hidden="true"
           />
           {tabConfig.tabs.map((tab, idx) => {
@@ -81,7 +97,12 @@ export function StationWindow({ station, shellClassName, children }: StationWind
                 aria-selected={isSelected}
                 onClick={() => selectSubTab(station, tab.id)}
               >
-                {tab.label}
+                <span
+                  data-testid={`menubar-word-${tab.id}`}
+                  aria-pressed={isSelected ? 'true' : 'false'}
+                >
+                  {tab.label}
+                </span>
               </button>
             );
           })}

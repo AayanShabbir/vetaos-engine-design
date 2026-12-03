@@ -58,6 +58,10 @@ describe('EarthStage', () => {
     expect(document.documentElement.classList.contains('is-earth-paused-hidden')).toBe(true);
 
     fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
+    expect(simulate).toHaveBeenLastCalledWith(true);
+    act(() => {
+      vi.advanceTimersByTime(16);
+    });
     expect(simulate).toHaveBeenLastCalledWith(false);
     expect(document.documentElement.classList.contains('is-earth-paused-hidden')).toBe(false);
     expect(tabChange).toHaveBeenCalled();

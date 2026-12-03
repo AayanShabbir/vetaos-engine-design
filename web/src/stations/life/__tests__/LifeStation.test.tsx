@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
 import { HARNESS_SPECS } from '../../../data/harnesses';
@@ -7,6 +8,7 @@ import {
   formatLifeClockTime,
   formatLifeWeekRange,
 } from '../../../data/life';
+import { resetLifeSelection } from '../lifeSelection';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
 
@@ -16,6 +18,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     vi.setSystemTime(FROZEN_NOW);
     localStorage.clear();
     document.documentElement.removeAttribute('data-motion');
+    resetLifeSelection();
   });
 
   afterEach(() => {
@@ -55,7 +58,8 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(panel?.querySelector('.life-class .life-class-kind')).toHaveTextContent('ACT');
     expect(panel?.querySelectorAll('.life-due .life-due-row')).toHaveLength(4);
     expect(panel?.querySelector('.life-rings svg')).toBeInTheDocument();
-    expect(panel?.querySelectorAll('.life-move-day')).toHaveLength(7);
+    expect(panel?.querySelectorAll('.life-move-day')).toHaveLength(0);
+    expect(panel?.querySelector('.life-due .life-due-row')).toBeInTheDocument();
 
     const stockRows = panel?.querySelectorAll('.life-stocks .life-stock-row') ?? [];
     expect(stockRows).toHaveLength(3);
@@ -74,9 +78,11 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(panel?.querySelectorAll('.life-agents .life-agent')).toHaveLength(HARNESS_SPECS.length);
     expect(panel?.querySelectorAll('.life-calendar .life-calendar-row')).toHaveLength(3);
     expect(panel?.querySelectorAll('.life-recent .life-recent-row')).toHaveLength(4);
+    fireEvent.click(panel?.querySelector('[data-life-id="activity"]') as Element);
+    expect(panel?.querySelectorAll('.life-move-day')).toHaveLength(7);
   });
 
-  it('syncs sub-tab switching across StationWindow, MenuBar, and LifeStation panes', () => {
+  it('syncs sub-tab switching across StationWindow after MenuBar removal', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=life']}>
         <AppRoutes />
@@ -86,9 +92,9 @@ describe('LifeStation (R4 1:1 port)', () => {
     fireEvent.click(document.querySelector('[data-testid="life-tab-week"]')!);
 
     expect(document.querySelector('.life-shell')).toHaveAttribute('data-pane', 'week');
-    expect(document.querySelector('.life-week')).not.toHaveAttribute('hidden');
-    expect(document.querySelector('.life-grid')).toHaveAttribute('hidden');
-    expect(document.querySelector('.life-goals')).toHaveAttribute('hidden');
+    expect(document.querySelector('.life-week')).toBeInTheDocument();
+    expect(document.querySelector('.life-grid')).not.toBeInTheDocument();
+    expect(document.querySelector('.life-goals')).not.toBeInTheDocument();
     expect(document.querySelector('h1.life-section-title')).toHaveTextContent('This week');
     expect(document.querySelector('.life-section-date')).toHaveTextContent(
       formatLifeWeekRange(FROZEN_NOW),
@@ -117,7 +123,82 @@ describe('LifeStation (R4 1:1 port)', () => {
 
     fireEvent.click(document.querySelector('[data-testid="life-tab-today"]')!);
     expect(document.querySelector('.life-shell')).toHaveAttribute('data-pane', 'today');
-    expect(document.querySelector('.life-grid')).not.toHaveAttribute('hidden');
+    expect(document.querySelector('.life-grid')).toBeInTheDocument();
+    expect(document.querySelector('.life-week')).not.toBeInTheDocument();
+  });
+
+  it('shares one selection and yaws the tab anchor on tab click', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(document.querySelector('[data-life-id="due-sch-1"]')!);
+    expect(document.querySelector('[data-life-id="due-sch-1"]')).toHaveAttribute('aria-selected', 'true');
+    expect(document.getElementById('life-inspector')).toHaveTextContent('CQ9 Reactions & Stoichiometry check');
+
+    fireEvent.click(document.querySelector('[data-testid="life-tab-week"]')!);
+    expect(document.querySelector('[data-life-id="life-tab-week"]')).toHaveAttribute('aria-selected', 'true');
+    expect(document.querySelector('.earth-marker-name')).toHaveTextContent('Week');
+    expect(document.querySelectorAll('.tetherPath')).toHaveLength(1);
+  });
+
+  it('selects the pane tab anchor on direct load of ?life=week', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life&life=week']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(document.querySelector('[data-life-id="life-tab-week"]')).toHaveAttribute('aria-selected', 'true');
+    expect(document.querySelector('.earth-marker-name')).toHaveTextContent('Week');
+    expect(document.getElementById('life-strip')).not.toBeInTheDocument();
+  });
+
+  it('shows Back to the tab after an item is selected and restores the tab anchor', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(document.querySelector('[data-life-id="due-sch-1"]')!);
+    fireEvent.click(document.querySelector('.life-back')!);
+
+    expect(document.querySelector('[data-life-id="life-tab-today"]')).toHaveAttribute('aria-selected', 'true');
+    expect(document.querySelector('.life-back')).not.toBeInTheDocument();
+  });
+
+  it('shows real due dates for Due Soon rows', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const dates = Array.from(document.querySelectorAll('.life-due .life-due-row .life-due-date')).map(
+      (node) => node.textContent,
+    );
+    expect(dates).toHaveLength(4);
+    for (const date of dates) expect(date).toMatch(/^[A-Z][a-z]{2} \d{1,2}$/);
+  });
+
+  it('keeps Due Soon rows in the Tab order and selects one with Enter', async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const row = document.querySelector('.life-due .life-due-row') as HTMLElement;
+    expect(row).not.toHaveAttribute('tabindex', '-1');
+    row.focus();
+    await user.keyboard('{Enter}');
+    expect(row).toHaveAttribute('aria-selected', 'true');
+    expect(document.getElementById('life-inspector')).toHaveTextContent('CQ9 Reactions & Stoichiometry check');
   });
 
   it('opens AthenaDrawer from .life-ask and propagates goal toggles live to Today', () => {
@@ -145,6 +226,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     fireEvent.click(firstLifeBtn);
     expect(firstLifeBtn).toHaveAttribute('aria-pressed', 'true');
 
+    fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
     const summaryCounts = Array.from(
       document.querySelectorAll('.life-goal-summary .life-summary-item strong'),
     ).map((n) => n.textContent);
@@ -172,8 +254,14 @@ describe('LifeStation (R4 1:1 port)', () => {
     const routineCard = goalCards[2]!;
     const nutritionCard = goalCards[3]!;
 
-    expect(routineCard.querySelector('.life-goal-chart')).toHaveTextContent('50%');
-    expect(nutritionCard.querySelector('.life-goal-chart')).toHaveTextContent('50%');
+    expect(routineCard.querySelector('.life-goal-item')).toBeInTheDocument();
+    expect(document.querySelectorAll('.life-goal-chart')).toHaveLength(4);
+    const chartFor = (label: string) =>
+      Array.from(document.querySelectorAll('.life-goal-chart')).find(
+        (chart) => chart.querySelector('.life-goal-chart-label')?.textContent === label,
+      );
+    expect(chartFor('Routine anchors')).toHaveTextContent('50%');
+    expect(chartFor('Nutrition checklist')).toHaveTextContent('50%');
 
     const routineNotDone = routineCard.querySelector('.life-goal-item[aria-pressed="false"]')!;
     const routineDone = routineCard.querySelector('.life-goal-item[aria-pressed="true"]')!;
@@ -182,22 +270,23 @@ describe('LifeStation (R4 1:1 port)', () => {
 
     fireEvent.click(routineNotDone);
     expect(routineNotDone).toHaveAttribute('aria-pressed', 'true');
-    expect(routineCard.querySelector('.life-goal-chart')).toHaveTextContent('75%');
+    expect(chartFor('Routine anchors')).toHaveTextContent('75%');
 
     fireEvent.click(routineNotDone);
     fireEvent.click(routineDone);
     expect(routineDone).toHaveAttribute('aria-pressed', 'false');
-    expect(routineCard.querySelector('.life-goal-chart')).toHaveTextContent('25%');
+    expect(chartFor('Routine anchors')).toHaveTextContent('25%');
 
     fireEvent.click(nutritionNotDone);
     expect(nutritionNotDone).toHaveAttribute('aria-pressed', 'true');
-    expect(nutritionCard.querySelector('.life-goal-chart')).toHaveTextContent('75%');
+    expect(chartFor('Nutrition checklist')).toHaveTextContent('75%');
 
     fireEvent.click(nutritionNotDone);
     fireEvent.click(nutritionDone);
     expect(nutritionDone).toHaveAttribute('aria-pressed', 'false');
-    expect(nutritionCard.querySelector('.life-goal-chart')).toHaveTextContent('25%');
+    expect(chartFor('Nutrition checklist')).toHaveTextContent('25%');
 
+    fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
     const summaryCounts = Array.from(
       document.querySelectorAll('.life-goal-summary .life-summary-item strong'),
     ).map((n) => n.textContent);
