@@ -1,16 +1,7 @@
-import { useEffect, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import chamferStyles from '../../components/chamfer.module.css';
 import { useStation } from '../../shell';
-import { curve } from '../../shell/tetherCurve';
-import earthStyles from '../../shell/EarthStage.module.css';
-import mapStyles from '../engine/map/EngineMapView.module.css';
-import '../../shell/earthInjected.css';
-import {
-  facingLon,
-  lifePlanetFrame,
-  pillText,
-  projectPin,
-} from './lifeAnchor';
+import { onPlanetListKey } from '../../shell/planetListKey';
 import { selectLife, useLifeSelection } from './lifeSelection';
 import styles from './LifeStation.module.css';
 
@@ -97,103 +88,5 @@ export function LifeOption({
 }
 
 export function onLifeListKey(event: KeyboardEvent<HTMLElement>): void {
-  const options = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'));
-  const idx = options.findIndex((option) => option === document.activeElement);
-  const focusAt = (next: number) => {
-    const option = options[next];
-    const id = option?.getAttribute('data-life-id');
-    option?.focus();
-    if (id) selectLife(id);
-  };
-  if (event.key === 'ArrowDown') {
-    event.preventDefault();
-    focusAt((Math.max(idx, 0) + 1) % options.length);
-  } else if (event.key === 'ArrowUp') {
-    event.preventDefault();
-    focusAt((Math.max(idx, 0) - 1 + options.length) % options.length);
-  } else if (event.key === 'Home') {
-    event.preventDefault();
-    focusAt(0);
-  } else if (event.key === 'End') {
-    event.preventDefault();
-    focusAt(options.length - 1);
-  }
+  onPlanetListKey(event, 'data-life-id', selectLife);
 }
-
-export function LifeAnchorLayer() {
-  const { selectedId } = useLifeSelection();
-  const [box, setBox] = useState<{ x: number; y: number; hide: boolean; path: string }>({
-    x: 726,
-    y: 374,
-    hide: false,
-    path: curve(726, 374, 368, 80),
-  });
-
-  useEffect(() => {
-    let frame = 0;
-    const tick = () => {
-      const frameSize = lifePlanetFrame(window.innerWidth, window.innerHeight);
-      const yaw = window.__vetaSolar?.getAnchor?.();
-      const facing = yaw ? facingLon(yaw.yaw, yaw.bearing, yaw.restYaw) : 0;
-      const anchor = yaw?.anchor ?? { lat: 33, lon: 0 };
-      let pin = projectPin(anchor, facing, frameSize.centreX, frameSize.centreY, frameSize.diameter);
-      const list = document.getElementById('life-list')?.getBoundingClientRect();
-      const inspector = document.getElementById('life-inspector')?.getBoundingClientRect();
-      const strip = document.getElementById('life-strip')?.getBoundingClientRect();
-      const hits = (x: number, y: number) => {
-        const rect = { left: x - 48, right: x + 48, top: y - 16, bottom: y + 16 };
-        return [list, inspector, strip].some((panel) => panel && rect.left < panel.right && rect.right > panel.left && rect.top < panel.bottom && rect.bottom > panel.top);
-      };
-      let hide = false;
-      if (hits(pin.x, pin.y)) {
-        const dx = pin.x - frameSize.centreX;
-        const dy = pin.y - frameSize.centreY;
-        const len = Math.hypot(dx, dy) || 1;
-        for (let step = 1; step <= 6 && hits(pin.x, pin.y); step += 1) {
-          pin = { x: pin.x + (dx / len) * 8, y: pin.y + (dy / len) * 8 };
-        }
-        hide = hits(pin.x, pin.y);
-      }
-      // Tether runs from the inspector's left edge at its title (padding 8 + half a 20px line) to the pin.
-      setBox({
-        x: pin.x,
-        y: pin.y,
-        hide,
-        path: curve(inspector?.left ?? pin.x, (inspector?.top ?? pin.y) + 18, pin.x, pin.y),
-      });
-      frame = window.requestAnimationFrame(tick);
-    };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [selectedId]);
-
-  const row = typeof document !== 'undefined'
-    ? document.querySelector<HTMLElement>(`[data-life-id="${CSS.escape(selectedId)}"]`)
-    : null;
-  const tabLabel = selectedId === 'life-tab-today' ? 'Today' : selectedId === 'life-tab-week' ? 'Week' : selectedId === 'life-tab-goals' ? 'Goals' : '';
-  const text = pillText(row?.getAttribute('data-life-label') ?? '', tabLabel, selectedId);
-
-  return (
-    <>
-      <svg id="life-tether-svg" className={styles.lifeTether} aria-hidden="true">
-        {box ? (
-          <>
-            <path className={`${earthStyles.tetherFringe} tetherFringe`} d={box.path} />
-            <path className={`${earthStyles.tetherPath} tetherPath`} d={box.path} />
-          </>
-        ) : null}
-      </svg>
-      <div id="life-anchor-layer" className={styles.lifeAnchorLayer}>
-        {box && !box.hide ? (
-          <div className={`earth-marker-btn ${styles.lifePill}`} style={{ left: box.x, top: box.y }}>
-            <span className="earth-marker-dot" />
-            <span className="earth-marker-name">{text}</span>
-          </div>
-        ) : null}
-      </div>
-    </>
-  );
-}
-
-export const lifeGlass = `${mapStyles.glass} ${mapStyles.island}`;
-export const lifeStripGlass = mapStyles.commBar;

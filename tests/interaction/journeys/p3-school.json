@@ -12,6 +12,12 @@
       }
     },
     {
+      "action": "key",
+      "target": "[data-row-id=\"sch-1\"]",
+      "value": "Enter",
+      "expect": { "visible": "[data-school-inspector=\"item\"]" }
+    },
+    {
       "action": "click",
       "target": "[data-testid=\"school-ql-thumb-sch-1\"]",
       "strip": true,
@@ -29,6 +35,12 @@
       }
     },
     {
+      "action": "key",
+      "target": "[data-row-id=\"sch-2\"]",
+      "value": "Enter",
+      "expect": { "visible": "[data-school-inspector=\"item\"]" }
+    },
+    {
       "action": "click",
       "target": "[data-testid=\"school-ql-thumb-sch-2\"]",
       "expect": { "visible": ".school-ql-card" }
@@ -43,9 +55,9 @@
     },
     {
       "action": "scroll",
-      "target": ".school-col[data-column=\"overdue\"] .school-col-list",
+      "target": ".school-board",
       "value": 200,
-      "expect": { "visible": ".school-col[data-column=\"overdue\"]" }
+      "expect": { "visible": ".school-col[data-column=\"overdue\"] .school-col-head" }
     },
     {
       "action": "click",

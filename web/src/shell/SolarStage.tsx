@@ -11,7 +11,7 @@ import {
   createSolarController,
   type SolarAnchorState,
   type SolarController,
-  type SolarEarthProjection,
+  type SolarFocusProjection,
   type SolarFallbackReason,
   type SolarSceneState,
   type SolarScheduler,
@@ -42,7 +42,7 @@ declare global {
       setFocus: (focus: SolarFocusTarget) => void;
       setAnchor?: (anchor: { lat: number; lon: number } | null) => void;
       getAnchor?: () => SolarAnchorState;
-      projectEarth?: () => SolarEarthProjection | null;
+      projectFocused?: () => SolarFocusProjection | null;
     };
   }
 }
@@ -114,7 +114,7 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
         restYaw: 2.1,
         anchor: null,
       },
-      projectEarth: () => controllerRef.current?.projectEarth() ?? null,
+      projectFocused: () => controllerRef.current?.projectFocused() ?? null,
     };
     return () => {
       delete window.__vetaSolar;
@@ -158,8 +158,8 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
           },
         });
         controllerRef.current = ctrl;
-        if (window.__lifePendingAnchor !== undefined) {
-          ctrl.setAnchor(window.__lifePendingAnchor);
+        if (window.__planetPendingAnchor !== undefined) {
+          ctrl.setAnchor(window.__planetPendingAnchor);
         }
         if (activeRef.current) {
           ctrl.start();

@@ -1,29 +1,19 @@
-import {
-  SCHOOL_COLUMNS,
-  schoolUpNextItems,
-  type SchoolColumnKey,
-  type SchoolDueItem,
-} from '../../../data/school';
+import { SCHOOL_COLUMNS, type SchoolColumnKey, type SchoolDueItem } from '../../../data/school';
+import { onPlanetListKey } from '../../../shell/planetListKey';
 import styles from '../SchoolStation.module.css';
+import { selectSchool } from '../schoolSelection';
 import { SchoolColumn } from './SchoolColumn';
 import { SchoolToolbar } from './SchoolToolbar';
-import { SchoolUpNext } from './SchoolUpNext';
 
 export interface SchoolBoardPaneProps {
   hidden: boolean;
   today: Date;
-  visible: SchoolDueItem[];
   grouped: Record<SchoolColumnKey, SchoolDueItem[]>;
   onToggle: (id: string) => void;
-  onOpen: (item: SchoolDueItem, origin: HTMLElement) => void;
 }
 
-/** Board sub-view: toolbar, four columns, Up Next, footer. Legacy renderSchoolPanel board (domains.js:1925-1977). */
-export function SchoolBoardPane({ hidden, today, visible, grouped, onToggle, onOpen }: SchoolBoardPaneProps) {
-  const openCount = visible.filter((item) => !item.done).length;
-  const weekCount = grouped.week.length;
-  const doneCount = grouped.done.length;
-
+/** Board sub-view: toolbar, then one grouped list. Arrow keys move the selection across all groups (SPEC §3.1). */
+export function SchoolBoardPane({ hidden, today, grouped, onToggle }: SchoolBoardPaneProps) {
   return (
     <div
       className={`${styles.schoolPane} ${styles.schoolBoardPane} school-pane school-board-pane`}
@@ -31,21 +21,15 @@ export function SchoolBoardPane({ hidden, today, visible, grouped, onToggle, onO
       hidden={hidden}
     >
       <SchoolToolbar />
-      <div className={`${styles.schoolBoard} school-board`}>
+      <div
+        className={`${styles.schoolBoard} school-board`}
+        role="listbox"
+        aria-label="Assignments"
+        onKeyDown={(event) => onPlanetListKey(event, 'data-school-id', selectSchool)}
+      >
         {SCHOOL_COLUMNS.map((spec) => (
-          <SchoolColumn
-            key={spec.key}
-            spec={spec}
-            items={grouped[spec.key]}
-            today={today}
-            onToggle={onToggle}
-            onOpen={onOpen}
-          />
+          <SchoolColumn key={spec.key} spec={spec} items={grouped[spec.key]} today={today} onToggle={onToggle} />
         ))}
-        <SchoolUpNext items={schoolUpNextItems(visible, today)} today={today} />
-      </div>
-      <div className={`${styles.schoolFooter} school-footer`} aria-label="Assignment counts">
-        {`${openCount} open · ${weekCount} due this week · ${doneCount} done`}
       </div>
     </div>
   );

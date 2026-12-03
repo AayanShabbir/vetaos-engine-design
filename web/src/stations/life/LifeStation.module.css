@@ -487,41 +487,6 @@
   gap: 8px;
 }
 
-.lifeAnchorLayer,
-.lifeTether {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-
-.lifeAnchorLayer {
-  z-index: 12;
-}
-
-.lifeTether {
-  z-index: 11;
-}
-
-.lifePill {
-  border-radius: 0;
-  pointer-events: none;
-  transform: none;
-  clip-path: polygon(
-    var(--hv-chamfer-sm) 0,
-    calc(100% - var(--hv-chamfer-sm)) 0,
-    100% var(--hv-chamfer-sm),
-    100% calc(100% - var(--hv-chamfer-sm)),
-    calc(100% - var(--hv-chamfer-sm)) 100%,
-    var(--hv-chamfer-sm) 100%,
-    0 calc(100% - var(--hv-chamfer-sm)),
-    0 var(--hv-chamfer-sm)
-  );
-}
-
-.lifePill::before {
-  display: none;
-}
-
 :root[data-glass='frosted'] .lifeList,
 :root[data-glass='frosted'] .lifeInspector,
 :root[data-glass='frosted'] .lifeStrip {

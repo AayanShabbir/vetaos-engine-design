@@ -52,8 +52,11 @@ export function StationWindow({ station, shellClassName, children }: StationWind
     return <>{children}</>;
   }
 
-  const isHud = station === 'life';
-  const showTabs = Boolean(tabConfig) && station !== 'life';
+  // Planet stations (Life, School) draw their own tabs in the list header, so the top tablist is off.
+  const isPlanet = station === 'life' || station === 'school';
+  const isHud = isPlanet;
+  const planet = station === 'life' ? 'earth' : station === 'school' ? 'mars' : undefined;
+  const showTabs = Boolean(tabConfig) && !isPlanet;
 
   return (
     <div
@@ -61,8 +64,8 @@ export function StationWindow({ station, shellClassName, children }: StationWind
         isHud ? `${chamferStyles.chamfer} ${chamferStyles.chXl} ${styles.lifeFrame}` : ''
       }`.trim()}
       data-hud={isHud ? 'on' : undefined}
-      data-planet={isHud ? 'earth' : undefined}
-      data-station={isHud ? 'life' : undefined}
+      data-planet={planet}
+      data-station={isPlanet ? station : undefined}
     >
       {showTabs && tabConfig && (
         <div

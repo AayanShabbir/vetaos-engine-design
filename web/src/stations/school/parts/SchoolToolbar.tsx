@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useDomains } from '../../../data/domainsStore';
 import { KNOWN_COURSES, schoolCourseColor } from '../../../data/school';
 import styles from '../SchoolStation.module.css';
+import { schoolChipId } from '../schoolAnchor';
+import { selectSchool } from '../schoolSelection';
 
-/** Course chips, search and add inputs. Legacy renderSchoolPanel toolbar (domains.js:1889-1940). */
+/** Course chips, search and add inputs. Legacy renderSchoolPanel toolbar (domains.js:1889-1940). A chip click filters and selects. */
 export function SchoolToolbar() {
   const { schoolCourse, schoolQuery, setSchoolCourse, setSchoolQuery, addSchoolItem } = useDomains();
   const [draft, setDraft] = useState('');
@@ -19,8 +21,13 @@ export function SchoolToolbar() {
               type="button"
               className={`${styles.schoolChip} school-chip${active ? ` ${styles.isActive} is-active` : ''}`}
               data-testid={`school-chip-${id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+              data-school-id={schoolChipId(id)}
+              data-school-label={id === 'all' ? 'All' : id}
               aria-pressed={active}
-              onClick={() => setSchoolCourse(id)}
+              onClick={() => {
+                setSchoolCourse(id);
+                selectSchool(schoolChipId(id));
+              }}
             >
               {id !== 'all' && (
                 <span

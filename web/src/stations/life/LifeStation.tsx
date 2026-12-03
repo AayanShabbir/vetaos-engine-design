@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { type LifePaneId } from '../../data/life';
 import { useStation } from '../../shell';
-import { LifeAnchorLayer, LifeListHeader, lifeGlass, lifeStripGlass, onLifeListKey } from './LifeChrome';
+import { PlanetAnchorLayer, planetGlass, planetStripGlass } from '../../shell/PlanetAnchorLayer';
+import { LifeListHeader, onLifeListKey } from './LifeChrome';
 import { LifeGoalsList } from './LifeGoalsPane';
 import { LifeInspector } from './LifeInspector';
 import { clearLifeAnchor, focusLifeAnchor, getLifeSelection, selectLife, useLifeSelection } from './lifeSelection';
 import { LifeTodayList, LifeTodayStrip } from './LifeTodayPane';
 import { LifeWeekList } from './LifeWeekPane';
 import styles from './LifeStation.module.css';
+
+const LIFE_TAB_LABELS = { 'life-tab-today': 'Today', 'life-tab-week': 'Week', 'life-tab-goals': 'Goals' };
 
 function normalizePane(raw: string | undefined): LifePaneId {
   if (raw === 'week' || raw === 'goals') return raw;
@@ -43,7 +46,7 @@ export function LifeStation() {
     <>
       <aside
         id="life-list"
-        className={`${lifeGlass} ${styles.lifeList}`}
+        className={`${planetGlass} ${styles.lifeList}`}
         data-life-pane={activePane}
         role="listbox"
         aria-label="Life"
@@ -54,15 +57,15 @@ export function LifeStation() {
         {activePane === 'week' ? <LifeWeekList now={now} /> : null}
         {activePane === 'goals' ? <LifeGoalsList now={now} /> : null}
       </aside>
-      <aside id="life-inspector" className={`${lifeGlass} ${styles.lifeInspector}`}>
+      <aside id="life-inspector" className={`${planetGlass} ${styles.lifeInspector}`}>
         <LifeInspector now={now} pane={activePane} />
       </aside>
       {activePane === 'today' ? (
-        <div id="life-strip" className={`${lifeStripGlass} ${styles.lifeStrip}`}>
+        <div id="life-strip" className={`${planetStripGlass} ${styles.lifeStrip}`}>
           <LifeTodayStrip />
         </div>
       ) : null}
-      <LifeAnchorLayer />
+      <PlanetAnchorLayer prefix="life" selectedId={selectedId} tabLabels={LIFE_TAB_LABELS} />
     </>
   );
 }
