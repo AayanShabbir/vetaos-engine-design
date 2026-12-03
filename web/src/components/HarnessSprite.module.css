@@ -1,103 +1,56 @@
-/* Harness sprite motion. Stepped frames only; colours come from tokens. */
+/* Harness mascot motion. Transforms and opacity only; colours come from tokens. */
 
 .sprite {
   display: block;
   position: relative;
   z-index: 2;
-  overflow: visible;
   flex: none;
+  width: 100%;
+  height: 100%;
   pointer-events: auto;
-}
-
-.mark {
-  fill: var(--sprite-fill);
-}
-
-.mark circle,
-.mark rect {
-  fill: var(--sprite-fill);
 }
 
 .reactor,
 .body {
-  transform-box: fill-box;
+  display: block;
+  width: 100%;
+  height: 100%;
   transform-origin: 50% 100%;
 }
 
-.socket circle {
-  fill: var(--sprite-fill);
+.body {
+  object-fit: contain;
 }
 
-.eyesOpen circle {
-  fill: var(--hv-orb-disc-bg);
-}
-
-.eyesClosed {
-  opacity: 0;
-}
-
-.eyesClosed path {
-  fill: none;
-  stroke: var(--hv-orb-disc-bg);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-
-.pad {
-  fill: var(--hv-orb-disc-bg);
-  stroke: var(--hv-accent);
-  stroke-width: 1;
-}
-
-/* Representative frames: working, idle and attention show open eyes; offline sleeps and dims. */
-.sprite[data-state='offline'] .eyesOpen {
-  opacity: 0;
-}
-
-.sprite[data-state='offline'] .eyesClosed {
-  opacity: 1;
-}
-
-/* Working: busy loop, the body steps side to side. */
+/* Working: busy bob. */
 .sprite[data-state='working'] .body {
-  animation: harness-sprite-busy 0.8s steps(4, end) infinite;
+  animation: harness-sprite-busy 0.9s ease-in-out infinite;
 }
 
-/* Idle: slow breath and a blink. */
+/* Idle: slow breathe. */
 .sprite[data-state='idle'] .body {
   animation: harness-sprite-breathe 3.2s ease-in-out infinite;
 }
 
-.sprite[data-state='idle'] .eyesClosed {
-  animation: harness-sprite-blink 4s steps(1, end) infinite;
-}
-
-/* Attention: a stepped bounce. */
+/* Attention: bounce. */
 .sprite[data-state='attention'] .body {
-  animation: harness-sprite-bounce 0.6s steps(2, end) infinite;
+  animation: harness-sprite-bounce 0.7s ease-in-out infinite;
 }
 
-/* Offline: slow sleep sway. */
+/* Offline: sleeping mascot, dimmed, very slow breathe. */
 .sprite[data-state='offline'] .body {
-  opacity: 0.45;
-  animation: harness-sprite-sleep 6s ease-in-out infinite;
+  opacity: 0.55;
+  animation: harness-sprite-breathe 7s ease-in-out infinite;
 }
 
-/* OpenCode's mark sits on a light disc, so its offline dim (0.45) left it too faint; the dim stays, raised to 0.8. */
-.sprite[data-harness-sprite='opencode'][data-state='offline'] .body {
-  opacity: 0.8;
-}
-
-/* Hover reaction: a one-shot hop that never touches the status. */
+/* Hover reaction: a one-shot squash and hop on the wrapper; the status never changes. */
 .sprite[data-state]:hover .reactor {
-  animation: harness-sprite-hop 0.45s steps(3, end) 1 both;
+  animation: harness-sprite-hop 0.45s ease-out 1;
 }
 
 @keyframes harness-sprite-busy {
-  0% { transform: translateX(0); }
-  25% { transform: translateX(-1px); }
-  50% { transform: translateX(0); }
-  75% { transform: translateX(1px); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6%); }
 }
 
 @keyframes harness-sprite-breathe {
@@ -105,27 +58,16 @@
   50% { transform: scale(1.03); }
 }
 
-@keyframes harness-sprite-blink {
-  0%, 92%, 100% { opacity: 0; }
-  93%, 99% { opacity: 1; }
-}
-
 @keyframes harness-sprite-bounce {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-1px); }
-}
-
-@keyframes harness-sprite-sleep {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-3deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10%); }
 }
 
 @keyframes harness-sprite-hop {
-  /* Squash-and-stretch: the top only moves down or stays, so hover keeps the mark inside the ring. */
-  0% { transform: scale(1, 1); }
-  33% { transform: scale(1.04, 0.92); }
-  66% { transform: scale(0.98, 1.02); }
-  100% { transform: scale(1, 1); }
+  0% { transform: scale(1, 1) translateY(0); }
+  35% { transform: scale(1.06, 0.92) translateY(0); }
+  65% { transform: scale(0.97, 1.03) translateY(-10%); }
+  100% { transform: scale(1, 1) translateY(0); }
 }
 
 /* Paused offscreen or while the document is hidden (set by useSpritePlayback). */
@@ -134,25 +76,15 @@
   animation-play-state: paused;
 }
 
-/* Light-disc marks go pale-on-pale offline; their strokes take the darker secondary text token. The disc colour is unchanged. */
-.sprite[data-state='offline'][data-harness-sprite='codex'] .mark *,
-.sprite[data-state='offline'][data-harness-sprite='grok'] .mark *,
-.sprite[data-state='offline'][data-harness-sprite='opencode'] .mark * {
-  fill: var(--hv-text-secondary);
-}
-
-/* Reduced motion freezes every sprite on its representative frame. Keep this block last. */
+/* Reduced motion freezes every mascot on its representative frame. Keep this block last. */
 @media (prefers-reduced-motion: reduce) {
   .sprite[data-state] .reactor,
-  .sprite[data-state] .body,
-  .sprite[data-state] .eyesClosed {
+  .sprite[data-state] .body {
     animation: none;
   }
 }
 
 [data-reduced-motion] .sprite[data-state] .reactor,
-[data-reduced-motion] .sprite[data-state] .body,
-[data-reduced-motion] .sprite[data-state] .eyesClosed {
+[data-reduced-motion] .sprite[data-state] .body {
   animation: none;
 }
-

@@ -1,6 +1,9 @@
 .orb {
   position: relative;
   display: inline-grid;
+
+  /* Top-aligned: a baseline-aligned mascot sets the baseline at its bottom edge, adding a text descender gap. */
+  vertical-align: top;
   place-items: center;
   width: 32px;
   height: 32px;
@@ -17,54 +20,50 @@
   height: 64px;
 }
 
-.ring {
+.isSmall {
+  width: var(--orb-size);
+  height: var(--orb-size);
+}
+
+/* Status glow behind the mascot, in the existing status token colour. */
+.glow {
+  display: block;
   position: absolute;
-  inset: 0;
-  width: 32px;
-  height: 32px;
+  inset: 14%;
+  border-radius: 50%;
+  background: var(--orb-glow);
+  filter: blur(calc(var(--orb-size) * 0.12));
+  opacity: 0.45;
+  z-index: 0;
 }
 
-.is64 .ring {
-  width: 64px;
-  height: 64px;
+.orb[data-state='working'] {
+  --orb-glow: var(--hv-status-working);
 }
 
-.track {
-  fill: none;
-  stroke: var(--hv-orb-track);
-  stroke-width: 1.5;
+.orb[data-state='idle'] {
+  --orb-glow: var(--hv-status-idle);
 }
 
-.arc {
-  fill: none;
-  stroke: var(--hv-accent);
-  stroke-width: 1.5;
-  stroke-linecap: round;
+.orb[data-state='attention'] {
+  --orb-glow: var(--hv-status-attention);
 }
 
-.isIdle .arc {
-  stroke-dasharray: none;
+.orb[data-state='offline'] {
+  --orb-glow: var(--hv-status-offline);
 }
 
-.isThinking .arc {
-  stroke-dasharray: 28 90;
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: harness-orb-spin 1.2s linear infinite;
-  will-change: transform;
+.orb[data-state='offline'] .glow {
+  opacity: 0.2;
 }
 
-.isError .track,
-.isError .arc {
-  stroke: var(--hv-status-attention);
-}
-
+/* Light disc behind the offline-readable harnesses (Codex, Grok, OpenCode). */
 .disc {
   display: block;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--hv-orb-disc-bg);
+  background: var(--hv-orb-disc-light);
   border: 1px solid var(--hv-orb-disc-border);
   box-sizing: border-box;
   box-shadow: var(--hv-orb-disc-shadow);
@@ -76,73 +75,7 @@
   height: 44px;
 }
 
-.hasDisc .disc {
-  background: var(--hv-orb-disc-light);
-}
-
-.mark {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  position: relative;
-  z-index: 2;
-}
-
-.is64 .mark {
-  width: 40px;
-  height: 40px;
-}
-
-.isSmall,
-.isSmall .ring {
-  width: var(--orb-size);
-  height: var(--orb-size);
-}
-
 .isSmall .disc {
   width: calc(var(--orb-size) * 0.69);
   height: calc(var(--orb-size) * 0.69);
-}
-
-.isSmall .mark {
-  width: var(--orb-mark-size);
-  height: var(--orb-mark-size);
-}
-
-.orb[data-harness='hermes'] .mark,
-.orb[data-harness='opencode'] .mark {
-  width: 15px;
-  height: 15px;
-}
-
-.is64[data-harness='hermes'] .mark,
-.is64[data-harness='opencode'] .mark {
-  width: 30px;
-  height: 30px;
-}
-
-.orb.isSmall .mark {
-  width: var(--orb-mark-size);
-  height: var(--orb-mark-size);
-}
-
-.orb[data-harness='hermes'] .mark {
-  border-radius: 50%;
-  clip-path: circle(50%);
-}
-
-.isOffline {
-  opacity: 0.45;
-}
-
-@keyframes harness-orb-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .isThinking .arc {
-    animation: none;
-  }
 }
