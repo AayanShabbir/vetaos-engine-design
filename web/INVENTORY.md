@@ -450,7 +450,7 @@ All `data-testid` attributes must be preserved 1:1 so `tests/interaction/journey
 | `chart-heat` | `gallery.html:361` | Gallery | `web/src/gallery/GalleryPage.tsx` | `web/src/components/Chart.tsx` | SVG heatmap demo |
 | `chart-rings` | `gallery.html:362` | Gallery | `web/src/gallery/GalleryPage.tsx` | `web/src/components/Chart.tsx` | SVG activity rings demo |
 | `harness-orbs` | `gallery.html:366` | Gallery | `web/src/gallery/GalleryPage.tsx` | `web/src/components/HarnessOrb.tsx` | Harness orbs section |
-| `orb-gallery` | `gallery.html:374` | Gallery | `web/src/gallery/GalleryPage.tsx` | `web/src/data/engine.ts` (`HARNESS_SPECS`) | Mounted 10-harness x 3-state orb grid |
+| `orb-gallery` | `gallery.html:374` | Gallery | `web/src/gallery/GalleryPage.tsx` | `web/src/data/engine.ts` (`HARNESS_SPECS`) | Mounted 9-harness x 4-state sprite grid |
 
 ### 4C. JS-Created & Dynamically Generated IDs
 
@@ -888,7 +888,7 @@ Per v3 plan constraints: shared data lives in typed modules under `web/src/data/
 | `assets/harness-logos/antigravity.svg` | Harness Marks | `js/orb.js` | Keep in `web/public/assets/harness-logos/antigravity.svg` (`HarnessOrb.tsx`) |
 | `assets/harness-logos/claude.svg` | Harness Marks | `js/orb.js` | Keep in `web/public/assets/harness-logos/claude.svg` (`HarnessOrb.tsx`) |
 | `assets/harness-logos/codex.svg` | Harness Marks | `js/orb.js` | Keep in `web/public/assets/harness-logos/codex.svg` (`HarnessOrb.tsx`) |
-| `assets/harness-logos/cursor.svg` | Harness Marks | `js/orb.js` | Keep in `web/public/assets/harness-logos/cursor.svg` (`HarnessOrb.tsx`) |
+| `assets/harness-logos/cursor.svg` | Harness Marks | `js/orb.js` | Removed in E2 (Cursor retired; `HarnessSprite` replaces the logo) |
 | `assets/harness-logos/deepseek.svg` | Harness Marks | `js/orb.js` | Keep in `web/public/assets/harness-logos/deepseek.svg` (`HarnessOrb.tsx`) |
 | `assets/harness-logos/gemini.svg` | Harness Marks | `js/orb.js` | Keep in `web/public/assets/harness-logos/gemini.svg` (`HarnessOrb.tsx`) |
 | `assets/harness-logos/grok.svg` | Harness Marks | `js/orb.js` | Keep in `web/public/assets/harness-logos/grok.svg` (`HarnessOrb.tsx`) |
@@ -916,7 +916,7 @@ Per v3 plan constraints: shared data lives in typed modules under `web/src/data/
 | `assets/sprites/mascots/clawd-idle.png` | Harness Mascots | `js/assistant.js`, `js/shell.js`, `js/wallpaper.js` | Keep in `web/public/assets/sprites/mascots/clawd-idle.png` (Athena fallback & `HARNESS_PROVENANCE.mascot`) |
 | `assets/sprites/mascots/clawd-thinking.png` | Harness Mascots | Unreferenced on disk | Unreferenced in DOM/JS; Retire in R6 (or move to `web/public/assets/sprites/mascots/clawd-thinking.png` if later wired) |
 | `assets/sprites/mascots/clawd-typing.png` | Harness Mascots | `js/shell.js`, `js/wallpaper.js` | Keep in `web/public/assets/sprites/mascots/clawd-typing.png` (Athena fallback & `HARNESS_PROVENANCE.mascot`) |
-| `assets/sprites/mascots/cursor.svg` | Harness Mascots | `js/shell.js` | Keep in `web/public/assets/sprites/mascots/cursor.svg` (Athena fallback & `HARNESS_PROVENANCE.mascot`) |
+| `assets/sprites/mascots/cursor.svg` | Harness Mascots | `js/shell.js` | Removed in E2 (Cursor retired from `HARNESS_PROVENANCE`) |
 | `assets/sprites/mascots/deepseek.svg` | Harness Mascots | `js/shell.js` | Keep in `web/public/assets/sprites/mascots/deepseek.svg` (Athena fallback & `HARNESS_PROVENANCE.mascot`) |
 | `assets/sprites/mascots/grokbot-blob-orange.svg` | Harness Mascots | `js/shell.js` | Keep in `web/public/assets/sprites/mascots/grokbot-blob-orange.svg` (Athena fallback & `HARNESS_PROVENANCE.mascot`) |
 | `assets/sprites/mascots/grokbot-icon.svg` | Harness Mascots | `js/shell.js` | Keep in `web/public/assets/sprites/mascots/grokbot-icon.svg` (Athena fallback & `HARNESS_PROVENANCE.mascot`) |

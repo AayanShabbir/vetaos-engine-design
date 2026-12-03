@@ -171,7 +171,7 @@ Legacy root app removed 2026-12-02 (see PR). Asset paths in the register below n
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-claude" aria-hidden="true"></span><span>Claude</span></span>
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-codex" aria-hidden="true"></span><span>Codex</span></span>
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-hermes" aria-hidden="true"></span><span>Hermes</span></span>
-                  <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-cursor" aria-hidden="true"></span><span>Cursor</span></span>
+                  
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-gemini" aria-hidden="true"></span><span>Gemini</span></span>
                   <span class="harness-token-chip"><span class="harness-swatch-dot is-harness-ollama" aria-hidden="true"></span><span>OpenCode</span></span>
                 </div>

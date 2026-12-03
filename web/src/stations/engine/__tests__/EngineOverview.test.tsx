@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
+import { HARNESS_TOTAL_COUNT } from '../../../data/engineProvenance';
 
 const OVERVIEW_IDS = [
   'panel-overview',
@@ -51,13 +52,14 @@ describe('Engine Overview', () => {
     expect(document.getElementById('kpi-val-workspaces')).toHaveTextContent('4');
     expect(document.getElementById('kpi-val-tasks')).toHaveTextContent('12');
     expect(document.getElementById('kpi-val-edges')).toHaveTextContent('12');
-    expect(document.getElementById('kpi-val-harnesses')).toHaveTextContent('10');
+    expect(document.getElementById('kpi-val-harnesses')).toHaveTextContent('9');
+    expect(document.getElementById('kpi-val-harnesses')).toHaveTextContent(String(HARNESS_TOTAL_COUNT));
 
     expect(document.querySelectorAll('#overview-workstreams tbody tr')).toHaveLength(4);
     expect(document.querySelectorAll('#overview-topology-strip .v4-topology-node-btn')).toHaveLength(3);
     expect(document.querySelectorAll('#overview-status-queue .bento-queue-list .overview-row')).toHaveLength(5);
-    expect(document.querySelectorAll('#overview-run-stream .bento-stream-list .overview-row')).toHaveLength(7);
-    expect(document.querySelectorAll('#overview-harness-matrix .bento-matrix-list .overview-row')).toHaveLength(10);
+    expect(document.querySelectorAll('#overview-run-stream .bento-stream-list .overview-row')).toHaveLength(6);
+    expect(document.querySelectorAll('#overview-harness-matrix .bento-matrix-list .overview-row')).toHaveLength(9);
     expect(document.querySelectorAll('#overview-schedule .bento-schedule-list .overview-row')).toHaveLength(6);
   });
 
@@ -106,5 +108,23 @@ describe('Engine Overview', () => {
     fireEvent.click(claudeMatrixRow);
     expect(document.getElementById('panel-fleet')).toHaveClass('is-active');
     expect(document.getElementById('fleet-insp-name')).toHaveTextContent('Claude');
+  });
+
+  it("T9: queue gate badge reads each row's own task gate, not the harness gate", () => {
+    render(
+      <MemoryRouter initialEntries={['/engine/overview']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const pillFor = (title: string) =>
+      Array.from(document.querySelectorAll('#overview-status-queue .bento-queue-list .overview-row'))
+        .find((row) => row.querySelector('.queue-title')?.textContent === title)
+        ?.querySelector('.status-pill');
+
+    // demo-t04 is UNVERIFIED while its harness (Antigravity) is VERIFIED.
+    expect(pillFor('parallel: UI Polish & Local Lint')?.textContent).toBe('○ UNVERIFIED');
+    // demo-t01 is VERIFIED.
+    expect(pillFor('phase: Intake & Lock')?.textContent).toBe('✓ VERIFIED');
   });
 });

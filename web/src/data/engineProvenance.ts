@@ -1,3 +1,4 @@
+import { resolveHarnessRecord, UNAVAILABLE_HARNESS_LABEL } from './harnesses';
 /* Verbatim port of js/shell.js HARNESS_PROVENANCE + HARNESS_COMM_SEED. Orb URLs are root-absolute so /engine/* does not 404. */
 export interface HarnessProvenance {
   id: string;
@@ -149,7 +150,7 @@ export const HARNESS_PROVENANCE: readonly HarnessProvenance[] = [
     sampleTools: "read_file \u00b7 run_command \u00b7 verify_gate",
     sampleRules: "Independent verification \u00b7 preserve js/earth.js",
     sampleTrace: [
-      "10:58:04 Checked HARNESS_PROVENANCE 10-harness contract",
+      "10:58:04 Checked HARNESS_PROVENANCE 9-harness contract",
       "10:58:19 Verified WCAG AA contrast pairs"
     ],
     orb: "/assets/sprites/orbs/dark-solving-64.png",
@@ -157,56 +158,6 @@ export const HARNESS_PROVENANCE: readonly HarnessProvenance[] = [
     brandSvg: null,
     modelAsset: "/assets/models/codex.glb",
     mapped: true,
-  },
-  {
-    id: "cursor",
-    name: "Cursor",
-    shortRole: "Interactive IDE",
-    role: "Interactive IDE & UI polish harness",
-    roleClass: "engineer",
-    cluster: "cloud",
-    earthAnchorId: null,
-    location: "Location unavailable",
-    locationChip: "Unmapped",
-    coords: "Withheld / Unmapped",
-    lat: null,
-    lon: null,
-    locationType: "Location unavailable",
-    precision: "Unmapped",
-    source: "Location unavailable",
-    harnessToken: "--hv-harness-cursor",
-    telemetryState: "Unavailable",
-    telemetryDetail: "Unavailable \u2014 no live collector wired",
-    tasksDetail: "Design sample only \u2014 no live backend",
-    statusKey: "neutral",
-    statusGlyph: "\u25cb",
-    statusLabel: "Idle",
-    holoStatus: "idle",
-    holoGlyph: "\u25cb",
-    holoLabel: "Idle",
-    gateState: "UNVERIFIED",
-    workspaceMode: "share",
-    repairCount: "0/3",
-    verifierName: "Antigravity",
-    sampleLoadPct: 24,
-    sampleLatency: "29 ms",
-    sampleQueue: 0,
-    sampleContextPct: "12%",
-    sampleHeartbeat: "1m ago",
-    sampleTask: "parallel: UI Polish & Local Lint",
-    sampleRoute: "Interactive IDE lane \u00b7 share isolation",
-    sampleQueueSummary: "0 queued \u00b7 standby",
-    sampleTools: "edit_file \u00b7 read_file \u00b7 lint_check",
-    sampleRules: "Zero raw hex in engine.css \u00b7 1440x900 typography",
-    sampleTrace: [
-      "10:35:11 Aligned Prism Dock & control bar centerlines",
-      "10:35:40 Waiting on Antigravity gate check"
-    ],
-    orb: "/assets/sprites/orbs/dark-searching-64.png",
-    mascot: "/assets/sprites/mascots/cursor.svg",
-    brandSvg: null,
-    modelAsset: null,
-    mapped: false,
   },
   {
     id: "perplexity",
@@ -223,8 +174,8 @@ export const HARNESS_PROVENANCE: readonly HarnessProvenance[] = [
     lon: -122.402,
     locationType: "Public corporate HQ (inference region unverified)",
     precision: "Illustrative city anchor; office and execution locations unverified",
-    source: "Cursor IDE Public HQ",
-    harnessToken: "--hv-harness-cursor",
+    source: "Perplexity Public HQ",
+    harnessToken: "--hv-text-primary",
     telemetryState: "Unavailable",
     telemetryDetail: "Unavailable \u2014 no live collector wired",
     tasksDetail: "Design sample only \u2014 no live backend",
@@ -253,7 +204,7 @@ export const HARNESS_PROVENANCE: readonly HarnessProvenance[] = [
       "10:35:40 Waiting on Antigravity gate check"
     ],
     orb: "/assets/sprites/orbs/dark-searching-64.png",
-    mascot: "/assets/sprites/mascots/cursor.svg",
+    mascot: "/assets/harness-logos/perplexity.svg",
     brandSvg: null,
     modelAsset: null,
     mapped: true,
@@ -350,7 +301,7 @@ export const HARNESS_PROVENANCE: readonly HarnessProvenance[] = [
     sampleRules: "Epistemic gate enforcement \u00b7 zero Savant APIs",
     sampleTrace: [
       "11:04:02 Dispatched parallel Tokens + Shell UI phase",
-      "11:04:18 Verified 10-harness control plane lock",
+      "11:04:18 Verified 9-harness control plane lock",
       "11:04:36 Awaiting Worker Execution signoff"
     ],
     orb: "/assets/sprites/orbs/dark-working-64.png",
@@ -451,7 +402,7 @@ export const HARNESS_PROVENANCE: readonly HarnessProvenance[] = [
     sampleRules: "Epistemic gate enforcement \u00b7 zero Savant APIs",
     sampleTrace: [
       "11:04:02 Dispatched parallel Tokens + Shell UI phase",
-      "11:04:18 Verified 10-harness control plane lock",
+      "11:04:18 Verified 9-harness control plane lock",
       "11:04:36 Awaiting Worker Execution signoff"
     ],
     orb: "/assets/sprites/orbs/dark-working-64.png",
@@ -578,7 +529,7 @@ export const HARNESS_COMM_SEED: Record<string, CommMessage[]> = {
     },
     {
       sender: "Antigravity",
-      text: "Confirmed: Claude -> Codex, Hermes -> Codex, Cursor -> Antigravity. Ready for next dispatch.",
+      text: "Confirmed: Claude -> Codex, Hermes -> Codex. Ready for next dispatch.",
       time: "11:04",
       role: "harness",
     }
@@ -634,20 +585,6 @@ export const HARNESS_COMM_SEED: Record<string, CommMessage[]> = {
       sender: "Hermes",
       text: "Holding in BLOCKED state; ready to re-run suite on approval.",
       time: "10:28",
-      role: "harness",
-    }
-  ],
-  cursor: [
-    {
-      sender: "Cursor",
-      text: "Interactive IDE polish complete \u2014 chamfered liquid-glass alignment locked at 0px offset.",
-      time: "10:12",
-      role: "harness",
-    },
-    {
-      sender: "Cursor",
-      text: "Standing by in share worktree for follow-up UI deltas.",
-      time: "10:15",
       role: "harness",
     }
   ],
@@ -756,7 +693,11 @@ export const RECENT_RUNS = [
   }
 ] as const;
 
-export const UNMAPPED_CLUSTER_IDS = ['cursor', 'antigravity', 'opencode', 'hermes'] as const;
+export const UNMAPPED_CLUSTER_IDS = ['antigravity', 'opencode', 'hermes'] as const;
+// Header counts for the roster surfaces; derived from the roster so they track the fixture.
+export const HARNESS_MAPPED_COUNT = HARNESS_PROVENANCE.filter((h) => h.mapped).length;
+export const HARNESS_UNMAPPED_COUNT = HARNESS_PROVENANCE.filter((h) => !h.mapped).length;
+export const HARNESS_TOTAL_COUNT = HARNESS_PROVENANCE.length;
 
 export function gateBadge(gateState: string): { cls: string; glyph: string; label: string } {
   const normalized = String(gateState || 'UNVERIFIED').toUpperCase();
@@ -774,4 +715,50 @@ export function buildSystemLoadSeries(seed: number, end: number): string {
     pts.push(`${i * 10},${(100 - v).toFixed(1)}`);
   }
   return pts.join(' ');
+}
+
+export const UNAVAILABLE_ID_PREFIX = 'unavailable:';
+
+// A live harness name outside the roster (for example the retired Cursor) gets this record: label 'Unavailable harness',
+// no sprite, not in any cluster filter. The raw name stays in the id; nothing is relabelled.
+export function unavailableHarnessRecord(raw: string): HarnessProvenance {
+  const base = HARNESS_PROVENANCE[0]!;
+  const blank = Object.fromEntries(
+    Object.entries(base).map(([k, v]) => [k, typeof v === 'string' ? '—' : Array.isArray(v) ? [] : typeof v === 'number' ? 0 : null]),
+  ) as unknown as HarnessProvenance;
+  return {
+    ...blank,
+    id: `${UNAVAILABLE_ID_PREFIX}${raw}`,
+    name: UNAVAILABLE_HARNESS_LABEL,
+    holoStatus: 'offline',
+    holoLabel: UNAVAILABLE_HARNESS_LABEL,
+    statusLabel: UNAVAILABLE_HARNESS_LABEL,
+    cluster: 'unavailable',
+    mapped: false,
+    role: 'Outside the roster',
+    shortRole: 'Outside roster',
+    roleClass: 'unavailable',
+    statusGlyph: '○',
+    holoGlyph: '○',
+    orb: '',
+    brandSvg: null,
+    mascot: null,
+    mascotActive: null,
+    modelAsset: null,
+    earthAnchorId: null,
+    lat: null,
+    lon: null,
+  };
+}
+
+export function liveHarnessNamesOf(tasks: readonly { harness?: string | null }[]): string[] {
+  return [...new Set(tasks.map((t) => String(t.harness ?? '').trim()).filter(Boolean))];
+}
+
+// Roster plus one unavailable record per live name that is not in the roster.
+export function harnessRecords(liveNames: readonly string[] = []): HarnessProvenance[] {
+  const extra = [...new Set(liveNames.map((n) => n.trim()).filter(Boolean))]
+    .filter((n) => !resolveHarnessRecord(n).spec)
+    .map(unavailableHarnessRecord);
+  return [...HARNESS_PROVENANCE, ...extra];
 }

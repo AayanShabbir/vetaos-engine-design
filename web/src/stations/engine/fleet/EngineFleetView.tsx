@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { resolveHarness, useEngineMap } from '../../../data/engineMapStore';
-import { HARNESS_PROVENANCE } from '../../../data/engineProvenance';
+import { HARNESS_TOTAL_COUNT, harnessRecords } from '../../../data/engineProvenance';
+import { useEngine } from '../../../data/engineStore';
 import styles from './EngineFleetView.module.css';
 import { FleetCardsGrid } from './parts/FleetCardsGrid';
 import { FleetHistoryCharts } from './parts/FleetHistoryCharts';
@@ -11,17 +12,18 @@ import { FleetTable } from './parts/FleetTable';
 
 export function EngineFleetView() {
   const map = useEngineMap();
+  const { liveHarnessNames } = useEngine();
 
   const allHarnesses = useMemo(
-    () => HARNESS_PROVENANCE.map((h) => resolveHarness(h.id, map.overrides)),
-    [map.overrides],
+    () => harnessRecords(liveHarnessNames).map((h) => resolveHarness(h.id, map.overrides)),
+    [map.overrides, liveHarnessNames],
   );
 
   const filteredHarnesses = useMemo(
     () =>
       allHarnesses.filter((h) => {
         if (map.fleetFilter === 'mapped') return h.mapped;
-        if (map.fleetFilter === 'local') return !h.mapped;
+        if (map.fleetFilter === 'local') return !h.mapped && h.cluster !== 'unavailable';
         if (map.fleetFilter === 'brand') return Boolean(h.brandSvg);
         return true;
       }),
@@ -56,7 +58,7 @@ export function EngineFleetView() {
         <header className={`v4-tab-masthead ${styles.masthead}`}>
           <div className={styles.mastCopy}>
             <h1 className={styles.mastTitle}>Agent fleet</h1>
-            <p className={styles.mastSubtitle}>10 harnesses · control plane &amp; verification</p>
+            <p className={styles.mastSubtitle}>{HARNESS_TOTAL_COUNT} harnesses · control plane &amp; verification</p>
           </div>
           <div className={styles.mastMeta}>
             <div className={styles.modeSwitchGroup} role="group" aria-label="Fleet layout view">
@@ -84,7 +86,7 @@ export function EngineFleetView() {
               </button>
             </div>
             <span className={`v4-badge is-blue ${styles.badge} ${styles.badgeBlue}`}>
-              10 Harnesses · Control Plane
+              {HARNESS_TOTAL_COUNT} Harnesses · Control Plane
             </span>
           </div>
         </header>

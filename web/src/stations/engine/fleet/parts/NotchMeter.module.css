@@ -56,9 +56,6 @@
   background-color: var(--hv-harness-hermes);
 }
 
-.meter[data-harness='cursor'] .isLit.isRole {
-  background-color: var(--hv-harness-cursor);
-}
 
 .meter[data-harness='gemini'] .isLit.isRole {
   background-color: var(--hv-harness-gemini);

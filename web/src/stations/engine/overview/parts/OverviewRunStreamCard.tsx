@@ -1,5 +1,5 @@
 import { OVERVIEW_SAMPLE_RUNS } from '../../../../data/engine';
-import { canonicalHarnessName } from '../../../../data/harnesses';
+import { resolveHarnessRecord } from '../../../../data/harnesses';
 import styles from '../EngineOverviewView.module.css';
 
 function statusClass(key: string): string {
@@ -24,7 +24,7 @@ export function OverviewRunStreamCard() {
         {OVERVIEW_SAMPLE_RUNS.map((r) => (
           <li key={`${r.time}-${r.harness}`} className={`dense-row overview-row ${styles.overviewRow} ${styles.streamRow}`}>
             <span className={`dense-mono ${styles.denseMono}`}>{r.time}</span>
-            <span>{canonicalHarnessName(r.harness)}</span>
+            <span>{resolveHarnessRecord(r.harness).label}</span>
             <span className={`queue-title ${styles.queueTitle}`}>{r.action}</span>
             <span className={`dense-meta ${styles.denseMeta}`}>{r.duration}</span>
             <span className={`status-glyph ${styles.statusGlyph} ${statusClass(r.statusKey)}`}>

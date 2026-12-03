@@ -153,9 +153,6 @@
   stroke: var(--hv-harness-hermes);
 }
 
-.tetherPath[data-harness-id='cursor'] {
-  stroke: var(--hv-harness-cursor);
-}
 
 .tetherPath[data-harness-id='gemini'] {
   stroke: var(--hv-harness-gemini);

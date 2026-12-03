@@ -2,6 +2,7 @@ import { HarnessOrb } from '../../../../components/HarnessOrb';
 import { HARNESS_SPECS } from '../../../../data/harnesses';
 import { resolveHarness, useEngineMap } from '../../../../data/engineMapStore';
 import { HARNESS_PROVENANCE, RIG_SNAPSHOT, buildSystemLoadSeries } from '../../../../data/engine';
+import { HARNESS_TOTAL_COUNT } from '../../../../data/engineProvenance';
 import styles from '../EngineSystemView.module.css';
 
 const SERIES = [
@@ -99,7 +100,7 @@ export function SystemRuntimesCard() {
     <section id="system-runtimes" className={styles.card}>
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>Runtimes</h2>
-        <span className={styles.badge}>10 harnesses</span>
+        <span className={styles.badge}>{HARNESS_TOTAL_COUNT} harnesses</span>
       </div>
       <div className={styles.tableWrap}>
         <table className={styles.table}>

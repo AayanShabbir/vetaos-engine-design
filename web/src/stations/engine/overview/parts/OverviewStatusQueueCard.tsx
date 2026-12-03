@@ -1,5 +1,11 @@
 import { OVERVIEW_QUEUE_ITEMS, getGateMeta } from '../../../../data/engine';
-import { type HarnessProvenance } from '../../../../data/engineProvenance';
+import { DEMO_SNAPSHOT } from '../../../../data/savant';
+import {
+  HARNESS_MAPPED_COUNT,
+  HARNESS_TOTAL_COUNT,
+  HARNESS_UNMAPPED_COUNT,
+  type HarnessProvenance,
+} from '../../../../data/engineProvenance';
 import styles from '../EngineOverviewView.module.css';
 
 export interface OverviewStatusQueueCardProps {
@@ -81,9 +87,9 @@ export function OverviewStatusQueueCard({
         <div className={styles.kpiCell}>
           <span className={`v4-kpi-label ${styles.kpiLabel}`}>Harnesses</span>
           <span className={styles.kpiValue} id="kpi-val-harnesses">
-            {allHarnesses.length || 7}
+            {HARNESS_TOTAL_COUNT}
           </span>
-          <span className={styles.kpiSub}>6 mapped · 4 unmapped</span>
+          <span className={styles.kpiSub}>{`${HARNESS_MAPPED_COUNT} mapped · ${HARNESS_UNMAPPED_COUNT} unmapped`}</span>
         </div>
       </div>
 
@@ -119,8 +125,8 @@ export function OverviewStatusQueueCard({
 
       <ul className={`bento-queue-list ${styles.bentoQueueList}`}>
         {OVERVIEW_QUEUE_ITEMS.map((item) => {
-          const match = allHarnesses.find((h) => h.name === item.harness);
-          const meta = getGateMeta(match ? match.gateState : 'UNVERIFIED');
+          const task = DEMO_SNAPSHOT.tasks.find((t) => t.task_id === item.taskId);
+          const meta = getGateMeta(task ? task.gateState : 'UNVERIFIED');
           const short = meta.label === 'AWAITING APPROVAL' ? 'AWAITING' : meta.label;
           return (
             <li

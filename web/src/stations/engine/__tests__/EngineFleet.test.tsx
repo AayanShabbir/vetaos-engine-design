@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AppRoutes } from '../../../App';
+import { HARNESS_TOTAL_COUNT } from '../../../data/engineProvenance';
 
 const FLEET_IDS = [
   'panel-fleet',
@@ -76,9 +77,11 @@ describe('Engine Fleet', () => {
       expect(screen.getByTestId(testId), `missing data-testid=${testId}`).toBeInTheDocument();
     }
 
-    expect(document.querySelector('#fleet-roster .panel-title')).toHaveTextContent('Roster · 10');
-    expect(document.querySelectorAll('#fleet-table-wrap tbody tr.fleet-row')).toHaveLength(10);
+    expect(document.querySelector('#fleet-roster .panel-title')).toHaveTextContent('Roster · 9');
+    expect(document.querySelectorAll('#fleet-table-wrap tbody tr.fleet-row')).toHaveLength(9);
     expect(document.getElementById('fleet-insp-name')).toHaveTextContent('Antigravity');
+    expect(panel).toHaveTextContent(`${HARNESS_TOTAL_COUNT} harnesses · control plane`);
+    expect(panel).toHaveTextContent(`${HARNESS_TOTAL_COUNT} Harnesses · Control Plane`);
   });
 
   it('T2: toggles between Table and Cards views and supports ?fleetView=cards', () => {
@@ -92,7 +95,7 @@ describe('Engine Fleet', () => {
     expect(document.getElementById('fleet-grid')).not.toHaveAttribute('hidden');
     expect(document.getElementById('fleet-table-wrap')).toHaveAttribute('hidden');
     expect(document.getElementById('fleet-history')).toHaveAttribute('hidden');
-    expect(document.querySelectorAll('#fleet-grid .v4-fleet-card')).toHaveLength(10);
+    expect(document.querySelectorAll('#fleet-grid .v4-fleet-card')).toHaveLength(9);
 
     const thinkingBtn = document.querySelector('[data-fleet-sim-state="thinking"]')!;
     fireEvent.click(thinkingBtn);
@@ -126,7 +129,7 @@ describe('Engine Fleet', () => {
     expect(document.querySelectorAll('#fleet-table-wrap tbody tr.fleet-row')).toHaveLength(6);
 
     fireEvent.click(screen.getByTestId('fleet-filter-local'));
-    expect(document.querySelectorAll('#fleet-table-wrap tbody tr.fleet-row')).toHaveLength(4);
+    expect(document.querySelectorAll('#fleet-table-wrap tbody tr.fleet-row')).toHaveLength(3);
 
     fireEvent.click(screen.getByTestId('fleet-filter-brand'));
     expect(document.querySelectorAll('#fleet-table-wrap tbody tr.fleet-row')).toHaveLength(2);

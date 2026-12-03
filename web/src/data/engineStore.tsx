@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { EngineMapProvider } from './engineMapStore';
 import { HARNESS_SPECS, canonicalHarnessName } from './harnesses';
+import { liveHarnessNamesOf } from './engineProvenance';
 import {
   buildTopologicalFlowLayout,
   computeWorkspaceStats,
@@ -37,6 +38,7 @@ export interface EngineContextValue {
   unlinkedExpanded: boolean;
   customPositions: Record<string, Record<string, { x: number; y: number }>>;
   workspaces: WorkspaceStats[];
+  liveHarnessNames: string[];
   filteredWorkspaces: WorkspaceStats[];
   activeWorkspace: WorkspaceStats | null;
   allWorkspaceTasks: SavantTask[];
@@ -322,6 +324,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     setRefreshTick((t) => t + 1);
   }, []);
 
+  const liveHarnessNames = useMemo(() => liveHarnessNamesOf(snapshot.tasks), [snapshot.tasks]);
   const value = useMemo<EngineContextValue>(
     () => ({
       mode,
@@ -343,6 +346,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
       layout,
       selectedTask,
       refreshTick,
+      liveHarnessNames,
       setMode,
       setWorkspaceFilter,
       toggleStatusFilter,
@@ -389,6 +393,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
       approveSelectedTask,
       reassignSelectedTask,
       refresh,
+      liveHarnessNames,
     ],
   );
 

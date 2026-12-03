@@ -9,6 +9,8 @@ import {
 import {
   HARNESS_COMM_SEED,
   HARNESS_PROVENANCE,
+  UNAVAILABLE_ID_PREFIX,
+  unavailableHarnessRecord,
   type CommMessage,
   type HarnessProvenance,
 } from './engineProvenance';
@@ -59,8 +61,10 @@ export interface EngineMapContextValue {
 
 const EngineMapContext = createContext<EngineMapContextValue | null>(null);
 
-function findProvenance(id: string): HarnessProvenance | undefined {
-  return HARNESS_PROVENANCE.find((item) => item.id === id || item.earthAnchorId === id);
+function findProvenance(id: string): HarnessProvenance {
+  if (id.startsWith(UNAVAILABLE_ID_PREFIX)) return unavailableHarnessRecord(id.slice(UNAVAILABLE_ID_PREFIX.length));
+  // Unknown ids keep their own id and render as Unavailable harness; they never borrow another harness's identity.
+  return HARNESS_PROVENANCE.find((item) => item.id === id || item.earthAnchorId === id) ?? { ...unavailableHarnessRecord(id), id };
 }
 
 function seedMessages(harnessId: string): CommMessage[] {
@@ -265,10 +269,7 @@ export function resolveHarness(
   id: string,
   overrides: Record<string, HarnessOverride>,
 ): HarnessProvenance {
-  const base = findProvenance(id) ?? HARNESS_PROVENANCE[0];
-  if (!base) {
-    throw new Error('HARNESS_PROVENANCE is empty');
-  }
+  const base = findProvenance(id);
   const extra = overrides[base.id];
   return extra ? { ...base, ...extra, sampleTrace: extra.sampleTrace ?? base.sampleTrace } : base;
 }

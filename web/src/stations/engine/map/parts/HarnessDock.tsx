@@ -7,13 +7,19 @@ import {
   useEngineMap,
   type ClusterFilter,
 } from '../../../../data/engineMapStore';
-import { HARNESS_PROVENANCE } from '../../../../data/engineProvenance';
+import {
+  HARNESS_MAPPED_COUNT,
+  HARNESS_PROVENANCE,
+  HARNESS_UNMAPPED_COUNT,
+  harnessRecords,
+} from '../../../../data/engineProvenance';
+import { useEngine } from '../../../../data/engineStore';
 import styles from '../EngineMapView.module.css';
 
 const FILTERS: { id: ClusterFilter; label: string }[] = [
-  { id: 'all', label: 'All · 10' },
-  { id: 'mapped', label: 'Mapped · 6' },
-  { id: 'local', label: 'Local · 1' },
+  { id: 'all', label: `All · ${HARNESS_PROVENANCE.length}` },
+  { id: 'mapped', label: `Mapped · ${HARNESS_PROVENANCE.filter((h) => h.mapped).length}` },
+  { id: 'local', label: `Local · ${HARNESS_PROVENANCE.filter((h) => h.cluster === 'local').length}` },
 ];
 
 function specFor(id: string) {
@@ -30,7 +36,8 @@ function statusClass(status: string): string {
 export function HarnessDock() {
   const map = useEngineMap();
   const query = map.harnessSearch.trim().toLowerCase();
-  const rows = HARNESS_PROVENANCE.filter((item) => {
+  const { liveHarnessNames } = useEngine();
+  const rows = harnessRecords(liveHarnessNames).filter((item) => {
     const harness = resolveHarness(item.id, map.overrides);
     if (!matchesCluster(harness, map.clusterFilter)) return false;
     if (!query) return true;
@@ -86,7 +93,7 @@ export function HarnessDock() {
           <h2 className={styles.panelTitle}>
             Harnesses · <span id="dock-count">{rows.length}</span>
           </h2>
-          <p className={styles.panelMeta}>6 mapped · 4 unmapped</p>
+          <p className={styles.panelMeta}>{`${HARNESS_MAPPED_COUNT} mapped · ${HARNESS_UNMAPPED_COUNT} unmapped`}</p>
         </div>
         <button
           id="btn-toggle-dock"
@@ -147,7 +154,7 @@ export function HarnessDock() {
         </div>
         <div className={styles.scrollArea} id="dock-scroll-area">
           <ul id="harness-dock-list" className={styles.harnessList} role="listbox" aria-label="Configured and unmapped harnesses">
-            {rows.map((item) => {
+            {rows.filter((item) => resolveHarness(item.id, map.overrides).cluster !== 'unavailable').map((item) => {
               const harness = resolveHarness(item.id, map.overrides);
               const spec = specFor(harness.id);
               const selected = harness.id === map.selectedHarnessId;
@@ -183,6 +190,18 @@ export function HarnessDock() {
               );
             })}
           </ul>
+          {rows.some((item) => resolveHarness(item.id, map.overrides).cluster === 'unavailable') ? (
+            <ul id="harness-dock-unavailable" className={styles.harnessList} aria-label="Unavailable harnesses">
+              {rows
+                .map((item) => resolveHarness(item.id, map.overrides))
+                .filter((harness) => harness.cluster === 'unavailable')
+                .map((harness) => (
+                  <li key={harness.id} className={styles.harnessItem} data-harness-id={harness.id} aria-disabled="true">
+                    <span className={styles.rowName}>{harness.name}</span>
+                  </li>
+                ))}
+            </ul>
+          ) : null}
           <div id="dock-empty" className={styles.empty} hidden={rows.length > 0}>
             <p>No harness matches that filter.</p>
             <button id="dock-clear-filter" className={styles.ghostBtn} type="button" onClick={map.clearSearch}>

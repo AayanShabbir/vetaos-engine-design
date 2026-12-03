@@ -985,9 +985,6 @@
   fill: var(--hv-harness-hermes);
 }
 
-.pipelineNodeAccent.isHarnessCursor {
-  fill: var(--hv-harness-cursor);
-}
 
 .pipelineNodeAccent.isHarnessGemini {
   fill: var(--hv-harness-gemini);
@@ -1011,9 +1008,6 @@
   stroke: var(--hv-harness-codex);
 }
 
-.pipelineHarnessOrb.isHarnessCursor {
-  stroke: var(--hv-harness-cursor);
-}
 
 .pipelineHarnessOrb.isHarnessGemini {
   stroke: var(--hv-harness-gemini);

@@ -6,12 +6,14 @@ import styles from '../EngineMapView.module.css';
 export function HarnessCommDock() {
   const map = useEngineMap();
   const harness = resolveHarness(map.selectedHarnessId, map.overrides);
+  const unavailable = harness.cluster === 'unavailable';
   const name = canonicalHarnessName(harness.name);
-  const messages = commMessages(harness.id, map.commLog);
+  const messages = unavailable ? [] : commMessages(harness.id, map.commLog);
   const lastHarness = messages.reduce((acc, message, index) => (message.role === 'harness' ? index : acc), -1);
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (unavailable) return;
     const input = event.currentTarget.elements.namedItem('harness-comm-input');
     if (!(input instanceof HTMLInputElement)) return;
     const value = input.value;
@@ -29,6 +31,7 @@ export function HarnessCommDock() {
         aria-label="Active harness communication channel"
       >
         <div id="harness-comm-stream" className={styles.commStream} role="log" aria-live="polite" aria-label="Active harness transcript">
+          {unavailable ? <p className={styles.commLine}>Unavailable harness: no live channel.</p> : null}
           {messages.map((message, index) => (
             <div
               key={`${message.time}-${index}-${message.text.slice(0, 12)}`}

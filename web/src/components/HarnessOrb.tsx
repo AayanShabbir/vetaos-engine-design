@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { HarnessSpec } from '../data/harnesses';
+import { HarnessSprite, type SpriteState } from './HarnessSprite';
 import styles from './HarnessOrb.module.css';
 
 export interface HarnessOrbProps {
@@ -10,17 +11,20 @@ export interface HarnessOrbProps {
   testId?: string;
 }
 
-export function statusToOrbState(status?: string): 'idle' | 'thinking' | 'error' {
+// Boundary mapping: thinking/running → working, error/failed → attention.
+export function toSpriteState(status?: string): SpriteState {
   const value = String(status || 'idle').toLowerCase();
-  if (value === 'running' || value === 'working' || value === 'thinking') return 'thinking';
-  if (value === 'error' || value === 'failed' || value === 'attention') return 'error';
+  if (value === 'running' || value === 'working' || value === 'thinking') return 'working';
+  if (value === 'error' || value === 'failed' || value === 'attention') return 'attention';
+  if (value === 'offline') return 'offline';
   return 'idle';
 }
 
-function markPx(size: number): number {
-  if (size >= 64) return 40;
-  if (size <= 20) return Math.round(size * 0.625);
-  return 20;
+export function statusToOrbState(status?: string): 'idle' | 'thinking' | 'error' {
+  const state = toSpriteState(status);
+  if (state === 'working') return 'thinking';
+  if (state === 'attention') return 'error';
+  return 'idle';
 }
 
 export function HarnessOrb({
@@ -30,18 +34,15 @@ export function HarnessOrb({
   className,
   testId,
 }: HarnessOrbProps) {
-  const state = statusToOrbState(status);
+  const state = toSpriteState(status);
   const px = size >= 64 ? 64 : size <= 20 ? size : 32;
-  const logo = markPx(px);
-  const isOffline = String(status).toLowerCase() === 'offline';
 
   const stateClass =
-    state === 'thinking' ? styles.isThinking : state === 'error' ? styles.isError : styles.isIdle;
+    state === 'working' ? styles.isThinking : state === 'attention' ? styles.isError : styles.isIdle;
   const sizeClass = px === 64 ? styles.is64 : px <= 20 ? styles.isSmall : styles.is32;
 
   const styleVars = {
     '--orb-size': `${px}px`,
-    '--orb-mark-size': `${logo}px`,
   } as CSSProperties;
 
   return (
@@ -51,7 +52,6 @@ export function HarnessOrb({
         stateClass,
         sizeClass,
         harness.disc ? styles.hasDisc : '',
-        isOffline ? styles.isOffline : '',
         className ?? '',
       ]
         .filter(Boolean)
@@ -61,7 +61,7 @@ export function HarnessOrb({
       data-state={state}
       data-size={String(px)}
       role="img"
-      aria-label={`${harness.name}, ${state}${harness.gap ? ', monogram gap' : ''}${harness.disc ? ', light disc' : ''}`}
+      aria-label={`${harness.name}, ${state}`}
       data-testid={testId}
     >
       <svg className={styles.ring} viewBox="0 0 48 48" aria-hidden="true">
@@ -69,14 +69,7 @@ export function HarnessOrb({
         <circle className={styles.arc} cx="24" cy="24" r="18" />
       </svg>
       <span className={styles.disc} aria-hidden="true" />
-      <img
-        className={styles.mark}
-        src={harness.src}
-        alt=""
-        width={logo}
-        height={logo}
-        decoding="sync"
-      />
+      <HarnessSprite harnessId={harness.id} state={state} size={px} />
     </span>
   );
 }

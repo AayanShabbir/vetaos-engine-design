@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { resolveHarness, useEngineMap } from '../../../data/engineMapStore';
-import { HARNESS_PROVENANCE } from '../../../data/engineProvenance';
+import { harnessRecords } from '../../../data/engineProvenance';
 import { useEngine } from '../../../data/engineStore';
 import { DEMO_SNAPSHOT } from '../../../data/savant';
 import { useStation } from '../../../shell/useStation';
@@ -12,13 +12,13 @@ import { OverviewStatusQueueCard } from './parts/OverviewStatusQueueCard';
 import { OverviewWorkstreamsCard } from './parts/OverviewWorkstreamsCard';
 
 export function EngineOverviewView() {
-  const { workspaces, jumpToPipelineWorkspace } = useEngine();
+  const { workspaces, jumpToPipelineWorkspace, liveHarnessNames } = useEngine();
   const { overrides, selectHarness } = useEngineMap();
   const { selectEngineTab } = useStation();
 
   const allHarnesses = useMemo(
-    () => HARNESS_PROVENANCE.map((h) => resolveHarness(h.id, overrides)),
-    [overrides],
+    () => harnessRecords(liveHarnessNames).map((h) => resolveHarness(h.id, overrides)),
+    [overrides, liveHarnessNames],
   );
 
   const workspacesTotal = workspaces.length;

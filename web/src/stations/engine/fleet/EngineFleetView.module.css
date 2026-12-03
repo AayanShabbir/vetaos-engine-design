@@ -543,7 +543,6 @@
 .fleetRow[data-harness='claude'] td:first-child { box-shadow: inset 3px 0 0 var(--hv-harness-claude); }
 .fleetRow[data-harness='codex'] td:first-child { box-shadow: inset 3px 0 0 var(--hv-harness-codex); }
 .fleetRow[data-harness='hermes'] td:first-child { box-shadow: inset 3px 0 0 var(--hv-harness-hermes); }
-.fleetRow[data-harness='cursor'] td:first-child { box-shadow: inset 3px 0 0 var(--hv-harness-cursor); }
 .fleetRow[data-harness='gemini'] td:first-child { box-shadow: inset 3px 0 0 var(--hv-harness-gemini); }
 .fleetRow[data-harness='ollama'] td:first-child { box-shadow: inset 3px 0 0 var(--hv-harness-ollama); }
 
@@ -796,7 +795,6 @@
 .fleetCard[data-harness='claude'] { border-top: 2px solid var(--hv-harness-claude); }
 .fleetCard[data-harness='codex'] { border-top: 2px solid var(--hv-harness-codex); }
 .fleetCard[data-harness='hermes'] { border-top: 2px solid var(--hv-harness-hermes); }
-.fleetCard[data-harness='cursor'] { border-top: 2px solid var(--hv-harness-cursor); }
 .fleetCard[data-harness='gemini'] { border-top: 2px solid var(--hv-harness-gemini); }
 .fleetCard[data-harness='ollama'] { border-top: 2px solid var(--hv-harness-ollama); }
 

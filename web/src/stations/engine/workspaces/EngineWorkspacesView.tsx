@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEngine, type WorkspaceFilterScope } from '../../../data/engineStore';
+import { HARNESS_TOTAL_COUNT } from '../../../data/engineProvenance';
 import { RECENT_RUNS } from '../../../data/savant';
 import styles from '../pipelines/EnginePipelinesView.module.css';
 
@@ -94,7 +95,7 @@ export function EngineWorkspacesView({
               <span id="pipeline-ws-count">{mode === 'demo' ? filteredWorkspaces.length : 0}</span>
             </h2>
             <p id="pipeline-workspace-subtitle" className={`panel-meta ${styles.panelMeta}`}>
-              {mode === 'demo' ? '10-harness workflow' : 'Offline preview · Zero network calls'}
+              {mode === 'demo' ? `${HARNESS_TOTAL_COUNT}-harness workflow` : 'Offline preview · Zero network calls'}
             </p>
           </div>
           <button
