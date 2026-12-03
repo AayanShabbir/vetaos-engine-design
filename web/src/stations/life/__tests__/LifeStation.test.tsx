@@ -270,21 +270,21 @@ describe('LifeStation (R4 1:1 port)', () => {
 
     fireEvent.click(routineNotDone);
     expect(routineNotDone).toHaveAttribute('aria-pressed', 'true');
-    expect(document.querySelector('.life-goal-chart')).toHaveTextContent('75%');
+    expect(chartFor('Routine anchors')).toHaveTextContent('75%');
 
     fireEvent.click(routineNotDone);
     fireEvent.click(routineDone);
     expect(routineDone).toHaveAttribute('aria-pressed', 'false');
-    expect(document.querySelector('.life-goal-chart')).toHaveTextContent('25%');
+    expect(chartFor('Routine anchors')).toHaveTextContent('25%');
 
     fireEvent.click(nutritionNotDone);
     expect(nutritionNotDone).toHaveAttribute('aria-pressed', 'true');
-    expect(document.querySelector('.life-goal-chart')).toHaveTextContent('75%');
+    expect(chartFor('Nutrition checklist')).toHaveTextContent('75%');
 
     fireEvent.click(nutritionNotDone);
     fireEvent.click(nutritionDone);
     expect(nutritionDone).toHaveAttribute('aria-pressed', 'false');
-    expect(document.querySelector('.life-goal-chart')).toHaveTextContent('25%');
+    expect(chartFor('Nutrition checklist')).toHaveTextContent('25%');
 
     fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
     const summaryCounts = Array.from(
