@@ -27,11 +27,15 @@ export const HARNESS_MARKS: Record<string, HarnessMark> = {
     { kind: 'rect', x: 17, y: 17, w: 2, h: 4 },
   ], eyes: [[8, 11.5], [16, 11.5]], fit: { cx: 12.0, cy: 14.0, k: 1.0833 } },
   codex: { shapes: [{ kind: 'circle', cx: 7.6, cy: 7.6, r: 1.7 }, { kind: 'circle', cx: 12, cy: 7.6, r: 1.7 }, { kind: 'circle', cx: 16.4, cy: 7.6, r: 1.7 }, { kind: 'circle', cx: 7.6, cy: 12, r: 1.7 }, { kind: 'circle', cx: 12, cy: 12, r: 1.7 }, { kind: 'circle', cx: 16.4, cy: 12, r: 1.7 }, { kind: 'circle', cx: 7.6, cy: 16.4, r: 1.7 }, { kind: 'circle', cx: 12, cy: 16.4, r: 1.7 }, { kind: 'circle', cx: 16.4, cy: 16.4, r: 1.7 }], eyes: [[9, 12], [15, 12]], fit: { cx: 12.0, cy: 12.0, k: 1.25 } },
-  // Simplified: a heavy rounded frame with one lintel stroke; the lower half is clear for the eyes.
+  // Perplexity mark: crossed head strokes, a central seam, and two angular page panels with one eye each.
+  // Each shape is its own path so the overlaps union instead of cancelling under the nonzero rule.
   perplexity: { shapes: [
-    pathShape('M6 2H18A4 4 0 0 1 22 6V18A4 4 0 0 1 18 22H6A4 4 0 0 1 2 18V6A4 4 0 0 1 6 2ZM5 5V19H19V5Z', true),
-    { kind: 'rect', x: 5, y: 8.5, w: 14, h: 2.5 },
-  ], eyes: [[9, 15], [15, 15]], fit: { cx: 12.0, cy: 12.0, k: 1.0 } },
+    pathShape('M5.22 3.78L13.22 11.78L14.78 10.22L6.78 2.22Z'),
+    pathShape('M17.22 2.22L9.22 10.22L10.78 11.78L18.78 3.78Z'),
+    pathShape('M11 7H13V22H11Z'),
+    pathShape('M2.5 11.5L9.8 13.8L9.8 21.5L2.5 18.5Z'),
+    pathShape('M21.5 11.5L14.2 13.8L14.2 21.5L21.5 18.5Z'),
+  ], eyes: [[6.2, 16.3], [17.8, 16.3]], fit: { cx: 12.0, cy: 10.5, k: 1.0 } },
   gemini: { shapes: [pathShape("M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81")], eyes: [[10, 12], [14, 12]], fit: { cx: 12.0, cy: 12.0, k: 0.9 } },
   // Arch with a crossbar: the two eyes sit on the crossbar; the clear middle is the negative space.
   antigravity: { shapes: [
@@ -54,14 +58,21 @@ export const HARNESS_MARKS: Record<string, HarnessMark> = {
 
 // Small-size variants (16 and 20 px): fewer, heavier strokes. HarnessSprite uses these at size <= 20.
 export const HARNESS_MARKS_SMALL: Record<string, HarnessMark> = {
+  // 16/20 px: one chevron head, the seam, two panels and one eye per panel.
   perplexity: { shapes: [
-    pathShape('M6 2H18A4 4 0 0 1 22 6V18A4 4 0 0 1 18 22H6A4 4 0 0 1 2 18V6A4 4 0 0 1 6 2ZM4.5 4.5V19.5H19.5V4.5Z', true),
-  ], eyes: [[9, 13], [15, 13]], fit: { cx: 12.0, cy: 12.0, k: 1.0 } },
-  deepseek: { shapes: [pathShape('M2 13.5C2 9.5 5 8 9 8H14.5L19.5 5V8.5C21.5 9 22 11 22 13.5C22 17 19 19 14 19H6C3.5 19 2 17 2 13.5Z')],
-    eyes: [[8, 12.5], [15.5, 12.5]], fit: { cx: 12.0, cy: 12.0, k: 1.0 } },
+    pathShape('M6.72 7.58L12.72 3.58L11.28 1.42L5.28 5.42Z'),
+    pathShape('M11.28 3.58L17.28 7.58L18.72 5.42L12.72 1.42Z'),
+    pathShape('M10.9 6H13.1V22H10.9Z'),
+    pathShape('M2 10.5L9.6 13L9.6 21.8L2 18Z'),
+    pathShape('M22 10.5L14.4 13L14.4 21.8L22 18Z'),
+  ], eyes: [[5.8, 16], [18.2, 16]], fit: { cx: 12.0, cy: 10.5, k: 1.0 } },
+  // Whale silhouette with a single tail flick; no spout or fin detail at this size.
+  deepseek: { shapes: [pathShape('M2 14C2 10.5 5 8.5 9.5 8.5H14L17.5 6L21.5 4L20.5 9C21.8 10 22.5 11.5 22.5 13.5C22.5 17 19 19 14 19H6.5C4 19 2 17 2 14Z')],
+    eyes: [[8, 13], [15.5, 13]], fit: { cx: 12.0, cy: 12.0, k: 0.95 } },
+  // Helmet dome plus one triangular wing per side.
   hermes: { shapes: [
     pathShape('M5 15C5 9 8 5 12 5C16 5 19 9 19 15Z'),
-    pathShape('M5 11C2.5 10 1 7 1 3.5C3.8 4 6 6 7.5 9Z'),
-    pathShape('M19 11C21.5 10 23 7 23 3.5C20.2 4 18 6 16.5 9Z'),
+    pathShape('M6 10L1.5 3.5L8 7.5Z'),
+    pathShape('M18 10L22.5 3.5L16 7.5Z'),
   ], eyes: [[9.5, 12.5], [14.5, 12.5]], fit: { cx: 12.0, cy: 11.5, k: 0.9 } },
 };

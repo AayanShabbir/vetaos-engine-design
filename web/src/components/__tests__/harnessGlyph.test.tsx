@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { HarnessSprite } from '../HarnessSprite';
-import { HARNESS_MARKS } from '../harnessMarks';
+import { HARNESS_MARKS, HARNESS_MARKS_SMALL } from '../harnessMarks';
 import { HARNESS_SPECS } from '../../data/harnesses';
 
 const IDS = HARNESS_SPECS.map((h) => h.id);
@@ -41,5 +41,62 @@ describe('harness glyphs (G1 glyph box, G3 eyes)', () => {
     expect(d.includes('V')).toBe(true);
     expect(Math.min(...nums)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...nums)).toBeLessThanOrEqual(24);
+  });
+  it('Perplexity stays inside the orb ring with at least 1.5 units clearance, in both variants', () => {
+    // Absolute M/L/H/V/Z paths only: the vertices bound the polygon, so their radial distance bounds the mark.
+    const absolutePoints = (d: string): [number, number][] => {
+      const out: [number, number][] = [];
+      const tokens = d.match(/[MLHVZ]|-?\d+(?:\.\d+)?/g) ?? [];
+      let cmd = 'M';
+      let x = 0;
+      let y = 0;
+      const pending: number[] = [];
+      for (const t of tokens) {
+        if (/[A-Za-z]/.test(t)) {
+          cmd = t;
+          pending.length = 0;
+          continue;
+        }
+        pending.push(Number(t));
+        if (cmd === 'H' && pending.length === 1) {
+          x = pending[0]!;
+          out.push([x, y]);
+          pending.length = 0;
+        } else if (cmd === 'V' && pending.length === 1) {
+          y = pending[0]!;
+          out.push([x, y]);
+          pending.length = 0;
+        } else if ((cmd === 'M' || cmd === 'L') && pending.length === 2) {
+          [x, y] = pending as [number, number];
+          out.push([x, y]);
+          pending.length = 0;
+        }
+      }
+      return out;
+    };
+    for (const marks of [HARNESS_MARKS, HARNESS_MARKS_SMALL]) {
+      const mark = marks.perplexity!;
+      const { cx, cy, k } = mark.fit;
+      const pts = mark.shapes.flatMap((sh) => (sh.kind === 'path' ? absolutePoints(sh.d) : []));
+      expect(pts.length).toBeGreaterThan(0);
+      // Glyph centre maps to (24, 19.5); the ring centre is (24, 24) with inner radius 17.25.
+      const worst = Math.max(
+        ...pts.map(([x, y]) => Math.hypot(k * (x - cx), 19.5 + k * (y - cy) - 24)),
+      );
+      expect(worst).toBeLessThanOrEqual(15.75);
+      expect(mark.eyes).toHaveLength(2);
+    }
+  });
+
+  it('the 16 and 20 px variants keep two open eyes for Perplexity, DeepSeek and Hermes', () => {
+    for (const id of ['perplexity', 'deepseek', 'hermes']) {
+      for (const size of [16, 20]) {
+        const { container, unmount } = render(
+          <HarnessSprite harnessId={id} state="idle" size={size} />,
+        );
+        expect(container.querySelectorAll('[data-glyph] [class*="eyesOpen"] circle')).toHaveLength(2);
+        unmount();
+      }
+    }
   });
 });

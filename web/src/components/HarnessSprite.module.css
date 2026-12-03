@@ -134,6 +134,13 @@
   animation-play-state: paused;
 }
 
+/* Light-disc marks go pale-on-pale offline; their strokes take the darker secondary text token. The disc colour is unchanged. */
+.sprite[data-state='offline'][data-harness-sprite='codex'] .mark *,
+.sprite[data-state='offline'][data-harness-sprite='grok'] .mark *,
+.sprite[data-state='offline'][data-harness-sprite='opencode'] .mark * {
+  fill: var(--hv-text-secondary);
+}
+
 /* Reduced motion freezes every sprite on its representative frame. Keep this block last. */
 @media (prefers-reduced-motion: reduce) {
   .sprite[data-state] .reactor,
@@ -148,3 +155,4 @@
 [data-reduced-motion] .sprite[data-state] .eyesClosed {
   animation: none;
 }
+

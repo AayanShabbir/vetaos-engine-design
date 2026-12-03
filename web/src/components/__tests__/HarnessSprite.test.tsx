@@ -74,6 +74,14 @@ describe('HarnessSprite via HarnessOrb', () => {
     expect(block).toContain('animation: none');
   });
 
+  it('offline light-disc marks (Codex, Grok, OpenCode) take the darker secondary stroke', () => {
+    const css = readFileSync(`${process.cwd()}/src/components/HarnessSprite.module.css`, 'utf8');
+    for (const id of ['codex', 'grok', 'opencode']) {
+      expect(css).toContain(`.sprite[data-state='offline'][data-harness-sprite='${id}'] .mark *`);
+    }
+    expect(css).toContain('fill: var(--hv-text-secondary)');
+  });
+
   it('pauses offscreen sprites and while the document is hidden', () => {
     const codex = HARNESS_SPECS.find((h) => h.id === 'codex')!;
     render(<HarnessOrb harness={codex} status="working" size={32} />);
