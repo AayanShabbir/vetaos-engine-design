@@ -5,7 +5,7 @@ import { DEMO_FITNESS_HISTORY, DEMO_FITNESS_WEEK } from '../../data/fitness';
 import { HARNESS_SPECS } from '../../data/harnesses';
 import { getTodaySchedule, LIFE_WEEK_DAYS, type LifePaneId } from '../../data/life';
 import { DEMO_MONEY_PAPER, moneyQuote, moneyUsd } from '../../data/money';
-import { SCHOOL_TIMETABLE } from '../../data/school';
+import { SCHOOL_TIMETABLE, schoolDueDate } from '../../data/school';
 import { GoalBullet, LifeGoalsSummary, SelectedGoalChart, useGoalGroups } from './LifeGoalsPane';
 import { LifeAthenaBlock, LifeTodayInspector, statusLabel } from './LifeTodayPane';
 import { LifeWeekSummary, weekRows } from './LifeWeekPane';
@@ -98,7 +98,9 @@ function ItemDetail({ id, now }: { id: string; now: Date }) {
       <div className="life-due">
         <div className="life-course-tag">{item?.course ?? '—'}</div>
         <div className={`${styles.lifeItemTitle} life-row-text`}>{item?.text ?? '—'}</div>
-        <div className="life-due-date">{item?.dueDate ?? '—'}</div>
+        <div className={`${styles.lifeDueDate} life-due-date`}>
+          {item ? schoolDueDate(item, now)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) ?? '—' : '—'}
+        </div>
         <div className="life-muted">{item?.meta ?? '—'}</div>
       </div>
     );

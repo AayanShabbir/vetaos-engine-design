@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
 import { HARNESS_SPECS } from '../../../data/harnesses';
@@ -169,6 +170,37 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(document.querySelector('.life-back')).not.toBeInTheDocument();
   });
 
+  it('shows real due dates for Due Soon rows', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const dates = Array.from(document.querySelectorAll('.life-due .life-due-row .life-due-date')).map(
+      (node) => node.textContent,
+    );
+    expect(dates).toHaveLength(4);
+    for (const date of dates) expect(date).toMatch(/^[A-Z][a-z]{2} \d{1,2}$/);
+  });
+
+  it('keeps Due Soon rows in the Tab order and selects one with Enter', async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const row = document.querySelector('.life-due .life-due-row') as HTMLElement;
+    expect(row).not.toHaveAttribute('tabindex', '-1');
+    row.focus();
+    await user.keyboard('{Enter}');
+    expect(row).toHaveAttribute('aria-selected', 'true');
+    expect(document.getElementById('life-inspector')).toHaveTextContent('CQ9 Reactions & Stoichiometry check');
+  });
+
   it('opens AthenaDrawer from .life-ask and propagates goal toggles live to Today', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=life']}>
@@ -224,6 +256,12 @@ describe('LifeStation (R4 1:1 port)', () => {
 
     expect(routineCard.querySelector('.life-goal-item')).toBeInTheDocument();
     expect(document.querySelectorAll('.life-goal-chart')).toHaveLength(4);
+    const chartFor = (label: string) =>
+      Array.from(document.querySelectorAll('.life-goal-chart')).find(
+        (chart) => chart.querySelector('.life-goal-chart-label')?.textContent === label,
+      );
+    expect(chartFor('Routine anchors')).toHaveTextContent('50%');
+    expect(chartFor('Nutrition checklist')).toHaveTextContent('50%');
 
     const routineNotDone = routineCard.querySelector('.life-goal-item[aria-pressed="false"]')!;
     const routineDone = routineCard.querySelector('.life-goal-item[aria-pressed="true"]')!;

@@ -27,9 +27,9 @@ export function LifeWeekList({ now }: { now: Date }) {
           <section key={day.id} className={`${styles.lifeDay} life-day`}>
             <div className={`${styles.lifeLabel} life-widget-title`}>{day.label}</div>
             {weekRows(day).map((row, index) => (
-              <LifeOption key={`${day.id}-${index}`} id={`week-${day.id}-${index}`} label={row.text} className="life-day-event">
-                {row.meta ? <span className={`${styles.lifeRowMeta} life-muted`}>{row.meta}</span> : null}
+              <LifeOption key={`${day.id}-${index}`} id={`week-${day.id}-${index}`} label={row.text} className={row.meta ? `life-day-event ${styles.lifeTwoLine}` : 'life-day-event'}>
                 <span className={`${styles.lifeRowText} life-row-text`}>{row.text}</span>
+                {row.meta ? <span className={`${styles.lifeRowMeta} life-muted`}>{row.meta}</span> : null}
               </LifeOption>
             ))}
           </section>

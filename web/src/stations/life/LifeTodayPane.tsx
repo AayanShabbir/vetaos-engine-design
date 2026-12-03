@@ -6,6 +6,7 @@ import { DEMO_ACTIVITY, DEMO_FITNESS_HISTORY } from '../../data/fitness';
 import { HARNESS_SPECS, type HoloStatus } from '../../data/harnesses';
 import { computeFocusWeekHours, formatLifeClockDate, formatLifeClockTime, getTodaySchedule } from '../../data/life';
 import { DEMO_MONEY_PAPER, demoMoneySeries, moneyPct, moneyQuote, moneyUsd } from '../../data/money';
+import { schoolDueDate } from '../../data/school';
 import { useStation } from '../../shell';
 import { innerChamfer } from '../../tokens/radius';
 import { LifeOption } from './LifeChrome';
@@ -91,12 +92,16 @@ export function LifeTodayList({ now }: { now: Date }) {
           <div className="life-muted">No school items open.</div>
         ) : (
           openSchoolItems.slice(0, 4).map((item) => (
-            <LifeOption key={item.id} id={`due-${item.id}`} label={item.text} className="life-due-row">
-              <span className={`${chamferStyles.chamfer} ${styles.lifeCourseTag} life-course-tag`} style={TAG_CUT}>
-                {item.course}
-              </span>
+            <LifeOption key={item.id} id={`due-${item.id}`} label={item.text} className={`life-due-row ${styles.lifeTwoLine}`}>
               <span className={`${styles.lifeRowText} life-row-text`}>{item.text}</span>
-              <span className={`${styles.lifeDueDate} life-due-date`}>{item.dueDate ?? '—'}</span>
+              <span className={`${styles.lifeRowMeta} life-muted`}>
+                <span className={`${chamferStyles.chamfer} ${styles.lifeCourseTag} life-course-tag`} style={TAG_CUT}>
+                  {item.course}
+                </span>
+                <span className={`${styles.lifeDueDate} life-due-date`}>
+                  {schoolDueDate(item, now)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) ?? '—'}
+                </span>
+              </span>
             </LifeOption>
           ))
         )}
@@ -121,7 +126,7 @@ export function LifeTodayList({ now }: { now: Date }) {
       <div className={`${styles.lifeLabel} life-widget-title`}>Recent</div>
       <div className="life-recent">
         {DEMO_FITNESS_HISTORY.slice(0, 4).map((item) => (
-          <LifeOption key={item.title} id={`recent-${item.title}`} label={item.title} className="life-recent-row">
+          <LifeOption key={item.title} id={`recent-${item.title}`} label={item.title} className={`life-recent-row ${styles.lifeTwoLine}`}>
             <span className={`${styles.lifeRowText} life-row-text`}>{item.title}</span>
             <span className={`${styles.lifeRowMeta} life-muted`}>{item.meta}</span>
           </LifeOption>

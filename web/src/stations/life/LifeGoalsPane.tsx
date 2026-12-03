@@ -43,12 +43,13 @@ export function LifeGoalsList({ now }: { now: Date }) {
                   key={item.id}
                   id={`goal-${item.id}`}
                   label={item.text}
-                  className="life-goal-item"
+                  className={`life-goal-item ${styles.lifeTwoLine} ${styles.lifeGoalItem}`}
                   pressed={item.done}
                   onToggle={() => group.onToggle(item.id)}
                 >
                   <span className={`life-goal-check${item.done ? ' is-done' : ''}`}>{item.done ? '✓' : '○'}</span>
                   <span className={`${styles.lifeRowText} life-row-text`}>{item.text}</span>
+                  <span className={`${styles.lifeRowMeta} life-muted`}>{item.meta}</span>
                 </LifeOption>
               ))}
             </div>
@@ -68,6 +69,7 @@ interface GoalGroupView {
 export function GoalBullet({ group }: { group: GoalGroupView }) {
   return (
     <div className="life-goal-chart">
+      <div className={`${styles.lifeGoalChartLabel} life-goal-chart-label`}>{group.label}</div>
       <Chart
         hideSummary
         spec={{ kind: 'bullet', hud: true, accent: 'var(--hv-accent)', label: group.label, value: group.value, target: group.target, unit: 'items' }}

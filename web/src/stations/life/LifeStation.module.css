@@ -151,6 +151,13 @@
   height: 32px;
   padding: 0 8px;
   overflow: hidden;
+  flex-shrink: 0; /* rows keep height; the list panel scrolls rather than squeezing them */
+}
+
+.lifeGoalChartLabel {
+  margin: 0 0 4px;
+  font: 600 11px/16px var(--font-ui);
+  color: var(--hv-text-secondary);
 }
 
 .lifeClockTime {
@@ -564,4 +571,54 @@
   .lifeGoalItem:active {
     transform: none;
   }
+}
+
+/* Two-line row with meta: title over meta, 44px. Rows without meta keep the 32px line. */
+.lifeOption.lifeTwoLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 16px 16px;
+  row-gap: 0;
+  align-items: center;
+  height: 44px;
+  padding: 6px 8px;
+}
+
+.lifeTwoLine > .lifeRowText {
+  grid-row: 1;
+  font: 400 12px/16px var(--font-ui);
+}
+
+.lifeTwoLine > .lifeRowMeta {
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 11px/16px var(--font-mono);
+  color: var(--hv-text-secondary);
+}
+
+.lifeTwoLine .lifeCourseTag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 4px;
+  line-height: 16px;
+  vertical-align: top;
+}
+
+/* Goal rows: check spans both lines, title and meta share the right column. */
+.lifeOption.lifeTwoLine.lifeGoalItem {
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 8px;
+}
+
+.lifeTwoLine.lifeGoalItem > :first-child {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.lifeTwoLine.lifeGoalItem > .lifeRowText,
+.lifeTwoLine.lifeGoalItem > .lifeRowMeta {
+  grid-column: 2;
 }

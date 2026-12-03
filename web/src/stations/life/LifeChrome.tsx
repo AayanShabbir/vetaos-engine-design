@@ -86,7 +86,6 @@ export function LifeOption({
       data-life-label={label}
       aria-selected={selected}
       aria-pressed={pressed}
-      tabIndex={selected ? 0 : -1}
       onClick={() => {
         onToggle?.();
         selectLife(id);
