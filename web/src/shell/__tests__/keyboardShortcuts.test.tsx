@@ -20,7 +20,7 @@ describe('Global keyboard shortcuts', () => {
     expect(document.documentElement.dataset.domain).toBe('settings');
   });
 
-  it('toggles Spotlight (Cmd+Space), Athena (Cmd+J), and Command Palette (Cmd+K)', () => {
+  it('toggles Spotlight (Cmd+Space), Veta (Cmd+J), and Command Palette (Cmd+K)', () => {
     render(
       <MemoryRouter initialEntries={['/life']}>
         <AppRoutes />
@@ -57,7 +57,7 @@ describe('Global keyboard shortcuts', () => {
     input.remove();
   });
 
-  it('respects Escape layered priority: CommandPalette -> Spotlight -> Athena -> leaveEngine', () => {
+  it('respects Escape layered priority: CommandPalette -> Spotlight -> Veta -> leaveEngine', () => {
     render(
       <MemoryRouter initialEntries={['/school']}>
         <AppRoutes />
@@ -83,7 +83,7 @@ describe('Global keyboard shortcuts', () => {
     expect(document.getElementById('veta-spotlight')).toHaveAttribute('hidden');
     expect(document.getElementById('veta-ai-drawer')).not.toHaveAttribute('hidden');
 
-    // 3. Escape closes Athena
+    // 3. Escape closes Veta
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(document.getElementById('veta-ai-drawer')).toHaveAttribute('hidden');
     expect(document.documentElement.dataset.domain).toBe('engine');

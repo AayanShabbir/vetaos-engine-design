@@ -37,7 +37,7 @@ export function useKeyboardShortcuts(): void {
         return;
       }
 
-      // Cmd/Ctrl+J -> toggle Athena drawer
+      // Cmd/Ctrl+J -> toggle Veta drawer
       if (mod && (event.key === 'j' || event.key === 'J')) {
         event.preventDefault();
         toggleAthena();
@@ -62,7 +62,7 @@ export function useKeyboardShortcuts(): void {
         }
       }
 
-      // Escape layered priority: Command Palette -> Spotlight -> Athena -> leave Engine
+      // Escape layered priority: Command Palette -> Spotlight -> Veta -> leave Engine
       if (event.key === 'Escape') {
         if (commandPaletteOpen) {
           event.preventDefault();

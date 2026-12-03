@@ -337,7 +337,7 @@ export function EngineChrome() {
             type="button"
             aria-expanded={athenaOpen}
             aria-controls="veta-ai-drawer"
-            aria-label="Athena"
+            aria-label="Veta"
             data-testid="menubar-athena"
             onClick={toggleAthena}
           >
