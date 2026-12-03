@@ -746,7 +746,11 @@ export function PipelineCanvas({
                             className={`pipeline-orb-disc ${styles.pipelineOrbDisc}`}
                           />
                         )}
-                        {hSpec && <HarnessSprite harnessId={hSpec.id} state={toSpriteState(String(task.status))} x={10} y={10} size={16} />}
+                        {hSpec && (
+                          <foreignObject x={10} y={10} width={16} height={16}>
+                            <HarnessSprite harnessId={hSpec.id} state={toSpriteState(String(task.status))} size={16} />
+                          </foreignObject>
+                        )}
                         <text
                           x={32}
                           y={22}

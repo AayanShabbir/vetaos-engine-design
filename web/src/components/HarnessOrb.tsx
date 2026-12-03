@@ -37,9 +37,7 @@ export function HarnessOrb({
   const state = toSpriteState(status);
   const px = size >= 64 ? 64 : size <= 20 ? size : 32;
 
-  const stateClass =
-    state === 'working' ? styles.isThinking : state === 'attention' ? styles.isError : styles.isIdle;
-  const sizeClass = px === 64 ? styles.is64 : px <= 20 ? styles.isSmall : styles.is32;
+  const sizeClass = px === 64 ? styles.is64 : px <= 20 ? styles.isSmall : '';
 
   const styleVars = {
     '--orb-size': `${px}px`,
@@ -47,15 +45,7 @@ export function HarnessOrb({
 
   return (
     <span
-      className={[
-        styles.orb,
-        stateClass,
-        sizeClass,
-        harness.disc ? styles.hasDisc : '',
-        className ?? '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={[styles.orb, sizeClass, className ?? ''].filter(Boolean).join(' ')}
       style={styleVars}
       data-harness={harness.id}
       data-state={state}
@@ -64,11 +54,8 @@ export function HarnessOrb({
       aria-label={`${harness.name}, ${state}`}
       data-testid={testId}
     >
-      <svg className={styles.ring} viewBox="0 0 48 48" aria-hidden="true">
-        <circle className={styles.track} cx="24" cy="24" r="18" />
-        <circle className={styles.arc} cx="24" cy="24" r="18" />
-      </svg>
-      <span className={styles.disc} aria-hidden="true" />
+      <span className={styles.glow} aria-hidden="true" />
+      {harness.disc ? <span className={styles.disc} aria-hidden="true" /> : null}
       <HarnessSprite harnessId={harness.id} state={state} size={px} />
     </span>
   );
