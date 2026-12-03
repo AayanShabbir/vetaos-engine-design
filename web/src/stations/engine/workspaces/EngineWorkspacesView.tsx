@@ -94,7 +94,7 @@ export function EngineWorkspacesView({
               <span id="pipeline-ws-count">{mode === 'demo' ? filteredWorkspaces.length : 0}</span>
             </h2>
             <p id="pipeline-workspace-subtitle" className={`panel-meta ${styles.panelMeta}`}>
-              {mode === 'demo' ? '10-harness workflow' : 'Offline preview · Zero network calls'}
+              {mode === 'demo' ? '9-harness workflow' : 'Offline preview · Zero network calls'}
             </p>
           </div>
           <button

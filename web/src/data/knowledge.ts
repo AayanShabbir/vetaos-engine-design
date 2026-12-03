@@ -91,7 +91,7 @@ export const KNOWLEDGE_DOCS: readonly KnowledgeDoc[] = [
         ],
         bullets: [
           'Engine uses a dense cockpit layout with a left rail, right context rail and bottom status bar.',
-          'Ten harnesses have official logos inside stateful holographic orb rings.',
+          'Nine harnesses are drawn as animated sprites inside stateful holographic orb rings.',
         ],
       },
     ],

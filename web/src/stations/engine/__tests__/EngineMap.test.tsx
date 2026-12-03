@@ -11,7 +11,7 @@ describe('Engine Map', () => {
     );
     expect(document.getElementById('panel-orbital')).toBeInTheDocument();
     expect(document.getElementById('harness-dock')).toBeInTheDocument();
-    expect(document.querySelectorAll('#harness-dock-list .harness-row-btn')).toHaveLength(10);
+    expect(document.querySelectorAll('#harness-dock-list .harness-row-btn')).toHaveLength(9);
     expect(document.querySelector('#harness-dock-list [data-harness-id="antigravity"]')).toHaveAttribute(
       'aria-selected',
       'true',
@@ -33,7 +33,7 @@ describe('Engine Map', () => {
     fireEvent.change(document.getElementById('harness-search')!, { target: { value: 'Hangzhou' } });
     expect(document.querySelectorAll('#harness-dock-list .harness-row-btn')).toHaveLength(1);
     fireEvent.click(document.getElementById('dock-clear-filter')!);
-    expect(document.querySelectorAll('#harness-dock-list .harness-row-btn')).toHaveLength(10);
+    expect(document.querySelectorAll('#harness-dock-list .harness-row-btn')).toHaveLength(9);
   });
 
   it('updates the gate badge and appends a comm reply', () => {

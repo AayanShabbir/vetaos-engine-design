@@ -60,7 +60,6 @@ export const OVERVIEW_SAMPLE_RUNS = [
   { time: '10:58', harness: 'Claude', action: 'pipeline: Worker Execution', duration: '14ms', statusKey: 'working', glyph: '●' },
   { time: '10:42', harness: 'Codex', action: 'phase: Independent Verify', duration: '22ms', statusKey: 'working', glyph: '●' },
   { time: '10:28', harness: 'Hermes', action: 'phase: Red-Green SHA Gate', duration: '88ms', statusKey: 'attention', glyph: '▲' },
-  { time: '10:15', harness: 'Cursor', action: 'parallel: UI Polish & Lint', duration: '29ms', statusKey: 'idle', glyph: '○' },
   { time: '09:50', harness: 'Gemini', action: 'parallel: Tokens + Shell UI', duration: '18ms', statusKey: 'working', glyph: '●' },
   { time: '09:34', harness: 'OpenCode', action: 'phase: Release Signoff', duration: 'Local', statusKey: 'offline', glyph: '⊘' },
 ] as const;
@@ -78,7 +77,7 @@ export const OVERVIEW_QUEUE_ITEMS = [
   { harness: 'Codex', title: 'phase: Independent Verify', reason: 'Codex · share', wsId: 'demo-ws-observatory', taskId: 'demo-t06' },
   { harness: 'Claude', title: 'pipeline: Worker Execution', reason: 'Claude · 1/3', wsId: 'demo-ws-observatory', taskId: 'demo-t03' },
   { harness: 'Hermes', title: 'phase: Red-Green SHA Gate', reason: 'Hermes · 2/3', wsId: 'demo-ws-observatory', taskId: 'demo-t05' },
-  { harness: 'Cursor', title: 'parallel: UI Polish & Local Lint', reason: 'Cursor · share', wsId: 'demo-ws-observatory', taskId: 'demo-t04' },
+  { harness: 'Antigravity', title: 'parallel: UI Polish & Local Lint', reason: 'Antigravity · share', wsId: 'demo-ws-observatory', taskId: 'demo-t04' },
   { harness: 'Antigravity', title: 'phase: Intake & Lock', reason: 'Antigravity · inherit', wsId: 'demo-ws-observatory', taskId: 'demo-t01' },
 ] as const;
 

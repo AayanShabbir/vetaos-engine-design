@@ -7,7 +7,7 @@ import styles from '../EngineFleetView.module.css';
 const FILTER_PILLS: readonly { id: FleetFilter; label: string; testId: string }[] = [
   { id: 'all', label: 'All · 10', testId: 'fleet-filter-all' },
   { id: 'mapped', label: 'Mapped · 6', testId: 'fleet-filter-mapped' },
-  { id: 'local', label: 'Local · 1', testId: 'fleet-filter-local' },
+  { id: 'local', label: 'Local · 3', testId: 'fleet-filter-local' },
   { id: 'brand', label: 'Brand · 2', testId: 'fleet-filter-brand' },
 ];
 

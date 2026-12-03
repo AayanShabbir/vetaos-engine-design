@@ -20,7 +20,7 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
     vi.restoreAllMocks();
   });
 
-  it('T1: renders default harnesses page, 8 nav rows across 3 sections, 10 orb rows, and exact ids/testids', () => {
+  it('T1: renders default harnesses page, 8 nav rows across 3 sections, 9 orb rows, and exact ids/testids', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=settings']}>
         <AppRoutes />
@@ -45,7 +45,7 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
     expect(harnessesBtn).toHaveAttribute('aria-current', 'page');
 
     const orbRows = panel?.querySelectorAll('.settings-row .harness-orb') ?? [];
-    expect(orbRows).toHaveLength(10);
+    expect(orbRows).toHaveLength(9);
 
     const testIds = Array.from(panel?.querySelectorAll('[data-testid]') ?? []).map((el) =>
       el.getAttribute('data-testid'),

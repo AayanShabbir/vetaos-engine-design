@@ -1,12 +1,11 @@
 # Harness logo sources
 
-Official marks are copied unmodified. The cyan ring is drawn around them, never into the file. Black or unfilled marks (Claude, Codex, Cursor, DeepSeek, Grok, OpenCode) are shown on a light disc in the orb. That is a ground, not a recolor. Official white variants were not in the repo, so the disc is the fallback.
+Official marks are copied unmodified. The cyan ring is drawn around them, never into the file. Black or unfilled marks (Claude, Codex, DeepSeek, Grok, OpenCode) are shown on a light disc in the orb. That is a ground, not a recolor. Official white variants were not in the repo, so the disc is the fallback.
 
 | File | Harness | Source | Notes |
 | --- | --- | --- | --- |
 | claude.svg | Claude | Reused `assets/sprites/brands/anthropic.svg` (Simple Icons, CC0). See `assets/sprites/brands/LICENSE-simple-icons-CC0.md`. | Anthropic trademark rules forbid altering the mark. File is unmodified. |
 | codex.svg | Codex | Reused `assets/sprites/mascots/openai.svg` (OpenAI blossom). | OpenAI brand page: https://openai.com/brand/ . Mark is unmodified. No separate Codex mascot was verified. |
-| cursor.svg | Cursor | Reused `assets/sprites/mascots/cursor.svg`. | Cursor brand page: https://cursor.com/brand . |
 | perplexity.svg | Perplexity | Reused `assets/sprites/brands/perplexity.svg` (Simple Icons, CC0). | Official kit was unverified in the research doc. |
 | gemini.svg | Gemini | Reused `assets/sprites/brands/googlegemini.svg` (Simple Icons, CC0). | Google brand list: https://about.google/brand-resource-center/trademark-list . |
 | deepseek.svg | DeepSeek | Reused `assets/sprites/mascots/deepseek.svg`. | Product site cited in research: https://deepseek.com/en/harness . Official downloadable kit unverified. |

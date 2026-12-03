@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { useEngine } from '../../../../data/engineStore';
 import { HARNESS_SPECS, canonicalHarnessName } from '../../../../data/harnesses';
+import { HarnessSprite } from '../../../../components/HarnessSprite';
+import { toSpriteState } from '../../../../components/HarnessOrb';
 import {
   COL_GAP,
   CONSTELLATION_COL_GAP,
@@ -37,7 +39,6 @@ const HARNESS_ACCENT_MAP: Record<string, string | undefined> = {
   claude: styles.isHarnessClaude,
   codex: styles.isHarnessCodex,
   hermes: styles.isHarnessHermes,
-  cursor: styles.isHarnessCursor,
   gemini: styles.isHarnessGemini,
   opencode: styles.isHarnessOpencode,
 };
@@ -745,7 +746,7 @@ export function PipelineCanvas({
                             className={`pipeline-orb-disc ${styles.pipelineOrbDisc}`}
                           />
                         )}
-                        {hSpec && <image x={10} y={10} width={16} height={16} href={hSpec.src} />}
+                        {hSpec && <HarnessSprite harnessId={hSpec.id} state={toSpriteState(String(task.status))} x={10} y={10} size={16} />}
                         <text
                           x={32}
                           y={22}

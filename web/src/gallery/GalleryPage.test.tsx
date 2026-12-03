@@ -36,7 +36,7 @@ const CHART_AND_WIDGET_IDS = [
 ] as const;
 
 describe('GalleryPage', () => {
-  it('renders all 19 sections, all 27 legacy IDs, and 30 harness orbs (3 states × 10 harnesses)', () => {
+  it('renders all 19 sections, all 27 legacy IDs, and 36 harness sprites (4 states × 9 harnesses)', () => {
     const { container } = render(<GalleryPage />);
     expect(container.querySelector('h1')).toHaveTextContent('VetaOS components');
 
@@ -48,6 +48,6 @@ describe('GalleryPage', () => {
     }
 
     const orbs = container.querySelectorAll('#orb-gallery [data-harness]');
-    expect(orbs).toHaveLength(30);
+    expect(orbs).toHaveLength(36);
   });
 });

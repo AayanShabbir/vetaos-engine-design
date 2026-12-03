@@ -309,9 +309,6 @@
   --orb-brand: var(--hv-harness-codex);
 }
 
-.settingsRowLabel .settingsOrb[data-harness='cursor'] {
-  --orb-brand: var(--hv-harness-cursor);
-}
 
 .settingsRowLabel .settingsOrb[data-harness='gemini'] {
   --orb-brand: var(--hv-harness-gemini);

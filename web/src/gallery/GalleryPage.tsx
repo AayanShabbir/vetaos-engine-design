@@ -27,7 +27,7 @@ declare global {
 const DAY = 86400;
 const T0 = 1764201600;
 const TIMES = [0, 1, 2, 3, 4, 5, 6].map((i) => T0 + i * DAY);
-const ORB_STATES = ['idle', 'thinking', 'error'] as const;
+const ORB_STATES = ['working', 'idle', 'attention', 'offline'] as const;
 
 export function GalleryPage() {
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -713,15 +713,12 @@ export function GalleryPage() {
         <section id="harness-orbs" className={styles.section}>
           <h2 className={styles.sectionTitle}>Harness orbs</h2>
           <p className={styles.states}>
-            Idle · Thinking · Error · Reduced motion freezes the arc
+            Working · Idle · Attention · Offline · 9 harnesses × 4 statuses · hover any sprite
           </p>
           <ol className={styles.cap}>
-            <li>Cyan ring, static when idle</li>
-            <li>
-              Official mark, unmodified. Monochrome marks sit on a light disc. 40px inside a 64px
-              ring.
-            </li>
-            <li>Thinking arc rotates 1.2s; error turns the ring amber</li>
+            <li>Working runs a busy loop; idle breathes and blinks; attention bounces; offline sleeps and dims</li>
+            <li>Every sprite reacts to hover without changing its status</li>
+            <li>Reduced motion freezes each sprite on one representative frame and pauses offscreen or hidden tabs</li>
           </ol>
           <div id="orb-gallery" className={styles.stack}>
             {ORB_STATES.map((state) => (

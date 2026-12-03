@@ -4,23 +4,21 @@ export interface HarnessSpec {
   id: string;
   name: string;
   model: string;
-  src: string;
   holoStatus: HoloStatus;
   disc?: boolean;
   gap?: boolean;
 }
 
 export const HARNESS_SPECS: readonly HarnessSpec[] = [
-  { id: 'claude', name: 'Claude', model: 'Claude Opus', src: '/assets/harness-logos/claude.svg', holoStatus: 'working' },
-  { id: 'codex', name: 'Codex', model: 'GPT-6.1 Terra', src: '/assets/harness-logos/codex.svg', holoStatus: 'working', disc: true },
-  { id: 'cursor', name: 'Cursor', model: 'Composer', src: '/assets/harness-logos/cursor.svg', holoStatus: 'idle', disc: true },
-  { id: 'perplexity', name: 'Perplexity', model: 'Sonar Pro', src: '/assets/harness-logos/perplexity.svg', holoStatus: 'idle' },
-  { id: 'gemini', name: 'Gemini', model: 'Gemini 3 Pro', src: '/assets/harness-logos/gemini.svg', holoStatus: 'working' },
-  { id: 'antigravity', name: 'Antigravity', model: 'Gemini 3 Pro', src: '/assets/harness-logos/antigravity.svg', holoStatus: 'working' },
-  { id: 'deepseek', name: 'DeepSeek', model: 'DeepSeek V4', src: '/assets/harness-logos/deepseek.svg', holoStatus: 'attention' },
-  { id: 'grok', name: 'Grok', model: 'Grok 4.7', src: '/assets/harness-logos/grok.svg', holoStatus: 'working', disc: true },
-  { id: 'opencode', name: 'OpenCode', model: 'Local', src: '/assets/harness-logos/opencode.svg', holoStatus: 'offline', disc: true },
-  { id: 'hermes', name: 'Hermes', model: 'Hermes Agent', src: '/assets/harness-logos/hermes.png', holoStatus: 'attention' },
+  { id: 'claude', name: 'Claude', model: 'Claude Opus', holoStatus: 'working' },
+  { id: 'codex', name: 'Codex', model: 'GPT-6.1 Terra', holoStatus: 'working', disc: true },
+  { id: 'perplexity', name: 'Perplexity', model: 'Sonar Pro', holoStatus: 'idle' },
+  { id: 'gemini', name: 'Gemini', model: 'Gemini 3 Pro', holoStatus: 'working' },
+  { id: 'antigravity', name: 'Antigravity', model: 'Gemini 3 Pro', holoStatus: 'working' },
+  { id: 'deepseek', name: 'DeepSeek', model: 'DeepSeek V4', holoStatus: 'attention' },
+  { id: 'grok', name: 'Grok', model: 'Grok 4.7', holoStatus: 'working', disc: true },
+  { id: 'opencode', name: 'OpenCode', model: 'Local', holoStatus: 'offline', disc: true },
+  { id: 'hermes', name: 'Hermes', model: 'Hermes Agent', holoStatus: 'attention' },
 ] as const;
 
 const ALIASES: Record<string, string> = {
@@ -36,4 +34,13 @@ export function canonicalHarnessName(raw: string | null | undefined): string {
   if (alias) return alias;
   const match = HARNESS_SPECS.find((h) => h.name.toLowerCase() === name.toLowerCase());
   return match?.name ?? name;
+}
+
+export const UNAVAILABLE_HARNESS_LABEL = 'Unavailable harness';
+
+// Live records keep their original value. A harness that is not in the roster (for example the retired Cursor) gets this label and no sprite.
+export function resolveHarnessRecord(raw: string | null | undefined): { spec: HarnessSpec | null; label: string } {
+  const name = canonicalHarnessName(raw);
+  const spec = HARNESS_SPECS.find((item) => item.name === name) ?? null;
+  return { spec, label: spec ? spec.name : UNAVAILABLE_HARNESS_LABEL };
 }

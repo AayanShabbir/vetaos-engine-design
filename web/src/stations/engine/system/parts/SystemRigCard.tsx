@@ -99,7 +99,7 @@ export function SystemRuntimesCard() {
     <section id="system-runtimes" className={styles.card}>
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>Runtimes</h2>
-        <span className={styles.badge}>10 harnesses</span>
+        <span className={styles.badge}>9 harnesses</span>
       </div>
       <div className={styles.tableWrap}>
         <table className={styles.table}>

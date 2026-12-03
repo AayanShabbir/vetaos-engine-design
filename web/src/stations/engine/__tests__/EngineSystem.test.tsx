@@ -12,7 +12,7 @@ describe('Engine System', () => {
     expect(document.getElementById('panel-system')).toBeInTheDocument();
     expect(document.getElementById('system-rig')).toHaveTextContent('thedon');
     expect(document.querySelectorAll('#system-rig svg').length).toBeGreaterThanOrEqual(4);
-    expect(document.querySelectorAll('#system-runtime-rows tr')).toHaveLength(10);
+    expect(document.querySelectorAll('#system-runtime-rows tr')).toHaveLength(9);
     expect(document.querySelectorAll('#system-security-posture li')).toHaveLength(5);
     expect(document.getElementById('sys-switch-earth-backdrop')).toBeInTheDocument();
     expect(document.getElementById('system-snapshot-date')).toHaveTextContent('2026-11-27');
