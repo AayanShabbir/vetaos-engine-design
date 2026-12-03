@@ -9,6 +9,8 @@ import {
 import {
   HARNESS_COMM_SEED,
   HARNESS_PROVENANCE,
+  UNAVAILABLE_ID_PREFIX,
+  unavailableHarnessRecord,
   type CommMessage,
   type HarnessProvenance,
 } from './engineProvenance';
@@ -60,6 +62,7 @@ export interface EngineMapContextValue {
 const EngineMapContext = createContext<EngineMapContextValue | null>(null);
 
 function findProvenance(id: string): HarnessProvenance | undefined {
+  if (id.startsWith(UNAVAILABLE_ID_PREFIX)) return unavailableHarnessRecord(id.slice(UNAVAILABLE_ID_PREFIX.length));
   return HARNESS_PROVENANCE.find((item) => item.id === id || item.earthAnchorId === id);
 }
 

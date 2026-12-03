@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { resolveHarness, useEngineMap } from '../../../data/engineMapStore';
-import { HARNESS_PROVENANCE } from '../../../data/engineProvenance';
+import { harnessRecords } from '../../../data/engineProvenance';
+import { useEngine } from '../../../data/engineStore';
 import styles from './EngineFleetView.module.css';
 import { FleetCardsGrid } from './parts/FleetCardsGrid';
 import { FleetHistoryCharts } from './parts/FleetHistoryCharts';
@@ -11,17 +12,18 @@ import { FleetTable } from './parts/FleetTable';
 
 export function EngineFleetView() {
   const map = useEngineMap();
+  const { liveHarnessNames } = useEngine();
 
   const allHarnesses = useMemo(
-    () => HARNESS_PROVENANCE.map((h) => resolveHarness(h.id, map.overrides)),
-    [map.overrides],
+    () => harnessRecords(liveHarnessNames).map((h) => resolveHarness(h.id, map.overrides)),
+    [map.overrides, liveHarnessNames],
   );
 
   const filteredHarnesses = useMemo(
     () =>
       allHarnesses.filter((h) => {
         if (map.fleetFilter === 'mapped') return h.mapped;
-        if (map.fleetFilter === 'local') return !h.mapped;
+        if (map.fleetFilter === 'local') return !h.mapped && h.cluster !== 'unavailable';
         if (map.fleetFilter === 'brand') return Boolean(h.brandSvg);
         return true;
       }),

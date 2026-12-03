@@ -4,9 +4,13 @@ import {
   getSettingsPageMeta,
   SETTINGS_PAGE_GROUPS,
   type SettingsPageId,
+  type SettingsGroupSpec,
   type SettingsRowSpec,
 } from '../../../data/settings';
 import { useOptics } from '../../../hooks/useOptics';
+import { UNAVAILABLE_ID_PREFIX } from '../../../data/engineProvenance';
+import { useEngine } from '../../../data/engineStore';
+import { UNAVAILABLE_HARNESS_LABEL, resolveHarnessRecord } from '../../../data/harnesses';
 import styles from '../SettingsStation.module.css';
 
 export interface SettingsContentProps {
@@ -16,7 +20,24 @@ export interface SettingsContentProps {
 export function SettingsContent({ activePage }: SettingsContentProps) {
   const { optics, setReducedMotion, setReduceTransparency } = useOptics();
   const page = getSettingsPageMeta(activePage);
-  const groups = SETTINGS_PAGE_GROUPS[activePage];
+  const { liveHarnessNames } = useEngine();
+  const liveUnavailable = [...new Set(liveHarnessNames.filter((n) => !resolveHarnessRecord(n).spec))];
+  const groups: readonly SettingsGroupSpec[] =
+    activePage === 'harnesses' && liveUnavailable.length > 0
+      ? [
+          ...SETTINGS_PAGE_GROUPS.harnesses,
+          {
+            id: 'harnesses-unavailable',
+            footer: 'Live assignments to a harness outside the roster. Kept as recorded, with no sprite.',
+            rows: liveUnavailable.map((n) => ({
+              id: `harness-${UNAVAILABLE_ID_PREFIX}${n}`,
+              label: UNAVAILABLE_HARNESS_LABEL,
+              subtitle: '—',
+              control: { kind: 'value' as const, text: '—' },
+            })),
+          },
+        ]
+      : SETTINGS_PAGE_GROUPS[activePage];
 
   const renderControl = (row: SettingsRowSpec) => {
     const { control } = row;

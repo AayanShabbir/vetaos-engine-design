@@ -1,3 +1,4 @@
+import { resolveHarnessRecord, UNAVAILABLE_HARNESS_LABEL } from './harnesses';
 /* Verbatim port of js/shell.js HARNESS_PROVENANCE + HARNESS_COMM_SEED. Orb URLs are root-absolute so /engine/* does not 404. */
 export interface HarnessProvenance {
   id: string;
@@ -710,4 +711,50 @@ export function buildSystemLoadSeries(seed: number, end: number): string {
     pts.push(`${i * 10},${(100 - v).toFixed(1)}`);
   }
   return pts.join(' ');
+}
+
+export const UNAVAILABLE_ID_PREFIX = 'unavailable:';
+
+// A live harness name outside the roster (for example the retired Cursor) gets this record: label 'Unavailable harness',
+// no sprite, not in any cluster filter. The raw name stays in the id; nothing is relabelled.
+export function unavailableHarnessRecord(raw: string): HarnessProvenance {
+  const base = HARNESS_PROVENANCE[0]!;
+  const blank = Object.fromEntries(
+    Object.entries(base).map(([k, v]) => [k, typeof v === 'string' ? '—' : Array.isArray(v) ? [] : typeof v === 'number' ? 0 : null]),
+  ) as unknown as HarnessProvenance;
+  return {
+    ...blank,
+    id: `${UNAVAILABLE_ID_PREFIX}${raw}`,
+    name: UNAVAILABLE_HARNESS_LABEL,
+    holoStatus: 'offline',
+    holoLabel: UNAVAILABLE_HARNESS_LABEL,
+    statusLabel: UNAVAILABLE_HARNESS_LABEL,
+    cluster: 'unavailable',
+    mapped: false,
+    role: 'Outside the roster',
+    shortRole: 'Outside roster',
+    roleClass: 'unavailable',
+    statusGlyph: '○',
+    holoGlyph: '○',
+    orb: '',
+    brandSvg: null,
+    mascot: null,
+    mascotActive: null,
+    modelAsset: null,
+    earthAnchorId: null,
+    lat: null,
+    lon: null,
+  };
+}
+
+export function liveHarnessNamesOf(tasks: readonly { harness?: string | null }[]): string[] {
+  return [...new Set(tasks.map((t) => String(t.harness ?? '').trim()).filter(Boolean))];
+}
+
+// Roster plus one unavailable record per live name that is not in the roster.
+export function harnessRecords(liveNames: readonly string[] = []): HarnessProvenance[] {
+  const extra = [...new Set(liveNames.map((n) => n.trim()).filter(Boolean))]
+    .filter((n) => !resolveHarnessRecord(n).spec)
+    .map(unavailableHarnessRecord);
+  return [...HARNESS_PROVENANCE, ...extra];
 }

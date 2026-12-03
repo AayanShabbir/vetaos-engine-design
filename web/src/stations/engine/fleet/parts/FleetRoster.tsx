@@ -1,14 +1,14 @@
 import { HarnessOrb } from '../../../../components/HarnessOrb';
 import { type FleetFilter } from '../../../../data/engineMapStore';
-import { type HarnessProvenance } from '../../../../data/engineProvenance';
+import { HARNESS_PROVENANCE, type HarnessProvenance } from '../../../../data/engineProvenance';
 import { HARNESS_SPECS, canonicalHarnessName } from '../../../../data/harnesses';
 import styles from '../EngineFleetView.module.css';
 
 const FILTER_PILLS: readonly { id: FleetFilter; label: string; testId: string }[] = [
-  { id: 'all', label: 'All · 10', testId: 'fleet-filter-all' },
-  { id: 'mapped', label: 'Mapped · 6', testId: 'fleet-filter-mapped' },
-  { id: 'local', label: 'Local · 3', testId: 'fleet-filter-local' },
-  { id: 'brand', label: 'Brand · 2', testId: 'fleet-filter-brand' },
+  { id: 'all', label: `All · ${HARNESS_PROVENANCE.length}`, testId: 'fleet-filter-all' },
+  { id: 'mapped', label: `Mapped · ${HARNESS_PROVENANCE.filter((h) => h.mapped).length}`, testId: 'fleet-filter-mapped' },
+  { id: 'local', label: `Local · ${HARNESS_PROVENANCE.filter((h) => !h.mapped).length}`, testId: 'fleet-filter-local' },
+  { id: 'brand', label: `Brand · ${HARNESS_PROVENANCE.filter((h) => h.brandSvg).length}`, testId: 'fleet-filter-brand' },
 ];
 
 export interface FleetRosterProps {

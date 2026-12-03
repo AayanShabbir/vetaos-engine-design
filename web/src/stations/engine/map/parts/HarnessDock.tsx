@@ -7,13 +7,14 @@ import {
   useEngineMap,
   type ClusterFilter,
 } from '../../../../data/engineMapStore';
-import { HARNESS_PROVENANCE } from '../../../../data/engineProvenance';
+import { HARNESS_PROVENANCE, harnessRecords } from '../../../../data/engineProvenance';
+import { useEngine } from '../../../../data/engineStore';
 import styles from '../EngineMapView.module.css';
 
 const FILTERS: { id: ClusterFilter; label: string }[] = [
-  { id: 'all', label: 'All · 10' },
-  { id: 'mapped', label: 'Mapped · 6' },
-  { id: 'local', label: 'Local · 1' },
+  { id: 'all', label: `All · ${HARNESS_PROVENANCE.length}` },
+  { id: 'mapped', label: `Mapped · ${HARNESS_PROVENANCE.filter((h) => h.mapped).length}` },
+  { id: 'local', label: `Local · ${HARNESS_PROVENANCE.filter((h) => h.cluster === 'local').length}` },
 ];
 
 function specFor(id: string) {
@@ -30,7 +31,8 @@ function statusClass(status: string): string {
 export function HarnessDock() {
   const map = useEngineMap();
   const query = map.harnessSearch.trim().toLowerCase();
-  const rows = HARNESS_PROVENANCE.filter((item) => {
+  const { liveHarnessNames } = useEngine();
+  const rows = harnessRecords(liveHarnessNames).filter((item) => {
     const harness = resolveHarness(item.id, map.overrides);
     if (!matchesCluster(harness, map.clusterFilter)) return false;
     if (!query) return true;

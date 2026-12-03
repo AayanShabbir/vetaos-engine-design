@@ -1,3 +1,5 @@
+import { HARNESS_PROVENANCE } from './engineProvenance';
+
 export {
   HARNESS_COMM_SEED,
   HARNESS_PROVENANCE,
@@ -41,8 +43,8 @@ export const ENGINE_STATUSBAR_METRICS = {
   activeRuns: 5,
   queue: 12,
   spendToday: 4.12,
-  totalHarnesses: 10,
-  mappedHarnesses: 6,
+  totalHarnesses: HARNESS_PROVENANCE.length,
+  mappedHarnesses: HARNESS_PROVENANCE.filter((h) => h.mapped).length,
   rigName: 'Rig thedon · linked',
 } as const;
 
