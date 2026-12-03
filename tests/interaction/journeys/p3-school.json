@@ -55,9 +55,9 @@
     },
     {
       "action": "scroll",
-      "target": ".school-col[data-column=\"overdue\"] .school-col-list",
+      "target": ".school-board",
       "value": 200,
-      "expect": { "visible": ".school-col[data-column=\"overdue\"]" }
+      "expect": { "visible": ".school-col[data-column=\"overdue\"] .school-col-head" }
     },
     {
       "action": "click",
