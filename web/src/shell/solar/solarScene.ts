@@ -43,7 +43,7 @@ export interface SolarAnchorState {
   anchor: LifeLatLon | null;
 }
 
-export interface SolarEarthProjection {
+export interface SolarFocusProjection {
   centreX: number;
   centreY: number;
   diameter: number;
@@ -55,7 +55,7 @@ export interface SolarController {
   setFocus: (focus: SolarFocusTarget) => void;
   setAnchor: (anchor: LifeLatLon | null) => void;
   getAnchor: () => SolarAnchorState;
-  projectEarth: () => SolarEarthProjection | null;
+  projectFocused: () => SolarFocusProjection | null;
   setReducedMotion: (reduced: boolean) => void;
   resize: (width: number, height: number) => void;
   dispose: () => void;
@@ -238,7 +238,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         restYaw: EARTH_REST_YAW,
         anchor: null,
       }),
-      projectEarth: () => null,
+      projectFocused: () => null,
       setReducedMotion: (next) => {
         reducedMotion = next;
       },
@@ -446,30 +446,20 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     const px = p.group.position.x;
     const py = p.group.position.y;
     const pz = p.group.position.z;
-    const [ox, oy, oz] = p.spec.focusOffset;
-    const [lx, ly] = p.spec.lookOffset;
     const orbitDist = Math.hypot(px, pz) || 1;
     // Unit vector from planet toward Sun at origin, plus XZ tangent for 3/4 day-side framing
     const sx = -px / orbitDist;
     const sz = -pz / orbitDist;
     const tx = -sz;
     const tz = sx;
-    const camDist = Math.hypot(ox, oz);
     const dirX = 0.9 * sx + 0.44 * tx;
     const dirZ = 0.9 * sz + 0.44 * tz;
-    if (focus === 'earth') {
-      const dirLen = Math.hypot(dirX, dirZ) || 1;
-      const d = earthCameraDistance(viewHeight, p.spec.radius, camera.fov || 42);
-      return {
-        pos: [px + (d * dirX) / dirLen, py, pz + (d * dirZ) / dirLen],
-        look: [px, py, pz],
-      };
-    }
-    const rightX = dirZ;
-    const rightZ = -dirX;
+    // Every planet gets Earth's framing (Life D1): distance from its radius, disc centred and sized by frameFocusOnScreen.
+    const dirLen = Math.hypot(dirX, dirZ) || 1;
+    const d = earthCameraDistance(viewHeight, p.spec.radius, camera.fov || 42);
     return {
-      pos: [px + camDist * dirX, py + oy, pz + camDist * dirZ],
-      look: [px + lx * rightX, py + ly, pz + lx * rightZ],
+      pos: [px + (d * dirX) / dirLen, py, pz + (d * dirZ) / dirLen],
+      look: [px, py, pz],
     };
   }
 
@@ -493,7 +483,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     settled = true;
     camera.position.set(camPos[0], camPos[1], camPos[2]);
     camera.lookAt(lookPos[0], lookPos[1], lookPos[2]);
-    frameEarthOnScreen();
+    frameFocusOnScreen();
   }
 
   function updateOrbitHighlight() {
@@ -510,10 +500,6 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   let yawTargetAngle = EARTH_REST_YAW;
   let yawVel = 0;
   let yawSettled = true;
-
-  function earthRuntime() {
-    return planetById.get('earth');
-  }
 
   // The pin yaws the focused planet: Earth for Life, Mars for School.
   function anchorRuntime() {
@@ -566,8 +552,8 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     return current + delta;
   }
 
-  function projectEarth(): SolarEarthProjection | null {
-    const earth = earthRuntime();
+  function projectFocused(): SolarFocusProjection | null {
+    const earth = anchorRuntime();
     if (!earth) return null;
     camera.updateMatrixWorld?.(true);
     const centre = new THREE.Vector3(earth.group.position.x, earth.group.position.y, earth.group.position.z);
@@ -596,14 +582,14 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     };
   }
 
-  function frameEarthOnScreen() {
-    if (currentFocus !== 'earth' || viewWidth < 1 || viewHeight < 1) {
+  function frameFocusOnScreen() {
+    if (currentFocus === 'sun' || viewWidth < 1 || viewHeight < 1) {
       camera.clearViewOffset?.();
       return;
     }
     camera.clearViewOffset?.();
     camera.updateMatrixWorld?.(true);
-    const projected = projectEarth();
+    const projected = projectFocused();
     if (!projected || !camera.setViewOffset) return;
     const desired = lifePlanetFrame(viewWidth, viewHeight);
     const dx = projected.centreX - desired.centreX;
@@ -689,7 +675,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       yawVel = next.vel;
       yawSettled = next.settled;
     }
-    frameEarthOnScreen();
+    frameFocusOnScreen();
   }
 
   function renderCurrentFrame() {
@@ -759,7 +745,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         queuedAnchor = lifeAnchor;
         anchorQueued = true;
       }
-      if (nextFocus !== 'earth') camera.clearViewOffset?.();
+      if (nextFocus === 'sun') camera.clearViewOffset?.();
       if (reducedMotion) {
         snapToGoal();
         if (running) renderCurrentFrame();
@@ -777,7 +763,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       }
     },
     getAnchor: () => readAnchorState(),
-    projectEarth,
+    projectFocused,
     setReducedMotion: (next: boolean) => {
       if (reducedMotion === next) return;
       reducedMotion = next;
@@ -802,7 +788,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       camera.aspect = nextWidth / nextHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(nextWidth, nextHeight, false);
-      frameEarthOnScreen();
+      frameFocusOnScreen();
       if (running) {
         renderCurrentFrame();
       }

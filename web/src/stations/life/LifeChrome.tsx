@@ -1,6 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import chamferStyles from '../../components/chamfer.module.css';
 import { useStation } from '../../shell';
+import { onPlanetListKey } from '../../shell/planetListKey';
 import { selectLife, useLifeSelection } from './lifeSelection';
 import styles from './LifeStation.module.css';
 
@@ -87,25 +88,5 @@ export function LifeOption({
 }
 
 export function onLifeListKey(event: KeyboardEvent<HTMLElement>): void {
-  const options = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'));
-  const idx = options.findIndex((option) => option === document.activeElement);
-  const focusAt = (next: number) => {
-    const option = options[next];
-    const id = option?.getAttribute('data-life-id');
-    option?.focus();
-    if (id) selectLife(id);
-  };
-  if (event.key === 'ArrowDown') {
-    event.preventDefault();
-    focusAt((Math.max(idx, 0) + 1) % options.length);
-  } else if (event.key === 'ArrowUp') {
-    event.preventDefault();
-    focusAt((Math.max(idx, 0) - 1 + options.length) % options.length);
-  } else if (event.key === 'Home') {
-    event.preventDefault();
-    focusAt(0);
-  } else if (event.key === 'End') {
-    event.preventDefault();
-    focusAt(options.length - 1);
-  }
+  onPlanetListKey(event, 'data-life-id', selectLife);
 }

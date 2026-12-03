@@ -46,6 +46,11 @@ function lifeOpenCount(): string | null | undefined {
   return document.querySelectorAll('#panel-life .life-glance-value')[1]?.textContent;
 }
 
+/** Select a board row without toggling it: Enter on the option selects. The Quick Look thumb lives in the inspector. */
+function selectRow(id: string) {
+  fireEvent.keyDown(panel().querySelector(`[data-row-id="${id}"]`) as HTMLElement, { key: 'Enter' });
+}
+
 function goTo(testid: string) {
   fireEvent.click(screen.getByTestId(testid));
   act(() => {
@@ -78,7 +83,8 @@ describe('SchoolStation (R4 1:1 port)', () => {
     expect(screen.getByTestId('school-tab-board')).toHaveAttribute('aria-selected', 'true');
     expect(panel().querySelector('.school-shell')).toHaveAttribute('data-pane', 'board');
     expect(rows()).toHaveLength(71);
-    expect(panel().querySelectorAll('[data-testid^="school-ql-thumb-"]')).toHaveLength(71);
+    // Thumbnails are not per row any more: only the selected assignment's preview renders (in the inspector).
+    expect(panel().querySelectorAll('[data-testid^="school-ql-thumb-"]')).toHaveLength(1);
     expect(colCounts()).toEqual(['18', '15', '22', '16']);
     expect(footer()).toBe('55 open · 15 due this week · 16 done');
   });
@@ -171,6 +177,7 @@ describe('SchoolStation (R4 1:1 port)', () => {
     expect(panel().querySelector('.school-shell')).toHaveAttribute('data-pane', 'calendar');
     expect(panel().querySelector('[data-school-pane="calendar"]')).toBeVisible();
     expect(panel().querySelector('[data-school-pane="board"]')).not.toBeVisible();
+    expect(panel().querySelector('#school-inspector [data-school-pane="calendar"]')).not.toBeNull();
     expect(screen.getByTestId('school-tab-calendar')).toHaveAttribute('aria-selected', 'true');
     expect(panel().querySelector('[data-school-pane="calendar"]')).toHaveTextContent(
       'No dates on the calendar yet.',
@@ -178,7 +185,7 @@ describe('SchoolStation (R4 1:1 port)', () => {
 
     fireEvent.click(screen.getByTestId('school-tab-courses'));
     expect(panel().querySelector('[data-school-pane="courses"]')).toBeVisible();
-    expect(panel().querySelector('[data-school-pane="calendar"]')).not.toBeVisible();
+    expect(panel().querySelector('[data-school-pane="calendar"]')).toBeNull();
 
     fireEvent.click(screen.getByTestId('school-tab-board'));
     expect(panel().querySelector('[data-school-pane="board"]')).toBeVisible();
@@ -192,14 +199,16 @@ describe('SchoolStation (R4 1:1 port)', () => {
       'Lab-03 Quiz & Periodic Table Video Quiz',
       'HW07–08 Energy (WebAssign)',
     ]);
-    const days = Array.from(panel().querySelectorAll('.school-next-num')).map((n) => n.textContent);
-    expect(days).toEqual(['0', '1', '2']);
-    const units = Array.from(panel().querySelectorAll('.school-next-unit')).map((n) => n.textContent);
-    expect(units).toEqual(['today', 'day', 'days']);
+    expect(panel().querySelectorAll('.school-next')).toHaveLength(3);
+    const dues = Array.from(panel().querySelectorAll('.school-next-due')).map((n) => n.textContent);
+    expect(dues).toHaveLength(3);
+    dues.forEach((text) => expect(text).toMatch(/^[A-Z][a-z]{2} \d{1,2}$/));
+    expect(panel().querySelector('.school-footer')?.textContent).toBe('55 open · 15 due this week · 16 done');
   });
 
   it('T11 Quick Look opens from thumb with title, date, prompt and focus on close', () => {
     renderAt('/?tab=school');
+    selectRow('sch-1');
     fireEvent.click(screen.getByTestId('school-ql-thumb-sch-1'));
     const dialog = qlDialog();
     expect(dialog).toHaveAttribute('aria-labelledby', 'school-ql-title');
@@ -214,6 +223,7 @@ describe('SchoolStation (R4 1:1 port)', () => {
 
   it('T12 Escape restores focus to the thumb immediately and unmounts after 160 ms', () => {
     renderAt('/?tab=school');
+    selectRow('sch-1');
     const thumb = screen.getByTestId('school-ql-thumb-sch-1');
     fireEvent.click(thumb);
     fireEvent.keyDown(document, { key: 'Escape' });
@@ -226,6 +236,7 @@ describe('SchoolStation (R4 1:1 port)', () => {
 
   it('T13 Tab keeps focus on the close button', () => {
     renderAt('/?tab=school');
+    selectRow('sch-1');
     fireEvent.click(screen.getByTestId('school-ql-thumb-sch-1'));
     fireEvent.keyDown(document, { key: 'Tab' });
     expect(screen.getByTestId('school-ql-close')).toHaveFocus();
@@ -233,6 +244,7 @@ describe('SchoolStation (R4 1:1 port)', () => {
 
   it('T14 scrim click closes; card click stays open', () => {
     renderAt('/?tab=school');
+    selectRow('sch-1');
     fireEvent.click(screen.getByTestId('school-ql-thumb-sch-1'));
     fireEvent.click(document.querySelector('.school-ql-card') as Element);
     expect(qlDialog()).not.toBeNull();
@@ -260,6 +272,7 @@ describe('SchoolStation (R4 1:1 port)', () => {
 
   it('T16 exit copy never opens Quick Look: at most one card in body', () => {
     renderAt('/?tab=school');
+    selectRow('sch-1');
     fireEvent.click(screen.getByTestId('school-ql-thumb-sch-1'));
     fireEvent.click(screen.getByTestId('dock-life'));
     fireEvent.click(screen.getByTestId('dock-school'));
@@ -268,6 +281,7 @@ describe('SchoolStation (R4 1:1 port)', () => {
 
   it('T17 unmount removes Quick Look portal and listeners', () => {
     const { unmount } = renderAt('/?tab=school');
+    selectRow('sch-1');
     const timersBefore = vi.getTimerCount();
     fireEvent.click(screen.getByTestId('school-ql-thumb-sch-1'));
     expect(document.querySelector('.school-ql-scrim')).not.toBeNull();
@@ -323,9 +337,44 @@ describe('SchoolStation (R4 1:1 port)', () => {
     }
   });
 
-  it('T22 station-scoped data-testid count is 82 with Quick Look closed', () => {
+  it('T23 default selection is the first Overdue row; arrow keys move through every group', () => {
     renderAt('/?tab=school');
-    expect(panel().querySelectorAll('[data-testid]')).toHaveLength(82);
+    // The selection store outlives a mount; Board picks the default again.
+    fireEvent.click(screen.getByTestId('school-tab-board'));
+    const options = Array.from(panel().querySelectorAll<HTMLElement>('[role="option"]'));
+    const selected = options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
+    expect(selected).toBe(0);
+    expect(options[0]?.closest('.school-col')).toHaveAttribute('data-column', 'overdue');
+    options[selected]!.focus();
+    fireEvent.keyDown(options[selected]!, { key: 'ArrowDown' });
+    expect(options[selected + 1]).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(options[selected + 1]);
+    fireEvent.keyDown(options[selected + 1]!, { key: 'End' });
+    expect(options[options.length - 1]).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(options[options.length - 1]!, { key: 'Home' });
+    expect(options[0]).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('T24 inspector shows the selected assignment with a done toggle and a Quick Look button', () => {
+    renderAt('/?tab=school');
+    selectRow('sch-1');
+    const body = panel().querySelector('[data-school-inspector="item"]') as HTMLElement;
+    expect(body).not.toBeNull();
+    expect(body.querySelector('h2')).toHaveTextContent('CQ9 Reactions & Stoichiometry check');
+    expect(body.querySelector('.school-preview [data-testid="school-ql-thumb-sch-1"]')).not.toBeNull();
+    const done = body.querySelector('.school-inspector-done') as HTMLElement;
+    expect(done).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(done);
+    expect(panel().querySelector('[data-row-id="sch-1"]')).toHaveClass('is-done');
+    expect(colCounts()).toEqual(['17', '15', '22', '17']);
+    fireEvent.click(body.querySelector('.school-inspector-ql') as HTMLElement);
+    expect(qlDialog()).not.toBeNull();
+  });
+
+  it('T22 station-scoped data-testid count is 12 with Quick Look closed', () => {
+    renderAt('/?tab=school');
+    expect(panel().querySelectorAll('[data-testid]')).toHaveLength(12);
+    selectRow('sch-1');
     fireEvent.click(screen.getByTestId('school-ql-thumb-sch-1'));
     expect(document.querySelectorAll('[data-testid="school-ql-close"]')).toHaveLength(1);
   });

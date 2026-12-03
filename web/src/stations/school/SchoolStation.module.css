@@ -161,26 +161,23 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  overflow: auto;
 }
 
-/* Stacked columns size their list to the rows (the 1fr track collapses when the column is auto height). */
-.schoolBoard > section {
-  grid-template-rows: 40px auto;
-}
-
-.schoolCol,
-.schoolUpnext {
+.schoolCol {
   position: relative;
-  display: grid;
-  grid-template-rows: 40px minmax(0, 1fr);
+  min-width: 0;
+  color: var(--apple-focus-white);
+}
+
+/* Three cards side by side; scrolls only when the strip is narrower than 3 x 200 px. */
+.schoolUpnext {
+  flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
-  height: auto;
-  border-radius: 16px;
-  background: var(--station-card-fill);
-  border: var(--station-card-border);
-  overflow: hidden;
+  display: flex;
+  gap: 8px;
+  overflow: auto hidden;
   color: var(--apple-focus-white);
 }
 
@@ -202,16 +199,16 @@
 }
 
 .schoolColHead {
-  grid-row: 1;
-  grid-column: 1;
+  position: sticky;
+  top: 0;
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
-  min-height: 40px;
+  height: 32px;
   margin: 0;
-  padding: 0 12px;
+  padding: 0 8px;
+  background: var(--hv-surface);
 }
 
 .schoolColIcon,
@@ -250,32 +247,25 @@
   color: var(--apple-system-red);
 }
 
-.schoolColList,
-.schoolUpnextList {
-  grid-row: 2;
-  grid-column: 1;
-  z-index: 1;
+.schoolColList {
   min-height: 0;
-  overflow: auto;
   display: flex;
   flex-direction: column;
 }
 
 .schoolRow {
   flex: 0 0 auto;
-  height: auto;
-  min-height: 88px;
   width: 100%;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 8px;
   margin: 0;
-  padding: 8px;
+  padding: 0 8px;
   border: 0;
   background-color: transparent;
   background-image: linear-gradient(var(--apple-school-row-divider), var(--apple-school-row-divider));
-  background-size: calc(100% - 44px) 0.5px;
-  background-position: 44px 100%;
+  background-size: calc(100% - 16px) 0.5px;
+  background-position: 8px 100%;
   background-repeat: no-repeat;
   color: inherit;
   font-size: 13px;
@@ -284,12 +274,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.schoolRow:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: -2px;
+}
+
 .schoolRowAction {
   font: inherit;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
+  min-height: 44px;
   flex: 1;
   padding: 0;
   border: 0;
@@ -297,6 +293,20 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
+}
+
+.schoolRowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.schoolRowMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .schoolCheck {
@@ -325,12 +335,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Legacy computed style: titles wrap (white-space normal, display flow-root); long rows grow to 32px. */
+/* One line; the full title is in the inspector, so the ellipsis is reachable. */
 .schoolTitle {
-  display: flow-root;
-  flex: 1 1 auto;
+  display: block;
   min-width: 0;
-  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .schoolRow.isDone .schoolTitle {
@@ -365,10 +376,6 @@
   color: var(--apple-system-red);
 }
 
-.schoolRowAction .schoolTagWrap {
-  display: none;
-}
-
 .schoolRowAction .schoolDue {
   font-size: 13px;
 }
@@ -386,96 +393,46 @@
   line-height: 18px;
 }
 
-.schoolFooter {
-  flex: none;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--apple-secondary-label);
-  white-space: nowrap;
-}
-
-/* Up Next lives in the strip (SchoolPlanet.module.css). */
-
+/* Up Next cards live in the strip (SchoolPlanet.module.css holds the strip layout). */
 .schoolNext {
   font: inherit;
-  flex: 1 1 auto;
-  min-height: 72px;
+  flex: 1 0 200px;
+  min-width: 200px;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
   margin: 0;
-  padding: 4px 8px 4px 12px;
+  padding: 6px 8px 6px 10px;
   border: 0;
   border-left: 3px solid var(--course, var(--apple-school-neutral));
   background: transparent;
   color: inherit;
   text-align: left;
+  overflow: hidden;
 }
 
-.schoolNextCopy {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  flex: 1 1 0;
-  min-width: 0;
-  gap: 2px;
-}
-
-/* Titles wrap inside the button; the Up Next list scrolls when it is taller than the strip. */
-.schoolNextTitle {
+.schoolNextTitle,
+.schoolNextMeta,
+.schoolNextDue {
   display: block;
   min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
   line-height: 16px;
   font-weight: 400;
 }
 
 .schoolNextMeta {
-  display: block;
-  min-width: 0;
-  white-space: nowrap;
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: 400;
   color: var(--apple-secondary-label);
 }
 
-/* Days sit on one line so the block fits the 40 px Up Next row. */
-.schoolNextDays {
-  flex: none;
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.schoolNextNum,
-.schoolNextUnit {
-  font-variant-numeric: tabular-nums;
-}
-
-.schoolNextNum {
-  font-size: 28px;
-  line-height: 32px;
-  font-weight: 600;
-}
-
-.schoolNextNum.isLate {
-  color: var(--apple-system-red);
-}
-
-.schoolNextUnit {
+.schoolNextDue {
+  font-family: var(--font-mono);
   font-size: 11px;
-  line-height: 14px;
   color: var(--apple-secondary-label);
 }
 
@@ -517,16 +474,6 @@
 .schoolAddInput:focus-visible {
   outline: 2px solid var(--apple-system-blue);
   outline-offset: 2px;
-}
-
-@media (width >= 1600px) {
-  .schoolBoard {
-    grid-template-columns: repeat(4, minmax(0, 420px)) minmax(220px, 1fr);
-  }
-
-  .schoolUpnext {
-    display: grid;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
