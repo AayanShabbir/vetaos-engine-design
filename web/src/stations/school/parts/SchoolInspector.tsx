@@ -47,9 +47,10 @@ export function SchoolInspector({ selectedId, items, today, onToggle, onOpen }: 
             type="button"
             className={`${styles.schoolInspectorAction} school-inspector-done`}
             aria-pressed={item.done}
+            aria-label={`Mark ${item.text} ${item.done ? 'not done' : 'done'}`}
             onClick={() => onToggle(item.id)}
           >
-            {item.done ? 'Done' : 'Open'}
+            {item.done ? 'Done ✓' : 'Mark done'}
           </button>
           <button
             type="button"

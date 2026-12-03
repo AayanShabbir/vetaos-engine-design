@@ -364,8 +364,13 @@ describe('SchoolStation (R4 1:1 port)', () => {
     expect(body.querySelector('.school-preview [data-testid="school-ql-thumb-sch-1"]')).not.toBeNull();
     const done = body.querySelector('.school-inspector-done') as HTMLElement;
     expect(done).toHaveAttribute('aria-pressed', 'false');
+    expect(done).toHaveTextContent('Mark done');
+    expect(done).toHaveAccessibleName('Mark CQ9 Reactions & Stoichiometry check done');
     fireEvent.click(done);
     expect(panel().querySelector('[data-row-id="sch-1"]')).toHaveClass('is-done');
+    expect(done).toHaveAttribute('aria-pressed', 'true');
+    expect(done).toHaveTextContent('Done ✓');
+    expect(done).toHaveAccessibleName('Mark CQ9 Reactions & Stoichiometry check not done');
     expect(colCounts()).toEqual(['17', '15', '22', '17']);
     fireEvent.click(body.querySelector('.school-inspector-ql') as HTMLElement);
     expect(qlDialog()).not.toBeNull();

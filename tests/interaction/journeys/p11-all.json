@@ -19,6 +19,12 @@
       "expect": { "visible": "#panel-school.is-active" }
     },
     {
+      "action": "key",
+      "target": "[data-row-id=\"sch-1\"]",
+      "value": "Enter",
+      "expect": { "visible": "[data-school-inspector=\"item\"]" }
+    },
+    {
       "action": "click",
       "target": "[data-testid=\"school-ql-thumb-sch-1\"]",
       "expect": { "visible": ".school-ql-card" }

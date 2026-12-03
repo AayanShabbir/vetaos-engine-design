@@ -12,6 +12,12 @@
       }
     },
     {
+      "action": "key",
+      "target": "[data-row-id=\"sch-1\"]",
+      "value": "Enter",
+      "expect": { "visible": "[data-school-inspector=\"item\"]" }
+    },
+    {
       "action": "click",
       "target": "[data-testid=\"school-ql-thumb-sch-1\"]",
       "strip": true,
@@ -27,6 +33,12 @@
         "hidden": ".school-ql-card",
         "focusOn": "[data-testid=\"school-ql-thumb-sch-1\"]"
       }
+    },
+    {
+      "action": "key",
+      "target": "[data-row-id=\"sch-2\"]",
+      "value": "Enter",
+      "expect": { "visible": "[data-school-inspector=\"item\"]" }
     },
     {
       "action": "click",
