@@ -1,4 +1,5 @@
 import { OVERVIEW_QUEUE_ITEMS, getGateMeta } from '../../../../data/engine';
+import { DEMO_SNAPSHOT } from '../../../../data/savant';
 import {
   HARNESS_MAPPED_COUNT,
   HARNESS_TOTAL_COUNT,
@@ -124,8 +125,8 @@ export function OverviewStatusQueueCard({
 
       <ul className={`bento-queue-list ${styles.bentoQueueList}`}>
         {OVERVIEW_QUEUE_ITEMS.map((item) => {
-          const match = allHarnesses.find((h) => h.name === item.harness);
-          const meta = getGateMeta(match ? match.gateState : 'UNVERIFIED');
+          const task = DEMO_SNAPSHOT.tasks.find((t) => t.task_id === item.taskId);
+          const meta = getGateMeta(task ? task.gateState : 'UNVERIFIED');
           const short = meta.label === 'AWAITING APPROVAL' ? 'AWAITING' : meta.label;
           return (
             <li

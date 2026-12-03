@@ -109,4 +109,22 @@ describe('Engine Overview', () => {
     expect(document.getElementById('panel-fleet')).toHaveClass('is-active');
     expect(document.getElementById('fleet-insp-name')).toHaveTextContent('Claude');
   });
+
+  it("T9: queue gate badge reads each row's own task gate, not the harness gate", () => {
+    render(
+      <MemoryRouter initialEntries={['/engine/overview']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const pillFor = (title: string) =>
+      Array.from(document.querySelectorAll('#overview-status-queue .bento-queue-list .overview-row'))
+        .find((row) => row.querySelector('.queue-title')?.textContent === title)
+        ?.querySelector('.status-pill');
+
+    // demo-t04 is UNVERIFIED while its harness (Antigravity) is VERIFIED.
+    expect(pillFor('parallel: UI Polish & Local Lint')?.textContent).toBe('○ UNVERIFIED');
+    // demo-t01 is VERIFIED.
+    expect(pillFor('phase: Intake & Lock')?.textContent).toBe('✓ VERIFIED');
+  });
 });
