@@ -158,8 +158,8 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
           },
         });
         controllerRef.current = ctrl;
-        if (window.__lifePendingAnchor !== undefined) {
-          ctrl.setAnchor(window.__lifePendingAnchor);
+        if (window.__planetPendingAnchor !== undefined) {
+          ctrl.setAnchor(window.__planetPendingAnchor);
         }
         if (activeRef.current) {
           ctrl.start();

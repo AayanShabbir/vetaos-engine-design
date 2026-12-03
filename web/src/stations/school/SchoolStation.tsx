@@ -8,12 +8,20 @@ import {
   schoolCourseColor,
   schoolDueDate,
   schoolFilterItems,
+  schoolUpNextItems,
   type SchoolColumnKey,
   type SchoolDueItem,
 } from '../../data/school';
+import { PlanetAnchorLayer, planetGlass, planetStripGlass } from '../../shell/PlanetAnchorLayer';
 import { useStation } from '../../shell';
+import styles from './SchoolPlanet.module.css';
 import { SchoolBoardPane } from './parts/SchoolBoardPane';
 import { SchoolEmptyPane } from './parts/SchoolEmptyPane';
+import { SchoolInspector } from './parts/SchoolInspector';
+import { SchoolListHeader } from './parts/SchoolListHeader';
+import { SchoolUpNext } from './parts/SchoolUpNext';
+import { SCHOOL_TAB_LABELS } from './schoolAnchor';
+import { clearSchoolAnchor, focusSchoolAnchor, useSchoolSelection } from './schoolSelection';
 
 export interface SchoolStationProps {
   /** True only for the 160 ms outgoing copy rendered by StationSwitcher. */
@@ -38,9 +46,11 @@ interface OpenQuickLook {
 /** Module-level so `?ql=` opens once per page load, like legacy r18-school-quicklook.js:59-61. */
 let deepLinkConsumed = false;
 
+/** School on Mars in the Engine Map composition: list left, inspector right, strip bottom, pin and tether on the planet. */
 export function SchoolStation({ isExiting = false }: SchoolStationProps) {
   const { activeSubTabs } = useStation();
   const { schoolDueItems, schoolBoardExtras, schoolCourse, schoolQuery, toggleSchoolItem } = useDomains();
+  const { selectedId } = useSchoolSelection();
   const { search } = useLocation();
   const pane = normalizeSchoolPane(activeSubTabs.school);
   const today = new Date();
@@ -52,6 +62,7 @@ export function SchoolStation({ isExiting = false }: SchoolStationProps) {
   (Object.keys(grouped) as SchoolColumnKey[]).forEach((key) => {
     grouped[key].sort((a, b) => schoolCompareDue(a, b, today));
   });
+  const openCount = visible.filter((item) => !item.done).length;
 
   const [openQL, setOpenQL] = useState<OpenQuickLook | null>(null);
 
@@ -73,28 +84,45 @@ export function SchoolStation({ isExiting = false }: SchoolStationProps) {
     thumb.click();
   }, [isExiting, search, visible]);
 
+  // The planet yaws to the selection. The exiting copy does not take the pin.
+  useEffect(() => {
+    if (isExiting) return;
+    focusSchoolAnchor(selectedId);
+  }, [isExiting, selectedId]);
+
+  useEffect(() => () => clearSchoolAnchor(), []);
+
   return (
     <>
-      <SchoolBoardPane
-        hidden={pane !== 'board'}
-        today={today}
-        visible={visible}
-        grouped={grouped}
-        onToggle={toggleSchoolItem}
-        onOpen={openItem}
-      />
-      <SchoolEmptyPane
-        name="calendar"
-        hidden={pane !== 'calendar'}
-        line="No dates on the calendar yet."
-        glyph="calendar"
-      />
-      <SchoolEmptyPane
-        name="courses"
-        hidden={pane !== 'courses'}
-        line="Course plans open here."
-        glyph="done"
-      />
+      <aside id="school-list" className={`${planetGlass} ${styles.schoolList}`} aria-label="School">
+        <SchoolListHeader />
+        <SchoolBoardPane
+          hidden={pane !== 'board'}
+          today={today}
+          grouped={grouped}
+          onToggle={toggleSchoolItem}
+          onOpen={openItem}
+        />
+        <SchoolEmptyPane
+          name="calendar"
+          hidden={pane !== 'calendar'}
+          line="No dates on the calendar yet."
+          glyph="calendar"
+        />
+        <SchoolEmptyPane name="courses" hidden={pane !== 'courses'} line="Course plans open here." glyph="done" />
+      </aside>
+      <aside id="school-inspector" className={`${planetGlass} ${styles.schoolInspector}`}>
+        <SchoolInspector selectedId={selectedId} items={allItems} today={today} />
+      </aside>
+      <div id="school-strip" className={`${planetStripGlass} ${styles.schoolStrip}`}>
+        <div className={styles.schoolUpnextSlot}>
+          <SchoolUpNext items={schoolUpNextItems(visible, today)} today={today} />
+        </div>
+        <div className={`${styles.schoolFooter} school-footer`} aria-label="Assignment counts">
+          {`${openCount} open · ${grouped.week.length} due this week · ${grouped.done.length} done`}
+        </div>
+      </div>
+      <PlanetAnchorLayer prefix="school" selectedId={selectedId} tabLabels={SCHOOL_TAB_LABELS} />
       <QuickLook
         item={openQL?.item ?? null}
         dueDate={openQL?.due ?? null}

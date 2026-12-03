@@ -9,6 +9,9 @@ import {
   type SchoolDueItem,
 } from '../../../data/school';
 import styles from '../SchoolStation.module.css';
+import planet from '../SchoolPlanet.module.css';
+import { schoolRowId } from '../schoolAnchor';
+import { selectSchool, useSchoolSelection } from '../schoolSelection';
 
 export interface SchoolRowProps {
   item: SchoolDueItem;
@@ -18,12 +21,15 @@ export interface SchoolRowProps {
   onOpen: (item: SchoolDueItem, origin: HTMLElement) => void;
 }
 
-/** One assignment row. Legacy schoolRow() (domains.js:1732-1765). */
+/** One assignment row. Legacy schoolRow() (domains.js:1732-1765). Clicking the row toggles it and selects it (Life goal rule). */
 export function SchoolRow({ item, today, columnKey, onToggle, onOpen }: SchoolRowProps) {
   const due = schoolDueDate(item, today);
   const late = columnKey === 'overdue' || Boolean(!item.done && due && due < schoolStart(today));
   const color = schoolCourseColor(item.course);
-  const rowClass = [styles.schoolRow, 'school-row', item.done ? `${styles.isDone} is-done` : '']
+  const rowId = schoolRowId(item.id);
+  const { selectedId } = useSchoolSelection();
+  const selected = selectedId === rowId;
+  const rowClass = [styles.schoolRow, 'school-row', item.done ? `${styles.isDone} is-done` : '', selected ? planet.isSelected : '']
     .filter(Boolean)
     .join(' ');
   const dueClass = [styles.schoolDue, 'school-due', late ? `${styles.isLate} is-late` : '']
@@ -36,6 +42,8 @@ export function SchoolRow({ item, today, columnKey, onToggle, onOpen }: SchoolRo
       role="listitem"
       data-row-id={item.id}
       data-row-domain="school"
+      data-school-id={rowId}
+      data-school-label={item.text}
       style={{ '--course': color } as CSSProperties}
     >
       <button
@@ -43,7 +51,10 @@ export function SchoolRow({ item, today, columnKey, onToggle, onOpen }: SchoolRo
         className={`${styles.schoolRowAction} school-row-action`}
         aria-pressed={item.done}
         aria-label={`${item.done ? 'Mark incomplete: ' : 'Mark complete: '}${item.text}`}
-        onClick={() => onToggle(item.id)}
+        onClick={() => {
+          onToggle(item.id);
+          selectSchool(rowId);
+        }}
       >
         <span className={`${styles.schoolCheck} school-check`} aria-hidden="true">
           {item.done && (

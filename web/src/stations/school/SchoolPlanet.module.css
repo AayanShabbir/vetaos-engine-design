@@ -1,0 +1,181 @@
+/* School in the Engine Map composition (SPEC §1, §2, §5). Panel geometry mirrors LifeStation.module.css. */
+
+.schoolList.schoolList,
+.schoolInspector.schoolInspector {
+  position: fixed;
+  top: 64px;
+  bottom: 44px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.schoolList {
+  left: 88px;
+  width: var(--engine-roster);
+}
+
+.schoolInspector {
+  right: 16px;
+  width: var(--engine-inspector);
+}
+
+.schoolStrip {
+  position: fixed;
+  left: calc(88px + var(--engine-roster) + 16px);
+  right: calc(16px + var(--engine-inspector) + 16px);
+  bottom: 44px;
+  height: 100px;
+  z-index: 15;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.schoolStrip > * {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+/* Up Next sits in the strip's first cell. Descendants are styled by element, since its classes belong to SchoolStation.module.css. */
+.schoolUpnextSlot {
+  min-width: 0;
+  height: 100%;
+}
+
+.schoolUpnextSlot > aside {
+  height: 100%;
+}
+
+.schoolUpnextSlot aside > div:last-child {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.schoolUpnextSlot button {
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+.schoolHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 32px;
+}
+
+.schoolWord {
+  font: 600 16px/24px var(--font-ui);
+  color: var(--hv-text-primary);
+}
+
+.schoolMeta {
+  font: 400 11px/16px var(--font-mono);
+  color: var(--hv-text-secondary);
+}
+
+.schoolTabs {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.schoolTab {
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--hv-text-secondary);
+  font: 500 12px/16px var(--font-ui);
+  cursor: pointer;
+}
+
+/* Selected tab uses the row selected style, not a pill (SPEC §2.4). */
+.schoolTab[aria-selected='true'] {
+  background: var(--hv-prism-tab-active-bg);
+  color: var(--hv-text-primary);
+  outline: 1px solid var(--hv-selection-outline);
+  box-shadow: var(--hv-selection-glow);
+}
+
+.schoolTab:focus-visible,
+.schoolHeader button:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
+}
+
+.isSelected {
+  background: var(--hv-prism-tab-active-bg);
+  outline: 1px solid var(--hv-selection-outline);
+  box-shadow: var(--hv-selection-glow);
+}
+
+.schoolInspectorBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  font: 400 12px/16px var(--font-ui);
+  color: var(--hv-text-primary);
+}
+
+.schoolInspectorCourse {
+  font: 600 14px/20px var(--font-ui);
+}
+
+.schoolInspectorTitle {
+  margin: 0;
+  font: 600 16px/22px var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.schoolInspectorMeta {
+  font: 400 12px/16px var(--font-mono);
+  color: var(--hv-text-secondary);
+}
+
+/* Blur per glass mode, SPEC §5.1. Rows and tags never blur. */
+:root[data-glass='crystal'] .schoolList,
+:root[data-glass='crystal'] .schoolInspector,
+:root[data-glass='crystal'] .schoolStrip {
+  backdrop-filter: blur(14px);
+}
+
+:root[data-glass='frosted'] .schoolList,
+:root[data-glass='frosted'] .schoolInspector,
+:root[data-glass='frosted'] .schoolStrip {
+  backdrop-filter: blur(22px);
+}
+
+:root[data-glass='solid'] .schoolList,
+:root[data-glass='solid'] .schoolInspector,
+:root[data-glass='solid'] .schoolStrip {
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .schoolList,
+  .schoolInspector,
+  .schoolStrip {
+    backdrop-filter: none;
+    background: var(--hud-card-bg);
+  }
+}
+
+.schoolFooter {
+  align-self: center;
+  font: 400 12px/16px var(--font-mono);
+  color: var(--hv-text-secondary);
+}

@@ -1,0 +1,35 @@
+/* Pin and tether for the planet stations (Life, School). Moved from LifeStation.module.css unchanged. */
+.anchorLayer,
+.tether {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.anchorLayer {
+  z-index: 12;
+}
+
+.tether {
+  z-index: 11;
+}
+
+.pill {
+  border-radius: 0;
+  pointer-events: none;
+  transform: none;
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    calc(100% - var(--hv-chamfer-sm)) 0,
+    100% var(--hv-chamfer-sm),
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    var(--hv-chamfer-sm) 100%,
+    0 calc(100% - var(--hv-chamfer-sm)),
+    0 var(--hv-chamfer-sm)
+  );
+}
+
+.pill::before {
+  display: none;
+}

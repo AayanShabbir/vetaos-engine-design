@@ -7,7 +7,7 @@ import {
   stepYaw,
   yawTarget,
   type LifeLatLon,
-} from '../../stations/life/lifeAnchor';
+} from '../planetAnchor';
 import {
   PLANET_SPECS,
   readSolarThemeColors,
@@ -515,14 +515,19 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     return planetById.get('earth');
   }
 
+  // The pin yaws the focused planet: Earth for Life, Mars for School.
+  function anchorRuntime() {
+    return planetById.get(currentFocus) ?? planetById.get('earth');
+  }
+
   function yawReduced(): boolean {
     return reducedMotion || motionReduced();
   }
 
   function readAnchorState(): SolarAnchorState {
-    const earth = earthRuntime();
+    const focused = anchorRuntime();
     return {
-      yaw: earth?.mesh.rotation.y ?? EARTH_REST_YAW,
+      yaw: focused?.mesh.rotation.y ?? EARTH_REST_YAW,
       targetYaw: yawTargetAngle,
       yawVel,
       settled: yawSettled,
@@ -533,9 +538,9 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   }
 
   function applyAnchor(next: LifeLatLon | null) {
-    const earth = earthRuntime();
+    const earth = anchorRuntime();
     lifeAnchor = next;
-    anchorLock = next ? 'earth' : null;
+    anchorLock = next && earth ? earth.spec.id : null;
     if (!earth) {
       yawSettled = true;
       return;
@@ -677,7 +682,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       applyAnchor(queuedAnchor);
       anchorQueued = false;
     }
-    const earth = earthRuntime();
+    const earth = anchorRuntime();
     if (earth && !yawSettled && (settled || yawReduced())) {
       const next = stepYaw(earth.mesh.rotation.y, yawTargetAngle, yawVel, dt, yawReduced());
       earth.mesh.rotation.y = next.yaw;

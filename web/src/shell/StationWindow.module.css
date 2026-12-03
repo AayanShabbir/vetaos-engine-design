@@ -157,7 +157,8 @@
   box-shadow: var(--hv-selection-glow);
 }
 
-.vetaStationWindow[data-station='life'] {
+.vetaStationWindow[data-station='life'],
+.vetaStationWindow[data-station='school'] {
   background: transparent;
   pointer-events: none;
   backdrop-filter: none;

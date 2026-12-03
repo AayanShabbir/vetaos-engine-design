@@ -1,4 +1,4 @@
-import { anchorForId, lifeAnchor, LIFE_BANDS, pillText, shortestYaw, stepYaw, yawTarget } from '../lifeAnchor';
+import { anchorForId, lifeAnchor, LIFE_BANDS, pillText, shortestYaw, stepYaw, yawTarget } from '../../../shell/planetAnchor';
 
 describe('life anchors', () => {
   it('hashes ids into the tab band', () => {
