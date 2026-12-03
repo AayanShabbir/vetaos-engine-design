@@ -56,19 +56,19 @@
 
 .schoolUpnextSlot aside > div:last-child {
   display: flex;
-  flex-direction: row;
-  gap: 8px;
-  overflow: hidden;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
 }
 
 .schoolUpnextSlot button {
   min-width: 0;
   min-height: 0;
-  flex: 1 1 0;
-  overflow: hidden;
+  flex: none;
 }
 
 .schoolHeader {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -166,9 +166,9 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .schoolList,
-  .schoolInspector,
-  .schoolStrip {
+  :root:not([data-transparency='full']) .schoolList,
+  :root:not([data-transparency='full']) .schoolInspector,
+  :root:not([data-transparency='full']) .schoolStrip {
     backdrop-filter: none;
     background: var(--hud-card-bg);
   }
