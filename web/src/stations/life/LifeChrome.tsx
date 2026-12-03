@@ -133,7 +133,6 @@ export function LifeAnchorLayer() {
   useEffect(() => {
     let frame = 0;
     const tick = () => {
-      const row = document.querySelector<HTMLElement>(`[data-life-id="${CSS.escape(selectedId)}"]`);
       const frameSize = lifePlanetFrame(window.innerWidth, window.innerHeight);
       const yaw = window.__vetaSolar?.getAnchor?.();
       const facing = yaw ? facingLon(yaw.yaw, yaw.bearing, yaw.restYaw) : 0;
@@ -156,14 +155,12 @@ export function LifeAnchorLayer() {
         }
         hide = hits(pin.x, pin.y);
       }
-      const rowBox = row?.getBoundingClientRect();
-      const endX = rowBox ? (rowBox.left < frameSize.centreX ? rowBox.right : rowBox.left) : pin.x;
-      const endY = rowBox ? rowBox.top + rowBox.height / 2 : pin.y;
+      // Tether runs from the inspector's left edge at its title (padding 8 + half a 20px line) to the pin.
       setBox({
         x: pin.x,
         y: pin.y,
         hide,
-        path: curve(pin.x, pin.y, endX, endY),
+        path: curve(inspector?.left ?? pin.x, (inspector?.top ?? pin.y) + 18, pin.x, pin.y),
       });
       frame = window.requestAnimationFrame(tick);
     };

@@ -11,8 +11,8 @@ describe('life anchors', () => {
 
   it('uses band centres for tab anchors', () => {
     expect(anchorForId('life-tab-today')).toEqual({ lat: 33, lon: 0 });
-    expect(anchorForId('life-tab-week')).toEqual({ lat: 3, lon: 0 });
-    expect(anchorForId('life-tab-goals')).toEqual({ lat: -28, lon: 0 });
+    expect(anchorForId('life-tab-week')).toEqual({ lat: 3, lon: 60 });
+    expect(anchorForId('life-tab-goals')).toEqual({ lat: -28, lon: 120 });
     expect(anchorForId('glance-focus')).toEqual({ lat: 26.33, lon: 46.29 });
   });
 

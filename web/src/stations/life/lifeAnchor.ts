@@ -19,10 +19,11 @@ export const LIFE_BANDS = {
   goals: { lat0: -42, lat1: -14 },
 } as const satisfies Record<string, LifeBand>;
 
+// lon differs per tab (60 deg apart): equal lon gives equal yaw, so the tabs would not turn the planet apart (D1).
 export const TAB_ANCHORS: Record<string, LifeLatLon> = {
   'life-tab-today': { lat: 33, lon: 0 },
-  'life-tab-week': { lat: 3, lon: 0 },
-  'life-tab-goals': { lat: -28, lon: 0 },
+  'life-tab-week': { lat: 3, lon: 60 },
+  'life-tab-goals': { lat: -28, lon: 120 },
 };
 
 export function lifeAnchor(id: string, band: LifeBand): LifeLatLon {

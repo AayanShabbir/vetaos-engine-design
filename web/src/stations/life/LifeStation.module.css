@@ -55,9 +55,8 @@
   z-index: 15;
   display: flex;
   gap: 8px;
-  height: 100px;
+  height: 140px;
   padding: 8px;
-  overflow: auto;
   pointer-events: auto;
 }
 
@@ -106,6 +105,7 @@
 }
 
 .lifeSectionDate {
+  font-family: var(--font-ui);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -148,8 +148,9 @@
 .lifeOption,
 .lifeGoalItem {
   width: 100%;
-  min-height: 32px;
-  padding: 8px;
+  height: 32px;
+  padding: 0 8px;
+  overflow: hidden;
 }
 
 .lifeClockTime {
@@ -178,6 +179,7 @@
 }
 
 .lifeRowText {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -198,6 +200,7 @@
   color: var(--hv-accent);
   font-size: 20px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .lifeGlanceValue,
@@ -220,7 +223,6 @@
   flex: 1;
   flex-direction: column;
   gap: 4px;
-  overflow: auto;
   container-type: inline-size;
   border: 0;
   background: transparent;
@@ -350,7 +352,7 @@
 
 .lifeSummaryItems {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
 }
@@ -370,7 +372,6 @@
 .lifeRings {
   min-width: 0;
   max-width: 100%;
-  overflow: auto;
 }
 
 .lifeMoveDay small {
@@ -378,9 +379,105 @@
 }
 
 .lifeFocusChart {
-  height: 72px;
+  position: relative;
+  flex: 1;
+  min-height: 200px;
+}
+
+.lifeFocusChart > * {
+  position: absolute;
+  inset: 0;
+}
+
+.lifeFocusChart > * > * {
+  height: 100%;
+}
+
+.lifeStrip .lifeOption {
+  height: 28px;
+}
+
+.lifeStockRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.lifeRings div {
   min-height: 0;
-  overflow: auto;
+}
+
+.lifeRings svg {
+  width: 100px;
+  height: 100px;
+}
+
+.lifeClassCard {
+  height: 52px;
+  padding: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.lifeClassRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.lifeClassRow .lifeCourse {
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.lifeRowMeta,
+.lifeDueDate {
+  flex: none;
+  white-space: nowrap;
+}
+
+.lifeBlock {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lifeBack {
+  align-self: flex-start;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--hv-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lifeBack:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: 2px;
+}
+
+.lifeItemTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: normal;
+}
+
+.lifeWeekSummary {
+  display: flex;
+  min-height: 240px;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .lifeAnchorLayer,

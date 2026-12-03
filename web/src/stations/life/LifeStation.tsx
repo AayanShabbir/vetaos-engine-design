@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type LifePaneId } from '../../data/life';
 import { useStation } from '../../shell';
 import { LifeAnchorLayer, LifeListHeader, lifeGlass, lifeStripGlass, onLifeListKey } from './LifeChrome';
-import { LifeGoalsList, LifeGoalsStrip } from './LifeGoalsPane';
+import { LifeGoalsList } from './LifeGoalsPane';
 import { LifeInspector } from './LifeInspector';
-import { clearLifeAnchor, focusLifeAnchor, useLifeSelection } from './lifeSelection';
+import { clearLifeAnchor, focusLifeAnchor, getLifeSelection, selectLife, useLifeSelection } from './lifeSelection';
 import { LifeTodayList, LifeTodayStrip } from './LifeTodayPane';
-import { LifeWeekList, LifeWeekStrip } from './LifeWeekPane';
+import { LifeWeekList } from './LifeWeekPane';
 import styles from './LifeStation.module.css';
 
 function normalizePane(raw: string | undefined): LifePaneId {
@@ -18,12 +18,20 @@ export function LifeStation() {
   const { activeSubTabs } = useStation();
   const { selectedId } = useLifeSelection();
   const activePane = normalizePane(activeSubTabs.life);
+  const paneRef = useRef<LifePaneId | null>(null);
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  // Direct load and Back/Forward move the pane; the tab anchor follows it. On return, an item selection is kept.
+  useEffect(() => {
+    const changed = paneRef.current !== null && paneRef.current !== activePane;
+    paneRef.current = activePane;
+    if (changed || getLifeSelection().startsWith('life-tab-')) selectLife(`life-tab-${activePane}`);
+  }, [activePane]);
 
   useEffect(() => {
     focusLifeAnchor(selectedId);
@@ -47,13 +55,13 @@ export function LifeStation() {
         {activePane === 'goals' ? <LifeGoalsList now={now} /> : null}
       </aside>
       <aside id="life-inspector" className={`${lifeGlass} ${styles.lifeInspector}`}>
-        <LifeInspector now={now} />
+        <LifeInspector now={now} pane={activePane} />
       </aside>
-      <div id="life-strip" className={`${lifeStripGlass} ${styles.lifeStrip}`}>
-        {activePane === 'today' ? <LifeTodayStrip /> : null}
-        {activePane === 'week' ? <LifeWeekStrip /> : null}
-        {activePane === 'goals' ? <LifeGoalsStrip /> : null}
-      </div>
+      {activePane === 'today' ? (
+        <div id="life-strip" className={`${lifeStripGlass} ${styles.lifeStrip}`}>
+          <LifeTodayStrip />
+        </div>
+      ) : null}
       <LifeAnchorLayer />
     </>
   );

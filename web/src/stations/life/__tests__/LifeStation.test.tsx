@@ -57,7 +57,8 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(panel?.querySelector('.life-class .life-class-kind')).toHaveTextContent('ACT');
     expect(panel?.querySelectorAll('.life-due .life-due-row')).toHaveLength(4);
     expect(panel?.querySelector('.life-rings svg')).toBeInTheDocument();
-    expect(panel?.querySelectorAll('.life-move-day')).toHaveLength(7);
+    expect(panel?.querySelectorAll('.life-move-day')).toHaveLength(0);
+    expect(panel?.querySelector('.life-due .life-due-row')).toBeInTheDocument();
 
     const stockRows = panel?.querySelectorAll('.life-stocks .life-stock-row') ?? [];
     expect(stockRows).toHaveLength(3);
@@ -76,6 +77,8 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(panel?.querySelectorAll('.life-agents .life-agent')).toHaveLength(HARNESS_SPECS.length);
     expect(panel?.querySelectorAll('.life-calendar .life-calendar-row')).toHaveLength(3);
     expect(panel?.querySelectorAll('.life-recent .life-recent-row')).toHaveLength(4);
+    fireEvent.click(panel?.querySelector('[data-life-id="activity"]') as Element);
+    expect(panel?.querySelectorAll('.life-move-day')).toHaveLength(7);
   });
 
   it('syncs sub-tab switching across StationWindow after MenuBar removal', () => {
@@ -140,6 +143,32 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(document.querySelectorAll('.tetherPath')).toHaveLength(1);
   });
 
+  it('selects the pane tab anchor on direct load of ?life=week', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life&life=week']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(document.querySelector('[data-life-id="life-tab-week"]')).toHaveAttribute('aria-selected', 'true');
+    expect(document.querySelector('.earth-marker-name')).toHaveTextContent('Week');
+    expect(document.getElementById('life-strip')).not.toBeInTheDocument();
+  });
+
+  it('shows Back to the tab after an item is selected and restores the tab anchor', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(document.querySelector('[data-life-id="due-sch-1"]')!);
+    fireEvent.click(document.querySelector('.life-back')!);
+
+    expect(document.querySelector('[data-life-id="life-tab-today"]')).toHaveAttribute('aria-selected', 'true');
+    expect(document.querySelector('.life-back')).not.toBeInTheDocument();
+  });
+
   it('opens AthenaDrawer from .life-ask and propagates goal toggles live to Today', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=life']}>
@@ -165,6 +194,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     fireEvent.click(firstLifeBtn);
     expect(firstLifeBtn).toHaveAttribute('aria-pressed', 'true');
 
+    fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
     const summaryCounts = Array.from(
       document.querySelectorAll('.life-goal-summary .life-summary-item strong'),
     ).map((n) => n.textContent);
@@ -193,7 +223,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     const nutritionCard = goalCards[3]!;
 
     expect(routineCard.querySelector('.life-goal-item')).toBeInTheDocument();
-    expect(document.querySelector('.life-goal-chart')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.life-goal-chart')).toHaveLength(4);
 
     const routineNotDone = routineCard.querySelector('.life-goal-item[aria-pressed="false"]')!;
     const routineDone = routineCard.querySelector('.life-goal-item[aria-pressed="true"]')!;
@@ -218,6 +248,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(nutritionDone).toHaveAttribute('aria-pressed', 'false');
     expect(document.querySelector('.life-goal-chart')).toHaveTextContent('25%');
 
+    fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
     const summaryCounts = Array.from(
       document.querySelectorAll('.life-goal-summary .life-summary-item strong'),
     ).map((n) => n.textContent);

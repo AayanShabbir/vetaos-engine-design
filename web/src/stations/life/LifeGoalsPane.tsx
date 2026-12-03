@@ -59,33 +59,13 @@ export function LifeGoalsList({ now }: { now: Date }) {
   );
 }
 
-export function LifeGoalsStrip() {
-  const groups = useGoalGroups();
-  return (
-    <div className={`${styles.lifeSummaryItems} life-goal-summary life-summary-items`}>
-      {groups.map((group, index) => (
-        <button
-          key={group.label}
-          type="button"
-          className={`${styles.lifeSummaryItem} life-summary-item`}
-          data-life-id={`summary-${index}`}
-          data-life-label={group.label}
-          onClick={() => selectLife(group.items[0] ? `goal-${group.items[0].id}` : `summary-${index}`)}
-        >
-          <strong>{`${group.value} / ${group.target}`}</strong>
-          <span className="life-muted">{group.label}</span>
-        </button>
-      ))}
-    </div>
-  );
+interface GoalGroupView {
+  label: string;
+  value: number;
+  target: number;
 }
 
-export function SelectedGoalChart() {
-  const { selectedId } = useLifeSelection();
-  const groups = useGoalGroups();
-  const index = groups.findIndex((group) => group.items.some((item) => selectedId === `goal-${item.id}`));
-  if (index < 0) return null;
-  const group = groups[index]!;
+export function GoalBullet({ group }: { group: GoalGroupView }) {
   return (
     <div className="life-goal-chart">
       <Chart
@@ -93,5 +73,39 @@ export function SelectedGoalChart() {
         spec={{ kind: 'bullet', hud: true, accent: 'var(--hv-accent)', label: group.label, value: group.value, target: group.target, unit: 'items' }}
       />
     </div>
+  );
+}
+
+export function SelectedGoalChart() {
+  const { selectedId } = useLifeSelection();
+  const groups = useGoalGroups();
+  const group = groups.find((g) => g.items.some((item) => selectedId === `goal-${item.id}`));
+  return group ? <GoalBullet group={group} /> : null;
+}
+
+/** Goals' inspector summary: four group totals, then a bullet chart for every group. */
+export function LifeGoalsSummary() {
+  const groups = useGoalGroups();
+  return (
+    <>
+      <div className={`${styles.lifeSummaryItems} life-goal-summary life-summary-items`}>
+        {groups.map((group, index) => (
+          <button
+            key={group.label}
+            type="button"
+            className={`${styles.lifeSummaryItem} life-summary-item`}
+            data-life-id={`summary-${index}`}
+            data-life-label={group.label}
+            onClick={() => selectLife(group.items[0] ? `goal-${group.items[0].id}` : `summary-${index}`)}
+          >
+            <strong>{`${group.value} / ${group.target}`}</strong>
+            <span className="life-muted">{group.label}</span>
+          </button>
+        ))}
+      </div>
+      {groups.map((group) => (
+        <GoalBullet key={group.label} group={group} />
+      ))}
+    </>
   );
 }

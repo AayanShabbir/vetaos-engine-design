@@ -203,6 +203,16 @@ export function StationProvider({ children }: { children: ReactNode }) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [athenaMessages, setAthenaMessages] = useState<AthenaMessage[]>([]);
 
+  // Back/Forward restore the Life pane from the URL. selectSubTab writes ?life= via replaceState and keeps state in sync itself.
+  useEffect(() => {
+    const onPop = () => {
+      const life = new URLSearchParams(window.location.search).get('life') ?? 'today';
+      setActiveSubTabs((prev) => (prev.life === life ? prev : { ...prev, life }));
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const resolution = useMemo(
     () =>
       resolveStationFromLocation(
