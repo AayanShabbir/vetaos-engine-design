@@ -152,7 +152,7 @@
 
 .vetaAiDrawer[data-hud='on'] {
   border-left: 1px solid var(--hv-edge-dim);
-  background-color: var(--hud-window-bg);
+  background-color: var(--apple-drawer-bg);
   backdrop-filter: var(--hud-window-filter);
   color: var(--hv-text-primary);
   font-family: var(--font-ui);
