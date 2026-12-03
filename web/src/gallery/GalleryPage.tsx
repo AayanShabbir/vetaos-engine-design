@@ -10,6 +10,7 @@ import {
   ThinkingOrb,
 } from '../components';
 import chamferStyles from '../components/chamfer.module.css';
+import { HARNESS_TOTAL_COUNT } from '../data/engineProvenance';
 import { HARNESS_SPECS } from '../data/harnesses';
 import styles from './Gallery.module.css';
 
@@ -713,7 +714,7 @@ export function GalleryPage() {
         <section id="harness-orbs" className={styles.section}>
           <h2 className={styles.sectionTitle}>Harness orbs</h2>
           <p className={styles.states}>
-            Working · Idle · Attention · Offline · 9 harnesses × 4 statuses · hover any sprite
+            Working · Idle · Attention · Offline · {HARNESS_TOTAL_COUNT} harnesses × 4 statuses · hover any sprite
           </p>
           <ol className={styles.cap}>
             <li>Working runs a busy loop; idle breathes and blinks; attention bounces; offline sleeps and dims</li>

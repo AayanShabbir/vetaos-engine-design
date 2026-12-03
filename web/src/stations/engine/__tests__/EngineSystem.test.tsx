@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
+import { HARNESS_TOTAL_COUNT } from '../../../data/engineProvenance';
 
 describe('Engine System', () => {
   it('renders the rig, runtimes, security, optics, and storage cards', () => {
@@ -18,6 +19,7 @@ describe('Engine System', () => {
     expect(document.getElementById('system-snapshot-date')).toHaveTextContent('2026-11-27');
     expect(document.getElementById('system-storage')).toHaveTextContent('214 MB');
     expect(document.getElementById('system-knowledge-count')).toHaveTextContent('14 notes');
+    expect(document.getElementById('system-runtimes')).toHaveTextContent(`${HARNESS_TOTAL_COUNT} harnesses`);
   });
 
   it('toggles optics switches onto the document root', () => {

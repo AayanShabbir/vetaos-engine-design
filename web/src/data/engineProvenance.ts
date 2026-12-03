@@ -697,6 +697,7 @@ export const UNMAPPED_CLUSTER_IDS = ['antigravity', 'opencode', 'hermes'] as con
 // Header counts for the roster surfaces; derived from the roster so they track the fixture.
 export const HARNESS_MAPPED_COUNT = HARNESS_PROVENANCE.filter((h) => h.mapped).length;
 export const HARNESS_UNMAPPED_COUNT = HARNESS_PROVENANCE.filter((h) => !h.mapped).length;
+export const HARNESS_TOTAL_COUNT = HARNESS_PROVENANCE.length;
 
 export function gateBadge(gateState: string): { cls: string; glyph: string; label: string } {
   const normalized = String(gateState || 'UNVERIFIED').toUpperCase();

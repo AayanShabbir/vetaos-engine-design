@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { GalleryPage } from './GalleryPage';
+import { HARNESS_TOTAL_COUNT } from '../data/engineProvenance';
 
 const SECTION_IDS = [
   'layers',
@@ -36,7 +37,7 @@ const CHART_AND_WIDGET_IDS = [
 ] as const;
 
 describe('GalleryPage', () => {
-  it('renders all 19 sections, all 27 legacy IDs, and 36 harness sprites (4 states × 9 harnesses)', () => {
+  it('renders all 19 sections, all 27 legacy IDs, and 36 harness sprites (4 states × roster)', () => {
     const { container } = render(<GalleryPage />);
     expect(container.querySelector('h1')).toHaveTextContent('VetaOS components');
 
@@ -47,6 +48,7 @@ describe('GalleryPage', () => {
       expect(container.querySelector(`#${id}`)).toBeInTheDocument();
     }
 
+    expect(container).toHaveTextContent(`${HARNESS_TOTAL_COUNT} harnesses × 4 statuses`);
     const orbs = container.querySelectorAll('#orb-gallery [data-harness]');
     expect(orbs).toHaveLength(36);
   });

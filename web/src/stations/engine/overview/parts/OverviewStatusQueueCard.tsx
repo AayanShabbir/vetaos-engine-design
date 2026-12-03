@@ -1,6 +1,7 @@
 import { OVERVIEW_QUEUE_ITEMS, getGateMeta } from '../../../../data/engine';
 import {
   HARNESS_MAPPED_COUNT,
+  HARNESS_TOTAL_COUNT,
   HARNESS_UNMAPPED_COUNT,
   type HarnessProvenance,
 } from '../../../../data/engineProvenance';
@@ -85,7 +86,7 @@ export function OverviewStatusQueueCard({
         <div className={styles.kpiCell}>
           <span className={`v4-kpi-label ${styles.kpiLabel}`}>Harnesses</span>
           <span className={styles.kpiValue} id="kpi-val-harnesses">
-            {allHarnesses.length || 7}
+            {HARNESS_TOTAL_COUNT}
           </span>
           <span className={styles.kpiSub}>{`${HARNESS_MAPPED_COUNT} mapped · ${HARNESS_UNMAPPED_COUNT} unmapped`}</span>
         </div>

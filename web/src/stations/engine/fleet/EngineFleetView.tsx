@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { resolveHarness, useEngineMap } from '../../../data/engineMapStore';
-import { harnessRecords } from '../../../data/engineProvenance';
+import { HARNESS_TOTAL_COUNT, harnessRecords } from '../../../data/engineProvenance';
 import { useEngine } from '../../../data/engineStore';
 import styles from './EngineFleetView.module.css';
 import { FleetCardsGrid } from './parts/FleetCardsGrid';
@@ -58,7 +58,7 @@ export function EngineFleetView() {
         <header className={`v4-tab-masthead ${styles.masthead}`}>
           <div className={styles.mastCopy}>
             <h1 className={styles.mastTitle}>Agent fleet</h1>
-            <p className={styles.mastSubtitle}>9 harnesses · control plane &amp; verification</p>
+            <p className={styles.mastSubtitle}>{HARNESS_TOTAL_COUNT} harnesses · control plane &amp; verification</p>
           </div>
           <div className={styles.mastMeta}>
             <div className={styles.modeSwitchGroup} role="group" aria-label="Fleet layout view">
@@ -86,7 +86,7 @@ export function EngineFleetView() {
               </button>
             </div>
             <span className={`v4-badge is-blue ${styles.badge} ${styles.badgeBlue}`}>
-              9 Harnesses · Control Plane
+              {HARNESS_TOTAL_COUNT} Harnesses · Control Plane
             </span>
           </div>
         </header>

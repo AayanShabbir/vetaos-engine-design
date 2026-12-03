@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
+import { HARNESS_TOTAL_COUNT } from '../../../data/engineProvenance';
 
 describe('EngineWorkspaces (T9–T13)', () => {
   const origInnerWidth = window.innerWidth;
@@ -27,6 +28,7 @@ describe('EngineWorkspaces (T9–T13)', () => {
     expect(document.getElementById('pipeline-left-nav')).toBeInTheDocument();
     expect(screen.getByTestId('pipeline-filter-open')).toHaveAttribute('aria-pressed', 'true');
     expect(document.getElementById('pipeline-ws-count')).toHaveTextContent('3');
+    expect(document.getElementById('pipeline-workspace-subtitle')).toHaveTextContent(`${HARNESS_TOTAL_COUNT}-harness workflow`);
     expect(screen.getByTestId('pipeline-ws-demo-ws-observatory')).toBeInTheDocument();
     expect(screen.getByTestId('pipeline-ws-demo-ws-shader')).toBeInTheDocument();
     expect(screen.getByTestId('pipeline-ws-demo-ws-empty')).toBeInTheDocument();

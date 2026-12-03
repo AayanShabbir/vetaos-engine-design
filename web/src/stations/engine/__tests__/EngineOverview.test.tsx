@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
+import { HARNESS_TOTAL_COUNT } from '../../../data/engineProvenance';
 
 const OVERVIEW_IDS = [
   'panel-overview',
@@ -52,6 +53,7 @@ describe('Engine Overview', () => {
     expect(document.getElementById('kpi-val-tasks')).toHaveTextContent('12');
     expect(document.getElementById('kpi-val-edges')).toHaveTextContent('12');
     expect(document.getElementById('kpi-val-harnesses')).toHaveTextContent('9');
+    expect(document.getElementById('kpi-val-harnesses')).toHaveTextContent(String(HARNESS_TOTAL_COUNT));
 
     expect(document.querySelectorAll('#overview-workstreams tbody tr')).toHaveLength(4);
     expect(document.querySelectorAll('#overview-topology-strip .v4-topology-node-btn')).toHaveLength(3);

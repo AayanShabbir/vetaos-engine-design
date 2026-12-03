@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AppRoutes } from '../../../App';
+import { HARNESS_TOTAL_COUNT } from '../../../data/engineProvenance';
 
 const FLEET_IDS = [
   'panel-fleet',
@@ -79,6 +80,8 @@ describe('Engine Fleet', () => {
     expect(document.querySelector('#fleet-roster .panel-title')).toHaveTextContent('Roster · 9');
     expect(document.querySelectorAll('#fleet-table-wrap tbody tr.fleet-row')).toHaveLength(9);
     expect(document.getElementById('fleet-insp-name')).toHaveTextContent('Antigravity');
+    expect(panel).toHaveTextContent(`${HARNESS_TOTAL_COUNT} harnesses · control plane`);
+    expect(panel).toHaveTextContent(`${HARNESS_TOTAL_COUNT} Harnesses · Control Plane`);
   });
 
   it('T2: toggles between Table and Cards views and supports ?fleetView=cards', () => {
