@@ -1,5 +1,9 @@
 import { OVERVIEW_QUEUE_ITEMS, getGateMeta } from '../../../../data/engine';
-import { type HarnessProvenance } from '../../../../data/engineProvenance';
+import {
+  HARNESS_MAPPED_COUNT,
+  HARNESS_UNMAPPED_COUNT,
+  type HarnessProvenance,
+} from '../../../../data/engineProvenance';
 import styles from '../EngineOverviewView.module.css';
 
 export interface OverviewStatusQueueCardProps {
@@ -83,7 +87,7 @@ export function OverviewStatusQueueCard({
           <span className={styles.kpiValue} id="kpi-val-harnesses">
             {allHarnesses.length || 7}
           </span>
-          <span className={styles.kpiSub}>6 mapped · 4 unmapped</span>
+          <span className={styles.kpiSub}>{`${HARNESS_MAPPED_COUNT} mapped · ${HARNESS_UNMAPPED_COUNT} unmapped`}</span>
         </div>
       </div>
 

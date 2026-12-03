@@ -83,6 +83,11 @@
   animation: harness-sprite-sleep 6s ease-in-out infinite;
 }
 
+/* OpenCode's mark sits on a light disc, so its offline dim (0.45) left it too faint; the dim stays, raised to 0.8. */
+.sprite[data-harness-sprite='opencode'][data-state='offline'] .body {
+  opacity: 0.8;
+}
+
 /* Hover reaction: a one-shot hop that never touches the status. */
 .sprite[data-state]:hover .reactor {
   animation: harness-sprite-hop 0.45s steps(3, end) 1 both;
@@ -116,10 +121,11 @@
 }
 
 @keyframes harness-sprite-hop {
-  0% { transform: translateY(0); }
-  33% { transform: translateY(-3px); }
-  66% { transform: translateY(0); }
-  100% { transform: translateY(0); }
+  /* Squash-and-stretch: the top only moves down or stays, so hover keeps the mark inside the ring. */
+  0% { transform: scale(1, 1); }
+  33% { transform: scale(1.04, 0.92); }
+  66% { transform: scale(0.98, 1.02); }
+  100% { transform: scale(1, 1); }
 }
 
 /* Paused offscreen or while the document is hidden (set by useSpritePlayback). */

@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from 'react';
-import { HARNESS_MARKS, type MarkShape } from './harnessMarks';
+import { HARNESS_MARKS, HARNESS_MARKS_SMALL, type MarkShape } from './harnessMarks';
 import { useSpritePlayback } from './useSpritePlayback';
 import styles from './HarnessSprite.module.css';
 
@@ -29,7 +29,8 @@ function renderShape(shape: MarkShape, i: number) {
 export function HarnessSprite({ harnessId, state, size = 32, x, y, className }: HarnessSpriteProps) {
   const ref = useRef<SVGSVGElement>(null);
   useSpritePlayback(ref);
-  const mark = HARNESS_MARKS[harnessId];
+  // 16 and 20 px use the simplified small-size variant where one exists (same renderer, same glyph box).
+  const mark = (size <= 20 && HARNESS_MARKS_SMALL[harnessId]) || HARNESS_MARKS[harnessId];
   if (!mark) return null;
   const fill = { '--sprite-fill': `var(--hv-harness-${harnessId}, var(--hv-text-primary))` } as CSSProperties;
   const [[lx, ly], [rx, ry]] = mark.eyes;

@@ -52,6 +52,15 @@ describe('Unavailable harness from a recorded payload (G5 data)', () => {
     expect(resolved.sampleTask).toBe('—');
   });
 
+  it('resolves an unknown id to the unavailable record, never to the Claude fallback', () => {
+    const resolved = resolveHarness('never-known-id', {});
+    expect(resolved.id).toBe('never-known-id');
+    expect(resolved.name).toBe(UNAVAILABLE_HARNESS_LABEL);
+    expect(resolved.cluster).toBe('unavailable');
+    expect(resolved.name).not.toBe('Claude');
+    expect(HARNESS_SPECS.find((item) => item.id === resolved.id)).toBeUndefined();
+  });
+
   it('never relabels the live record: the raw name stays in the id', () => {
     const before = JSON.stringify(RECORDED_PAYLOAD);
     harnessRecords(liveHarnessNamesOf(RECORDED_PAYLOAD));

@@ -43,6 +43,11 @@ describe('Unavailable harness on each surface family, from the recorded payload 
     const row = container.querySelector(`[data-harness-id="${RECORD_ID}"]`);
     expect(row).not.toBeNull();
     expect(row!.querySelector('[data-harness-sprite]')).toBeNull();
+    // R3: the dock row is not an option and cannot be selected.
+    expect(row!.closest('[role="option"]')).toBeNull();
+    expect(row!.getAttribute('aria-disabled')).toBe('true');
+    expect(container.querySelectorAll('#harness-dock-list [role="option"]').length).toBe(9);
+    expect(screen.getByText('6 mapped · 3 unmapped')).toBeTruthy();
     expect(screen.getByText('All · 9')).toBeTruthy();
   });
 
@@ -52,6 +57,7 @@ describe('Unavailable harness on each surface family, from the recorded payload 
     const row = container.querySelector(`[data-harness="${RECORD_ID}"]`);
     expect(row).not.toBeNull();
     expect(row!.querySelector('[data-harness-sprite]')).toBeNull();
+    expect(screen.getByText('6 mapped · 3 unmapped')).toBeTruthy();
   });
 
   it('Settings: harness list keeps the record as Unavailable harness, with no sprite', () => {
