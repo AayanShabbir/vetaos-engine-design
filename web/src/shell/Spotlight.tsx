@@ -39,7 +39,7 @@ export function Spotlight() {
       data-hud={activeDomain === 'life' || activeDomain === 'engine' ? 'on' : undefined}
       data-planet={activeDomain === 'life' ? 'earth' : undefined}
       role="dialog"
-      aria-label="Ask Athena"
+      aria-label="Ask Veta"
       hidden={!spotlightOpen}
     >
       <form
@@ -61,8 +61,8 @@ export function Spotlight() {
           id="veta-spotlight-input"
           className={`veta-spotlight-input ${styles.vetaSpotlightInput}`}
           type="text"
-          placeholder="Ask Athena"
-          aria-label="Ask Athena"
+          placeholder="Ask Veta"
+          aria-label="Ask Veta"
           autoComplete="off"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -94,7 +94,7 @@ export function Spotlight() {
         className={`veta-spotlight-note is-error ${styles.vetaSpotlightNote} ${styles.vetaSpotlightNoteError}`}
         hidden
       >
-        Athena did not open. Press Escape and try again.
+        Veta did not open. Press Escape and try again.
       </p>
     </div>
   );

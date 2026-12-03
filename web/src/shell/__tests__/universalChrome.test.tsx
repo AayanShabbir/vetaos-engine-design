@@ -82,7 +82,7 @@ describe('universal Engine chrome', () => {
     }
   });
 
-  it('opens Athena, Search, and the palette by click', () => {
+  it('opens Veta, Search, and the palette by click', () => {
     render(
       <MemoryRouter initialEntries={['/life']}>
         <AppRoutes />
@@ -110,6 +110,27 @@ describe('universal Engine chrome', () => {
     expect(document.documentElement.dataset.domain).toBe('engine');
     fireEvent.click(document.querySelector('[data-testid="engine-back"]')!);
     expect(document.documentElement.dataset.domain).toBe('school');
+  });
+
+  it('names the assistant Veta everywhere visible and keeps its testids', () => {
+    render(
+      <MemoryRouter initialEntries={['/life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    const footerBtn = document.querySelector('[data-testid="menubar-athena"]') as HTMLElement;
+    expect(footerBtn).toHaveAccessibleName('Veta');
+    fireEvent.click(footerBtn);
+    expect(document.getElementById('veta-ai-drawer')).toHaveAccessibleName('Veta');
+    expect(document.querySelector('[data-testid="athena-close"]')).toHaveAccessibleName(
+      'Close Veta',
+    );
+    expect(document.body.textContent).not.toMatch(/Athena/);
+    for (const el of document.querySelectorAll('[aria-label],[title],[placeholder],[alt]')) {
+      for (const attr of ['aria-label', 'title', 'placeholder', 'alt']) {
+        expect(el.getAttribute(attr) ?? '').not.toMatch(/Athena/);
+      }
+    }
   });
 
   it('keeps Engine sector tabs and roving keyboard beside Back', () => {

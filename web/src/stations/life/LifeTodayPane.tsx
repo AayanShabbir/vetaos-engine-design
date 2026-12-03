@@ -188,8 +188,8 @@ export function LifeAthenaBlock() {
   const openLifeTasks = lifeTasks.filter((item) => !item.done);
 
   return (
-    <div className={`${styles.lifeBlock} life-athena life-widget`} data-life-id="athena" data-life-label="Athena" onClick={() => selectLife('athena')} role="button" tabIndex={0}>
-      <span className="life-widget-title">Athena</span>
+    <div className={`${styles.lifeBlock} life-athena life-widget`} data-life-id="athena" data-life-label="Veta" onClick={() => selectLife('athena')} role="button" tabIndex={0}>
+      <span className="life-widget-title">Veta</span>
       <div className="life-athena-title">Your day at a glance</div>
       <p className="life-muted">{`${openSchoolItems.length} school items are open. Review your priorities and plan a focus block.`}</p>
       <div className="life-priorities">
@@ -198,7 +198,7 @@ export function LifeAthenaBlock() {
         ))}
       </div>
       <button type="button" className={`${chamferStyles.chamfer} ${styles.lifeAsk} life-ask`} style={ASK_CUT} onClick={(event) => { event.stopPropagation(); openAthena(); }}>
-        Ask Athena
+        Ask Veta
       </button>
     </div>
   );
@@ -221,7 +221,7 @@ export function LifeAgentsBlock() {
   );
 }
 
-/** Today's inspector summary: the Athena block, then Running agents. */
+/** Today's inspector summary: the Veta block, then Running agents. */
 export function LifeTodayInspector() {
   return (
     <>

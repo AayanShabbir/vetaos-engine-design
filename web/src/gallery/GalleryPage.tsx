@@ -144,7 +144,7 @@ export function GalleryPage() {
               </div>
               <div className={styles.vetaMenubarRight}>
                 <button className={styles.vetaMenuBtn} type="button">
-                  Athena
+                  Veta
                 </button>
                 <button className={styles.vetaMenuBtn} type="button">
                   Search
@@ -243,7 +243,7 @@ export function GalleryPage() {
             <div
               className={`${styles.vetaSpotlight} apple-material-thick`}
               role="dialog"
-              aria-label="Ask Athena"
+              aria-label="Ask Veta"
             >
               <form className={styles.vetaSpotlightField}>
                 <svg
@@ -263,8 +263,8 @@ export function GalleryPage() {
                 <input
                   className={styles.vetaSpotlightInput}
                   type="text"
-                  placeholder="Ask Athena"
-                  aria-label="Ask Athena"
+                  placeholder="Ask Veta"
+                  aria-label="Ask Veta"
                 />
               </form>
               <ul className={styles.vetaSpotlightResults}>
@@ -294,7 +294,7 @@ export function GalleryPage() {
             <div className={styles.cell} style={{ width: '280px' }}>
               <span className={styles.cap}>Error</span>
               <p className={`${styles.vetaSpotlightNote} ${styles.isErrorNote}`}>
-                Athena did not open. Press Escape and try again.
+                Veta did not open. Press Escape and try again.
               </p>
             </div>
             <div className={styles.cell} style={{ width: '280px' }}>
@@ -306,12 +306,12 @@ export function GalleryPage() {
         </section>
 
         <section id="athena-panel" className={styles.section}>
-          <h2 className={styles.sectionTitle}>Athena panel</h2>
+          <h2 className={styles.sectionTitle}>Veta panel</h2>
           <p className={styles.states}>Default · Focus · Loading · Empty · Error</p>
           <div className={styles.row}>
-            <GlassSurface as="aside" variant="drawer" className={styles.contentBox} aria-label="Athena">
+            <GlassSurface as="aside" variant="drawer" className={styles.contentBox} aria-label="Veta">
               <div className={styles.drawerHead}>
-                <span>Athena</span>
+                <span>Veta</span>
                 <StatusChip label="Life" />
               </div>
               <p className={styles.msg}>Two assignments are due before Friday.</p>
@@ -319,7 +319,7 @@ export function GalleryPage() {
                 className={`${styles.input} ${chamferStyles.chamfer} ${chamferStyles.chMd}`}
                 type="text"
                 placeholder="Ask about this station"
-                aria-label="Message Athena"
+                aria-label="Message Veta"
               />
             </GlassSurface>
             <GlassSurface
@@ -333,7 +333,7 @@ export function GalleryPage() {
               as="aside"
               variant="drawer"
               className={styles.contentBox}
-              error="Athena did not answer. Send it again."
+              error="Veta did not answer. Send it again."
             />
           </div>
         </section>
@@ -489,7 +489,7 @@ export function GalleryPage() {
         </section>
 
         <section id="athena-drawer" className={styles.section}>
-          <h2 className={styles.sectionTitle}>Athena drawer</h2>
+          <h2 className={styles.sectionTitle}>Veta drawer</h2>
           <p className={styles.states}>Default · Focus · Loading · Empty · Error · Hover: n/a</p>
           <div className={styles.row}>
             <GlassSurface as="aside" variant="drawer" className={styles.contentBox}>
@@ -504,7 +504,7 @@ export function GalleryPage() {
                 className={`${styles.input} ${chamferStyles.chamfer} ${chamferStyles.chMd}`}
                 type="text"
                 placeholder="Ask about this station"
-                aria-label="Message Athena"
+                aria-label="Message Veta"
               />
             </GlassSurface>
             <GlassSurface as="aside" variant="drawer" className={styles.contentBox}>
@@ -523,7 +523,7 @@ export function GalleryPage() {
                 className={`${styles.input} ${chamferStyles.chamfer} ${chamferStyles.chMd}`}
                 type="text"
                 placeholder="Ask about this station"
-                aria-label="Message Athena"
+                aria-label="Message Veta"
               />
             </GlassSurface>
             <GlassSurface as="aside" variant="drawer" className={styles.contentBox}>
@@ -531,12 +531,12 @@ export function GalleryPage() {
                 <ThinkingOrb state="alert" size={24} decorative />
                 <span className={styles.contextLabel}>Error</span>
               </div>
-              <p className={chamferStyles.errorNote}>Athena did not answer. Send it again.</p>
+              <p className={chamferStyles.errorNote}>Veta did not answer. Send it again.</p>
               <input
                 className={`${styles.input} ${chamferStyles.chamfer} ${chamferStyles.chMd}`}
                 type="text"
                 defaultValue="Order my assignments"
-                aria-label="Message Athena"
+                aria-label="Message Veta"
               />
             </GlassSurface>
           </div>
@@ -631,7 +631,7 @@ export function GalleryPage() {
             id="gallery-gridstack"
           >
             <div className="grid-stack-item" gs-x="0" gs-y="0" gs-w="6" gs-h="2">
-              <div className={`grid-stack-item-content ${styles.gridItemContent}`}>Athena summary</div>
+              <div className={`grid-stack-item-content ${styles.gridItemContent}`}>Veta summary</div>
             </div>
             <div className="grid-stack-item" gs-x="6" gs-y="0" gs-w="3" gs-h="2">
               <div className={`grid-stack-item-content ${styles.gridItemContent}`}>Clock</div>

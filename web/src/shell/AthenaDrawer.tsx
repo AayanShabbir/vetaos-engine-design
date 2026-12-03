@@ -24,7 +24,7 @@ export function AthenaDrawer() {
         id="veta-ai-drawer"
         className={`veta-ai-drawer g-drawer g-window chamfer ch-xl ${athenaOpen ? 'is-open' : ''} ${styles.vetaAiDrawer}`}
         role="dialog"
-        aria-label="Athena"
+        aria-label="Veta"
         data-shell-chrome=""
         data-hud={activeDomain === 'life' || activeDomain === 'engine' ? 'on' : undefined}
         data-planet={activeDomain === 'life' ? 'earth' : undefined}
@@ -57,7 +57,7 @@ export function AthenaDrawer() {
               <circle className="sprite-core" cx="16" cy="16" r="2.4" fill="var(--hv-text-primary)" />
             </svg>
           </div>
-          <h2 className={`panel-title ${styles.vetaAiTitle}`}>Athena</h2>
+          <h2 className={`panel-title ${styles.vetaAiTitle}`}>Veta</h2>
           <span
             id="veta-ai-context-pill"
             className={`g-chip chamfer ch-sm veta-ai-context-pill ${styles.vetaAiContextPill}`}
@@ -70,7 +70,7 @@ export function AthenaDrawer() {
             type="button"
             data-ai-close="1"
             data-testid="athena-close"
-            aria-label="Close Athena"
+            aria-label="Close Veta"
             onClick={closeAthena}
           >
             Close
@@ -107,7 +107,7 @@ export function AthenaDrawer() {
             className={`g-input veta-ai-input chamfer ch-sm ${styles.vetaAiInput}`}
             type="text"
             placeholder="Ask about this station"
-            aria-label="Message Athena"
+            aria-label="Message Veta"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
           />

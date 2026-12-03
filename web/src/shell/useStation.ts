@@ -332,7 +332,7 @@ export function StationProvider({ children }: { children: ReactNode }) {
         {
           id: `a-${Date.now()}-${prev.length}`,
           role: 'assistant',
-          text: `Athena (${stationLabel}) noted: "${trimmed}".`,
+          text: `Veta (${stationLabel}) noted: "${trimmed}".`,
         },
       ]);
     },
