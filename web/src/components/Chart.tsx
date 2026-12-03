@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { CHART_PALETTE } from '../tokens/palette';
 import chamferStyles from './chamfer.module.css';
 import styles from './Chart.module.css';
@@ -763,8 +763,44 @@ function BulletChart({ spec }: { spec: BulletChartSpec }) {
   const valueLabel = spec.value == null ? 'No data' : `${formatNum(spec.value, spec.digits)}${unit}`;
   const targetLabel = spec.target == null ? 'No target' : `${formatNum(spec.target, spec.digits)}${unit}`;
 
-  const svgH = spec.hud ? 56 : 72;
-  const barRx = spec.hud ? '0' : '6';
+  if (spec.hud) {
+    const pct = spec.value == null ? 0 : Math.min(100, Math.max(0, (spec.value / max) * 100));
+    const targetPct = spec.target == null ? null : Math.min(100, Math.max(0, (spec.target / max) * 100));
+    const summaryText = `${valueLabel} / ${targetLabel}${spec.target && spec.value != null ? ` · ${Math.round((spec.value / spec.target) * 100)}%` : ''}`;
+    return (
+      <div
+        ref={frameRef}
+        className={`${styles.frame} ${styles.hudBullet}`}
+        role="img"
+        aria-label={`${spec.label || 'Bullet'}: ${summaryText}`}
+      >
+        <div className={styles.hudBulletLabel}>{summaryText}</div>
+        <div className={styles.hudBulletBar}>
+          <div
+            className={`${styles.hudBulletTrack} ${chamferStyles.chamfer}`}
+            style={{ '--cut': '4px', background: CHART_PALETTE.bulletTrackFill } as CSSProperties}
+          >
+            {spec.value != null && pct > 0 ? (
+              <div
+                className={`${styles.hudBulletFill} ${chamferStyles.chamfer}`}
+                style={{
+                  '--cut': '4px',
+                  width: `${pct}%`,
+                  background: spec.accent || APPLE_BLUE,
+                } as CSSProperties}
+              />
+            ) : null}
+          </div>
+          {targetPct != null ? (
+            <span className={styles.hudBulletTarget} style={{ left: `${targetPct}%` }} />
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  const svgH = 72;
+  const barRx = '6';
   const fillW = spec.value == null ? 0 : spec.value === 0 ? 0 : Math.max(4, (spec.value / max) * track);
 
   return (

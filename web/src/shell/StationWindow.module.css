@@ -131,9 +131,10 @@
 }
 
 .vetaStationWindow[data-hud='on'] .motionIndicator {
+  position: absolute;
   border-radius: 0;
   background: var(--hv-prism-tab-active-bg);
-  border: 1px solid var(--hv-edge-dim);
+  border: 0;
   box-shadow: var(--hv-selection-glow);
 }
 

@@ -13,9 +13,12 @@
 
 .lifeHero {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 204px;
+  max-width: 580px;
 }
 
 .lifeShell:not([data-pane='today']) .lifeHero {
@@ -112,6 +115,7 @@
 .lifeWidget {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   min-width: 0;
   min-height: 0;
   padding: 16px;
@@ -138,7 +142,7 @@
 }
 
 .lifeWidgetTitle {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
@@ -206,8 +210,7 @@
 }
 
 .lifeDueRow,
-.lifeStockRow,
-.lifeCalendarRow {
+.lifeStockRow {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -219,7 +222,22 @@
 }
 
 .lifeCalendarRow {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 0;
+  font-size: 12px;
+  border-bottom: 1px solid var(--hud-row-divider);
+}
+
+.lifeCalendarRow > span:nth-child(2) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lifeDueRow:last-child,
@@ -240,6 +258,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   white-space: normal;
+  text-wrap: pretty;
   overflow: hidden;
   overflow-wrap: break-word;
 }
@@ -252,7 +271,7 @@
   line-height: 1.2;
   padding: 3px 6px;
   border-radius: 0;
-  border: 1px solid var(--hv-edge-dim);
+  border: 0;
   color: var(--hv-accent);
   background: var(--hud-badge-bg);
 }
@@ -334,7 +353,7 @@
 }
 
 .lifeAthena {
-  gap: 6px;
+  gap: 4px;
 }
 
 .lifeAthenaTitle {
@@ -356,12 +375,16 @@
   gap: 4px;
 }
 
+.lifePriorities .lifeDetailRow {
+  text-wrap: pretty;
+}
+
 .lifeAsk {
   align-self: flex-start;
-  margin-top: auto;
+  margin-top: 2px;
   border: 0;
   border-radius: 0;
-  padding: 8px 16px;
+  padding: 6px 14px;
   font: inherit;
   font-weight: 600;
   color: var(--hv-text-primary);
@@ -416,13 +439,18 @@
   display: block;
 }
 
-.lifeChartRings {
+.lifeRings .lifeChartRings {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  justify-content: space-between;
+  min-width: 0;
+  justify-content: flex-start;
   min-height: 0;
+}
+
+.lifeChartRingValues li {
+  gap: 5px;
 }
 
 .lifeRings svg {
@@ -431,11 +459,19 @@
   flex: none;
 }
 
+@media (width <= 1599px) {
+  .lifeRings svg {
+    width: min(34%, 92px);
+  }
+}
+
 .lifeChartRingValues {
   font-family: var(--font-mono);
   font-size: 11px;
-  margin-left: auto;
-  text-align: right;
+  letter-spacing: -0.02em;
+  margin-left: 0;
+  text-align: left;
+  white-space: nowrap;
   line-height: 1.7;
   gap: 0;
 }
@@ -512,9 +548,10 @@
 
 .lifeDayEvent {
   display: flex;
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   align-items: center;
-  min-height: 28px;
+  height: 48px;
+  min-height: 48px;
   padding: 4px 0;
   gap: 6px;
   border-bottom: 1px solid var(--hud-row-divider);
@@ -668,6 +705,12 @@
 }
 
 @media (width >= 1700px) {
+  .lifeHero {
+    min-height: 270px;
+    max-width: 680px;
+    gap: 16px;
+  }
+
   .lifeGrid {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }

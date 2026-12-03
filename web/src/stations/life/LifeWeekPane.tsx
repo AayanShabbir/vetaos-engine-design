@@ -29,7 +29,7 @@ export function LifeWeekPane({ hidden }: { hidden: boolean }) {
                         {splitScheduleStart(block.time)}
                       </span>
                       <span className={`${styles.lifeRowText} life-row-text`}>
-                        {block.kind === 'Lecture' ? block.course : `${block.course} · ${block.kind}`}
+                        {block.kind === 'Lecture' ? block.course : `${block.course}\u00A0·\u00A0${block.kind}`}
                       </span>
                     </div>
                   ))

@@ -5,6 +5,7 @@ import { DomainsProvider } from '../../data/domainsStore';
 import { EngineProvider } from '../../data/engineStore';
 import { SolarStage } from '../SolarStage';
 import { EarthStage } from '../EarthStage';
+import { ViewportShell } from '../ViewportShell';
 import { StationProvider } from '../useStation';
 import type { SolarScheduler, ThreeModuleLike } from '../solar/solarScene';
 
@@ -453,5 +454,96 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
     expect(shell).toHaveAttribute('data-backdrop-owner', 'earth');
     expect(solar).toHaveAttribute('data-active', 'false');
+  });
+
+  it('never draws Solar and Earth in the same scheduler frame and cancels deferred start on reversal', async () => {
+    const scheduler = new FakeScheduler();
+    const fake = createFakeThree();
+    let currentFrame = 0;
+    const drawsByFrame = new Map<number, Set<'solar' | 'earth'>>();
+    const recordDraw = (producer: 'solar' | 'earth') => {
+      if (!drawsByFrame.has(currentFrame)) drawsByFrame.set(currentFrame, new Set());
+      drawsByFrame.get(currentFrame)!.add(producer);
+    };
+
+    const origRender = fake.three.WebGLRenderer.prototype.render;
+    fake.three.WebGLRenderer.prototype.render = function (...args: unknown[]) {
+      recordDraw('solar');
+      return (origRender as (...a: unknown[]) => void).apply(this, args);
+    };
+
+    const simulateMock = vi.fn((pause: boolean) => {
+      if (!pause) {
+        recordDraw('earth');
+      }
+    });
+    const earthLoader = vi.fn(async () => {
+      window.__vetaEngine = {
+        getState: () => ({ mode: 'webgl' }),
+        simulateWebGLFallback: simulateMock,
+      };
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/life']}>
+        <DomainsProvider>
+          <EngineProvider>
+            <StationProvider>
+              <ViewportShell
+                scheduler={scheduler}
+                loadThree={async () => fake.three}
+                loadEarthEngine={earthLoader}
+              />
+            </StationProvider>
+          </EngineProvider>
+        </DomainsProvider>
+      </MemoryRouter>,
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    // Frame 1: Solar draws
+    currentFrame = 1;
+    act(() => {
+      scheduler.step(16);
+    });
+    expect(drawsByFrame.get(1)).toEqual(new Set(['solar']));
+
+    // Navigate to Engine in frame 1: Solar stops synchronously, Earth is deferred to frame 2
+    fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
+    expect(earthLoader).not.toHaveBeenCalled();
+    expect(drawsByFrame.get(1)).toEqual(new Set(['solar']));
+
+    // Frame 2: deferred Earth start fires
+    currentFrame = 2;
+    await act(async () => {
+      scheduler.step(16);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(earthLoader).toHaveBeenCalledTimes(1);
+    expect(drawsByFrame.get(2)?.has('solar')).toBeFalsy();
+
+    // Navigate back to Life -> Solar deferred to frame 3; then reverse to Engine before frame 3 fires
+    fireEvent.click(document.querySelector('[data-testid="engine-back"]')!);
+    expect(simulateMock).toHaveBeenCalledWith(true);
+    const solarDrawsBeforeReversal = fake.renderCalls;
+
+    // Reversal back to Engine before deferred Solar start fires: cancels Solar start
+    fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
+    currentFrame = 3;
+    await act(async () => {
+      scheduler.step(16);
+      await Promise.resolve();
+    });
+
+    expect(fake.renderCalls).toBe(solarDrawsBeforeReversal);
+    expect(simulateMock).toHaveBeenLastCalledWith(false);
+    for (const producers of drawsByFrame.values()) {
+      expect(producers.size).toBeLessThanOrEqual(1);
+    }
   });
 });

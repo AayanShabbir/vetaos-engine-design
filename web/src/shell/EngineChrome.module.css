@@ -114,8 +114,8 @@
   align-items: stretch;
   width: 56px;
   height: 100%;
-  padding: 8px 0;
-  gap: 0;
+  padding: 8px 4px;
+  gap: 4px;
   background-color: var(--hv-dock-bg);
   backdrop-filter: blur(var(--hv-glass-blur-fast)) saturate(1.15);
   border: 1px solid var(--hv-edge-dim);
@@ -154,8 +154,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 48px;
+  width: 46px;
+  height: 44px;
   padding: 0;
   color: var(--hv-text-secondary);
   background: transparent;
@@ -193,7 +193,7 @@
   background: var(--hv-prism-tab-active-bg);
   font-weight: 600;
   outline: 1px solid var(--hv-selection-outline);
-  outline-offset: -2px;
+  outline-offset: -1px;
   box-shadow: var(--hv-selection-glow);
 }
 
@@ -209,17 +209,19 @@
 
 .dockTab:focus-visible {
   outline: 2px solid var(--hv-focus-ring);
-  outline-offset: -3px;
+  outline-offset: -1px;
 }
 
 .engineStatusbar {
+  --statusbar-cell-gap: 12px;
+
   position: fixed;
   isolation: isolate;
   z-index: 55;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 28px;
+  height: var(--hud-statusbar, 28px);
   display: flex;
   align-items: center;
   padding: 0 16px;
@@ -240,7 +242,7 @@
 }
 
 .engineStatusbar > span {
-  padding: 0 12px;
+  padding: 0 var(--statusbar-cell-gap);
   border-right: 1px solid var(--hv-edge-dim);
 }
 
@@ -248,12 +250,29 @@
   padding-left: 0;
 }
 
+.engineStatusbar > span.footerClock,
+.engineStatusbar > span:last-of-type {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.footerStation {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footerActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .footerClock {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding-left: 12px;
 }
 
 .engineStatusbar time {
@@ -262,18 +281,17 @@
   color: var(--text-primary);
 }
 
-.footerLabel,
-.footerReady {
-  padding: 0 8px;
+.footerLabel {
+  padding: 0;
 }
 
 .footerBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin-left: 4px;
+  width: 28px;
+  height: 28px;
+  margin-left: 0;
   padding: 0;
   border: 0;
   background: transparent;

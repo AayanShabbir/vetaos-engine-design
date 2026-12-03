@@ -104,7 +104,12 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
         <h2 className={`${styles.lifeWidgetTitle} life-widget-title`}>Due soon</h2>
         {openSchoolItems.slice(0, 4).map((item) => (
           <div key={item.id} className={`${styles.lifeDueRow} life-due-row`}>
-            <span className={`${styles.lifeCourseTag} life-course-tag`}>{item.course}</span>
+            <span
+              className={`${styles.lifeCourseTag} ${chamferStyles.chamfer} life-course-tag`}
+              style={NESTED_CUT_STYLE}
+            >
+              {item.course}
+            </span>
             <span className={`${styles.lifeRowText} life-row-text`}>{item.text}</span>
             {item.dueDate ? (
               <span className={`${styles.lifeMuted} ${styles.lifeDueDate} life-muted life-due-date`}>
@@ -176,9 +181,10 @@ export function LifeTodayPane({ hidden, now }: { hidden: boolean; now: Date }) {
                 />
               </svg>
               <span
-                className={`${styles.lifeStockChange} ${
+                className={`${styles.lifeStockChange} ${chamferStyles.chamfer} ${
                   isUp ? `${styles.isUp} is-up` : `${styles.isDown} is-down`
                 } life-stock-change`}
+                style={NESTED_CUT_STYLE}
               >
                 {moneyPct(change)}
               </span>

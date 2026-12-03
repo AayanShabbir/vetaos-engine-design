@@ -55,8 +55,8 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     tilt: 0.41,
     initialAngle: -0.55,
     textureUrl: '/assets/earth/earth_atmos_2048.jpg',
-    focusOffset: [3.6, 1.4, 4.8],
-    lookOffset: [-0.9, 0.1, 0],
+    focusOffset: [6.0, 1.2, 8.0],
+    lookOffset: [-2.75, -2.8, 0],
   },
   {
     id: 'mars',

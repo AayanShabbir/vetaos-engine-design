@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import chamferStyles from '../components/chamfer.module.css';
 import {
   STATION_WINDOW_TABS,
@@ -72,7 +72,10 @@ export function StationWindow({ station, shellClassName, children }: StationWind
         >
           <span
             ref={indicatorRef}
-            className={`motion-indicator ${styles.motionIndicator}`}
+            className={`motion-indicator ${styles.motionIndicator} ${
+              isHud ? chamferStyles.chamfer : ''
+            }`.trim()}
+            style={isHud ? ({ '--cut': '4px' } as CSSProperties) : undefined}
             aria-hidden="true"
           />
           {tabConfig.tabs.map((tab, idx) => {

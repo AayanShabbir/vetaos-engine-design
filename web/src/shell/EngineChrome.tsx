@@ -322,56 +322,55 @@ export function EngineChrome() {
           Harnesses {ENGINE_STATUSBAR_METRICS.totalHarnesses} ·{' '}
           {ENGINE_STATUSBAR_METRICS.mappedHarnesses} mapped
         </span>
-        <span id="veta-station-name" className={styles.footerLabel}>
-          {stationMeta.label}
-        </span>
-        <span id="veta-status" className={styles.footerReady} title="Ready" aria-label="Ready">
-          <span className={styles.statusDot} aria-hidden="true">
+        <span className={styles.footerStation}>
+          <span id="veta-station-name" className={styles.footerLabel}>
+            {stationMeta.label}
+          </span>
+          <span id="veta-status" className={styles.statusDot} title="Ready" aria-label="Ready">
             ●
           </span>
         </span>
-        <button
-          id="btn-veta-ai-toggle"
-          className={styles.footerBtn}
-          type="button"
-          aria-expanded={athenaOpen}
-          aria-controls="veta-ai-drawer"
-          aria-label="Athena"
-          data-testid="menubar-athena"
-          onClick={toggleAthena}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M6 1.5 7.3 5 11 6.3 7.3 7.6 6 11.5 4.7 7.6 1 6.3 4.7 5 6 1.5ZM12.5 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"
-              fill="none"
-              stroke="currentColor"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-        <button
-          id="command-palette-trigger"
-          className={styles.footerBtn}
-          type="button"
-          aria-haspopup="dialog"
-          aria-controls="command-palette"
-          aria-label="Search"
-          data-testid="menubar-search"
-          onClick={openCommandPalette}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" />
-            <path d="m10.5 10.5 3.5 3.5" />
-          </svg>
-        </button>
+        <span className={styles.footerActions}>
+          <button
+            id="btn-veta-ai-toggle"
+            className={styles.footerBtn}
+            type="button"
+            aria-expanded={athenaOpen}
+            aria-controls="veta-ai-drawer"
+            aria-label="Athena"
+            data-testid="menubar-athena"
+            onClick={toggleAthena}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M6 1.5 7.3 5 11 6.3 7.3 7.6 6 11.5 4.7 7.6 1 6.3 4.7 5 6 1.5ZM12.5 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"
+                fill="none"
+                stroke="currentColor"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            id="command-palette-trigger"
+            className={styles.footerBtn}
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="command-palette"
+            aria-label="Search"
+            data-testid="menubar-search"
+            onClick={openCommandPalette}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="m10.5 10.5 3.5 3.5" />
+            </svg>
+          </button>
+        </span>
         <span className={styles.footerClock}>
           <time id="veta-date" dateTime={menuClock.iso}>
             {menuClock.date}
           </time>
-          <time id="veta-clock" className="tabular-nums" dateTime={menuClock.iso}>
-            {menuClock.time}
-          </time>
-          <time id="engine-status-clock" aria-label="Local time">
+          <time id="engine-status-clock" className="tabular-nums" aria-label="Local time" dateTime={menuClock.iso}>
             {engineClock}
           </time>
         </span>

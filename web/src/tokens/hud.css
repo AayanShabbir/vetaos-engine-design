@@ -57,7 +57,6 @@
   --hv-edge-dim: #7fe3ff40;
   --hv-edge-dim-solid: #7fb6c4;
   --hv-focus-ring: #6fe3ff;
-  --hv-selection-outline: rgb(159 235 255 / 72%);
   --hv-selection-glow: 0 0 12px rgb(111 227 255 / 22%);
   --hv-surface: #0a141c;
   --hv-text-primary: #f2f7fa;
@@ -71,9 +70,9 @@
   --hv-status-idle: #ffc857;
   --hv-status-attention: #ffc857;
   --hv-status-offline: #ff8a8a;
-  --hud-window-bg: var(--hv-glass-active-bg);
-  --hud-window-filter: var(--hv-glass-filter);
-  --hud-card-bg: rgb(11 18 28 / 68%);
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(10 16 26 / 68%);
   --hud-card-bg-hover: rgb(16 26 40 / 82%);
   --hud-card-border: var(--hv-edge-dim);
   --hud-row-divider: rgb(148 184 218 / 14%);
@@ -85,7 +84,7 @@
   --hud-rail: 56px;
   --hud-inspector: 280px;
   --hud-inspector-wide: 320px;
-  --hud-statusbar: 24px;
+  --hud-statusbar: 28px;
   --engine-roster: 280px;
   --engine-inspector: 340px;
   --pipeline-backdrop-bg: color-mix(in srgb, var(--hv-surface-obsidian) 72%, transparent);
@@ -118,18 +117,21 @@
 }
 
 :root[data-glass='crystal'] [data-hud='on'] {
-  --hud-window-bg: rgb(14 20 30 / 34%);
-  --hud-window-filter: blur(14px) saturate(170%);
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(10 16 26 / 54%);
 }
 
 :root[data-glass='frosted'] [data-hud='on'] {
-  --hud-window-bg: rgb(14 20 30 / 60%);
-  --hud-window-filter: blur(22px) saturate(190%);
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(10 16 26 / 68%);
 }
 
 :root[data-glass='solid'] [data-hud='on'] {
-  --hud-window-bg: rgb(11 16 24 / 90%);
-  --hud-window-filter: blur(6px) saturate(120%);
+  --hud-window-bg: rgb(8 12 20 / 12%);
+  --hud-window-filter: none;
+  --hud-card-bg: rgb(10 16 26 / 90%);
 }
 
 :root[data-theme='light'] [data-hud='on'] {
@@ -140,17 +142,17 @@
 }
 
 :root[data-transparency='reduced'] [data-hud='on'] {
-  --hud-window-bg: #0b0f17;
+  --hud-window-bg: rgb(8 12 20 / 12%);
   --hud-window-filter: none;
-  --hud-card-bg: #111824;
+  --hud-card-bg: rgb(11 15 23);
   --hud-card-bg-hover: #182233;
 }
 
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-transparency='full']) [data-hud='on'] {
-    --hud-window-bg: #0b0f17;
+    --hud-window-bg: rgb(8 12 20 / 12%);
     --hud-window-filter: none;
-    --hud-card-bg: #111824;
+    --hud-card-bg: rgb(11 15 23);
     --hud-card-bg-hover: #182233;
   }
 }

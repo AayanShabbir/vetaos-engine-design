@@ -1,14 +1,25 @@
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../App';
 
 describe('Engine Earth pause/resume lifecycle (arbiter stop-before-start)', () => {
   let simulateMock: ReturnType<typeof vi.fn>;
+  let rafQueue: Array<(t: number) => void>;
 
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.classList.remove('is-earth-paused-hidden');
     document.documentElement.removeAttribute('data-motion');
+    rafQueue = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      if (id > 0 && id <= rafQueue.length) {
+        rafQueue[id - 1] = () => undefined;
+      }
+    });
     simulateMock = vi.fn();
     window.__vetaEngine = {
       getState: vi.fn(() => ({ mode: 'webgl' })),
@@ -16,12 +27,19 @@ describe('Engine Earth pause/resume lifecycle (arbiter stop-before-start)', () =
     };
   });
 
+  const flushRaf = () => {
+    act(() => {
+      const pending = rafQueue.splice(0, rafQueue.length);
+      for (const cb of pending) cb(performance.now());
+    });
+  };
+
   afterEach(() => {
     delete window.__vetaEngine;
     vi.restoreAllMocks();
   });
 
-  it('synchronously pauses WebGL Earth on leaving Engine and resumes on re-entry', () => {
+  it('synchronously pauses WebGL Earth on leaving Engine and resumes on next rAF on re-entry', () => {
     render(
       <MemoryRouter initialEntries={['/engine/map']}>
         <AppRoutes />
@@ -35,6 +53,9 @@ describe('Engine Earth pause/resume lifecycle (arbiter stop-before-start)', () =
     expect(document.documentElement.classList.contains('is-earth-paused-hidden')).toBe(true);
 
     fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
+    // Deferred start: must not resume synchronously in the click frame
+    expect(simulateMock).toHaveBeenCalledTimes(1);
+    flushRaf();
     expect(simulateMock).toHaveBeenCalledTimes(2);
     expect(simulateMock).toHaveBeenLastCalledWith(false);
     expect(document.documentElement.classList.contains('is-earth-paused-hidden')).toBe(false);
@@ -52,6 +73,7 @@ describe('Engine Earth pause/resume lifecycle (arbiter stop-before-start)', () =
     expect(document.documentElement.classList.contains('is-earth-paused-hidden')).toBe(true);
 
     fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
+    flushRaf();
     expect(simulateMock).toHaveBeenLastCalledWith(false);
     expect(document.documentElement.classList.contains('is-earth-paused-hidden')).toBe(false);
   });
