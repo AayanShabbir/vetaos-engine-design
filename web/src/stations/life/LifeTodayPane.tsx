@@ -205,19 +205,23 @@ export function LifeAthenaBlock() {
 }
 
 export function LifeAgentsBlock() {
+  const running = HARNESS_SPECS.filter((h) => h.holoStatus === 'working').length;
   return (
-    <div className={`${styles.lifeBlock} life-agents life-widget`}>
-      <span className="life-widget-title">Running agents</span>
+    <section className={`${styles.lifeBlock} ${styles.lifeAgentsRoster} life-agents life-widget`} aria-labelledby="life-agents-title">
+      <div className={styles.lifeAgentsHead}>
+        <h3 id="life-agents-title" className={`${styles.lifeAgentsTitle} life-widget-title`}>Running agents</h3>
+        <span className={styles.lifeAgentsCount}>{`${running} running`}</span>
+      </div>
       <div className={`${styles.lifeAgentGrid} life-agent-grid`}>
         {HARNESS_SPECS.map((harness) => (
           <button key={harness.id} type="button" className={`${styles.lifeAgent} life-agent`} data-life-id={`agent-${harness.id}`} data-life-label={harness.name} onClick={() => selectLife(`agent-${harness.id}`)}>
             <HarnessOrb harness={harness} status={harness.holoStatus === 'attention' ? 'error' : harness.holoStatus} size={16} />
-            <span className="life-agent-name">{harness.name}</span>
+            <span className={`${styles.lifeAgentName} life-agent-name`}>{harness.name}</span>
             <span className="life-agent-status">{statusLabel(harness.holoStatus)}</span>
           </button>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 

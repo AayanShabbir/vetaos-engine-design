@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
@@ -168,6 +168,37 @@ describe('LifeStation (R4 1:1 port)', () => {
 
     expect(document.querySelector('[data-life-id="life-tab-today"]')).toHaveAttribute('aria-selected', 'true');
     expect(document.querySelector('.life-back')).not.toBeInTheDocument();
+  });
+
+  it('titles the Running agents roster with a derived count and ordered status rows', async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const roster = within(document.getElementById('life-inspector')!).getByRole('region', { name: 'Running agents' });
+    expect(within(roster).getByRole('heading', { name: 'Running agents' })).toBeInTheDocument();
+    const running = HARNESS_SPECS.filter((h) => h.holoStatus === 'working').length;
+    expect(roster).toHaveTextContent(`${running} running`);
+    expect(roster.querySelector('[aria-live]')).toBeNull();
+
+    const labels = { working: 'Running', idle: 'Idle', attention: 'Error', offline: 'Offline' } as const;
+    const rows = Array.from(roster.querySelectorAll<HTMLElement>('button[data-life-id^="agent-"]'));
+    expect(rows.map((r) => [r.dataset.lifeId, r.querySelector('.life-agent-status')?.textContent])).toEqual(
+      HARNESS_SPECS.map((h) => [`agent-${h.id}`, labels[h.holoStatus]]),
+    );
+
+    rows[1]!.focus();
+    expect(rows[1]).toHaveFocus();
+    await user.keyboard('{Enter}');
+    const inspector = document.getElementById('life-inspector')!;
+    expect(inspector).toHaveTextContent(HARNESS_SPECS[1]!.name);
+    await user.click(inspector.querySelector('.life-back')!);
+    expect(document.querySelector('.life-back')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-life-id="agent-claude"]')).toBeInTheDocument();
   });
 
   it('shows real due dates for Due Soon rows', () => {

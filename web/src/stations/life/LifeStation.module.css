@@ -332,10 +332,11 @@
 }
 
 .lifeAgentName {
-  overflow: hidden;
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--hv-text-primary);
 }
 
 .lifeStockSparkPath {
@@ -480,8 +481,45 @@
   background: var(--hv-surface);
 }
 
-.lifeTodayInspector .lifeBlock:global(.life-agents) {
-  background: var(--hud-card-bg);
+.lifeTodayInspector .lifeBlock.lifeAgentsRoster {
+  gap: 8px;
+  border: var(--apple-hairline);
+  background: var(--apple-material-thick-fill);
+  backdrop-filter: blur(var(--apple-material-thick-blur)) saturate(160%);
+}
+
+:root[data-transparency='reduced'] .lifeTodayInspector .lifeBlock.lifeAgentsRoster {
+  background: var(--apple-material-opaque);
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency='full']) .lifeTodayInspector .lifeBlock.lifeAgentsRoster {
+    background: var(--apple-material-opaque);
+    backdrop-filter: none;
+  }
+}
+
+.lifeAgentsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lifeAgentsTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--hv-text-primary);
+}
+
+.lifeAgentsCount {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--hv-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .lifeTodayInspector :global(.life-priorities) {
@@ -506,6 +544,7 @@
 .lifeAgent :global(.life-agent-status) {
   font-size: 12px;
   line-height: 16px;
+  color: var(--apple-secondary-label);
 }
 
 .lifeBack {
