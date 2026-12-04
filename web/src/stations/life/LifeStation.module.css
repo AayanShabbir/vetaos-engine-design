@@ -792,6 +792,7 @@
 
 .lifeTimelineBlock {
   position: absolute;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -800,7 +801,7 @@
   border: 0;
   border-left: 2px solid var(--blk, var(--hv-accent));
   border-radius: 2px;
-  background: var(--hv-prism-tab-active-bg);
+  background: var(--apple-material-opaque);
   color: var(--hv-text-primary);
   font: inherit;
   font-size: 12px;
@@ -811,7 +812,7 @@
 
 .lifeTimelineBlock:hover,
 .lifeTimelineBlock[aria-pressed='true'] {
-  background: var(--hv-glass-hover);
+  background: color-mix(in srgb, var(--hv-accent) 12%, var(--apple-material-opaque));
   box-shadow: inset 0 0 0 1px var(--hv-selection-outline);
 }
 
@@ -836,7 +837,7 @@
   position: absolute;
   right: 0;
   left: var(--tl-label);
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   padding: 8px;
