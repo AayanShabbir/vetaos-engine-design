@@ -30,7 +30,12 @@
   gap: 8px;
   padding: 8px;
   overflow: auto;
+  background: var(--apple-material-regular-fill);
   pointer-events: auto;
+}
+
+.lifeList.lifeList {
+  overflow: hidden; /* .lifeScroll is the only left scroll owner */
 }
 
 .lifeStrip.lifeStrip {
@@ -72,6 +77,8 @@
   flex-direction: column;
   gap: 4px;
   overflow: hidden auto;
+  padding: 4px 4px 8px;
+  scroll-padding-block: 8px;
 }
 
 .lifeHeader,
@@ -90,6 +97,7 @@
 
 .lifeHeader {
   min-height: 32px;
+  flex-shrink: 0;
 }
 
 .lifeWord,
@@ -597,6 +605,21 @@
   :root:not([data-transparency='full']) .lifeStrip {
     backdrop-filter: none;
     background: var(--hud-card-bg);
+  }
+}
+
+/* Duplicated panel classes (0,4,0) beat the (0,3,0) rules above; the strip keeps them. */
+:root[data-transparency='reduced'] .lifeList.lifeList,
+:root[data-transparency='reduced'] .lifeInspector.lifeInspector {
+  background: var(--apple-material-opaque);
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency='full']) .lifeList.lifeList,
+  :root:not([data-transparency='full']) .lifeInspector.lifeInspector {
+    background: var(--apple-material-opaque);
+    backdrop-filter: none;
   }
 }
 
