@@ -115,14 +115,48 @@
   font-variant-numeric: tabular-nums;
 }
 
-.lifeTabs {
-  display: flex;
+/* Life tab group (Ld2a): the group is the only chamfered, hairlined element. The thumb is a filled glass fill; tabs have no edge of their own. */
+.lifeTabs.lifeTabs {
+  --cut: var(--hv-chamfer-sm);
+
   height: 32px;
   margin-left: auto;
-  gap: 4px;
+  background: var(--apple-material-thin-fill);
+  backdrop-filter: blur(var(--apple-material-thin-blur)) saturate(180%);
 }
 
-.lifeTab,
+.lifeTabs.lifeTabs > [aria-hidden='true'] {
+  background: var(--hv-prism-tab-active-bg);
+  box-shadow: none;
+}
+
+.lifeTabs.lifeTabs > [role='tab'] {
+  min-height: 24px;
+  padding: 0 8px;
+  color: var(--hv-text-secondary);
+}
+
+.lifeTabs.lifeTabs > [role='tab'][aria-selected='true'] {
+  color: var(--hv-text-primary);
+}
+
+.lifeTabs.lifeTabs > [role='tab']:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: -2px; /* inset: the chamfered group clips anything outside it */
+}
+
+:root[data-transparency='reduced'] .lifeTabs.lifeTabs {
+  background: var(--apple-material-opaque);
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency='full']) .lifeTabs.lifeTabs {
+    background: var(--apple-material-opaque);
+    backdrop-filter: none;
+  }
+}
+
 .lifeOption,
 .lifeAsk,
 .lifeGoalItem,
@@ -136,13 +170,6 @@
   backdrop-filter: none;
 }
 
-.lifeTab {
-  height: 32px;
-  padding: 0 8px;
-  color: var(--hv-text-secondary);
-}
-
-.lifeTab[aria-selected='true'],
 .lifeOption[aria-selected='true'] {
   background: var(--hv-prism-tab-active-bg);
   outline: 1px solid var(--hv-selection-outline);
@@ -557,7 +584,6 @@
   }
 }
 
-.lifeTab:focus-visible,
 .lifeOption:focus-visible,
 .lifeAsk:focus-visible,
 .lifeAgent:focus-visible,
