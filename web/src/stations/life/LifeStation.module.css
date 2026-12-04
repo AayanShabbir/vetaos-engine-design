@@ -52,7 +52,8 @@
   width: var(--engine-inspector);
 }
 
-.lifeInspector.lifeTodayInspector {
+.lifeInspector.lifeTodayInspector,
+.lifeInspector.lifeInspector:has(:global(.life-goal-summary)) {
   bottom: auto;
   max-height: calc(100vh - 108px);
 }
