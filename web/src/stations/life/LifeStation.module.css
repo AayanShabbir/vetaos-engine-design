@@ -684,21 +684,33 @@
   vertical-align: top;
 }
 
-/* Goal rows: check spans both lines, title and meta share the right column. */
+/* Goal rows: the title wraps in full (no activation needed to read it); the row grows past 44px, meta stays on row 2. */
 .lifeOption.lifeTwoLine.lifeGoalItem {
+  height: auto;
+  min-height: 44px;
   grid-template-columns: 16px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
   column-gap: 8px;
 }
 
 .lifeTwoLine.lifeGoalItem > :first-child {
   grid-column: 1;
   grid-row: 1 / 3;
-  align-self: center;
+  align-self: start; /* aligned to the first 16px title line */
+  line-height: 16px;
 }
 
 .lifeTwoLine.lifeGoalItem > .lifeRowText,
 .lifeTwoLine.lifeGoalItem > .lifeRowMeta {
   grid-column: 2;
+}
+
+.lifeTwoLine.lifeGoalItem > .lifeRowText {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Today calendar hierarchy (Ld4.2): time and room recede, the course/kind title leads. Same DOM, 32px row. */
