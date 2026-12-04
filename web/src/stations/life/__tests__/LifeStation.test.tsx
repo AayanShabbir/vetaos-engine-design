@@ -100,8 +100,8 @@ describe('LifeStation (R4 1:1 port)', () => {
       formatLifeWeekRange(FROZEN_NOW),
     );
     expect(document.querySelectorAll('.life-week .life-day')).toHaveLength(7);
-    expect(document.querySelector('.life-focus-chart')).toHaveTextContent('7.0');
-    expect(document.querySelector('.life-focus-chart')).toHaveTextContent('7.1');
+    expect(document.querySelector('.life-focus-chart')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-testid="life-week-timeline"] h2')).toHaveTextContent('Today');
     expect(document.querySelector('[data-testid="menubar-word-week"]')).toHaveAttribute(
       'aria-pressed',
       'true',

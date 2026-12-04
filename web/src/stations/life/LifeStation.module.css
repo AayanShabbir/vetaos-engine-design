@@ -417,21 +417,6 @@
   font-size: 11px;
 }
 
-.lifeFocusChart {
-  position: relative;
-  flex: 1;
-  min-height: 200px;
-}
-
-.lifeFocusChart > * {
-  position: absolute;
-  inset: 0;
-}
-
-.lifeFocusChart > * > * {
-  height: 100%;
-}
-
 .lifeStrip .lifeOption {
   height: 28px;
 }
@@ -548,14 +533,6 @@
   white-space: normal;
 }
 
-.lifeWeekSummary {
-  display: flex;
-  min-height: 240px;
-  flex: 1;
-  flex-direction: column;
-  gap: 8px;
-}
-
 :root[data-glass='frosted'] .lifeList,
 :root[data-glass='frosted'] .lifeInspector,
 :root[data-glass='frosted'] .lifeStrip {
@@ -656,4 +633,141 @@
 .lifeTwoLine.lifeGoalItem > .lifeRowText,
 .lifeTwoLine.lifeGoalItem > .lifeRowMeta {
   grid-column: 2;
+}
+
+/* Week today-timeline (Ld2b). Positions are percentages of the 7:00-22:00 window. */
+.lifeTimeline {
+  --tl-label: 32px;
+
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lifeTimelineHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lifeTimelineDue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--hv-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.lifeTimelineDueItem {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lifeTimelineGrid {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  padding: 8px 0;
+}
+
+.lifeTimelineTrack {
+  position: relative;
+  height: 100%;
+}
+
+.lifeTimelineHour {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px solid var(--hv-edge-dim);
+}
+
+.lifeTimelineHourLabel {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: calc(var(--tl-label) - 4px);
+  color: var(--hv-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+}
+
+.lifeTimelineBlock {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2px 6px;
+  overflow: hidden;
+  border: 0;
+  border-left: 2px solid var(--blk, var(--hv-accent));
+  border-radius: 2px;
+  background: var(--hv-prism-tab-active-bg);
+  color: var(--hv-text-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lifeTimelineBlock:hover,
+.lifeTimelineBlock[aria-pressed='true'] {
+  background: var(--hv-glass-hover);
+  box-shadow: inset 0 0 0 1px var(--hv-selection-outline);
+}
+
+.lifeTimelineBlock:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: -2px;
+}
+
+.lifeTimelineBlockTitle,
+.lifeTimelineBlockMeta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lifeTimelineBlockMeta {
+  color: var(--hv-text-secondary);
+}
+
+.lifeTimelineDetail {
+  position: absolute;
+  right: 0;
+  left: var(--tl-label);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--hv-edge-dim);
+  border-radius: 4px;
+  background: var(--apple-material-opaque);
+  color: var(--hv-text-primary);
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+.lifeTimelineNow {
+  position: absolute;
+  right: 0;
+  left: calc(var(--tl-label) - 4px);
+  z-index: 1;
+  height: 0;
+  border-top: 2px solid var(--apple-system-red);
+  pointer-events: none;
 }

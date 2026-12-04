@@ -111,6 +111,8 @@ Shared parts live in `styles/components.css` and are shown in `gallery.html`.
 | Athena spotlight | default, focus, empty, error | hover |
 | Athena panel | default, focus, loading, empty, error | hover |
 
+**Life tab group.** One `Segmented` (variant `hud`) with a Life-local class: the group alone is chamfered (`--cut: var(--hv-chamfer-sm)`) and carries the only hairline. Fill is `--apple-material-thin-fill` with `blur(var(--apple-material-thin-blur)) saturate(180%)`, opaque under reduced transparency. The active tab is the sliding filled thumb; tabs have no border, outline, shadow or edge except the 2px `:focus-visible` ring. Arrow, Home and End move focus and selection.
+
 ---
 
 ## 6. Motion
