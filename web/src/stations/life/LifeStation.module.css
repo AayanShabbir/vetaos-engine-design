@@ -701,6 +701,27 @@
   grid-column: 2;
 }
 
+/* Today calendar hierarchy (Ld4.2): time and room recede, the course/kind title leads. Same DOM, 32px row. */
+.lifeScroll[data-life-pane='today'] :global(.life-calendar-row) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.lifeScroll[data-life-pane='today'] :global(.life-calendar-row) > .lifeRowMeta:first-child {
+  color: var(--hv-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.lifeScroll[data-life-pane='today'] :global(.life-calendar-row) > .lifeRowText {
+  color: var(--hv-text-primary);
+  font-weight: 600;
+}
+
+.lifeScroll[data-life-pane='today'] :global(.life-calendar-row) > .lifeRowMeta:last-child {
+  color: var(--hv-text-secondary);
+}
+
 /* Week today-timeline (Ld2b). Positions are percentages of the 7:00-22:00 window. */
 .lifeTimeline {
   --tl-label: 32px;
