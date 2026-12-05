@@ -32,7 +32,6 @@ export function LifeListHeader() {
   return (
     <div className={styles.lifeHeader}>
       <span className={styles.lifeWord}>Life</span>
-      <span className={`${styles.lifeMeta} life-muted`}>Earth</span>
       <Segmented
         variant="hud"
         className={`${chamferStyles.chamfer} ${styles.lifeTabs}`}

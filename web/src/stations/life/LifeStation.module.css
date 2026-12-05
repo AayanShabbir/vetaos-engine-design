@@ -50,9 +50,14 @@
 .lifeInspector {
   right: 16px;
   width: var(--engine-inspector);
+  font-family: var(--apple-font);
+  font-size: var(--apple-type-body-size);
+  line-height: var(--apple-type-body-line);
+  color: var(--apple-label);
 }
 
 .lifeInspector.lifeTodayInspector,
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeInspector.lifeInspector:has(:global(.life-goal-summary)) {
   bottom: auto;
   max-height: calc(100vh - 108px);
@@ -132,11 +137,12 @@
   margin-left: auto;
   background: var(--apple-material-thin-fill);
   backdrop-filter: blur(var(--apple-material-thin-blur)) saturate(180%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--apple-white) 16%, transparent);
 }
 
 .lifeTabs.lifeTabs > [aria-hidden='true'] {
-  background: var(--hv-prism-tab-active-bg);
-  box-shadow: none;
+  background: var(--apple-segmented-indicator-bg);
+  box-shadow: var(--apple-segmented-indicator-shadow);
 }
 
 .lifeTabs.lifeTabs > [role='tab'] {
@@ -161,6 +167,13 @@
 
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-transparency='full']) .lifeTabs.lifeTabs {
+    background: var(--apple-material-opaque);
+    backdrop-filter: none;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .lifeTabs.lifeTabs {
     background: var(--apple-material-opaque);
     backdrop-filter: none;
   }
@@ -486,6 +499,7 @@
   padding: 12px;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeTodayInspector .lifeBlock:global(.life-athena) {
   background: var(--hv-surface);
 }
@@ -531,25 +545,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeTodayInspector :global(.life-priorities) {
   overflow-wrap: anywhere;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeBlock :global(.life-athena-title) {
   font-size: 18px;
   font-weight: 600;
   line-height: 24px;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeBlock:global(.life-athena) p {
   font-size: 14px;
   line-height: 20px;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeTodayInspector .lifeBlock:global(.life-athena) p {
   margin: 0;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeAgent :global(.life-agent-status) {
   font-size: 12px;
   line-height: 16px;
@@ -715,22 +734,26 @@
 }
 
 /* Today calendar hierarchy (Ld4.2): time and room recede, the course/kind title leads. Same DOM, 32px row. */
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeScroll[data-life-pane='today'] :global(.life-calendar-row) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 8px;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeScroll[data-life-pane='today'] :global(.life-calendar-row) > .lifeRowMeta:first-child {
   color: var(--hv-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeScroll[data-life-pane='today'] :global(.life-calendar-row) > .lifeRowText {
   color: var(--hv-text-primary);
   font-weight: 600;
 }
 
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeScroll[data-life-pane='today'] :global(.life-calendar-row) > .lifeRowMeta:last-child {
   color: var(--hv-text-secondary);
 }
@@ -871,4 +894,137 @@
   height: 0;
   border-top: 2px solid var(--apple-system-red);
   pointer-events: none;
+}
+
+/* Right-inspector typography & short-viewport scroll (S2, scoped strictly to .lifeInspector). */
+.lifeInspector .lifeMeta,
+.lifeInspector .lifeSectionDate,
+.lifeInspector .lifeGoalChartLabel,
+.lifeInspector .lifeDueDate,
+.lifeInspector .lifeAgentStatus,
+.lifeInspector .lifeSummaryItem strong,
+.lifeInspector .inspectorValue,
+.lifeInspector .lifeCourseTag,
+.lifeInspector .lifeTimelineHourLabel {
+  font-family: var(--apple-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.lifeInspector .lifeAgentsCount,
+.lifeInspector .lifeSectionDate,
+.lifeInspector .lifeTimelineDue {
+  font-variant-numeric: tabular-nums;
+}
+
+.lifeInspector .lifeLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--apple-secondary-label);
+}
+
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
+.lifeInspector .lifeBlock :global(.life-athena-title) {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--apple-label);
+}
+
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
+.lifeInspector .lifeBlock:global(.life-athena) p {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--apple-secondary-label);
+}
+
+.lifeInspector .lifeAgentsTitle {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--apple-label);
+}
+
+.lifeInspector .lifeAgentName {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--apple-label);
+}
+
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
+.lifeInspector .lifeAgent :global(.life-agent-status) {
+  font-family: var(--apple-font);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+.lifeInspector .lifeSectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--apple-label);
+}
+
+.lifeInspector .lifeTimeline {
+  flex: 1 0 auto;
+}
+
+.lifeInspector .lifeTimelineGrid {
+  min-height: 360px;
+}
+
+.lifeInspector .lifeTimelineDue {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--apple-secondary-label);
+}
+
+.lifeInspector .lifeTimelineHourLabel {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+}
+
+.lifeInspector .lifeTimelineBlock {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.lifeInspector .lifeTimelineBlockTitle {
+  font-weight: 600;
+  color: var(--apple-label);
+}
+
+.lifeInspector .lifeTimelineBlockMeta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--apple-secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.lifeInspector .lifeTimelineDetail {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--apple-label);
+}
+
+.lifeInspector .lifeItemTitle {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--apple-label);
+}
+
+.lifeInspector .lifeMuted {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--apple-secondary-label);
+}
+
+.lifeInspector .lifeBack {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
 }
