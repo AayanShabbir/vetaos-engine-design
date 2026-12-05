@@ -975,6 +975,13 @@
   min-height: 360px;
 }
 
+/* Short viewports: reserve 600px grid (584px track) so 60-min blocks clear 38px text budget while .lifeInspector scrolls. */
+@media (height <= 680px) {
+  .lifeInspector .lifeTimelineGrid {
+    min-height: 600px;
+  }
+}
+
 .lifeInspector .lifeTimelineDue {
   font-size: 12px;
   line-height: 18px;
