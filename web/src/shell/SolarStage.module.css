@@ -73,3 +73,31 @@
   pointer-events: none;
   z-index: 3;
 }
+
+/* Life overview: transparent hit target over the projected Mars. Only the button takes pointer events. */
+.marsTarget {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 12;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.marsTarget[hidden] {
+  display: none;
+}
+
+.marsTarget:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--solar-orbit-ring-active) 70%, transparent);
+}
+
+.marsTarget:focus-visible {
+  outline: 2px solid var(--solar-orbit-ring-active);
+  outline-offset: 3px;
+}

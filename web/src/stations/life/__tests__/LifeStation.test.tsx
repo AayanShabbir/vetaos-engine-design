@@ -127,7 +127,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(document.querySelector('.life-week')).not.toBeInTheDocument();
   });
 
-  it('shares one selection and yaws the tab anchor on tab click', () => {
+  it('shares one selection on tab click without a pin or tether', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=life']}>
         <AppRoutes />
@@ -140,8 +140,22 @@ describe('LifeStation (R4 1:1 port)', () => {
 
     fireEvent.click(document.querySelector('[data-testid="life-tab-week"]')!);
     expect(document.querySelector('[data-life-id="life-tab-week"]')).toHaveAttribute('aria-selected', 'true');
-    expect(document.querySelector('.earth-marker-name')).toHaveTextContent('Week');
-    expect(document.querySelectorAll('.tetherPath')).toHaveLength(1);
+    expect(document.querySelector('.earth-marker-name')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.tetherPath')).toHaveLength(0);
+    expect(document.getElementById('life-tether-svg')).not.toBeInTheDocument();
+    expect(document.getElementById('life-anchor-layer')).not.toBeInTheDocument();
+  });
+
+  it('does not set a planet anchor (no Earth yaw) when Life selection changes', () => {
+    delete window.__planetPendingAnchor;
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    fireEvent.click(document.querySelector('[data-life-id="due-sch-1"]')!);
+    fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
+    expect(window.__planetPendingAnchor ?? null).toBeNull();
   });
 
   it('selects the pane tab anchor on direct load of ?life=week', () => {
@@ -152,7 +166,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     );
 
     expect(document.querySelector('[data-life-id="life-tab-week"]')).toHaveAttribute('aria-selected', 'true');
-    expect(document.querySelector('.earth-marker-name')).toHaveTextContent('Week');
+    expect(document.querySelector('.earth-marker-name')).not.toBeInTheDocument();
     expect(document.getElementById('life-strip')).not.toBeInTheDocument();
   });
 

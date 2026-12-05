@@ -1,7 +1,7 @@
 import type { SolarFocusTarget } from '../backdropArbiter';
 
 export interface PlanetSpec {
-  id: Exclude<SolarFocusTarget, 'sun'> | 'uranus' | 'neptune';
+  id: Exclude<SolarFocusTarget, 'sun' | 'overview'> | 'uranus' | 'neptune';
   name: string;
   orbitRadius: number;
   radius: number;
@@ -134,7 +134,38 @@ export const FALLBACK_STILLS: Record<SolarFocusTarget, string> = {
   saturn: '/assets/planets/fallback-saturn.webp',
   mercury: '/assets/planets/fallback-mercury.webp',
   sun: '/assets/planets/fallback-sun.webp',
+  overview: '/assets/planets/fallback-earth.webp', // Life's previous still; the overview has no still of its own
 };
+
+/** Bounding sphere of every orbit plus its body: the overview must keep this inside the clear centre. */
+export const OVERVIEW_BOUND_RADIUS = Math.max(...PLANET_SPECS.map((p) => p.orbitRadius + p.radius));
+const OVERVIEW_AZIMUTH = 0.45;
+const OVERVIEW_ELEVATION = 0.55;
+
+/** Width between the Life roster and inspector (same panel metrics as lifePlanetFrame in planetAnchor.ts). */
+export function overviewClearWidth(width: number): number {
+  const wide = width >= 1920;
+  return width - 16 - (wide ? 400 : 340) - 16 - (88 + (wide ? 320 : 280) + 16);
+}
+
+/** Camera distance at which the bounding sphere's silhouette just fits the clear width (a conservative, direction-independent bound). */
+export function overviewCameraDistance(width: number, height: number, fovDeg: number): number {
+  const safeHeight = Number.isFinite(height) && height > 0 ? height : 900;
+  const safeFov = Number.isFinite(fovDeg) && fovDeg > 0 ? fovDeg : 42;
+  const tanHalf = Math.tan((safeFov * Math.PI) / 360);
+  const allowed = (tanHalf * Math.max(overviewClearWidth(width), 200)) / safeHeight;
+  return OVERVIEW_BOUND_RADIUS * Math.sqrt(1 + 1 / (allowed * allowed));
+}
+
+/** Oblique, elevated view direction scaled to `length`; the Sun is at the origin. */
+export function overviewCameraOffset(length: number): [number, number, number] {
+  const c = Math.cos(OVERVIEW_ELEVATION);
+  return [
+    length * Math.sin(OVERVIEW_AZIMUTH) * c,
+    length * Math.sin(OVERVIEW_ELEVATION),
+    length * Math.cos(OVERVIEW_AZIMUTH) * c,
+  ];
+}
 
 export interface SolarThemeColors {
   bg: string;

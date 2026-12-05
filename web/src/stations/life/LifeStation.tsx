@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { type LifePaneId } from '../../data/life';
 import { useStation } from '../../shell';
-import { PlanetAnchorLayer, planetGlass, planetStripGlass } from '../../shell/PlanetAnchorLayer';
+import { planetGlass, planetStripGlass } from '../../shell/PlanetAnchorLayer';
 import { LifeListHeader, onLifeListKey } from './LifeChrome';
 import { LifeGoalsList } from './LifeGoalsPane';
 import { LifeInspector } from './LifeInspector';
-import { clearLifeAnchor, focusLifeAnchor, getLifeSelection, selectLife, useLifeSelection } from './lifeSelection';
+import { getLifeSelection, selectLife, useLifeSelection } from './lifeSelection';
 import { LifeTodayList, LifeTodayStrip } from './LifeTodayPane';
 import { LifeWeekList } from './LifeWeekPane';
 import styles from './LifeStation.module.css';
-
-const LIFE_TAB_LABELS = { 'life-tab-today': 'Today', 'life-tab-week': 'Week', 'life-tab-goals': 'Goals' };
 
 function normalizePane(raw: string | undefined): LifePaneId {
   if (raw === 'week' || raw === 'goals') return raw;
@@ -36,12 +34,6 @@ export function LifeStation() {
     if (changed || getLifeSelection().startsWith('life-tab-')) selectLife(`life-tab-${activePane}`);
   }, [activePane]);
 
-  useEffect(() => {
-    focusLifeAnchor(selectedId);
-  }, [selectedId]);
-
-  useEffect(() => () => clearLifeAnchor(), []);
-
   return (
     <>
       <aside
@@ -65,7 +57,6 @@ export function LifeStation() {
           <LifeTodayStrip />
         </div>
       ) : null}
-      <PlanetAnchorLayer prefix="life" selectedId={selectedId} tabLabels={LIFE_TAB_LABELS} />
     </>
   );
 }

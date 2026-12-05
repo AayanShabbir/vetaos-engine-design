@@ -9,6 +9,8 @@ import {
   type LifeLatLon,
 } from '../planetAnchor';
 import {
+  overviewCameraDistance,
+  overviewCameraOffset,
   PLANET_SPECS,
   readSolarThemeColors,
   SUN_RADIUS,
@@ -56,6 +58,8 @@ export interface SolarController {
   setAnchor: (anchor: LifeLatLon | null) => void;
   getAnchor: () => SolarAnchorState;
   projectFocused: () => SolarFocusProjection | null;
+  /** Mars' on-screen position, only while the overview is focused and the body is inside the viewport and in front of the camera. */
+  projectBody: (id: 'mars') => SolarFocusProjection | null;
   setReducedMotion: (reduced: boolean) => void;
   resize: (width: number, height: number) => void;
   dispose: () => void;
@@ -239,6 +243,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         anchor: null,
       }),
       projectFocused: () => null,
+      projectBody: () => null,
       setReducedMotion: (next) => {
         reducedMotion = next;
       },
@@ -340,6 +345,12 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   );
   scene.add(new THREE.Mesh(coronaGeo, coronaMat));
 
+  // The overview drops the decorative orbit guides; real bodies and Saturn's ring stay.
+  function orbitOpacity(id: string): number {
+    if (currentFocus === 'overview') return 0;
+    return id === currentFocus ? 0.42 : 0.14;
+  }
+
   interface PlanetRuntime {
     spec: PlanetSpec;
     group: ThreeObject3D;
@@ -364,7 +375,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       new THREE.LineBasicMaterial({
         color: colors.orbitRing ? new THREE.Color(colors.orbitRing) : undefined,
         transparent: true,
-        opacity: spec.id === currentFocus ? 0.42 : 0.14,
+        opacity: orbitOpacity(spec.id),
       }),
     );
     scene.add(new THREE.LineLoop(orbitGeo, orbitMat));
@@ -426,7 +437,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   }
 
   function computePlanetCenter(focus: SolarFocusTarget): [number, number, number] {
-    if (focus === 'sun') return [0, 0, 0];
+    if (focus === 'sun' || focus === 'overview') return [0, 0, 0];
     const p = planetById.get(focus);
     if (!p) return [0, 0, 0];
     return [p.group.position.x, p.group.position.y, p.group.position.z];
@@ -436,6 +447,12 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     if (focus === 'sun') {
       return {
         pos: [0, 22, 46],
+        look: [0, 0, 0],
+      };
+    }
+    if (focus === 'overview') {
+      return {
+        pos: overviewCameraOffset(overviewCameraDistance(viewWidth, viewHeight, camera.fov || 42)),
         look: [0, 0, 0],
       };
     }
@@ -488,7 +505,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
 
   function updateOrbitHighlight() {
     for (const p of planets) {
-      p.orbitMat.opacity = p.spec.id === currentFocus ? 0.42 : 0.14;
+      p.orbitMat.opacity = orbitOpacity(p.spec.id);
     }
   }
 
@@ -501,8 +518,9 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   let yawVel = 0;
   let yawSettled = true;
 
-  // The pin yaws the focused planet: Earth for Life, Mars for School.
+  // The pin yaws the focused planet (School: Mars). The overview has none, so nothing yaws in Life.
   function anchorRuntime() {
+    if (currentFocus === 'overview') return undefined;
     return planetById.get(currentFocus) ?? planetById.get('earth');
   }
 
@@ -552,11 +570,15 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     return current + delta;
   }
 
-  function projectFocused(): SolarFocusProjection | null {
-    const earth = anchorRuntime();
-    if (!earth) return null;
+  function projectSphere(
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+  ): (SolarFocusProjection & { ndc: [number, number, number] }) | null {
+    if (!Number.isFinite(viewWidth) || !Number.isFinite(viewHeight) || viewWidth < 1 || viewHeight < 1) return null;
     camera.updateMatrixWorld?.(true);
-    const centre = new THREE.Vector3(earth.group.position.x, earth.group.position.y, earth.group.position.z);
+    const centre = new THREE.Vector3(x, y, z);
     const clone = centre.clone;
     const project = centre.project;
     if (!clone || !project) return null;
@@ -571,15 +593,57 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       right.set(e[0] ?? 1, e[1] ?? 0, e[2] ?? 0);
     }
     const edgePoint = clone.call(centre);
-    edgePoint.add?.(right.multiplyScalar?.(earth.spec.radius) ?? right);
+    edgePoint.add?.(right.multiplyScalar?.(radius) ?? right);
     const edge = project.call(edgePoint, camera);
     const edgeX = (edge.x * 0.5 + 0.5) * viewWidth;
     const edgeY = (-edge.y * 0.5 + 0.5) * viewHeight;
+    const diameter = Math.hypot(edgeX - centreX, edgeY - centreY) * 2;
+    if (
+      !Number.isFinite(centreX) ||
+      !Number.isFinite(centreY) ||
+      !Number.isFinite(diameter) ||
+      !Number.isFinite(projected.x) ||
+      !Number.isFinite(projected.y) ||
+      !Number.isFinite(projected.z)
+    ) {
+      return null;
+    }
     return {
       centreX,
       centreY,
-      diameter: Math.hypot(edgeX - centreX, edgeY - centreY) * 2,
+      diameter,
+      ndc: [projected.x, projected.y, projected.z],
     };
+  }
+
+  function projectFocused(): SolarFocusProjection | null {
+    // The overview frames the Sun-centred system on the Life clear centre.
+    const target =
+      currentFocus === 'overview'
+        ? { x: 0, y: 0, z: 0, radius: SUN_RADIUS }
+        : (() => {
+            const body = anchorRuntime();
+            return body
+              ? { x: body.group.position.x, y: body.group.position.y, z: body.group.position.z, radius: body.spec.radius }
+              : null;
+          })();
+    if (!target) return null;
+    const full = projectSphere(target.x, target.y, target.z, target.radius);
+    if (!full) return null;
+    const { centreX, centreY, diameter } = full;
+    return { centreX, centreY, diameter };
+  }
+
+  function projectBody(id: 'mars'): SolarFocusProjection | null {
+    if (disposed || failed || !running || currentFocus !== 'overview') return null;
+    const body = planetById.get(id);
+    if (!body) return null;
+    const full = projectSphere(body.group.position.x, body.group.position.y, body.group.position.z, body.spec.radius);
+    if (!full) return null;
+    const [nx, ny, nz] = full.ndc;
+    // Outside the frustum (off-screen or behind the camera): no target.
+    if (Math.abs(nx) > 1 || Math.abs(ny) > 1 || nz < -1 || nz > 1) return null;
+    return { centreX: full.centreX, centreY: full.centreY, diameter: full.diameter };
   }
 
   function frameFocusOnScreen() {
@@ -764,6 +828,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     },
     getAnchor: () => readAnchorState(),
     projectFocused,
+    projectBody,
     setReducedMotion: (next: boolean) => {
       if (reducedMotion === next) return;
       reducedMotion = next;
@@ -782,12 +847,14 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       }
     },
     resize: (nextWidth: number, nextHeight: number) => {
-      if (disposed || failed || !nextWidth || !nextHeight) return;
+      if (disposed || failed || !Number.isFinite(nextWidth) || !Number.isFinite(nextHeight) || nextWidth <= 0 || nextHeight <= 0) return;
       viewWidth = nextWidth;
       viewHeight = nextHeight;
       camera.aspect = nextWidth / nextHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(nextWidth, nextHeight, false);
+      // The overview distance depends on width; reduced motion has no spring to follow it.
+      if (reducedMotion && currentFocus === 'overview') snapToGoal();
       frameFocusOnScreen();
       if (running) {
         renderCurrentFrame();
