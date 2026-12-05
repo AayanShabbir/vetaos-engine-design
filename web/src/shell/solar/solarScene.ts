@@ -137,7 +137,7 @@ export interface ThreeModuleLike {
   Mesh: new (geo: ThreeGeometry, mat: ThreeMaterial) => ThreeObject3D;
   LineLoop: new (geo: ThreeGeometry, mat: ThreeMaterial) => ThreeObject3D;
   Group: new () => ThreeObject3D;
-  AmbientLight: new (color: string | number, intensity: number) => ThreeObject3D;
+  AmbientLight: new (color: string | number, intensity: number) => ThreeObject3D & { intensity?: number };
   PointLight: new (color: string | number, intensity: number, distance?: number, decay?: number) => ThreeObject3D;
   TextureLoader: new () => {
     load(
@@ -277,6 +277,9 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
 
   const ambient = new THREE.AmbientLight(colors.ambientLight || 0x304060, 0.95);
   scene.add(ambient);
+  // Modest neutral fill only in overview so small inner bodies and Mars remain legible without altering close-mode lighting.
+  const overviewFill = new THREE.AmbientLight(0xd8e0ea, currentFocus === 'overview' ? 0.3 : 0);
+  scene.add(overviewFill);
   const sunLight = new THREE.PointLight(colors.sunLight || 0xfff3dc, 12, 260, 0.2);
   sunLight.position.set(0, 0, 0);
   scene.add(sunLight);
@@ -509,6 +512,10 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     }
   }
 
+  function updateLightingForFocus() {
+    overviewFill.intensity = currentFocus === 'overview' ? 0.3 : 0;
+  }
+
   let lifeAnchor: LifeLatLon | null = null;
   let anchorQueued = false;
   let queuedAnchor: LifeLatLon | null = null;
@@ -664,15 +671,21 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
 
   function stepSimulation(dt: number) {
     if (!reducedMotion) {
-      simTimeSec += dt;
+      // Pause orbital drift during overview so initial silhouette separation holds; resume continuously in close modes.
+      const advanceOrbit = currentFocus !== 'overview';
+      if (advanceOrbit) {
+        simTimeSec += dt;
+      }
       sunMesh.rotation.y += dt * 0.04;
       for (const p of planets) {
-        p.angle = p.spec.initialAngle + simTimeSec * p.spec.orbitSpeed;
-        p.group.position.set(
-          Math.cos(p.angle) * p.spec.orbitRadius,
-          0,
-          Math.sin(p.angle) * p.spec.orbitRadius,
-        );
+        if (advanceOrbit) {
+          p.angle = p.spec.initialAngle + simTimeSec * p.spec.orbitSpeed;
+          p.group.position.set(
+            Math.cos(p.angle) * p.spec.orbitRadius,
+            0,
+            Math.sin(p.angle) * p.spec.orbitRadius,
+          );
+        }
         if (anchorLock !== p.spec.id) {
           p.mesh.rotation.y += dt * p.spec.axialSpeed;
         }
@@ -805,6 +818,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       currentFocus = nextFocus;
       prevFocusCenter = computePlanetCenter(currentFocus);
       updateOrbitHighlight();
+      updateLightingForFocus();
       if (lifeAnchor) {
         queuedAnchor = lifeAnchor;
         anchorQueued = true;

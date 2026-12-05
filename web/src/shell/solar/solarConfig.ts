@@ -140,7 +140,7 @@ export const FALLBACK_STILLS: Record<SolarFocusTarget, string> = {
 /** Bounding sphere of every orbit plus its body: the overview must keep this inside the clear centre. */
 export const OVERVIEW_BOUND_RADIUS = Math.max(...PLANET_SPECS.map((p) => p.orbitRadius + p.radius));
 const OVERVIEW_AZIMUTH = 0.45;
-const OVERVIEW_ELEVATION = 0.55;
+const OVERVIEW_ELEVATION = 0.82;
 
 /** Width between the Life roster and inspector (same panel metrics as lifePlanetFrame in planetAnchor.ts). */
 export function overviewClearWidth(width: number): number {

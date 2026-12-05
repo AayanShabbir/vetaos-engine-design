@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AppRoutes } from '../../App';
 import { DomainsProvider } from '../../data/domainsStore';
@@ -50,6 +50,9 @@ interface FakeThreeControls {
   triggerTextureError: () => void;
   projectZ: number;
   projectShiftX: number;
+  ambientLights: Array<{ color: unknown; intensity: number }>;
+  sunLights: Array<{ intensity: number }>;
+  meshes: Array<{ rotation: { x: number; y: number; z: number } }>;
 }
 
 function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls {
@@ -61,6 +64,9 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
     failNextTexture: false,
     projectZ: 0.5,
     projectShiftX: 0,
+    ambientLights: [],
+    sunLights: [],
+    meshes: [],
     triggerTextureError: () => {
       textureErrorCb?.(new Error('decode failed'));
     },
@@ -180,11 +186,32 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
     MeshBasicMaterial: Mat,
     MeshStandardMaterial: Mat,
     LineBasicMaterial: Mat,
-    Mesh: Obj3D,
+    Mesh: class extends Obj3D {
+      constructor() {
+        super();
+        controls.meshes.push(this);
+      }
+    },
     LineLoop: Obj3D,
     Group: Obj3D,
-    AmbientLight: Obj3D,
-    PointLight: Obj3D,
+    AmbientLight: class extends Obj3D {
+      color: unknown;
+      intensity: number;
+      constructor(color: unknown, intensity: number) {
+        super();
+        this.color = color;
+        this.intensity = intensity;
+        controls.ambientLights.push(this);
+      }
+    },
+    PointLight: class extends Obj3D {
+      intensity: number;
+      constructor(_color: unknown, intensity: number) {
+        super();
+        this.intensity = intensity;
+        controls.sunLights.push(this);
+      }
+    },
     TextureLoader: class {
       load(
         _url: string,
@@ -848,6 +875,64 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       raf.flush();
       expect(screen.queryByRole('button', MARS)).toBeNull();
       expect(document.getElementById('solar-fallback-still')).not.toHaveAttribute('hidden');
+    });
+
+    it('omits HUD guide rings in overview (including fallback) while keeping them in School and Engine', async () => {
+      await mountShell('/life', createFakeThree());
+      expect(document.querySelector('#solar-stage svg')).toBeNull();
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      expect(document.querySelectorAll('#solar-stage svg circle')).toHaveLength(3);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
+      expect(document.querySelectorAll('#solar-stage svg circle')).toHaveLength(3);
+
+      cleanup();
+      await mountShell('/life', createFakeThree({ rendererThrows: true }));
+      expect(document.querySelectorAll('#solar-stage svg')).toHaveLength(0);
+    });
+
+    it('pauses orbital drift in overview while keeping axial spin, and adds neutral fill only in overview', async () => {
+      const fake = createFakeThree();
+      const { scheduler } = await mountShell('/life', fake);
+
+      const totalAmbient = () => fake.ambientLights.reduce((sum, l) => sum + l.intensity, 0);
+      expect(totalAmbient()).toBeCloseTo(1.25, 4);
+      expect(fake.sunLights[0]?.intensity).toBe(12);
+
+      const marsBefore = projectMars();
+      const sunSpinBefore = fake.meshes[0]?.rotation.y ?? 0;
+      act(() => {
+        scheduler.step(50);
+        scheduler.step(50);
+      });
+      expect(projectMars()).toEqual(marsBefore);
+      expect(fake.meshes[0]?.rotation.y).toBeGreaterThan(sunSpinBefore);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      expect(totalAmbient()).toBeCloseTo(0.95, 4);
+      expect(fake.sunLights[0]?.intensity).toBe(12);
+
+      const closeFocusBefore = window.__vetaSolar?.projectFocused?.();
+      act(() => {
+        scheduler.step(50);
+        scheduler.step(50);
+      });
+      expect(window.__vetaSolar?.projectFocused?.()).not.toEqual(closeFocusBefore);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-life"]')!);
+      expect(totalAmbient()).toBeCloseTo(1.25, 4);
+    });
+
+    it('renders a plain Mars · School cue inside the 44px hit button without changing its accessible name', async () => {
+      await mountShell('/life', createFakeThree());
+      const mars = screen.getByRole('button', MARS);
+      expect(parseFloat(mars.style.width)).toBeGreaterThanOrEqual(44);
+      expect(parseFloat(mars.style.height)).toBeGreaterThanOrEqual(44);
+      const cue = mars.querySelector('span');
+      expect(cue).not.toBeNull();
+      expect(cue).toHaveTextContent('Mars · School');
+      expect(cue).toHaveAttribute('aria-hidden', 'true');
     });
   });
 });
