@@ -159,7 +159,8 @@
 
 .vetaStationWindow[data-station='life'],
 .vetaStationWindow[data-station='school'],
-.vetaStationWindow[data-station='knowledge'] {
+.vetaStationWindow[data-station='knowledge'],
+.vetaStationWindow[data-station='settings'] {
   background: transparent;
   pointer-events: none;
   backdrop-filter: none;

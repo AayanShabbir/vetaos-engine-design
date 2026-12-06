@@ -2,6 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../App';
 import * as knowledgeSelection from '../../stations/knowledge/knowledgeSelection';
+import * as settingsSelection from '../../stations/settings/settingsSelection';
 
 describe('StationSwitcher unmount & crossfade-scale contract', () => {
   beforeEach(() => {
@@ -112,5 +113,27 @@ describe('StationSwitcher unmount & crossfade-scale contract', () => {
 
     expect(document.getElementById('panel-knowledge')).toHaveAttribute('aria-hidden', 'true');
     expect(focusSpy).not.toHaveBeenCalled();
+  });
+
+  it('D1 (M06): exiting SettingsStation receives isExiting=true so it does not re-anchor Mercury', () => {
+    const focusSpy = vi.spyOn(settingsSelection, 'focusSettingsAnchor');
+    const selectSpy = vi.spyOn(settingsSelection, 'selectSettings');
+
+    render(
+      <MemoryRouter initialEntries={['/?tab=settings']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    expect(selectSpy).toHaveBeenCalledTimes(1);
+    focusSpy.mockClear();
+    selectSpy.mockClear();
+
+    fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+
+    expect(document.getElementById('panel-settings')).toHaveAttribute('aria-hidden', 'true');
+    expect(focusSpy).not.toHaveBeenCalled();
+    expect(selectSpy).not.toHaveBeenCalled();
   });
 });

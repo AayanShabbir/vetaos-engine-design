@@ -19,7 +19,7 @@ export interface PinDetail {
 
 export interface PlanetAnchorLayerProps {
   /** Station key. Element ids are `${prefix}-list|inspector|strip|tether-svg|anchor-layer`; rows carry `data-${prefix}-id` and `data-${prefix}-label`. */
-  prefix: 'life' | 'school' | 'fitness' | 'money' | 'knowledge';
+  prefix: 'life' | 'school' | 'fitness' | 'money' | 'knowledge' | 'settings';
   selectedId: string;
   /** Pill text for tab anchors, keyed by tab id. */
   tabLabels: Record<string, string>;
