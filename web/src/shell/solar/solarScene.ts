@@ -10,15 +10,26 @@ import {
 } from '../planetAnchor';
 import {
   OVERVIEW_PLANET_OVERRIDES,
+  OVERVIEW_PLANET_STYLES,
   OVERVIEW_SUN_RADIUS,
   overviewCameraDistance,
   overviewCameraOffset,
+  overviewClearWidth,
   PLANET_SPECS,
   readSolarThemeColors,
   SUN_RADIUS,
   SUN_TEXTURE_URL,
   type PlanetSpec,
 } from './solarConfig';
+import {
+  createOverviewCoronaMaterial,
+  createOverviewOrbitMaterial,
+  createOverviewPlanetMaterial,
+  createOverviewSaturnRingMaterial,
+  createOverviewSunMaterial,
+  type ShaderMaterialLike,
+  type ShaderThreeLike,
+} from './solarShaders';
 
 export type SolarFallbackReason = 'renderer-error' | 'texture-error' | 'context-lost' | 'import-error';
 
@@ -63,6 +74,7 @@ export interface SolarController {
   /** Mars' on-screen position, only while the overview is focused and the body is inside the viewport and in front of the camera. */
   projectBody: (id: 'mars') => SolarFocusProjection | null;
   setReducedMotion: (reduced: boolean) => void;
+  setOverviewOrbits?: (visible: boolean) => void;
   resize: (width: number, height: number) => void;
   dispose: () => void;
   getState: () => SolarSceneState;
@@ -85,6 +97,8 @@ interface ThreeObject3D {
   position: ThreeVector3;
   rotation: { x: number; y: number; z: number };
   scale?: { set(x: number, y: number, z: number): void };
+  visible?: boolean;
+  material?: unknown;
   add(child: ThreeObject3D): this;
 }
 
@@ -131,12 +145,14 @@ export interface ThreeModuleLike {
   WebGLRenderer: new (opts: Record<string, unknown>) => ThreeRenderer;
   SphereGeometry: new (r: number, wSeg: number, hSeg: number) => ThreeGeometry;
   RingGeometry: new (inner: number, outer: number, thetaSeg: number) => ThreeGeometry;
+  PlaneGeometry?: new (w: number, h: number) => ThreeGeometry;
   BufferGeometry: new () => ThreeGeometry & { setFromPoints(pts: ThreeVector3[]): ThreeGeometry };
   BufferAttribute: new (array: Float32Array, itemSize: number) => unknown;
   PointsMaterial: new (opts: Record<string, unknown>) => ThreeMaterial;
   Points: new (geo: ThreeGeometry, mat: ThreeMaterial) => ThreeObject3D;
   MeshBasicMaterial: new (opts: Record<string, unknown>) => ThreeMaterial;
   MeshStandardMaterial: new (opts: Record<string, unknown>) => ThreeMaterial;
+  ShaderMaterial?: ShaderThreeLike['ShaderMaterial'];
   LineBasicMaterial: new (opts: Record<string, unknown>) => ThreeMaterial;
   Mesh: new (geo: ThreeGeometry, mat: ThreeMaterial) => ThreeObject3D;
   LineLoop: new (geo: ThreeGeometry, mat: ThreeMaterial) => ThreeObject3D;
@@ -155,6 +171,7 @@ export interface ThreeModuleLike {
   Vector3: new (x?: number, y?: number, z?: number) => ThreeVector3;
   DoubleSide: unknown;
   AdditiveBlending: unknown;
+  NormalBlending?: unknown;
   SRGBColorSpace?: unknown;
 }
 
@@ -328,6 +345,13 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     onFallback('texture-error');
   };
 
+  const shaderThree = THREE.ShaderMaterial ? (THREE as unknown as ShaderThreeLike) : null;
+  let overviewOrbitsVisible = true;
+
+  function computeClearNdcHalfWidth(w: number): number {
+    return Math.min(0.94, Math.max(0.24, (overviewClearWidth(w) / Math.max(w, 1)) * 0.96));
+  }
+
   // Sun
   const sunTex = trackTex(loader.load(SUN_TEXTURE_URL, handleTextureLoad, undefined, handleTextureError));
   const sunGeo = trackGeo(new THREE.SphereGeometry(SUN_RADIUS, 48, 36));
@@ -337,23 +361,32 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       color: colors.sunColor ? new THREE.Color(colors.sunColor) : undefined,
     }),
   );
-  const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+  const overviewSunMat = shaderThree ? trackMat(createOverviewSunMaterial(shaderThree, sunTex)) : sunMat;
+  const sunMesh = new THREE.Mesh(sunGeo, currentFocus === 'overview' ? overviewSunMat : sunMat);
   scene.add(sunMesh);
 
-  // Subtle solar corona shell
+  // Close-mode solar corona shell (kept for close modes only; overview uses soft radial billboard)
   const coronaGeo = trackGeo(new THREE.SphereGeometry(SUN_RADIUS * 1.16, 32, 24));
   const coronaMat = trackMat(
     new THREE.MeshBasicMaterial({
       color: colors.sunGlow ? new THREE.Color(colors.sunGlow) : undefined,
       transparent: true,
-      opacity: currentFocus === 'overview' ? 0.26 : 0.16,
+      opacity: 0.16,
       blending: THREE.AdditiveBlending,
     }),
   );
   const coronaMesh = new THREE.Mesh(coronaGeo, coronaMat);
   scene.add(coronaMesh);
 
-  // The overview drops the decorative orbit guides; real bodies and Saturn's ring stay.
+  let coronaBillboard: ThreeObject3D | null = null;
+  if (shaderThree && THREE.PlaneGeometry) {
+    const coronaPlaneGeo = trackGeo(new THREE.PlaneGeometry(2, 2));
+    const coronaBillboardMat = trackMat(createOverviewCoronaMaterial(shaderThree));
+    coronaBillboard = new THREE.Mesh(coronaPlaneGeo, coronaBillboardMat);
+    scene.add(coronaBillboard);
+  }
+
+  // Close-mode orbit opacity; overview uses depth-aware shader orbits centered on the Sun.
   function orbitOpacity(id: string): number {
     if (currentFocus === 'overview') return 0;
     return id === currentFocus ? 0.42 : 0.14;
@@ -364,7 +397,14 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     group: ThreeObject3D;
     mesh: ThreeObject3D;
     mat: ThreeMaterial;
+    overviewMat: ThreeMaterial;
+    ringMesh?: ThreeObject3D;
+    ringMat?: ThreeMaterial;
+    overviewRingMat?: ThreeMaterial;
+    orbitLine: ThreeObject3D;
     orbitMat: ThreeMaterial;
+    overviewOrbitMat?: ShaderMaterialLike;
+    overviewOrbitLine?: ThreeObject3D;
     angle: number;
   }
 
@@ -372,7 +412,8 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   const planetById = new Map<string, PlanetRuntime>();
 
   for (const spec of PLANET_SPECS) {
-    // Faint HUD orbit ring
+    const ov = OVERVIEW_PLANET_OVERRIDES[spec.id];
+    // Close-mode HUD orbit ring
     const ringPoints: ThreeVector3[] = [];
     const segments = 128;
     for (let i = 0; i < segments; i += 1) {
@@ -387,7 +428,24 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         opacity: orbitOpacity(spec.id),
       }),
     );
-    scene.add(new THREE.LineLoop(orbitGeo, orbitMat));
+    const orbitLine = new THREE.LineLoop(orbitGeo, orbitMat);
+    scene.add(orbitLine);
+
+    // Overview depth-aware orbit ellipse centered on the Sun at overview orbitRadius
+    let overviewOrbitMat: ShaderMaterialLike | undefined;
+    let overviewOrbitLine: ThreeObject3D | undefined;
+    if (shaderThree) {
+      const ovRingPoints: ThreeVector3[] = [];
+      for (let i = 0; i < segments; i += 1) {
+        const a = (i / segments) * Math.PI * 2;
+        ovRingPoints.push(new THREE.Vector3(Math.cos(a) * ov.orbitRadius, 0, Math.sin(a) * ov.orbitRadius));
+      }
+      const ovOrbitGeo = trackGeo(new THREE.BufferGeometry().setFromPoints(ovRingPoints));
+      overviewOrbitMat = trackMat(createOverviewOrbitMaterial(shaderThree, 0x8bc6ec));
+      overviewOrbitMat.uniforms.uClearNdcHalfWidth!.value = computeClearNdcHalfWidth(viewWidth);
+      overviewOrbitLine = new THREE.LineLoop(ovOrbitGeo, overviewOrbitMat);
+      scene.add(overviewOrbitLine);
+    }
 
     const group = new THREE.Group();
     const tex = trackTex(loader.load(spec.textureUrl, handleTextureLoad, undefined, handleTextureError));
@@ -399,18 +457,26 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         metalness: 0.05,
       }),
     );
-    const mesh = new THREE.Mesh(geo, mat);
+    const overviewMat = shaderThree
+      ? trackMat(createOverviewPlanetMaterial(shaderThree, tex, OVERVIEW_PLANET_STYLES[spec.id]))
+      : mat;
+    const mesh = new THREE.Mesh(geo, currentFocus === 'overview' ? overviewMat : mat);
     mesh.rotation.z = spec.tilt;
     if (spec.id === 'earth') {
       mesh.rotation.y = 2.1;
     }
     group.add(mesh);
 
+    let ringMesh: ThreeObject3D | undefined;
+    let ringMat: ThreeMaterial | undefined;
+    let overviewRingMat: ThreeMaterial | undefined;
     if (spec.ringTextureUrl) {
+      const innerR = spec.radius * 1.32;
+      const outerR = spec.radius * 2.35;
       const rTex = trackTex(loader.load(spec.ringTextureUrl, handleTextureLoad, undefined, handleTextureError));
-      const rGeo = trackGeo(new THREE.RingGeometry(spec.radius * 1.32, spec.radius * 2.35, 64));
+      const rGeo = trackGeo(new THREE.RingGeometry(innerR, outerR, 64));
       rGeo.rotateX?.(-Math.PI * 0.5);
-      const rMat = trackMat(
+      ringMat = trackMat(
         new THREE.MeshBasicMaterial({
           map: rTex,
           transparent: true,
@@ -418,7 +484,10 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
           side: THREE.DoubleSide,
         }),
       );
-      const ringMesh = new THREE.Mesh(rGeo, rMat);
+      overviewRingMat = shaderThree
+        ? trackMat(createOverviewSaturnRingMaterial(shaderThree, rTex, innerR, outerR))
+        : ringMat;
+      ringMesh = new THREE.Mesh(rGeo, currentFocus === 'overview' ? overviewRingMat : ringMat);
       ringMesh.rotation.z = spec.tilt;
       group.add(ringMesh);
     }
@@ -440,7 +509,21 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     group.position.set(Math.cos(angle) * spec.orbitRadius, 0, Math.sin(angle) * spec.orbitRadius);
     scene.add(group);
 
-    const runtime: PlanetRuntime = { spec, group, mesh, mat, orbitMat, angle };
+    const runtime: PlanetRuntime = {
+      spec,
+      group,
+      mesh,
+      mat,
+      overviewMat,
+      ringMesh,
+      ringMat,
+      overviewRingMat,
+      orbitLine,
+      orbitMat,
+      overviewOrbitMat,
+      overviewOrbitLine,
+      angle,
+    };
     planets.push(runtime);
     planetById.set(spec.id, runtime);
   }
@@ -449,8 +532,15 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     const isOverview = currentFocus === 'overview';
     const sunScale = isOverview ? OVERVIEW_SUN_RADIUS / SUN_RADIUS : 1;
     sunMesh.scale?.set(sunScale, sunScale, sunScale);
+    sunMesh.material = isOverview ? overviewSunMat : sunMat;
+
+    // Overview uses the soft radial corona billboard; close modes keep the subtle shell.
     coronaMesh.scale?.set(sunScale, sunScale, sunScale);
+    coronaMesh.visible = !isOverview || !coronaBillboard;
     coronaMat.opacity = isOverview ? 0.26 : 0.16;
+    if (coronaBillboard) {
+      coronaBillboard.visible = isOverview;
+    }
 
     for (const p of planets) {
       if (isOverview) {
@@ -458,12 +548,23 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         const s = ov.radius / p.spec.radius;
         p.group.scale?.set(s, s, s);
         p.mat.roughness = 0.68;
+        p.mesh.material = p.overviewMat;
+        if (p.ringMesh && p.overviewRingMat) p.ringMesh.material = p.overviewRingMat;
         p.group.position.set(Math.cos(ov.initialAngle) * ov.orbitRadius, 0, Math.sin(ov.initialAngle) * ov.orbitRadius);
       } else {
         p.group.scale?.set(1, 1, 1);
         p.mat.roughness = 0.85;
+        p.mesh.material = p.mat;
+        if (p.ringMesh && p.ringMat) p.ringMesh.material = p.ringMat;
         p.angle = p.spec.initialAngle + simTimeSec * p.spec.orbitSpeed;
         p.group.position.set(Math.cos(p.angle) * p.spec.orbitRadius, 0, Math.sin(p.angle) * p.spec.orbitRadius);
+      }
+      p.orbitLine.visible = !isOverview;
+      if (p.overviewOrbitLine) {
+        p.overviewOrbitLine.visible = isOverview && overviewOrbitsVisible;
+      }
+      if (p.overviewOrbitMat) {
+        p.overviewOrbitMat.uniforms.uOrbitOpacity!.value = isOverview && overviewOrbitsVisible ? 0.18 : 0;
       }
     }
   }
@@ -892,6 +993,21 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         rafId = scheduler.requestAnimationFrame(tick);
       }
     },
+    setOverviewOrbits: (visible: boolean) => {
+      overviewOrbitsVisible = visible;
+      const isOverview = currentFocus === 'overview';
+      for (const p of planets) {
+        if (p.overviewOrbitLine) {
+          p.overviewOrbitLine.visible = isOverview && overviewOrbitsVisible;
+        }
+        if (p.overviewOrbitMat) {
+          p.overviewOrbitMat.uniforms.uOrbitOpacity!.value = isOverview && overviewOrbitsVisible ? 0.18 : 0;
+        }
+      }
+      if (running) {
+        renderCurrentFrame();
+      }
+    },
     resize: (nextWidth: number, nextHeight: number) => {
       if (disposed || failed || !Number.isFinite(nextWidth) || !Number.isFinite(nextHeight) || nextWidth <= 0 || nextHeight <= 0) return;
       viewWidth = nextWidth;
@@ -899,6 +1015,12 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       camera.aspect = nextWidth / nextHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(nextWidth, nextHeight, false);
+      const halfNdc = computeClearNdcHalfWidth(nextWidth);
+      for (const p of planets) {
+        if (p.overviewOrbitMat) {
+          p.overviewOrbitMat.uniforms.uClearNdcHalfWidth!.value = halfNdc;
+        }
+      }
       // The overview distance depends on width; reduced motion has no spring to follow it.
       if (reducedMotion && currentFocus === 'overview') snapToGoal();
       frameFocusOnScreen();

@@ -52,7 +52,8 @@ interface FakeThreeControls {
   projectShiftX: number;
   ambientLights: Array<{ color: unknown; intensity: number }>;
   sunLights: Array<{ intensity: number }>;
-  meshes: Array<{ rotation: { x: number; y: number; z: number }; scale: { x: number; y: number; z: number } }>;
+  shaderMaterials: Array<{ uniforms: Record<string, { value: unknown }>; dispose: () => void }>;
+  meshes: Array<{ rotation: { x: number; y: number; z: number }; scale: { x: number; y: number; z: number }; material?: unknown; visible?: boolean }>;
 }
 
 function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls {
@@ -66,6 +67,7 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
     projectShiftX: 0,
     ambientLights: [],
     sunLights: [],
+    shaderMaterials: [],
     meshes: [],
     triggerTextureError: () => {
       textureErrorCb?.(new Error('decode failed'));
@@ -149,9 +151,14 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
   class Mat {
     opacity = 1;
     roughness?: number;
-    constructor(opts?: { opacity?: number; roughness?: number }) {
+    uniforms: Record<string, { value: unknown }> = {};
+    constructor(opts?: { opacity?: number; roughness?: number; uniforms?: Record<string, { value: unknown }> }) {
       if (opts?.opacity !== undefined) this.opacity = opts.opacity;
       if (opts?.roughness !== undefined) this.roughness = opts.roughness;
+      if (opts?.uniforms !== undefined) {
+        this.uniforms = opts.uniforms;
+        controls.shaderMaterials.push(this as unknown as { uniforms: Record<string, { value: unknown }>; dispose: () => void });
+      }
     }
     dispose() {}
   }
@@ -185,16 +192,21 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
     },
     SphereGeometry: Geo,
     RingGeometry: Geo,
+    PlaneGeometry: Geo,
     BufferGeometry: Geo,
     BufferAttribute: class {},
     PointsMaterial: Mat,
     Points: Obj3D,
     MeshBasicMaterial: Mat,
     MeshStandardMaterial: Mat,
+    ShaderMaterial: Mat,
     LineBasicMaterial: Mat,
     Mesh: class extends Obj3D {
-      constructor() {
+      material?: unknown;
+      visible = true;
+      constructor(_geo?: unknown, mat?: unknown) {
         super();
+        this.material = mat;
         controls.meshes.push(this);
       }
     },
@@ -239,6 +251,7 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
     Vector3: Vec3,
     DoubleSide: 2,
     AdditiveBlending: 2,
+    NormalBlending: 1,
     SRGBColorSpace: 'srgb',
   };
 
@@ -965,6 +978,28 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
 
       fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
       expect(sunMesh.scale.x).toBe(1);
+    });
+
+    it('renders overview shaders, depth-aware orbit guides (toggleable for probe), and quiet not-to-scale caption only in WebGL overview', async () => {
+      const fake = createFakeThree();
+      await mountShell('/life', fake);
+      expect(fake.shaderMaterials.length).toBeGreaterThanOrEqual(10);
+      const orbitMats = fake.shaderMaterials.filter((m) => 'uOrbitOpacity' in m.uniforms);
+      expect(orbitMats.length).toBe(8);
+      expect(orbitMats.every((m) => Number(m.uniforms.uOrbitOpacity?.value) > 0)).toBe(true);
+      expect(document.getElementById('solar-stage')).toHaveTextContent('Orbital overview · not to scale');
+
+      act(() => {
+        (window.__vetaSolar as { setOverviewOrbits?: (v: boolean) => void } | undefined)?.setOverviewOrbits?.(false);
+      });
+      expect(orbitMats.every((m) => Number(m.uniforms.uOrbitOpacity?.value) === 0)).toBe(true);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      expect(document.getElementById('solar-stage')).not.toHaveTextContent('Orbital overview · not to scale');
+
+      cleanup();
+      await mountShell('/life', createFakeThree({ rendererThrows: true }));
+      expect(document.getElementById('solar-stage')).not.toHaveTextContent('Orbital overview · not to scale');
     });
   });
 });

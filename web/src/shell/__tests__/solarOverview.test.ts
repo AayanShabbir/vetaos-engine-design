@@ -91,10 +91,11 @@ describe('overview framing (config math)', () => {
     expect(bound / Math.sqrt(d * d - bound ** 2)).toBeLessThanOrEqual(allowed + 1e-9);
   });
 
-  it('uses an oblique, elevated camera direction of the requested length', () => {
+  it('uses an oblique, inclined orbital plane camera direction of the requested length', () => {
     const [x, y, z] = overviewCameraOffset?.(100) ?? [0, 0, 0];
     expect(x).not.toBe(0);
-    expect(y).toBeGreaterThan(0);
+    expect(y).toBeGreaterThan(30);
+    expect(y).toBeLessThan(60);
     expect(z).toBeGreaterThan(0);
     expect(Math.hypot(x, y, z)).toBeCloseTo(100, 6);
   });
@@ -105,31 +106,37 @@ describe('overview static separation (config + camera math)', () => {
     [1440, 900],
     [1920, 1080],
     [1024, 600],
-  ])('separates Sun corona and all 8 planets inside the clear centre at %ix%i', (w, h) => {
+  ])('separates Sun corona and all 8 planets (including Saturn rings) inside the clear centre above the bottom strip at %ix%i', (w, h) => {
     const d = overviewCameraDistance!(w, h, 42);
     const camPos = overviewCameraOffset!(d);
     const wide = w >= 1920;
     const leftBound = 16 + (wide ? 400 : 340);
     const rightBound = w - (88 + (wide ? 320 : 280) + 16);
+    const bottomBound = h - 184;
 
     const bodies = [
-      { id: 'sun-corona', pos: [0, 0, 0] as [number, number, number], radius: (OVERVIEW_SUN_RADIUS ?? SUN_RADIUS) * 1.16 },
+      { id: 'sun-corona', pos: [0, 0, 0] as [number, number, number], radius: (OVERVIEW_SUN_RADIUS ?? SUN_RADIUS) * 1.15 },
       ...PLANET_SPECS.map((p) => {
         const ov = OVERVIEW_PLANET_OVERRIDES?.[p.id] ?? p;
         return {
           id: p.id,
           pos: [Math.cos(ov.initialAngle) * ov.orbitRadius, 0, Math.sin(ov.initialAngle) * ov.orbitRadius] as [number, number, number],
-          radius: ov.radius,
+          radius: p.id === 'saturn' ? ov.radius * 2.35 : ov.radius,
         };
       }),
     ].map((b) => ({ id: b.id, ...projectOverviewSphere(camPos, w, h, 42, b.pos, b.radius) }));
+
+    const sun = bodies[0]!;
+    const planets = bodies.slice(1);
+    expect(planets.some((p) => p.zCam < sun.zCam - 5)).toBe(true);
+    expect(planets.some((p) => p.zCam > sun.zCam + 5)).toBe(true);
 
     for (const b of bodies) {
       expect(b.zCam).toBeGreaterThan(0);
       expect(b.px).toBeGreaterThanOrEqual(leftBound);
       expect(b.px).toBeLessThanOrEqual(rightBound);
-      expect(b.py).toBeGreaterThan(0);
-      expect(b.py).toBeLessThan(h);
+      expect(b.py).toBeGreaterThan(64);
+      expect(b.py - 48).toBeLessThan(bottomBound);
     }
 
     for (let i = 0; i < bodies.length; i += 1) {

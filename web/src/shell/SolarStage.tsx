@@ -47,6 +47,7 @@ declare global {
       getAnchor?: () => SolarAnchorState;
       projectFocused?: () => SolarFocusProjection | null;
       projectBody?: (id: 'mars') => SolarFocusProjection | null;
+      setOverviewOrbits?: (visible: boolean) => void;
     };
   }
 }
@@ -123,6 +124,7 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
       },
       projectFocused: () => controllerRef.current?.projectFocused() ?? null,
       projectBody: (id) => controllerRef.current?.projectBody(id) ?? null,
+      setOverviewOrbits: (visible) => controllerRef.current?.setOverviewOrbits?.(visible),
     };
     return () => {
       delete window.__vetaSolar;
@@ -245,6 +247,11 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
             <circle className={styles.hudRing} cx="720" cy="450" r="610" />
           </svg>
         </div>
+      ) : null}
+      {focus === 'overview' && !showFallback ? (
+        <span className={styles.scaleNote} aria-hidden="true">
+          Orbital overview · not to scale
+        </span>
       ) : null}
       <div className={styles.scrim} aria-hidden="true" />
     </div>

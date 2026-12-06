@@ -127,3 +127,19 @@
 .marsTarget:focus-visible .marsCue {
   color: var(--hv-text-primary);
 }
+
+.scaleNote {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--hv-text-secondary) 64%, transparent);
+}
