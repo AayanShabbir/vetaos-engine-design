@@ -1,6 +1,6 @@
 {
   "budgetBytes": 12000000,
-  "totalShippedPlanetsDirBytes": 3860089,
+  "totalShippedPlanetsDirBytes": 4382227,
   "maxDimensionPx": 2048,
   "files": [
     {
@@ -213,7 +213,7 @@
       "description": "Static 1440x900 fallback still for SolarStage focus=overview (Sun + eight planets)",
       "width": 1440,
       "height": 900,
-      "bytes": 11780,
+      "bytes": 20206,
       "source": "Captured from SolarStage WebGL scene in headed Chrome",
       "license": "CC BY 4.0 / MIT (derived from Solar System Scope + three.js Earth textures)",
       "attribution": "Solar System Scope (CC BY 4.0) and three.js Earth texture (MIT)",

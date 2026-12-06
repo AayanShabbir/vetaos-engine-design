@@ -135,7 +135,7 @@ export interface OverviewPlanetOverride {
 }
 
 export const OVERVIEW_PLANET_OVERRIDES: Record<PlanetSpec['id'], OverviewPlanetOverride> = {
-  mercury: { orbitRadius: 7.5, radius: 0.66, initialAngle: -0.18 },
+  mercury: { orbitRadius: 7.5, radius: 0.78, initialAngle: -0.18 },
   venus: { orbitRadius: 9.4, radius: 0.96, initialAngle: 2.32 },
   earth: { orbitRadius: 11.6, radius: 1.16, initialAngle: -0.72 },
   mars: { orbitRadius: 13.8, radius: 0.92, initialAngle: 1.08 },
@@ -153,14 +153,14 @@ export interface OverviewPlanetStyle {
 }
 
 export const OVERVIEW_PLANET_STYLES: Record<PlanetSpec['id'], OverviewPlanetStyle> = {
-  mercury: { rimColor: [0.92, 0.88, 0.82], rimStrength: 0.56, albedoBoost: 1.48, nightLift: 1.45 },
-  venus: { rimColor: [1.0, 0.86, 0.62], rimStrength: 0.58, albedoBoost: 1.22, nightLift: 1.2 },
-  earth: { rimColor: [0.54, 0.76, 0.96], rimStrength: 0.66, albedoBoost: 1.26, nightLift: 1.2 },
-  mars: { rimColor: [0.98, 0.64, 0.44], rimStrength: 0.64, albedoBoost: 1.44, nightLift: 1.42 },
-  jupiter: { rimColor: [0.96, 0.82, 0.66], rimStrength: 0.46, albedoBoost: 1.18, nightLift: 1.1 },
-  saturn: { rimColor: [0.96, 0.88, 0.68], rimStrength: 0.46, albedoBoost: 1.22, nightLift: 1.15 },
-  uranus: { rimColor: [0.64, 0.92, 0.96], rimStrength: 0.6, albedoBoost: 1.26, nightLift: 1.22 },
-  neptune: { rimColor: [0.46, 0.72, 1.0], rimStrength: 0.64, albedoBoost: 1.32, nightLift: 1.26 },
+  mercury: { rimColor: [0.92, 0.88, 0.82], rimStrength: 0.48, albedoBoost: 1.45, nightLift: 1.35 },
+  venus: { rimColor: [1.0, 0.86, 0.62], rimStrength: 0.42, albedoBoost: 1.05, nightLift: 1.15 },
+  earth: { rimColor: [0.54, 0.76, 0.96], rimStrength: 0.50, albedoBoost: 1.15, nightLift: 1.32 },
+  mars: { rimColor: [0.98, 0.64, 0.44], rimStrength: 0.48, albedoBoost: 1.28, nightLift: 1.30 },
+  jupiter: { rimColor: [0.96, 0.82, 0.66], rimStrength: 0.34, albedoBoost: 1.05, nightLift: 1.10 },
+  saturn: { rimColor: [0.96, 0.88, 0.68], rimStrength: 0.36, albedoBoost: 1.10, nightLift: 1.15 },
+  uranus: { rimColor: [0.64, 0.92, 0.96], rimStrength: 0.44, albedoBoost: 1.10, nightLift: 1.15 },
+  neptune: { rimColor: [0.46, 0.72, 1.0], rimStrength: 0.50, albedoBoost: 1.25, nightLift: 1.25 },
 };
 
 export const FALLBACK_STILLS: Record<SolarFocusTarget, string> = {
@@ -179,7 +179,7 @@ export const OVERVIEW_BOUND_RADIUS = Math.max(
   ...PLANET_SPECS.map((p) => OVERVIEW_PLANET_OVERRIDES[p.id].orbitRadius + OVERVIEW_PLANET_OVERRIDES[p.id].radius),
 );
 const OVERVIEW_AZIMUTH = 0.36;
-const OVERVIEW_ELEVATION = 0.44;
+const OVERVIEW_ELEVATION = 0.55;
 
 /** Width between the Life roster and inspector (same panel metrics as lifePlanetFrame in planetAnchor.ts). */
 export function overviewClearWidth(width: number): number {

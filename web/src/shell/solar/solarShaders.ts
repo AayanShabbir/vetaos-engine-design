@@ -58,23 +58,25 @@ export function createOverviewSunMaterial(three: ShaderThreeLike, sunTex: unknow
         float ndotv = clamp(dot(N, V), 0.0, 1.0);
 
         vec3 tex = texture2D(uSunMap, vUv).rgb;
-        float luma = dot(tex, vec3(0.299, 0.587, 0.114));
-        float gran = smoothstep(0.18, 0.92, luma);
+        float luma = dot(tex, vec3(0.2126, 0.7152, 0.0722));
+        float gran = smoothstep(0.10, 0.78, luma);
 
-        // Incandescent white-gold center tapering to rich solar amber at the limb
-        vec3 coreColor = vec3(1.0, 0.99, 0.90);
-        vec3 midColor = vec3(1.0, 0.78, 0.28);
-        vec3 limbColor = vec3(0.96, 0.48, 0.12);
+        // Wavelength-dependent solar limb darkening: warm white-gold core to deep fiery amber limb
+        vec3 limbDark = pow(vec3(max(ndotv, 0.02)), vec3(0.32, 0.56, 0.92));
+        vec3 surface = tex * (0.78 + 0.52 * gran) * limbDark * 1.38;
 
-        float centerWeight = pow(ndotv, 0.48);
-        vec3 base = mix(limbColor, mix(midColor, coreColor, centerWeight * 0.88), pow(ndotv, 0.30));
-        vec3 detailed = base * (0.86 + 0.56 * gran) + coreColor * smoothstep(0.55, 0.94, luma) * 0.42;
+        // Incandescent convective hotspots without broad channel clipping
+        float hot = smoothstep(0.38, 0.88, luma) * pow(ndotv, 0.45);
+        surface += vec3(1.0, 0.82, 0.42) * hot * 0.36;
 
-        // Subtle chromosphere edge glow so the solar limb feels radiant, not flat
-        float rim = pow(1.0 - ndotv, 3.0);
-        vec3 chromo = vec3(1.0, 0.72, 0.26) * rim * 0.48;
+        // Restrained chromosphere rim
+        float rim = pow(1.0 - ndotv, 3.8);
+        surface += vec3(0.95, 0.28, 0.04) * rim * 0.28;
 
-        gl_FragColor = vec4(detailed + chromo, 1.0);
+        // Soft linear shoulder before sRGB output encode
+        vec3 col = surface / (vec3(1.0) + surface * 0.38);
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
       }
     `,
   });
@@ -83,7 +85,7 @@ export function createOverviewSunMaterial(three: ShaderThreeLike, sunTex: unknow
 export function createOverviewCoronaMaterial(three: ShaderThreeLike): ShaderMaterialLike {
   return new three.ShaderMaterial({
     uniforms: {
-      uCoronaScale: { value: 13.8 },
+      uCoronaScale: { value: 10.5 },
       uIntensity: { value: 1.0 },
     },
     transparent: true,
@@ -110,14 +112,14 @@ export function createOverviewCoronaMaterial(three: ShaderThreeLike): ShaderMate
         float r = length(p);
         if (r >= 1.0) discard;
 
-        // Multi-scale Gaussian falloff guaranteed to reach 0.0 well before quad edge
-        float inner = exp(-r * r * 12.5) * 0.76;
-        float mid = exp(-r * r * 5.2) * 0.32;
-        float outer = exp(-r * r * 2.5) * 0.12;
-        float edgeMask = smoothstep(1.0, 0.62, r);
-        float glow = (inner + mid + outer) * edgeMask * uIntensity;
+        // Tight limb-anchored Gaussian falloff reaching 0.0 well before quad edge
+        float d = max(0.0, r - 0.42) / 0.58;
+        float inner = exp(-d * d * 18.0) * 0.36;
+        float outer = exp(-d * d * 4.5) * 0.14;
+        float edgeMask = 1.0 - smoothstep(0.65, 1.0, r);
+        float glow = (inner + outer) * edgeMask * uIntensity;
 
-        vec3 col = mix(vec3(1.0, 0.68, 0.24), vec3(1.0, 0.96, 0.82), exp(-r * r * 8.5));
+        vec3 col = mix(vec3(0.95, 0.42, 0.10), vec3(1.0, 0.82, 0.42), exp(-d * d * 10.0));
         gl_FragColor = vec4(col * glow, glow);
       }
     `,
@@ -167,23 +169,28 @@ export function createOverviewPlanetMaterial(
         vec3 L = normalize(-vWorldPosition);
 
         float sunDot = dot(N, L);
-        float dayFactor = smoothstep(-0.38, 0.34, sunDot);
-        float diff = pow(clamp((sunDot + 0.15) / 1.15, 0.0, 1.0), 0.72);
+        float dayFactor = smoothstep(-0.28, 0.26, sunDot);
+        float diff = pow(clamp((sunDot + 0.10) / 1.10, 0.0, 1.0), 0.78);
 
         vec3 albedo = texture2D(uMap, vUv).rgb * uAlbedoBoost;
-        vec3 warmKey = vec3(1.05, 0.98, 0.88);
-        vec3 dayColor = albedo * warmKey * (0.32 + 1.02 * diff);
-        vec3 nightColor = albedo * vec3(0.18, 0.21, 0.28) * uNightLift;
+        vec3 warmKey = vec3(1.06, 0.98, 0.86);
+        vec3 dayColor = albedo * warmKey * (0.18 + 1.05 * diff);
 
-        float twilight = exp(-pow(sunDot * 4.2, 2.0)) * (1.0 - dayFactor * 0.42);
-        vec3 twilightGlow = vec3(0.95, 0.52, 0.24) * 0.10 * twilight;
+        float nightBounce = 0.75 + 0.25 * max(dot(N, V), 0.0);
+        vec3 nightColor = (albedo * 0.14 + vec3(0.012, 0.016, 0.026)) * uNightLift * nightBounce;
+
+        float twilight = exp(-pow(sunDot * 4.5, 2.0)) * (1.0 - dayFactor * 0.45);
+        vec3 twilightGlow = vec3(0.85, 0.24, 0.05) * 0.055 * twilight;
 
         float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
         float sunRim = smoothstep(-0.35, 0.55, sunDot);
-        vec3 rim = uRimColor * fresnel * uRimStrength * (0.20 + 0.80 * sunRim);
+        vec3 rimLin = pow(uRimColor, vec3(2.2));
+        vec3 rim = rimLin * fresnel * uRimStrength * (0.28 + 0.72 * sunRim);
 
         vec3 color = mix(nightColor, dayColor, dayFactor) + twilightGlow + rim;
+        color = color / (vec3(1.0) + color * 0.22);
         gl_FragColor = vec4(color, 1.0);
+        #include <colorspace_fragment>
       }
     `,
   });
@@ -229,14 +236,17 @@ export function createOverviewSaturnRingMaterial(
         if (radial < 0.0 || radial > 1.0) discard;
 
         vec4 tex = texture2D(uRingMap, vec2(radial, 0.5));
-        float alpha = tex.a * 0.92;
+        float alpha = clamp(tex.a * 0.96, 0.0, 1.0);
         if (alpha < 0.02) discard;
 
-        // Warm sunlit ice scatter + subtle backlit translucency
+        // Warm sunlit ice scatter with enhanced band contrast
+        vec3 band = pow(max(tex.rgb, vec3(0.001)), vec3(0.88));
         vec3 sunDir = normalize(-vWorldPos);
         float sunAlign = 0.65 + 0.35 * abs(sunDir.x + sunDir.z);
-        vec3 ringColor = tex.rgb * vec3(1.08, 0.98, 0.84) * (0.72 + 0.38 * sunAlign);
+        vec3 ringColor = band * vec3(1.12, 1.02, 0.86) * (0.88 + 0.28 * sunAlign);
+        ringColor = ringColor / (vec3(1.0) + ringColor * 0.20);
         gl_FragColor = vec4(ringColor, alpha);
+        #include <colorspace_fragment>
       }
     `,
   });

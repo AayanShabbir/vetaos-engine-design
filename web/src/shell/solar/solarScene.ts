@@ -795,8 +795,9 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     const projected = projectFocused();
     if (!projected || !camera.setViewOffset) return;
     const desired = lifePlanetFrame(viewWidth, viewHeight);
+    const overviewLift = currentFocus === 'overview' ? Math.round(viewHeight * 0.035) : 0;
     const dx = projected.centreX - desired.centreX;
-    const dy = projected.centreY - desired.centreY;
+    const dy = projected.centreY - (desired.centreY - overviewLift);
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
     camera.setViewOffset(viewWidth, viewHeight, dx, dy, viewWidth, viewHeight);
   }
