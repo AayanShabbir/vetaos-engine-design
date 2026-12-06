@@ -34,8 +34,21 @@ describe('backdropArbiter', () => {
     ).toBe('earth');
   });
 
-  it('respects earthBackdrop on non-Map Engine tabs', () => {
-    for (const engineTab of ['pipelines', 'fleet', 'overview', 'system'] as const) {
+  it('routes Engine Overview to solar (4K Sun) even when earthBackdrop is off', () => {
+    for (const earthBackdrop of ['on', 'off'] as const) {
+      expect(
+        resolveBackdropOwner({
+          domain: 'engine',
+          engineTab: 'overview',
+          documentHidden: false,
+          earthBackdrop,
+        }),
+      ).toBe('solar');
+    }
+  });
+
+  it('respects earthBackdrop on non-Map, non-Overview Engine tabs', () => {
+    for (const engineTab of ['pipelines', 'fleet', 'system'] as const) {
       expect(
         resolveBackdropOwner({
           domain: 'engine',

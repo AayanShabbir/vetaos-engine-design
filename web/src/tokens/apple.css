@@ -4,10 +4,8 @@
   color-scheme: dark;
 
   --apple-font: -apple-system, blinkmacsystemfont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
-  --apple-font-mono: ui-monospace, 'SF Mono', menlo, monospace;
   --apple-label: rgb(255 255 255 / 92%);
   --apple-secondary-label: rgb(235 235 245 / 72%);
-  --apple-tertiary-label: rgb(235 235 245 / 36%);
 
   /* Shared station liquid glass tokens (used by Life, School, Fitness, Money, Knowledge, Settings). */
   --station-window-fill: rgb(14 16 22 / 44%);
@@ -22,14 +20,12 @@
   --apple-system-green: #30d158;
   --apple-system-red: #ff453a;
   --apple-system-orange: #ff9f0a;
-  --apple-system-yellow: #ffd60a;
   --apple-system-pink: #ff375f;
   --apple-system-purple: #bf5af2;
   --apple-system-teal: #64d2ff;
   --apple-separator: rgb(84 84 88 / 65%);
   --apple-separator-opaque: #38383a;
   --apple-fill: rgb(120 120 128 / 36%);
-  --apple-fill-secondary: rgb(120 120 128 / 32%);
   --apple-fill-tertiary: rgb(118 118 128 / 24%);
   --apple-fill-quaternary: rgb(116 116 128 / 18%);
   --apple-bg: #000;
@@ -47,12 +43,8 @@
   --apple-radius-10: 10px;
   --apple-radius-12: 12px;
   --apple-radius-16: 16px;
-  --apple-space: 4px;
   --apple-row: 32px;
   --apple-row-interactive: 36px;
-  --apple-menubar-height: 28px;
-  --apple-dock-icon: 48px;
-  --apple-dock-icon-hover: 64px;
   --apple-type-caption-size: var(--type-min, 11px);
   --apple-type-caption-line: 16px;
   --apple-type-footnote-size: 12px;
@@ -61,25 +53,10 @@
   --apple-type-subhead-line: 16px;
   --apple-type-body-size: 14px;
   --apple-type-body-line: 20px;
-  --apple-type-callout-size: 16px;
-  --apple-type-callout-line: 24px;
   --apple-type-title3-size: 20px;
   --apple-type-title3-line: 24px;
-  --apple-type-title2-size: 22px;
-  --apple-type-title2-line: 28px;
-  --apple-type-title1-size: 28px;
-  --apple-type-title1-line: 32px;
-  --apple-type-large-size: 32px;
-  --apple-type-large-line: 40px;
-  --apple-wallpaper-fallback: radial-gradient(120% 80% at 50% 0%, #1c3a5e 0%, #0b1c30 42%, #05070c 100%);
 
   /* Shell, segmented, switch, and QuickLook helper tokens (zero raw literals in component CSS Modules) */
-  --apple-menu-word-color: rgb(255 255 255 / 78%);
-  --apple-menubar-glass-bg: rgb(28 28 30 / 72%);
-  --apple-tooltip-bg: rgb(24 24 28 / 90%);
-  --apple-tooltip-border: rgb(255 255 255 / 20%);
-  --apple-tooltip-shadow: 0 4px 12px rgb(0 0 0 / 40%);
-  --apple-spotlight-backdrop: rgb(28 28 30 / 88%);
   --apple-segmented-bg: rgb(255 255 255 / 8%);
   --apple-segmented-indicator-bg: rgb(255 255 255 / 20%);
   --apple-segmented-indicator-shadow: 0 1px 4px rgb(0 0 0 / 25%);
@@ -97,7 +74,6 @@
   --apple-ql-shadow: 0 16px 48px rgb(0 0 0 / 30%);
   --apple-ql-thumb-shadow: 0 3px 8px rgb(0 0 0 / 25%);
   --apple-ql-art-shadow: 0 3px 12px rgb(0 0 0 / 16%);
-  --apple-ql-neutral: #8e8e93;
   --apple-white: #fff;
   --apple-ql-ink-strong: #555b61;
   --apple-ql-ink-faint: #b4b6b8;
@@ -123,15 +99,6 @@
   --apple-course-cs-220: #64d2ff;
 
   /* R3 shell, dock, menubar, spotlight, drawer, and station-window tokens */
-  --apple-dock-bg: linear-gradient(165deg, rgb(255 255 255 / 17%), rgb(255 255 255 / 3.5%) 55%, rgb(255 255 255 / 10%));
-  --apple-dock-border: 1px solid rgb(255 255 255 / 38%);
-  --apple-dock-shadow: inset 0 1px rgb(255 255 255 / 65%), inset 0 -1px rgb(255 255 255 / 18%), 0 12px 32px rgb(0 0 0 / 30%);
-  --apple-dock-filter: blur(12px) saturate(150%);
-  --apple-dock-highlight: linear-gradient(rgb(255 255 255 / 17%), transparent);
-  --apple-dock-icon-shadow: drop-shadow(0 3px 4px rgb(0 0 0 / 36%));
-  --apple-menubar-text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
-  --apple-menubar-btn-hover: rgb(255 255 255 / 16%);
-  --apple-wallpaper-scrim: rgb(0 0 0 / 6%);
   --apple-drawer-bg: #1c1c1e;
   --apple-drawer-border: 1px solid rgb(255 255 255 / 12%);
   --apple-spotlight-fill: rgb(28 28 30 / 94%);
@@ -141,28 +108,12 @@
   --apple-segmented-shadow: 0 12px 40px rgb(0 0 0 / 25%), inset 0 0 0 1px rgb(255 255 255 / 16%);
   --apple-station-tab-color: rgb(235 235 245 / 72%);
   --apple-focus-white: #fff;
-  --apple-settings-sidebar-bg: rgb(16 18 24 / 22%);
-  --apple-settings-sidebar-border: 1px solid rgb(255 255 255 / 10%);
 
   /* R4 Life station tokens */
-  --apple-card-border-hover: rgb(255 255 255 / 22%);
-  --apple-life-clock-date: rgb(235 235 245 / 76%);
-  --apple-life-widget-title: rgb(235 235 245 / 80%);
-  --apple-life-row-divider: rgb(255 255 255 / 8%);
-  --apple-life-goal-divider: rgb(255 255 255 / 16%);
-  --apple-life-course-tag-bg: rgb(100 142 255 / 30%);
-  --apple-life-ask-bg: rgb(255 255 255 / 18%);
-  --apple-life-agent-status: rgb(235 235 245 / 70%);
-  --apple-life-check-muted: rgb(235 235 245 / 65%);
-  --apple-life-up-bg: rgb(48 209 88 / 12%);
-  --apple-life-down-bg: rgb(255 69 58 / 12%);
-  --apple-life-red-soft-ink: #ff6961;
-  --apple-life-move-bar: #fa114f;
 
   /* R4 Fitness station tokens. Values equal legacy computed values. */
   --apple-fitness-card-title: rgb(235 235 245 / 80%);
   --apple-fitness-meta: rgb(235 235 245 / 62%);
-  --apple-fitness-range-track: rgb(118 118 128 / 24%);
   --apple-fitness-row-divider: rgb(255 255 255 / 8%);
   --apple-fitness-play-bg: rgb(255 255 255 / 16%);
   --apple-fitness-card-hover-border: rgb(255 255 255 / 22%);
@@ -172,7 +123,6 @@
   --apple-fitness-cyan: #1eeaef;
   --apple-fitness-cyan-reticle: #7ff6f8;
   --apple-fitness-cyan-fill: rgb(30 234 239 / 8%);
-  --apple-fitness-scanline: rgb(30 234 239 / 28%);
   --apple-fitness-ring-move: #fa114f;
   --apple-fitness-ring-exercise: #92e82a;
 
@@ -180,8 +130,6 @@
   --apple-money-search-bg: rgb(118 118 128 / 24%);
   --apple-money-row-divider: rgb(255 255 255 / 8%);
   --apple-money-row-selected: rgb(255 255 255 / 10%);
-  --apple-money-range-inactive: rgb(235 235 245 / 72%);
-  --apple-money-readout-bg: rgb(28 28 30 / 92%);
   --apple-money-card-title: rgb(235 235 245 / 80%);
   --apple-money-news-placeholder: rgb(255 255 255 / 6%);
   --apple-money-budget-track: rgb(255 255 255 / 12%);
@@ -189,45 +137,14 @@
   --apple-money-search-icon: #ebebf5;
 
   /* R4 Knowledge station tokens. Values equal legacy computed values. */
-  --apple-kn-plate-side: rgb(255 255 255 / 3%);
-  --apple-kn-plate-reader: rgb(255 255 255 / 2%);
-  --apple-kn-divider: rgb(255 255 255 / 8%);
-  --apple-kn-search-bg: rgb(118 118 128 / 24%);
-  --apple-kn-search-icon: #ebebf5;
-  --apple-kn-file-selected: rgb(10 132 255 / 20%);
-  --apple-kn-code-bg: rgb(0 0 0 / 35%);
-  --apple-kn-tag-bg: rgb(10 132 255 / 18%);
-  --apple-kn-edge-stroke: rgb(255 255 255 / 30%);
-  --apple-kn-abilities-bg: rgb(255 255 255 / 8%);
-  --apple-kn-graph-label-bg: #202124;
-  --apple-kn-rail-border: 1px solid rgb(111 227 255 / 16%);
-  --apple-kn-file-selected-outline: 1px solid rgb(159 235 255);
-  --apple-kn-savant-shadow: inset 0 1px 0 0 rgb(111 227 255 / 16%);
-  --apple-kn-node-fill: rgb(11 17 28 / 86%);
-  --apple-kn-node-stroke: rgb(48 168 255 / 78%);
-  --apple-kn-node-selected-fill: rgb(0 145 255 / 16%);
-  --apple-kn-node-selected-stroke: rgb(255 146 32);
 
   /* R4 Settings station tokens. Values equal legacy computed values. */
-  --apple-settings-avatar-bg: #4a5968;
-  --apple-settings-search-bg: rgb(255 255 255 / 10%);
-  --apple-settings-nav-active: rgb(255 255 255 / 20%);
-  --apple-settings-nav-hover: rgb(255 255 255 / 12%);
-  --apple-settings-row-divider: rgb(255 255 255 / 9%);
-  --apple-settings-note-ink: #b5b5bd;
-  --apple-settings-storage-track: rgb(255 255 255 / 15%);
-  --apple-settings-ink: #f5f5f7;
-  --apple-settings-muted: rgb(235 235 245 / 60%);
   --apple-settings-chip-gray: #8e8e93;
   --apple-settings-chip-cyan: #30b0c7;
   --apple-settings-chip-mint: #64d2c3;
-  --apple-settings-deepseek-brand: #4d78ff;
-  --apple-settings-perplexity-brand: #20b2aa;
-  --apple-settings-grok-brand: #a0a6b1;
 }
 
-.tabular-nums,
-.apple-tabular {
+.tabular-nums {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
 }

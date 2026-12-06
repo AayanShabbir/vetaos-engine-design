@@ -1139,3 +1139,47 @@
 .denseTable td:first-child > span:first-child {
   display: inline-grid;
 }
+
+@media (height <= 700px), (width <= 1120px) {
+  .fleetLayout {
+    grid-template-columns: 204px minmax(0, 1fr) 232px;
+    padding: 56px 12px 40px 80px;
+    gap: 10px;
+  }
+
+  .fleetRoster,
+  .fleetCenter,
+  .fleetInspector {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .rosterRowBtn {
+    height: auto;
+    min-height: 44px;
+    padding: 4px var(--space-1);
+  }
+
+  .rosterRowTop {
+    white-space: nowrap;
+  }
+
+  .rosterRowName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .denseTable {
+    min-width: 560px;
+  }
+
+  .denseTable th:nth-child(1) { width: 96px; }
+  .denseTable th:nth-child(2) { width: 104px; }
+  .denseTable th:nth-child(3) { width: 84px; }
+  .denseTable th:nth-child(4) { width: 140px; }
+
+  .actionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}

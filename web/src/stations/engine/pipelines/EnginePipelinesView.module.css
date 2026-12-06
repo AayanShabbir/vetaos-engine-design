@@ -563,7 +563,7 @@
 .pipelineTopCapsule {
   position: absolute;
   top: var(--hv-safe-top);
-  left: 384px;
+  left: calc(88px + var(--engine-roster) + 16px);
   right: 432px;
   max-width: none;
   z-index: 16;
@@ -630,7 +630,7 @@
 .pipelineWorkspacePopover {
   position: absolute;
   top: calc(var(--hv-safe-top) + 48px);
-  left: 384px;
+  left: calc(88px + var(--engine-roster) + 16px);
   z-index: 24;
   padding: var(--space-2);
   border-radius: var(--radius-panel);

@@ -151,9 +151,11 @@ export function useOptics() {
         ...prev,
         reducedMotion: reduced || systemPrefersReducedMotion(),
       };
-      window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
-      window.dispatchEvent(new CustomEvent('veta:motion-change', { detail: { reduced: next.reducedMotion } }));
-      window.__vetaEngine?.setReducedMotion?.(next.reducedMotion);
+      queueMicrotask(() => {
+        window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+        window.dispatchEvent(new CustomEvent('veta:motion-change', { detail: { reduced: next.reducedMotion } }));
+        window.__vetaEngine?.setReducedMotion?.(next.reducedMotion);
+      });
       return next;
     });
   }, []);
@@ -162,8 +164,10 @@ export function useOptics() {
     writeStorage('vetaos.v4.reduceTransparency', String(reduced));
     setOptics((prev) => {
       const next = { ...prev, reduceTransparency: reduced };
-      window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
-      window.dispatchEvent(new CustomEvent('veta:transparency-change', { detail: { reduced } }));
+      queueMicrotask(() => {
+        window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+        window.dispatchEvent(new CustomEvent('veta:transparency-change', { detail: { reduced } }));
+      });
       return next;
     });
   }, []);
@@ -172,7 +176,9 @@ export function useOptics() {
     writeStorage('vetaos.v4.earthBackdrop', mode);
     setOptics((prev) => {
       const next = { ...prev, earthBackdrop: mode };
-      window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+      queueMicrotask(() => {
+        window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+      });
       return next;
     });
   }, []);
@@ -181,8 +187,10 @@ export function useOptics() {
     writeStorage('vetaos.v3.highContrast', String(enabled));
     setOptics((prev) => {
       const next = { ...prev, highContrast: enabled };
-      window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
-      window.dispatchEvent(new CustomEvent('veta:contrast-change', { detail: { enabled } }));
+      queueMicrotask(() => {
+        window.dispatchEvent(new CustomEvent('veta:optics-sync', { detail: next }));
+        window.dispatchEvent(new CustomEvent('veta:contrast-change', { detail: { enabled } }));
+      });
       return next;
     });
   }, []);
