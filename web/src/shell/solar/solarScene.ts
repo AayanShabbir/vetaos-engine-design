@@ -226,6 +226,8 @@ const DEFAULT_SCHEDULER: SolarScheduler = {
 };
 
 const SPRING_STIFFNESS = 1444;
+// One decode policy for full and strip bitmaps: matches the image-element reference bit-for-bit (ring alpha needs it).
+const DECODE_OPTS = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
 const SPRING_DAMPING = 76;
 const SETTLE_POS_EPS = 0.08;
 const SETTLE_VEL_EPS = 0.4;
@@ -391,15 +393,32 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     cleanup: () => void;
   }> = [];
   const fetchQueue: Array<{ bodyId: string; start: () => void }> = [];
+  const decodeQueue: Array<{ bodyId: string; start: () => void }> = [];
   let activeFetches = 0;
+  let activeDecodes = 0;
+  const pendingCropWaiters: Array<() => void> = [];
+  const flushCropWaiters = () => {
+    while (pendingCropWaiters.length > 0) pendingCropWaiters.shift()!();
+  };
+  let lastDecodeActivityMs = 0;
   const abortController = typeof AbortController === 'function' ? new AbortController() : null;
 
   const pumpFetchQueue = () => {
-    const maxConcurrent = reducedMotion ? 8 : 1;
+    const maxConcurrent = reducedMotion ? 8 : 2;
     while (activeFetches < maxConcurrent && fetchQueue.length > 0 && !disposed && !failed) {
       const idx = fetchQueue.findIndex((f) => f.bodyId === currentFocus);
       const item = idx >= 0 ? fetchQueue.splice(idx, 1)[0]! : fetchQueue.shift()!;
       activeFetches += 1;
+      item.start();
+    }
+  };
+
+  const pumpDecodeQueue = () => {
+    const maxDecode = reducedMotion ? 8 : 2;
+    while (activeDecodes < maxDecode && decodeQueue.length > 0 && !disposed && !failed) {
+      const idx = decodeQueue.findIndex((d) => d.bodyId === currentFocus);
+      const item = idx >= 0 ? decodeQueue.splice(idx, 1)[0]! : decodeQueue.shift()!;
+      activeDecodes += 1;
       item.start();
     }
   };
@@ -443,7 +462,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     if (canUseImageBitmap && THREE.Texture) {
       const tex = trackTex(new THREE.Texture());
       configureTexture(tex, isColor);
-      tex.flipY = true;
+      tex.flipY = false;
       const startFetch = () => {
         if (disposed || failed) {
           activeFetches = Math.max(0, activeFetches - 1);
@@ -454,184 +473,212 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.blob();
           })
-          .then((blob) => createImageBitmap(blob))
-          .then((bitmap) => {
+          .then((blob) => {
             activeFetches = Math.max(0, activeFetches - 1);
             pumpFetchQueue();
-            if (disposed || failed) {
-              bitmap.close?.();
-              return;
-            }
-            let bitmapClosed = false;
-            const closeMainBitmap = () => {
-              if (!bitmapClosed) {
-                bitmapClosed = true;
-                bitmap.close?.();
-              }
-            };
-            const applyBitmap = () => {
+            if (disposed || failed) return;
+            const runDecode = () => {
               if (disposed || failed) {
-                closeMainBitmap();
+                activeDecodes = Math.max(0, activeDecodes - 1);
                 return;
               }
-              (tex as ThreeTexture & { isDataTexture?: boolean }).isDataTexture = false;
-              tex.generateMipmaps = true;
-              if (THREE.LinearMipmapLinearFilter !== undefined) {
-                tex.minFilter = THREE.LinearMipmapLinearFilter;
-              }
-              (tex as ThreeTexture & { image?: unknown }).image = bitmap;
-              tex.needsUpdate = true;
-              onReady?.(tex);
-              handleTextureLoad(tex, isColor, true, true);
-              renderer.initTexture?.(tex);
-            };
-            const canStripUpload =
-              !reducedMotion &&
-              running &&
-              typeof renderer.getContext === 'function' &&
-              typeof renderer.properties?.get === 'function' &&
-              typeof bitmap.width === 'number' &&
-              typeof bitmap.height === 'number' &&
-              bitmap.width >= 1024 &&
-              bitmap.height >= 512 &&
-              typeof createImageBitmap === 'function';
-            if (reducedMotion || !running) {
-              applyBitmap();
-            } else if (canStripUpload) {
-              const w = bitmap.width;
-              const h = bitmap.height;
-              const stripsCount = 6;
-              const stripH = Math.ceil(h / stripsCount);
-              const stripJobs: Array<Promise<{ y: number; sh: number; sb: ImageBitmap }>> = [];
-              for (let s = 0; s < stripsCount; s += 1) {
-                const sy = s * stripH;
-                const sh = Math.min(stripH, h - sy);
-                if (sh > 0) {
-                  stripJobs.push(
-                    createImageBitmap(bitmap, 0, sy, w, sh, { imageOrientation: 'flipY' }).then((sb) => ({
-                      y: sy,
-                      sh,
-                      sb,
-                    })),
-                  );
-                }
-              }
-              void Promise.all(stripJobs)
-                .then((strips) => {
+              createImageBitmap(blob, { imageOrientation: 'flipY', ...DECODE_OPTS })
+                .then(async (bitmap) => {
+                  lastDecodeActivityMs = scheduler.now();
                   if (disposed || failed) {
-                    closeMainBitmap();
-                    for (const st of strips) st.sb.close?.();
+                    bitmap.close?.();
+                    activeDecodes = Math.max(0, activeDecodes - 1);
+                    pumpDecodeQueue();
                     return;
                   }
-                  if (reducedMotion || !running) {
-                    for (const st of strips) st.sb.close?.();
-                    applyBitmap();
-                    return;
-                  }
-                  let stripAborted = false;
-                  const closeAllStrips = () => {
-                    for (const st of strips) st.sb.close?.();
+                  let bitmapClosed = false;
+                  const closeMainBitmap = () => {
+                    if (!bitmapClosed) {
+                      bitmapClosed = true;
+                      bitmap.close?.();
+                    }
                   };
-                  readyBitmaps.push({
-                    bodyId,
-                    weight: 3,
-                    cleanup: () => {
-                      stripAborted = true;
+                  const applyBitmap = () => {
+                    if (disposed || failed) {
                       closeMainBitmap();
-                      closeAllStrips();
-                    },
-                    apply: () => {
-                      if (disposed || failed || stripAborted) {
+                      return;
+                    }
+                    (tex as ThreeTexture & { isDataTexture?: boolean }).isDataTexture = false;
+                    tex.flipY = false;
+                    tex.generateMipmaps = true;
+                    if (THREE.LinearMipmapLinearFilter !== undefined) {
+                      tex.minFilter = THREE.LinearMipmapLinearFilter;
+                    }
+                    (tex as ThreeTexture & { image?: unknown }).image = bitmap;
+                    tex.needsUpdate = true;
+                    onReady?.(tex);
+                    handleTextureLoad(tex, isColor, true, true);
+                    renderer.initTexture?.(tex);
+                  };
+                  const canStripUpload =
+                    !reducedMotion &&
+                    running &&
+                    typeof renderer.getContext === 'function' &&
+                    typeof renderer.properties?.get === 'function' &&
+                    typeof bitmap.width === 'number' &&
+                    typeof bitmap.height === 'number' &&
+                    bitmap.width >= 1024 &&
+                    bitmap.height >= 512 &&
+                    typeof createImageBitmap === 'function';
+                  if (reducedMotion || !running) {
+                    activeDecodes = Math.max(0, activeDecodes - 1);
+                    pumpDecodeQueue();
+                    applyBitmap();
+                  } else if (canStripUpload) {
+                    const w = bitmap.width;
+                    const h = bitmap.height;
+                    const stripsCount = h >= 2048 ? 9 : 6;
+                    const stripH = Math.ceil(h / stripsCount);
+                    const strips: Array<{ y: number; sh: number; sb: ImageBitmap }> = [];
+                    try {
+                      for (let s = 0; s < stripsCount; s += 1) {
+                        if (disposed || failed || reducedMotion || !running) break;
+                        const sy = s * stripH;
+                        const sh = Math.min(stripH, h - sy);
+                        if (sh > 0) {
+                          const sb = await createImageBitmap(bitmap, 0, sy, w, sh, { imageOrientation: 'from-image', ...DECODE_OPTS });
+                          strips.push({ y: sy, sh, sb });
+                          if (s + 1 < stripsCount && !disposed && !failed && !reducedMotion && running) {
+                            await new Promise<void>((r) => pendingCropWaiters.push(r));
+                          }
+                        }
+                      }
+                      activeDecodes = Math.max(0, activeDecodes - 1);
+                      pumpDecodeQueue();
+                      if (disposed || failed) {
                         closeMainBitmap();
-                        closeAllStrips();
+                        for (const st of strips) st.sb.close?.();
                         return;
                       }
                       if (reducedMotion || !running) {
-                        stripAborted = true;
-                        closeAllStrips();
+                        for (const st of strips) st.sb.close?.();
                         applyBitmap();
                         return;
                       }
-                      (tex as ThreeTexture & { image?: unknown; isDataTexture?: boolean }).image = {
-                        data: null,
-                        width: w,
-                        height: h,
+                      let stripAborted = false;
+                      const closeAllStrips = () => {
+                        for (const st of strips) st.sb.close?.();
                       };
-                      (tex as ThreeTexture & { isDataTexture?: boolean }).isDataTexture = true;
-                      tex.generateMipmaps = true;
-                      if (THREE.LinearMipmapLinearFilter !== undefined) {
-                        tex.minFilter = THREE.LinearMipmapLinearFilter;
-                      }
-                      tex.needsUpdate = true;
-                      renderer.initTexture?.(tex);
-                      const gl = renderer.getContext?.();
-                      const glTex = renderer.properties?.get(tex)?.__webglTexture;
-                      if (!gl || !glTex) {
-                        stripAborted = true;
-                        closeAllStrips();
-                        applyBitmap();
-                        return;
-                      }
+                      readyBitmaps.push({
+                        bodyId,
+                        weight: 2,
+                        cleanup: () => {
+                          stripAborted = true;
+                          closeMainBitmap();
+                          closeAllStrips();
+                        },
+                        apply: () => {
+                          if (disposed || failed || stripAborted) {
+                            closeMainBitmap();
+                            closeAllStrips();
+                            return;
+                          }
+                          if (reducedMotion || !running) {
+                            stripAborted = true;
+                            closeAllStrips();
+                            applyBitmap();
+                            return;
+                          }
+                          (tex as ThreeTexture & { image?: unknown; isDataTexture?: boolean }).image = {
+                            data: null,
+                            width: w,
+                            height: h,
+                          };
+                          (tex as ThreeTexture & { isDataTexture?: boolean }).isDataTexture = true;
+                          tex.flipY = false;
+                          tex.generateMipmaps = true;
+                          if (THREE.LinearMipmapLinearFilter !== undefined) {
+                            tex.minFilter = THREE.LinearMipmapLinearFilter;
+                          }
+                          tex.needsUpdate = true;
+                          renderer.initTexture?.(tex);
+                          const gl = renderer.getContext?.();
+                          const glTex = renderer.properties?.get(tex)?.__webglTexture;
+                          if (!gl || !glTex) {
+                            stripAborted = true;
+                            closeAllStrips();
+                            applyBitmap();
+                            return;
+                          }
+                          closeMainBitmap();
+                        },
+                      });
+                      strips.forEach((st) => {
+                        readyBitmaps.push({
+                          bodyId,
+                          weight: 1,
+                          cleanup: () => {
+                            st.sb.close?.();
+                          },
+                          apply: () => {
+                            if (disposed || failed || stripAborted) {
+                              st.sb.close?.();
+                              return;
+                            }
+                            const gl = renderer.getContext?.();
+                            const glTex = renderer.properties?.get(tex)?.__webglTexture;
+                            if (gl && glTex) {
+                              gl.bindTexture(gl.TEXTURE_2D, glTex);
+                              gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, st.y, gl.RGBA, gl.UNSIGNED_BYTE, st.sb);
+                            } else {
+                              stripAborted = true;
+                            }
+                            st.sb.close?.();
+                          },
+                        });
+                      });
+                      readyBitmaps.push({
+                        bodyId,
+                        weight: 3,
+                        cleanup: () => {},
+                        apply: () => {
+                          if (disposed || failed || stripAborted) return;
+                          const gl = renderer.getContext?.();
+                          const glTex = renderer.properties?.get(tex)?.__webglTexture;
+                          if (!gl || !glTex) return;
+                          gl.bindTexture(gl.TEXTURE_2D, glTex);
+                          gl.generateMipmap(gl.TEXTURE_2D);
+                          (tex as ThreeTexture & { isDataTexture?: boolean }).isDataTexture = false;
+                          tex.generateMipmaps = true;
+                          if (THREE.LinearMipmapLinearFilter !== undefined) {
+                            tex.minFilter = THREE.LinearMipmapLinearFilter;
+                          }
+                          onReady?.(tex);
+                          handleTextureLoad(tex, isColor, true, true);
+                        },
+                      });
+                    } catch {
+                      activeDecodes = Math.max(0, activeDecodes - 1);
+                      pumpDecodeQueue();
                       closeMainBitmap();
-                    },
-                  });
-                  strips.forEach((st) => {
+                      for (const st of strips) st.sb.close?.();
+                      if (!disposed && !failed) handleTextureError();
+                    }
+                  } else {
+                    activeDecodes = Math.max(0, activeDecodes - 1);
+                    pumpDecodeQueue();
                     readyBitmaps.push({
                       bodyId,
-                      weight: 1,
-                      cleanup: () => {
-                        st.sb.close?.();
-                      },
-                      apply: () => {
-                        if (disposed || failed || stripAborted) {
-                          st.sb.close?.();
-                          return;
-                        }
-                        const gl = renderer.getContext?.();
-                        const glTex = renderer.properties?.get(tex)?.__webglTexture;
-                        if (gl && glTex) {
-                          gl.bindTexture(gl.TEXTURE_2D, glTex);
-                          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, h - st.y - st.sh, gl.RGBA, gl.UNSIGNED_BYTE, st.sb);
-                        } else {
-                          stripAborted = true;
-                        }
-                        st.sb.close?.();
-                      },
+                      weight: 8,
+                      cleanup: closeMainBitmap,
+                      apply: applyBitmap,
                     });
-                  });
-                  readyBitmaps.push({
-                    bodyId,
-                    weight: 3,
-                    cleanup: () => {},
-                    apply: () => {
-                      if (disposed || failed || stripAborted) return;
-                      const gl = renderer.getContext?.();
-                      const glTex = renderer.properties?.get(tex)?.__webglTexture;
-                      if (!gl || !glTex) return;
-                      gl.bindTexture(gl.TEXTURE_2D, glTex);
-                      gl.generateMipmap(gl.TEXTURE_2D);
-                      (tex as ThreeTexture & { isDataTexture?: boolean }).isDataTexture = false;
-                      tex.generateMipmaps = true;
-                      if (THREE.LinearMipmapLinearFilter !== undefined) {
-                        tex.minFilter = THREE.LinearMipmapLinearFilter;
-                      }
-                      onReady?.(tex);
-                      handleTextureLoad(tex, isColor, true, true);
-                    },
-                  });
+                  }
                 })
                 .catch(() => {
-                  closeMainBitmap();
-                  if (!disposed && !failed) handleTextureError();
+                  activeDecodes = Math.max(0, activeDecodes - 1);
+                  if (disposed || failed) return;
+                  pumpDecodeQueue();
+                  handleTextureError();
                 });
-            } else {
-              readyBitmaps.push({
-                bodyId,
-                weight: 8,
-                cleanup: closeMainBitmap,
-                apply: applyBitmap,
-              });
-            }
+            };
+            decodeQueue.push({ bodyId, start: runDecode });
+            pumpDecodeQueue();
           })
           .catch(() => {
             activeFetches = Math.max(0, activeFetches - 1);
@@ -1451,11 +1498,13 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   }
 
   function drainDeferredForReducedMotion() {
+    flushCropWaiters();
     while (deferredLoads.length > 0 && !disposed && !failed) {
       const fn = deferredLoads.shift()!;
       fn();
     }
     pumpFetchQueue();
+    pumpDecodeQueue();
     while (readyBitmaps.length > 0 && !disposed && !failed) {
       const entry = readyBitmaps.shift()!;
       entry.apply();
@@ -1466,14 +1515,23 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     }
   }
 
-  const UPLOAD_MIN_GAP_MS = 18;
+  const UPLOAD_MIN_GAP_MS = 15;
   let lastBitmapUploadMs = 0;
   let nextUploadGapMs = UPLOAD_MIN_GAP_MS;
+  let uploadCooldownFrames = 0;
+  let slowSkips = 0;
+  let heavyPreWaitDone = false;
+  let wasSettled = settled;
 
   function tick(nowMs: number) {
     if (!running || disposed || failed) return;
-    const dt = lastTimeMs > 0 ? Math.max(0, Math.min(0.1, (nowMs - lastTimeMs) / 1000)) : 1 / 60;
+    const rawFrameDtMs = lastTimeMs > 0 ? nowMs - lastTimeMs : 16.67;
+    const dt = lastTimeMs > 0 ? Math.max(0, Math.min(0.1, rawFrameDtMs / 1000)) : 1 / 60;
     lastTimeMs = nowMs;
+    if (settled && !wasSettled) {
+      uploadCooldownFrames = Math.max(uploadCooldownFrames, 2);
+    }
+    wasSettled = settled;
     const isVisibleBody = (bodyId: string) =>
       currentFocus === 'overview' || bodyId === currentFocus || bodyId === 'sky' || bodyId === 'sun';
     if (settled && frameCount >= 2 && deferredLoads.length > 0) {
@@ -1482,20 +1540,44 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         fn();
       }
     }
-    if (readyBitmaps.length > 0 && settled && nowMs - lastBitmapUploadMs >= nextUploadGapMs) {
+    let didUpload = false;
+    if (uploadCooldownFrames > 0) {
+      uploadCooldownFrames -= 1;
+    } else if (rawFrameDtMs > 22.0 && slowSkips < 2) {
+      slowSkips += 1;
+    } else if (
+      readyBitmaps.length > 0 &&
+      settled &&
+      nowMs - lastDecodeActivityMs >= 16 &&
+      nowMs - lastBitmapUploadMs >= nextUploadGapMs
+    ) {
+      slowSkips = 0;
+      didUpload = true;
       const idx = readyBitmaps.findIndex((b) => b.bodyId === currentFocus);
       const visIdx = idx >= 0 ? idx : readyBitmaps.findIndex((b) => isVisibleBody(b.bodyId));
       const pickIdx = visIdx >= 0 ? visIdx : 0;
-      const next = readyBitmaps.splice(pickIdx, 1)[0]!;
-      lastBitmapUploadMs = nowMs;
-      nextUploadGapMs = next.weight > 1 ? 36 : UPLOAD_MIN_GAP_MS;
-      next.apply();
+      const peek = readyBitmaps[pickIdx]!;
+      if (peek.weight >= 3 && !heavyPreWaitDone) {
+        heavyPreWaitDone = true;
+      } else {
+        heavyPreWaitDone = false;
+        const next = readyBitmaps.splice(pickIdx, 1)[0]!;
+        lastBitmapUploadMs = nowMs;
+        if (next.weight > 1) {
+          nextUploadGapMs = UPLOAD_MIN_GAP_MS;
+          uploadCooldownFrames = 1;
+        } else {
+          nextUploadGapMs = UPLOAD_MIN_GAP_MS;
+        }
+        next.apply();
+      }
     } else if (settled && texturedFrames > 0 && pendingInitTextures.length > 0 && frameCount % 4 === 0) {
       const tex = pendingInitTextures.shift()!;
       renderer.initTexture?.(tex);
     }
     stepSimulation(dt);
     renderCurrentFrame();
+    if (!didUpload && pendingCropWaiters.length > 0) pendingCropWaiters.shift()!();
     if (running && !reducedMotion && !disposed && !failed) {
       rafId = scheduler.requestAnimationFrame(tick);
     } else {
@@ -1633,6 +1715,8 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       abortController?.abort();
       deferredLoads.length = 0;
       fetchQueue.length = 0;
+      decodeQueue.length = 0;
+      flushCropWaiters();
       pendingInitTextures.length = 0;
       while (readyBitmaps.length > 0) {
         readyBitmaps.shift()!.cleanup();

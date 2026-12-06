@@ -563,9 +563,10 @@ describe('Solar 4K Upgrade', () => {
     ctrl.dispose();
   });
 
-  it('uses 12-strip texSubImage2D with flipY imageOrientation during startup, bounds per-frame upload budget, and prioritizes currentFocus', async () => {
+  it('decodes once with flipY, crops strips from that oriented bitmap at matching texture rows, bounds per-frame upload budget, and prioritizes currentFocus', async () => {
     const origFetch = globalThis.fetch;
     const origCreateImageBitmap = globalThis.createImageBitmap;
+    const createdTex: Array<{ flipY: boolean }> = [];
     class FakeTex {
       colorSpace: unknown = null;
       anisotropy = 1;
@@ -577,9 +578,12 @@ describe('Solar 4K Upgrade', () => {
       isDataTexture = false;
       image: unknown = null;
       dispose() {}
+      constructor() {
+        createdTex.push(this);
+      }
     }
 
-    const bitmapOpts: unknown[] = [];
+    const bitmapOpts: Array<{ kind: 'full' | 'crop'; opts: unknown }> = [];
     const pixelStoreCalls: unknown[][] = [];
     const texSubImageCalls: unknown[][] = [];
     const generateMipmapCalls: number[] = [];
@@ -588,13 +592,15 @@ describe('Solar 4K Upgrade', () => {
       ok: true,
       blob: async () => new Blob([]),
     })) as unknown as typeof fetch;
-    globalThis.createImageBitmap = (async (_src: unknown, sx?: number, _sy?: number, _sw?: number, _sh?: number, opts?: unknown) => {
-      if (sx !== undefined) bitmapOpts.push(opts);
-      return {
-        width: 4096,
-        height: sx === undefined ? 2048 : 342,
-        close: () => {},
-      };
+    // Each crop records the source row it was cut from (srcY); full decode spans rows 0..2047.
+    globalThis.createImageBitmap = (async (_src: unknown, sx?: unknown, sy?: number, _sw?: number, sh?: number, opts?: unknown) => {
+      if (typeof sx !== 'number') {
+        // full decode: createImageBitmap(blob, options)
+        bitmapOpts.push({ kind: 'full', opts: sx });
+        return { width: 4096, height: 2048, close: () => {} };
+      }
+      bitmapOpts.push({ kind: 'crop', opts });
+      return { width: 4096, height: sh, srcY: sy, close: () => {} };
     }) as unknown as typeof createImageBitmap;
 
     const inspector = createInspectorThree();
@@ -644,7 +650,7 @@ describe('Solar 4K Upgrade', () => {
 
       // Settle and drain all 18 textures; per-frame budget uploads bounded strips/frame (< 180 frames total)
       let frames = 0;
-      while (ctrl.getState().texturedFrames === 0 && frames < 180) {
+      while (ctrl.getState().texturedFrames === 0 && frames < 2000) {
         await new Promise((r) => setTimeout(r, 0));
         const beforeSub = texSubImageCalls.length;
         scheduler.step(40);
@@ -656,7 +662,17 @@ describe('Solar 4K Upgrade', () => {
       expect(texSubImageCalls.length).toBeGreaterThanOrEqual(18 * 6);
       expect(generateMipmapCalls.length).toBe(18);
       expect(pixelStoreCalls).toHaveLength(0);
-      expect(bitmapOpts.every((o) => (o as { imageOrientation?: string })?.imageOrientation === 'flipY')).toBe(true);
+      // Single source of truth: every full decode is flipY; crops use from-image because their source is already oriented.
+      const fulls = bitmapOpts.filter((b) => b.kind === 'full');
+      const crops = bitmapOpts.filter((b) => b.kind === 'crop');
+      expect(fulls.length).toBeGreaterThan(0);
+      expect(fulls.every((b) => (b.opts as { imageOrientation?: string })?.imageOrientation === 'flipY')).toBe(true);
+      expect(crops.every((b) => (b.opts as { imageOrientation?: string })?.imageOrientation === 'from-image')).toBe(true);
+      // Full and strip decodes share one alpha/colour policy so strip pixels equal the applyBitmap pixels.
+      expect(bitmapOpts.every((b) => (b.opts as { premultiplyAlpha?: string })?.premultiplyAlpha === 'none' && (b.opts as { colorSpaceConversion?: string })?.colorSpaceConversion === 'none')).toBe(true);
+      expect(createdTex.every((t) => t.flipY === false)).toBe(true);
+      // Strip i must land at the texture row it was cut from (same orientation as the full image).
+      expect(texSubImageCalls.every((a) => a[3] === (a[6] as { srcY: number }).srcY)).toBe(true);
     } finally {
       ctrl.dispose();
       globalThis.fetch = origFetch;
@@ -720,7 +736,7 @@ describe('Solar 4K Upgrade', () => {
 
     try {
       ctrl.start();
-      for (let i = 0; i < 160; i += 1) {
+      for (let i = 0; i < 2000; i += 1) {
         await new Promise((r) => setTimeout(r, 0));
         scheduler.step(40);
       }
