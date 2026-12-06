@@ -1,18 +1,30 @@
 import type { FitnessWorkout } from '../../../data/fitness';
 import styles from '../FitnessStation.module.css';
+import planet from '../FitnessPlanet.module.css';
+import { fitnessWorkoutId } from '../fitnessAnchor';
+import { selectFitness, useFitnessSelection } from '../fitnessSelection';
 import { FitnessPlayIcon } from './FitnessPlayIcon';
 
 export function FitnessWorkoutCard({ workout }: { workout: FitnessWorkout }) {
+  const { selectedId } = useFitnessSelection();
+  const id = fitnessWorkoutId(workout.id);
+  const selected = selectedId === id;
+
   return (
-    <article className={`${styles.fitnessWorkout} fitness-workout`}>
+    <article
+      className={`${styles.fitnessWorkout} ${planet.fitnessWorkoutCard} ${selected ? planet.isSelected : ''} fitness-workout`}
+      data-fitness-id={id}
+      data-fitness-label={workout.title}
+      onClick={() => selectFitness(id)}
+    >
       <img
         className={`${styles.fitnessWorkoutImg} fitness-workout-img`}
         src={workout.image}
         alt={workout.title}
       />
-      <div className={`${styles.fitnessWorkoutFoot} fitness-workout-foot`}>
+      <div className={`${styles.fitnessWorkoutFoot} ${planet.fitnessWorkoutFoot} fitness-workout-foot`}>
         <div className={`${styles.fitnessWorkoutCopy} fitness-workout-copy`}>
-          <span className={`${styles.fitnessWorkoutTitle} fitness-workout-title`}>
+          <span className={`${styles.fitnessWorkoutTitle} fitness-workout-title`} title={workout.title}>
             <span>{workout.title}</span>
           </span>
           <span className={`${styles.fitnessWorkoutMeta} fitness-workout-meta`}>
@@ -21,8 +33,12 @@ export function FitnessWorkoutCard({ workout }: { workout: FitnessWorkout }) {
         </div>
         <button
           type="button"
-          className={`${styles.fitnessPlay} fitness-play`}
+          className={`${styles.fitnessPlay} ${planet.fitnessPlayBtn} fitness-play`}
           aria-label={`Play ${workout.title}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectFitness(id);
+          }}
         >
           <FitnessPlayIcon />
         </button>

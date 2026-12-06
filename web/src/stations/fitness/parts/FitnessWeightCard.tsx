@@ -3,6 +3,7 @@ import { useDomains } from '../../../data/domainsStore';
 import { INITIAL_FITDAYS_METRICS, fitnessWeightPoints } from '../../../data/fitness';
 import { CHART_PALETTE } from '../../../tokens/palette';
 import styles from '../FitnessStation.module.css';
+import planet from '../FitnessPlanet.module.css';
 import { FitnessCard } from './FitnessCard';
 import { FitnessRangeControl } from './FitnessRangeControl';
 
@@ -13,7 +14,7 @@ export function FitnessWeightCard({ now }: { now: Date }) {
   return (
     <FitnessCard
       title="Weight"
-      className={`${styles.fitnessWeight} fitness-weight`}
+      className={`${styles.fitnessWeight} ${planet.fitnessChartCard} fitness-weight`}
       headRight={<FitnessRangeControl />}
     >
       <div className={`${styles.fitnessChart} fitness-chart`} data-chart="weight">

@@ -52,10 +52,19 @@ export function StationWindow({ station, shellClassName, children }: StationWind
     return <>{children}</>;
   }
 
-  // Planet stations (Life, School, Money) draw their own tabs in the list header, so the top tablist is off.
-  const isPlanet = station === 'life' || station === 'school' || station === 'money';
+  // Planet stations (Life, School, Fitness, Money) draw their own tabs in the list header, so the top tablist is off.
+  const isPlanet = station === 'life' || station === 'school' || station === 'fitness' || station === 'money';
   const isHud = isPlanet;
-  const planet = station === 'life' ? 'earth' : station === 'school' ? 'mars' : station === 'money' ? 'jupiter' : undefined;
+  const planet =
+    station === 'life'
+      ? 'earth'
+      : station === 'school'
+        ? 'mars'
+        : station === 'fitness'
+          ? 'venus'
+          : station === 'money'
+            ? 'jupiter'
+            : undefined;
   const showTabs = Boolean(tabConfig) && !isPlanet;
 
   return (

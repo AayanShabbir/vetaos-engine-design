@@ -1,14 +1,19 @@
 import { Chart } from '../../../components/Chart';
 import { DEMO_ACTIVITY } from '../../../data/fitness';
 import styles from '../FitnessStation.module.css';
+import planet from '../FitnessPlanet.module.css';
+import { fitnessMetricId } from '../fitnessAnchor';
+import { selectFitness, useFitnessSelection } from '../fitnessSelection';
 import { FitnessCard } from './FitnessCard';
 
 const SWATCH_CLASSES = [styles.isMove, styles.isExercise, styles.isStand] as const;
 
 export function FitnessActivityCard() {
+  const { selectedId } = useFitnessSelection();
+
   return (
-    <FitnessCard title="Activity" className={`${styles.fitnessActivity} fitness-activity`}>
-      <div className={`${styles.fitnessRingsBody} fitness-rings-body`}>
+    <FitnessCard title="Activity" className={`${styles.fitnessActivity} ${planet.fitnessHudCard} fitness-activity`}>
+      <div className={`${styles.fitnessRingsBody} ${planet.fitnessRingsBody} fitness-rings-body`}>
         <div
           className={`${styles.fitnessChart} fitness-chart fitness-rings-host`}
           data-chart="rings"
@@ -26,11 +31,17 @@ export function FitnessActivityCard() {
           {DEMO_ACTIVITY.map((ring, index) => {
             const unit = ring.unit === 'h' ? 'hr' : ring.unit;
             const swatchClass = SWATCH_CLASSES[index] ?? styles.isStand;
+            const id = fitnessMetricId(ring.label);
+            const selected = selectedId === id;
             return (
               <button
                 key={ring.label}
                 type="button"
-                className={`${styles.fitnessRingValue} fitness-ring-value`}
+                className={`${styles.fitnessRingValue} ${planet.fitnessSelectableRow} ${selected ? planet.isSelected : ''} fitness-ring-value`}
+                data-fitness-id={id}
+                data-fitness-label={ring.label}
+                aria-pressed={selected}
+                onClick={() => selectFitness(id)}
               >
                 <span className={`${styles.fitnessRingSwatch} ${swatchClass} fitness-ring-swatch`} />
                 <span className={`${styles.fitnessRingLabel} fitness-ring-label`}>
