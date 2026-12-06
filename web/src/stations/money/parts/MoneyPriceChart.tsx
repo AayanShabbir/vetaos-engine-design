@@ -8,6 +8,12 @@ import {
 import { CHART_PALETTE } from '../../../tokens/palette';
 import styles from '../MoneyStation.module.css';
 
+function resolveToken(name: string, fallback: string): string {
+  if (typeof document === 'undefined') return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
 export function MoneyPriceChart({
   quote,
   range,
@@ -17,6 +23,13 @@ export function MoneyPriceChart({
   range: MoneyRange;
   series: MoneySeriesResult;
 }) {
+  const accent = series.pct < 0
+    ? resolveToken('--hv-status-offline', CHART_PALETTE.appleRed)
+    : resolveToken('--apple-amber-label', CHART_PALETTE.appleTeal);
+  const fill = series.pct < 0
+    ? resolveToken('--hud-status-down-bg', CHART_PALETTE.priceDownFill)
+    : resolveToken('--apple-amber-soft', CHART_PALETTE.priceUpFill);
+
   return (
     <div className={`${styles.moneyChartSlot} money-chart-slot`}>
       <div
@@ -33,7 +46,8 @@ export function MoneyPriceChart({
             values: series.values,
             prevClose: series.prevClose,
             ticks: series.ticks,
-            accent: series.pct < 0 ? CHART_PALETTE.appleRed : CHART_PALETTE.appleGreen,
+            accent,
+            fill,
             digits: 2,
             tickLabel: (ts) => moneyTickLabel(ts, range),
           }}

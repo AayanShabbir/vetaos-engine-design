@@ -60,10 +60,12 @@ export function MoneyStockInspector({ now }: { now: Date }) {
   const bid = (selected.price - 0.03).toFixed(2);
   const ask = (selected.price + 0.03).toFixed(2);
 
-  const stats: Array<[string, string]> = [
+  const leftStats: Array<[string, string]> = [
     ['Open', (intraday[0] ?? selected.open).toFixed(2)],
     ['High', Math.max(...intraday).toFixed(2)],
     ['Low', Math.min(...intraday).toFixed(2)],
+  ];
+  const rightStats: Array<[string, string]> = [
     ['Vol', selected.vol],
     ['P/E', selected.pe],
     [
@@ -104,38 +106,40 @@ export function MoneyStockInspector({ now }: { now: Date }) {
 
   return (
     <div className={`${planet.moneyInspectorBody} money-main`}>
-      <div className={planet.moneyInspectorHead}>
-        <span className={planet.moneyInspectorTitle}>STOCK INSPECTOR</span>
-        <span className={`${chamferStyles.chamfer} ${planet.moneySelectedBadge}`} style={CUT}>
-          SELECTED
-        </span>
-      </div>
-
-      <div className={`${styles.moneyHead} money-head`}>
-        <div className={`${styles.moneyId} money-id`}>
-          <span className={`${styles.moneyIdSymbol} money-id-symbol`}>
-            <span>{selected.symbol}</span>
-          </span>
-          <span className={`${styles.moneyIdCompany} money-id-company`}>
-            <span>{selected.company}</span>
+      <div className={planet.moneyInspectorSticky}>
+        <div className={planet.moneyInspectorHead}>
+          <span className={planet.moneyInspectorTitle}>STOCK INSPECTOR</span>
+          <span className={`${chamferStyles.chamfer} ${planet.moneySelectedBadge}`} style={CUT}>
+            SELECTED
           </span>
         </div>
-        <p className={`${styles.moneyVenue} money-venue`}>
-          {`${selected.venue} · USD · ${moneySessionLabel(now)}`}
-        </p>
-      </div>
 
-      <div className={`${styles.moneyPriceRow} ${planet.moneyQuoteRow} money-price-row`}>
-        <span className={`${styles.moneyPrice} money-price`}>
-          <span>{selected.price.toFixed(2)}</span>
-        </span>
-        <span
-          className={`${styles.moneyPriceChange} ${
-            changeUpClass === 'is-up' ? styles.isUp : styles.isDown
-          } money-price-change ${changeUpClass}`}
-        >
-          <span>{`${moneyUsd(changeAbs, true)} (${moneyPct(series.pct)})`}</span>
-        </span>
+        <div className={`${styles.moneyHead} money-head`}>
+          <div className={`${styles.moneyId} money-id`}>
+            <span className={`${styles.moneyIdSymbol} money-id-symbol`}>
+              <span>{selected.symbol}</span>
+            </span>
+            <span className={`${styles.moneyIdCompany} money-id-company`}>
+              <span>{selected.company}</span>
+            </span>
+          </div>
+          <p className={`${styles.moneyVenue} money-venue`}>
+            {`${selected.venue} · USD · ${moneySessionLabel(now)}`}
+          </p>
+        </div>
+
+        <div className={`${styles.moneyPriceRow} ${planet.moneyQuoteRow} money-price-row`}>
+          <span className={`${styles.moneyPrice} money-price`}>
+            <span>{selected.price.toFixed(2)}</span>
+          </span>
+          <span
+            className={`${styles.moneyPriceChange} ${
+              changeUpClass === 'is-up' ? styles.isUp : styles.isDown
+            } money-price-change ${changeUpClass}`}
+          >
+            <span>{`${moneyUsd(changeAbs, true)} (${moneyPct(series.pct)})`}</span>
+          </span>
+        </div>
       </div>
 
       <div className={planet.moneySpreadLine}>
@@ -147,11 +151,19 @@ export function MoneyStockInspector({ now }: { now: Date }) {
         <MoneyPriceChart quote={selected} range={range} series={series} />
       </div>
 
-      <div className={`${styles.moneyStats} money-stats`}>
-        {stats.map(([label, value]) => (
-          <div key={label} className={`${styles.moneyStat} money-stat`}>
-            <span className={`${styles.moneyStatLabel} money-stat-label`}>{label}</span>
-            <span className={`${styles.moneyStatValue} money-stat-value`}>{value}</span>
+      <div className={`${planet.moneyStatsGrid} money-stats`}>
+        {[leftStats, rightStats].map((group, idx) => (
+          <div
+            key={idx}
+            className={`${chamferStyles.chamfer} ${planet.moneyStatCard}`}
+            style={CUT}
+          >
+            {group.map(([label, value]) => (
+              <div key={label} className={`${planet.moneyStatCardRow} money-stat`}>
+                <span className={`${styles.moneyStatLabel} money-stat-label`}>{label}</span>
+                <span className={`${styles.moneyStatValue} money-stat-value`}>{value}</span>
+              </div>
+            ))}
           </div>
         ))}
       </div>

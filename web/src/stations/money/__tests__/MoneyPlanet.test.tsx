@@ -11,12 +11,13 @@ import {
   MONEY_TAB_LABELS,
   moneyAnchorForId,
   moneyBudgetId,
+  moneyLabelForId,
   moneyPaneOfId,
   moneyPaperId,
   moneyRowId,
   moneyTabId,
 } from '../moneyAnchor';
-import { selectMoney } from '../moneySelection';
+import { clearMoneyAnchor, focusMoneyAnchor, selectMoney } from '../moneySelection';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
 
@@ -81,7 +82,42 @@ describe('Money on Jupiter (E4 Planet HUD)', () => {
     expect(moneyPaneOfId(moneyRowId('AAPL'))).toBe('stocks');
     expect(moneyPaneOfId(moneyBudgetId('Food'))).toBe('budget');
     expect(moneyPaneOfId(moneyPaperId('QQQ'))).toBe('paper');
+    expect(moneyPaneOfId(moneyTabId('stocks'))).toBe('stocks');
+    expect(moneyPaneOfId(moneyTabId('budget'))).toBe('budget');
+    expect(moneyPaneOfId(moneyTabId('paper'))).toBe('paper');
     expect(Object.keys(MONEY_TAB_LABELS)).toHaveLength(3);
+  });
+
+  it('focusMoneyAnchor and clearMoneyAnchor update and clear planet anchor', () => {
+    const setAnchor = vi.fn();
+    window.__vetaSolar = {
+      getState: () => ({
+        mode: 'webgl',
+        focus: 'jupiter',
+        settled: true,
+        frameCount: 1,
+        texturedFrames: 1,
+        running: true,
+        fallbackReason: null,
+      }),
+      setFocus: vi.fn(),
+      setAnchor,
+    };
+    focusMoneyAnchor(moneyRowId('TSLA'));
+    expect(setAnchor).toHaveBeenCalledWith(moneyAnchorForId(moneyRowId('TSLA')));
+    expect(window.__planetPendingAnchor).toEqual(moneyAnchorForId(moneyRowId('TSLA')));
+
+    clearMoneyAnchor();
+    expect(setAnchor).toHaveBeenCalledWith(null);
+    expect(window.__planetPendingAnchor).toBeNull();
+  });
+
+  it('moneyLabelForId resolves human labels for rows, budgets, paper holdings, and tabs', () => {
+    expect(moneyLabelForId('money-row-TSLA')).toBe('TSLA');
+    expect(moneyLabelForId('money-row-SMH')).toBe('SMH');
+    expect(moneyLabelForId('money-budget-rent')).toBe('Rent');
+    expect(moneyLabelForId('money-paper-QQQ')).toBe('QQQ');
+    expect(moneyLabelForId('money-tab-budget')).toBe('Budget');
   });
 
   it('renders Jupiter Engine HUD layout: #money-list, #money-inspector, #money-strip, tether, and anchor layer', () => {
@@ -122,8 +158,73 @@ describe('Money on Jupiter (E4 Planet HUD)', () => {
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'End' });
     expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('SMH');
 
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowUp' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('GOOGL');
+
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Home' });
     expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('AAPL');
+  });
+
+  it('supports Budget and Paper listbox keyboard navigation (ArrowDown, ArrowUp, End, Home)', () => {
+    renderMoney();
+
+    fireEvent.click(screen.getByTestId('money-tab-budget'));
+    const budgetOpts = Array.from(
+      document.querySelectorAll<HTMLElement>('[aria-label="Budget categories"] [role="option"]'),
+    );
+    expect(budgetOpts.length).toBeGreaterThanOrEqual(3);
+    budgetOpts[0]!.focus();
+    fireEvent.keyDown(budgetOpts[0]!, { key: 'ArrowDown' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('Food');
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'End' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('Buffer');
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowUp' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('Software');
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Home' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('Rent');
+
+    fireEvent.click(screen.getByTestId('money-tab-paper'));
+    const paperOpts = Array.from(
+      document.querySelectorAll<HTMLElement>('[aria-label="Paper holdings"] [role="option"]'),
+    );
+    expect(paperOpts).toHaveLength(3);
+    paperOpts[0]!.focus();
+    fireEvent.keyDown(paperOpts[0]!, { key: 'ArrowDown' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('MSFT');
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'End' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('QQQ');
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowUp' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('MSFT');
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Home' });
+    expect(document.querySelector('#money-inspector .money-id-symbol')).toHaveTextContent('NVDA');
+  });
+
+  it('pin label stays human when selected row is filtered out and callout shows price and %', () => {
+    renderMoney();
+    const anchorLayer = document.getElementById('money-anchor-layer')!;
+    expect(anchorLayer.textContent).toContain('NVDA');
+    expect(anchorLayer.textContent).toContain('146.13');
+    expect(anchorLayer.textContent).toContain('+3.65%');
+
+    const tslaRow = document.querySelector<HTMLElement>('[data-money-id="money-row-TSLA"] button')!;
+    fireEvent.click(tslaRow);
+    const search = document.querySelector<HTMLInputElement>('.money-search')!;
+    fireEvent.change(search, { target: { value: 'apple' } });
+    expect(anchorLayer.textContent).toContain('TSLA');
+    expect(anchorLayer.textContent).not.toContain('money-row-TSLA');
+  });
+
+  it('Paper inspector shows Close Pos. button and Paper trade position card', () => {
+    renderMoney();
+    fireEvent.click(screen.getByTestId('money-tab-paper'));
+    const inspector = document.getElementById('money-inspector')!;
+    const buttons = Array.from(inspector.querySelectorAll('button')).map((b) => b.textContent?.trim());
+    expect(buttons).toContain('Close Pos.');
+    expect(buttons).not.toContain('+$813.00');
+    expect(inspector.textContent).toContain('Paper trade position');
+    expect(inspector.textContent).toContain('Shares');
+    expect(inspector.textContent).toContain('Avg cost');
+    expect(inspector.textContent).toContain('Market value');
   });
 
   it('anchors Jupiter when selecting budget and paper-trade rows', () => {
@@ -195,6 +296,19 @@ describe('Money on Jupiter (E4 Planet HUD)', () => {
         new RegExp(['inner', 'HTML'].join('') + '|' + ['dangerously', 'SetInner', 'HTML'].join('') + '|eval\\('),
       );
       expect(text, file).not.toMatch(/https?:\/\/(?!www\.w3\.org\/2000\/svg)/);
+    }
+  });
+
+  it('CSS regression guard: no --apple-font, no --apple-system-blue, no unintended border-radius', () => {
+    const baseDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+    for (const cssFile of ['MoneyStation.module.css', 'MoneyPlanet.module.css']) {
+      const css = readFileSync(join(baseDir, cssFile), 'utf8');
+      expect(css, cssFile).not.toMatch(/var\(--apple-font\)/);
+      expect(css, cssFile).not.toMatch(/var\(--apple-system-blue\)/);
+      const nonZeroRadii = Array.from(css.matchAll(/border-radius:\s*([^;]+);/g))
+        .map((m) => m[1]!.trim())
+        .filter((val) => val !== '0' && val !== '4px' && val !== '50%');
+      expect(nonZeroRadii, `${cssFile} unexpected border-radius`).toEqual([]);
     }
   });
 });

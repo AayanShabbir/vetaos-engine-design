@@ -3,7 +3,6 @@ import chamferStyles from '../../../components/chamfer.module.css';
 import { Chart } from '../../../components/Chart';
 import { DEMO_MONEY_BUDGET, moneyUsd } from '../../../data/money';
 import { onPlanetListKey } from '../../../shell/planetListKey';
-import { CHART_PALETTE } from '../../../tokens/palette';
 import planet from '../MoneyPlanet.module.css';
 import styles from '../MoneyStation.module.css';
 import { moneyBudgetId } from '../moneyAnchor';
@@ -80,26 +79,30 @@ export function MoneyBudgetInspector({ selectedId }: { selectedId: string }) {
     DEMO_MONEY_BUDGET.categories.find((c) => moneyBudgetId(c.name) === selectedId) ??
     DEMO_MONEY_BUDGET.categories[0]!;
   const remaining = cat.budget - cat.spent;
+  const pct = cat.budget ? Math.round((cat.spent / cat.budget) * 100) : 0;
+  const totalSpent = DEMO_MONEY_BUDGET.categories.reduce((sum, item) => sum + item.spent, 0);
 
   return (
     <div className={planet.moneyInspectorBody}>
-      <div className={planet.moneyInspectorHead}>
-        <span className={planet.moneyInspectorTitle}>BUDGET INSPECTOR</span>
-        <span className={`${chamferStyles.chamfer} ${planet.moneySelectedBadge}`} style={CUT}>
-          {DEMO_MONEY_BUDGET.month}
-        </span>
-      </div>
-
-      <div className={`${styles.moneyHead} money-head`}>
-        <div className={`${styles.moneyId} money-id`}>
-          <span className={`${styles.moneyIdSymbol} money-id-symbol`}>{cat.name}</span>
-          <span className={`${styles.moneyIdCompany} money-id-company`}>
-            {`${moneyUsd(cat.spent)} of ${moneyUsd(cat.budget)}`}
+      <div className={planet.moneyInspectorSticky}>
+        <div className={planet.moneyInspectorHead}>
+          <span className={planet.moneyInspectorTitle}>BUDGET INSPECTOR</span>
+          <span className={`${chamferStyles.chamfer} ${planet.moneySelectedBadge}`} style={CUT}>
+            {DEMO_MONEY_BUDGET.month}
           </span>
         </div>
-        <p className={`${styles.moneyVenue} money-venue`}>
-          {`${moneyUsd(remaining)} remaining`}
-        </p>
+
+        <div className={`${styles.moneyHead} money-head`}>
+          <div className={`${styles.moneyId} money-id`}>
+            <span className={`${styles.moneyIdSymbol} money-id-symbol`}>{cat.name}</span>
+            <span className={`${styles.moneyIdCompany} money-id-company`}>
+              {`${moneyUsd(cat.spent)} of ${moneyUsd(cat.budget)}`}
+            </span>
+          </div>
+          <p className={`${styles.moneyVenue} money-venue`}>
+            {`${moneyUsd(remaining)} remaining · ${pct}% utilized`}
+          </p>
+        </div>
       </div>
 
       <MoneyCard
@@ -114,7 +117,7 @@ export function MoneyBudgetInspector({ selectedId }: { selectedId: string }) {
               unit: 'USD',
               labels: DEMO_MONEY_BUDGET.months.map((month) => month.label),
               values: DEMO_MONEY_BUDGET.months.map((month) => month.spent),
-              accent: CHART_PALETTE.appleGreen,
+              accent: 'var(--hv-status-working)',
               ticks: [0, 1000, 2000, 3000, 4000],
               highlightIndex: DEMO_MONEY_BUDGET.months.length - 1,
               fill: true,
@@ -122,6 +125,33 @@ export function MoneyBudgetInspector({ selectedId }: { selectedId: string }) {
             hideSummary
             classNames={{ frame: `${styles.chartFrame} chart-frame` }}
           />
+        </div>
+      </MoneyCard>
+
+      <MoneyCard title="Category allocation" className={planet.moneyPositionCard}>
+        <div className={planet.moneyPositionRowsCompact}>
+          <div className={`${styles.moneyPair} money-pair`}>
+            <span className={styles.moneyPairLabel}>Budgeted</span>
+            <span className={styles.moneyPairValue}>{moneyUsd(cat.budget)}</span>
+          </div>
+          <div className={`${styles.moneyPair} money-pair`}>
+            <span className={styles.moneyPairLabel}>Spent</span>
+            <span className={styles.moneyPairValue}>{moneyUsd(cat.spent)}</span>
+          </div>
+          <div className={`${styles.moneyPair} money-pair`}>
+            <span className={styles.moneyPairLabel}>Remaining</span>
+            <span className={`${styles.moneyPairValue} ${remaining < 0 ? styles.isDown : styles.isUp}`}>
+              {moneyUsd(remaining)}
+            </span>
+          </div>
+          <div className={`${styles.moneyPair} money-pair`}>
+            <span className={styles.moneyPairLabel}>Monthly income</span>
+            <span className={styles.moneyPairValue}>{moneyUsd(DEMO_MONEY_BUDGET.income)}</span>
+          </div>
+          <div className={`${styles.moneyPair} money-pair`}>
+            <span className={styles.moneyPairLabel}>Total spent</span>
+            <span className={styles.moneyPairValue}>{moneyUsd(totalSpent)}</span>
+          </div>
         </div>
       </MoneyCard>
     </div>

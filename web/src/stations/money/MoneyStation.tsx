@@ -1,11 +1,18 @@
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useMemo, type CSSProperties } from 'react';
 import chamferStyles from '../../components/chamfer.module.css';
 import { useDomains } from '../../data/domainsStore';
-import type { MoneyPaneId } from '../../data/money';
-import { PlanetAnchorLayer, planetGlass, planetStripGlass } from '../../shell/PlanetAnchorLayer';
+import {
+  DEMO_MONEY_BUDGET,
+  DEMO_MONEY_PAPER,
+  moneyPct,
+  moneyQuote,
+  moneyUsd,
+  type MoneyPaneId,
+} from '../../data/money';
+import { PlanetAnchorLayer, planetGlass, planetStripGlass, type PinDetail } from '../../shell/PlanetAnchorLayer';
 import { useStation } from '../../shell';
 import planet from './MoneyPlanet.module.css';
-import { MONEY_TAB_LABELS, moneyRowId } from './moneyAnchor';
+import { MONEY_TAB_LABELS, moneyBudgetId, moneyLabelForId, moneyPaperId, moneyRowId } from './moneyAnchor';
 import { clearMoneyAnchor, focusMoneyAnchor, selectMoney, useMoneySelection } from './moneySelection';
 import { MoneyBudgetInspector, MoneyBudgetList } from './parts/MoneyBudgetPane';
 import { MoneyListHeader } from './parts/MoneyListHeader';
@@ -52,6 +59,43 @@ export function MoneyStation({ isExiting = false }: MoneyStationProps) {
   }, [isExiting, selectedId]);
 
   useEffect(() => () => clearMoneyAnchor(), []);
+
+  const pinDetail = useMemo<PinDetail>(() => {
+    if (pane === 'budget') {
+      const cat =
+        DEMO_MONEY_BUDGET.categories.find((c) => moneyBudgetId(c.name) === selectedId) ??
+        DEMO_MONEY_BUDGET.categories[0]!;
+      const pct = cat.budget ? Math.round((cat.spent / cat.budget) * 100) : 0;
+      return {
+        badge: cat.name.slice(0, 3).toUpperCase(),
+        value: moneyUsd(cat.spent),
+        delta: `${pct}%`,
+        tone: cat.spent > cat.budget ? 'down' : 'up',
+      };
+    }
+    if (pane === 'paper') {
+      const entries = Object.entries(DEMO_MONEY_PAPER.holdings);
+      const [sym, holding] =
+        entries.find(([s]) => moneyPaperId(s) === selectedId) ?? entries[0]!;
+      const q = moneyQuote(sym);
+      const pnl = holding.shares * (q.price - holding.avg);
+      const pnlPct = ((q.price - holding.avg) / holding.avg) * 100;
+      return {
+        badge: sym,
+        value: moneyUsd(pnl, true),
+        delta: moneyPct(pnlPct),
+        tone: pnl >= 0 ? 'up' : 'down',
+      };
+    }
+    const sym = selectedId.startsWith('money-row-') ? selectedId.slice('money-row-'.length) : moneySymbol;
+    const q = moneyQuote(sym);
+    return {
+      badge: q.symbol,
+      value: `$${q.price.toFixed(2)}`,
+      delta: moneyPct(q.changePct),
+      tone: q.changePct >= 0 ? 'up' : 'down',
+    };
+  }, [pane, selectedId, moneySymbol]);
 
   return (
     <>
@@ -102,7 +146,14 @@ export function MoneyStation({ isExiting = false }: MoneyStationProps) {
       </div>
 
       <div className={planet.moneyAnchorScope}>
-        <PlanetAnchorLayer prefix="money" selectedId={selectedId} tabLabels={MONEY_TAB_LABELS} />
+        <PlanetAnchorLayer
+          prefix="money"
+          selectedId={selectedId}
+          tabLabels={MONEY_TAB_LABELS}
+          resolveLabel={moneyLabelForId}
+          pinDetail={pinDetail}
+          compactGapDiameter
+        />
       </div>
     </>
   );

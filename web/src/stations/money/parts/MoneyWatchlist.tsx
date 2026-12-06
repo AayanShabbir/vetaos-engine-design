@@ -15,10 +15,11 @@ import { moneyRowId } from '../moneyAnchor';
 import { selectMoney } from '../moneySelection';
 
 const CUT = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
+const CUT_XS = { '--cut': '4px' } as CSSProperties;
 
 function sparklinePoints(values: number[]): string {
-  const w = 56;
-  const h = 24;
+  const w = 36;
+  const h = 20;
   const pad = 2;
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -133,9 +134,9 @@ export function MoneyWatchlist({ now }: { now: Date }) {
                   </span>
                   <svg
                     className={`${styles.moneySpark} money-spark`}
-                    viewBox="0 0 56 24"
-                    width={56}
-                    height={24}
+                    viewBox="0 0 36 20"
+                    width={36}
+                    height={20}
                     aria-hidden="true"
                   >
                     <polyline
@@ -152,9 +153,10 @@ export function MoneyWatchlist({ now }: { now: Date }) {
                       <span>{quote.price.toFixed(2)}</span>
                     </span>
                     <span
-                      className={`${styles.moneyChangePill} ${
+                      className={`${chamferStyles.chamfer} ${styles.moneyChangePill} ${
                         upClass === 'is-up' ? styles.isUp : styles.isDown
                       } money-change-pill ${upClass}`}
+                      style={CUT_XS}
                     >
                       <span>{moneyPct(quote.changePct)}</span>
                     </span>

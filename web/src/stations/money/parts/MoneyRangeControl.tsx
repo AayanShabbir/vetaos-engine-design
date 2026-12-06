@@ -1,7 +1,10 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import { DEMO_MONEY_RANGES } from '../../../data/money';
 import styles from '../MoneyStation.module.css';
+
+const CUT_XS = { '--cut': '4px' } as CSSProperties;
 
 export function MoneyRangeControl() {
   const { moneyRange, setMoneyRange } = useDomains();
@@ -26,13 +29,15 @@ export function MoneyRangeControl() {
   return (
     <div
       ref={trackRef}
-      className={`${styles.moneyRange} money-range motion-segmented`}
+      className={`${chamferStyles.chamfer} ${styles.moneyRange} money-range motion-segmented`}
+      style={CUT_XS}
       role="group"
       aria-label="Chart range"
     >
       <span
         ref={indicatorRef}
-        className={`${styles.moneyRangeIndicator} motion-indicator`}
+        className={`${chamferStyles.chamfer} ${styles.moneyRangeIndicator} motion-indicator`}
+        style={CUT_XS}
         aria-hidden="true"
       />
       {DEMO_MONEY_RANGES.map((id) => {
@@ -41,9 +46,10 @@ export function MoneyRangeControl() {
           <button
             key={id}
             type="button"
-            className={`${styles.moneyRangeBtn} money-range-btn${
+            className={`${chamferStyles.chamfer} ${styles.moneyRangeBtn} money-range-btn${
               active ? ` ${styles.isActive} is-active` : ''
             }`}
+            style={CUT_XS}
             data-testid={`money-range-${id.toLowerCase()}`}
             aria-pressed={active ? 'true' : 'false'}
             onClick={() => setMoneyRange(id)}

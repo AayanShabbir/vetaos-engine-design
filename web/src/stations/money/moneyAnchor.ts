@@ -1,3 +1,4 @@
+import { DEMO_MONEY_BUDGET } from '../../data/money';
 import { lifeAnchor, type LifeBand, type LifeLatLon } from '../../shell/planetAnchor';
 
 /** Pill text for each Money tab, keyed by tab anchor id. */
@@ -48,4 +49,19 @@ export function moneyAnchorForId(id: string): LifeLatLon {
   if (id.startsWith('money-budget-')) return lifeAnchor(id, BUDGET_BAND);
   if (id.startsWith('money-paper-')) return lifeAnchor(id, PAPER_BAND);
   return lifeAnchor(id, STOCKS_BAND);
+}
+
+/** Human-readable label for any Money anchor id, independent of whether its row is in the DOM (D8). */
+export function moneyLabelForId(id: string): string {
+  const tab = MONEY_TAB_LABELS[id];
+  if (tab) return tab;
+  if (id.startsWith('money-row-')) return id.slice('money-row-'.length);
+  if (id.startsWith('money-paper-')) return id.slice('money-paper-'.length);
+  if (id.startsWith('money-budget-')) {
+    const match = DEMO_MONEY_BUDGET.categories.find((c) => moneyBudgetId(c.name) === id);
+    if (match) return match.name;
+    const slug = id.slice('money-budget-'.length).replace(/-/g, ' ');
+    return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : id;
+  }
+  return id;
 }
