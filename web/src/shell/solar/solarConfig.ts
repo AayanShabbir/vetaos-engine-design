@@ -78,9 +78,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     cloudsTextureUrl: '/assets/planets/4k_venus_atmosphere.webp',
     cloudScale: 1.016,
     cloudSpeed: -0.025,
-    atmoColor: [1.0, 0.68, 0.22],
-    atmoScale: 1.045,
-    atmoStrength: 0.72,
+    atmoColor: [1.0, 0.78, 0.38],
+    atmoScale: 1.042,
+    atmoStrength: 0.58,
     focusOffset: [3.3, 1.25, 4.3],
     lookOffset: [-0.8, 0.08, 0],
   },
@@ -150,9 +150,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     initialAngle: 0.55,
     textureUrl: '/assets/planets/4k_saturn.webp',
     ringTextureUrl: '/assets/planets/4k_saturn_ring_alpha.webp',
-    atmoColor: [0.98, 0.92, 0.78],
-    atmoScale: 1.016,
-    atmoStrength: 0.14,
+    atmoColor: [0.98, 0.90, 0.74],
+    atmoScale: 1.022,
+    atmoStrength: 0.18,
     focusOffset: [7.4, 3.1, 9.8],
     lookOffset: [-1.85, 0.15, 0],
   },
@@ -190,7 +190,7 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
   },
 ] as const;
 
-export const OVERVIEW_SUN_RADIUS = 4.65;
+export const OVERVIEW_SUN_RADIUS = 4.5;
 
 export interface OverviewPlanetOverride {
   orbitRadius: number;
@@ -199,14 +199,14 @@ export interface OverviewPlanetOverride {
 }
 
 export const OVERVIEW_PLANET_OVERRIDES: Record<PlanetSpec['id'], OverviewPlanetOverride> = {
-  mercury: { orbitRadius: 7.5, radius: 0.78, initialAngle: -0.18 },
-  venus: { orbitRadius: 9.4, radius: 0.96, initialAngle: 2.32 },
-  earth: { orbitRadius: 11.6, radius: 1.16, initialAngle: -0.72 },
-  mars: { orbitRadius: 13.8, radius: 0.92, initialAngle: 1.08 },
-  jupiter: { orbitRadius: 17.0, radius: 2.15, initialAngle: -2.52 },
-  saturn: { orbitRadius: 19.8, radius: 1.8, initialAngle: 0.25 },
-  uranus: { orbitRadius: 21.8, radius: 1.32, initialAngle: 2.88 },
-  neptune: { orbitRadius: 23.6, radius: 1.28, initialAngle: -1.35 },
+  mercury: { orbitRadius: 7.8, radius: 0.72, initialAngle: -0.22 },
+  venus: { orbitRadius: 9.8, radius: 0.94, initialAngle: 2.34 },
+  earth: { orbitRadius: 12.0, radius: 1.14, initialAngle: -0.74 },
+  mars: { orbitRadius: 14.2, radius: 0.88, initialAngle: 1.06 },
+  jupiter: { orbitRadius: 17.2, radius: 2.08, initialAngle: -2.52 },
+  saturn: { orbitRadius: 20.0, radius: 1.74, initialAngle: 0.24 },
+  uranus: { orbitRadius: 22.0, radius: 1.26, initialAngle: 2.86 },
+  neptune: { orbitRadius: 23.8, radius: 1.22, initialAngle: -1.36 },
 };
 
 export interface OverviewPlanetStyle {
@@ -217,14 +217,14 @@ export interface OverviewPlanetStyle {
 }
 
 export const OVERVIEW_PLANET_STYLES: Record<PlanetSpec['id'], OverviewPlanetStyle> = {
-  mercury: { rimColor: [0.92, 0.88, 0.82], rimStrength: 0.48, albedoBoost: 1.45, nightLift: 1.35 },
-  venus: { rimColor: [1.0, 0.86, 0.62], rimStrength: 0.42, albedoBoost: 1.05, nightLift: 1.15 },
-  earth: { rimColor: [0.54, 0.76, 0.96], rimStrength: 0.5, albedoBoost: 1.15, nightLift: 1.32 },
-  mars: { rimColor: [0.98, 0.64, 0.44], rimStrength: 0.48, albedoBoost: 1.28, nightLift: 1.3 },
-  jupiter: { rimColor: [0.96, 0.82, 0.66], rimStrength: 0.34, albedoBoost: 1.05, nightLift: 1.1 },
-  saturn: { rimColor: [0.96, 0.88, 0.68], rimStrength: 0.36, albedoBoost: 1.1, nightLift: 1.15 },
-  uranus: { rimColor: [0.64, 0.92, 0.96], rimStrength: 0.44, albedoBoost: 1.1, nightLift: 1.15 },
-  neptune: { rimColor: [0.46, 0.72, 1.0], rimStrength: 0.5, albedoBoost: 1.25, nightLift: 1.25 },
+  mercury: { rimColor: [0.85, 0.87, 0.90], rimStrength: 0.08, albedoBoost: 1.38, nightLift: 0.42 },
+  venus: { rimColor: [1.0, 0.84, 0.48], rimStrength: 0.46, albedoBoost: 1.12, nightLift: 0.58 },
+  earth: { rimColor: [0.38, 0.70, 1.0], rimStrength: 0.54, albedoBoost: 1.16, nightLift: 0.55 },
+  mars: { rimColor: [0.98, 0.62, 0.40], rimStrength: 0.42, albedoBoost: 1.24, nightLift: 0.52 },
+  jupiter: { rimColor: [0.96, 0.82, 0.64], rimStrength: 0.30, albedoBoost: 1.08, nightLift: 0.50 },
+  saturn: { rimColor: [0.98, 0.90, 0.72], rimStrength: 0.32, albedoBoost: 1.12, nightLift: 0.54 },
+  uranus: { rimColor: [0.64, 0.92, 0.96], rimStrength: 0.42, albedoBoost: 1.12, nightLift: 0.56 },
+  neptune: { rimColor: [0.46, 0.72, 1.0], rimStrength: 0.48, albedoBoost: 1.22, nightLift: 0.58 },
 };
 
 export const FALLBACK_STILLS: Record<SolarFocusTarget, string> = {
