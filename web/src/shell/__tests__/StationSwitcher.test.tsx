@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../App';
+import * as knowledgeSelection from '../../stations/knowledge/knowledgeSelection';
 
 describe('StationSwitcher unmount & crossfade-scale contract', () => {
   beforeEach(() => {
@@ -93,5 +94,23 @@ describe('StationSwitcher unmount & crossfade-scale contract', () => {
     const panels = document.querySelectorAll('[data-v4-panel]');
     expect(panels.length).toBe(1);
     expect(document.getElementById('panel-money')).toBeInTheDocument();
+  });
+
+  it('D4 (M06): exiting KnowledgeStation receives isExiting=true so it does not re-anchor Saturn', () => {
+    const focusSpy = vi.spyOn(knowledgeSelection, 'focusKnowledgeAnchor');
+
+    render(
+      <MemoryRouter initialEntries={['/?tab=knowledge']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    focusSpy.mockClear();
+
+    fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+
+    expect(document.getElementById('panel-knowledge')).toHaveAttribute('aria-hidden', 'true');
+    expect(focusSpy).not.toHaveBeenCalled();
   });
 });

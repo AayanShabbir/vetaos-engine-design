@@ -1,23 +1,25 @@
+/* Knowledge station Engine HUD styles — zero --apple-* or raw color literals. */
+
 .knWindow[data-pane] {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  height: auto;
+  height: 100%;
   min-height: 0;
   padding: 0;
-  overflow: hidden;
-  font-family: var(--apple-font);
+  overflow: visible;
+  pointer-events: none;
+  font-family: var(--font-ui);
   font-size: 13px;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
-  color: var(--apple-label);
+  color: var(--hv-text-primary);
 }
 
 .knShell {
   flex: 1 1 auto;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 320px;
+  pointer-events: none;
 }
 
 .knSide,
@@ -28,43 +30,12 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: transparent;
   border-radius: 0;
-  padding: 0;
-  gap: 0;
-  overflow: hidden;
   box-shadow: none;
 }
 
-.knSide {
-  border-right: 1px solid var(--apple-kn-divider);
-}
-
-.knReader {
-  overflow: auto;
-}
-
 .knRail {
-  border: var(--apple-kn-rail-border);
-  border-left-color: var(--apple-kn-divider);
-}
-
-.knPlate {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.knPlateSide {
-  fill: var(--apple-kn-plate-side);
-}
-
-.knPlateReader {
-  fill: var(--apple-kn-plate-reader);
+  flex: 1 1 auto;
 }
 
 .knSector,
@@ -79,8 +50,9 @@
 }
 
 .knSector {
-  margin: 12px 12px 0;
-  height: 16px;
+  flex: none;
+  margin: 0;
+  min-height: 16px;
   overflow: hidden;
 }
 
@@ -89,15 +61,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--apple-secondary-label);
+  font: 500 10px/16px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hv-text-secondary);
 }
 
 .knSearchWrap {
   flex: none;
-  margin: 8px 12px;
-  width: calc(100% - 24px);
+  margin: 2px 0;
+  width: 100%;
 }
 
 .knSearchIcon {
@@ -107,7 +80,7 @@
   transform: translateY(-50%);
   width: 14px;
   height: 14px;
-  color: var(--apple-kn-search-icon);
+  color: var(--hv-text-secondary);
   pointer-events: none;
 }
 
@@ -117,25 +90,33 @@
   height: 28px;
   margin: 0;
   box-sizing: border-box;
-  border: 0;
-  border-radius: 8px;
-  background-color: var(--apple-kn-search-bg);
-  color: var(--apple-focus-white);
+  border: 1px solid var(--hud-card-border);
+  border-radius: 0;
+  background-color: var(--hud-card-bg);
+  color: var(--hv-text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 16px;
   padding: 0 8px 0 28px;
 }
 
 .knSearch::placeholder {
-  color: var(--apple-secondary-label);
+  color: var(--hv-text-secondary);
+}
+
+.knSearch:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
 }
 
 .knTree {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden auto;
-  padding: 0 8px 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .knFolder,
@@ -148,228 +129,96 @@
   grid-template-columns: 14px minmax(0, 1fr) 32px;
   align-items: center;
   column-gap: 6px;
-  margin: 0;
-  padding: 0 8px 0 12px;
-  border: 0;
-  border-radius: 6px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 0;
   background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  line-height: 16px;
+  color: var(--hv-text-primary);
   text-align: left;
-  clip-path: none;
+  font: 400 12px/16px var(--font-ui);
   cursor: pointer;
 }
 
-.knFile {
-  padding-left: 24px;
+.knFolder {
+  font-weight: 600;
+  color: var(--hv-text-secondary);
+}
+
+.knFolder:hover,
+.knFile:hover {
+  background: var(--hud-card-bg-hover);
+}
+
+.knFolder[aria-pressed='true'] {
+  color: var(--planet-saturn);
+  background: var(--hv-prism-tab-active-bg);
+  border-color: var(--hud-card-border);
 }
 
 .knFile.isSelected {
-  background: var(--apple-kn-file-selected);
-  outline: var(--apple-kn-file-selected-outline);
+  background: var(--hv-prism-tab-active-bg);
+  border-color: var(--hv-selection-outline);
+  box-shadow: var(--hv-selection-glow);
+  color: var(--planet-saturn);
 }
 
-.knSavantRow {
-  box-shadow: var(--apple-kn-savant-shadow);
+.knFolder:focus-visible,
+.knFile:focus-visible,
+.knFile.isSelected:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
 }
 
 .knChevron,
 .knFileIcon {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--apple-secondary-label);
+  color: var(--hv-text-secondary);
 }
 
-.knChevron {
+.knFolder[aria-expanded='true'] .knChevron {
   transform: rotate(90deg);
-}
-
-.knFolder[aria-expanded='false'] .knChevron {
-  transform: rotate(0deg);
 }
 
 .knName {
   min-width: 0;
-  max-width: 100%;
-  display: block;
-}
-
-.knName > span,
-.knCount > span,
-.knBackTitle > span,
-.knBackSnip > span,
-.knPropKey > span,
-.knPropVal > span,
-.knGraphLabel > span,
-.knOutlineRow > span,
-.knTag > span,
-.knWiki > span,
-.knAbilities > span {
-  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.knName > span {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
+.knCount {
+  text-align: right;
+  font: 500 11px/14px var(--font-mono);
+  color: var(--hv-text-secondary);
 }
 
-.knCount {
-  flex: none;
-  margin-left: auto;
-  max-width: 36px;
-  color: var(--apple-secondary-label);
-  font-size: 12px;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
+.knFiles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 8px;
 }
 
 .knFiles[hidden] {
   display: none;
 }
 
-.knMeasure {
-  width: min(720px, 100%);
-  min-height: 100%;
-  margin: 0 auto;
-  padding: 20px 24px 32px;
-  box-sizing: border-box;
+.knSavantRow {
+  border-left: 2px solid var(--planet-saturn);
 }
 
-.knCrumb {
-  margin: 0 0 8px;
-  height: 14px;
-  overflow: hidden;
-}
-
-.knCrumb > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--apple-secondary-label);
-}
-
-.knBody {
-  display: block;
-}
-
-.knTitle {
-  margin: 0 0 8px;
-  font-size: 28px;
-  line-height: 34px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.knMeta {
-  margin: 0 0 16px;
-}
-
-.knMeta > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--apple-secondary-label);
-}
-
-.knBody h2 {
-  margin: 20px 0 8px;
-  font-size: 20px;
-  line-height: 26px;
-  font-weight: 650;
-}
-
-.knBody h3 {
-  margin: 16px 0 8px;
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 600;
-}
-
-.knBody p {
-  margin: 0 0 12px;
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.knBody ul {
-  margin: 0 0 12px;
-  padding-left: 20px;
-  list-style: none;
-}
-
-.knBody li {
-  font-size: 15px;
-  line-height: 1.55;
-  margin: 0 0 4px;
-}
-
-.knLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.knWiki {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--apple-system-blue);
-  font: inherit;
-  font-size: 15px;
-  line-height: 22px;
-  cursor: pointer;
-}
-
-.knTags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.knTag {
-  height: 22px;
-  max-width: 160px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--apple-kn-tag-bg);
-  color: var(--apple-system-blue);
-  font-size: 11px;
-  line-height: 22px;
-}
-
+/* Right Inspector Tabs */
 .knPills {
   position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
-  width: fit-content;
-  max-width: calc(100% - 24px);
-  margin: 12px 12px 8px;
-  padding: 4px;
-  border-radius: 999px;
-  font-family: var(--apple-font);
-  font-size: 13px;
-  background: var(--apple-segmented-bg);
-  box-shadow: none;
+  padding: 2px;
+  border-radius: 0;
+  background: var(--hud-card-bg);
+  border: 1px solid var(--hud-card-border);
 }
 
 .knPillsIndicator {
@@ -378,305 +227,397 @@
   left: 0;
   z-index: 0;
   pointer-events: none;
-  border-radius: 999px;
-  background: var(--apple-segmented-indicator-bg);
-  box-shadow: var(--apple-segmented-indicator-shadow);
-  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  border-radius: 0;
+  background: var(--hv-prism-tab-active-bg);
+  outline: 1px solid var(--hv-selection-outline);
+  box-shadow: var(--hv-selection-glow);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .knPillTab {
   position: relative;
   z-index: 1;
-  min-height: 32px;
-  padding: 8px 16px;
+  height: 28px;
+  padding: 0 6px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
-  color: var(--apple-secondary-label);
-  font: inherit;
-  font-size: 13px;
-  line-height: 16px;
+  color: var(--hv-text-secondary);
+  font: 500 12px/16px var(--font-ui);
   cursor: pointer;
 }
 
 .knPillTab[aria-selected='true'] {
-  color: var(--apple-focus-white);
-  background: transparent;
-  box-shadow: none;
+  color: var(--planet-saturn);
+  font-weight: 600;
+}
+
+.knPillTab:focus-visible,
+.knPillTab[aria-selected='true']:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
 }
 
 .knStageTitle {
-  margin: 0 12px 8px;
-  height: 16px;
-  overflow: hidden;
-}
-
-.knStageTitle > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--apple-secondary-label);
+  flex: none;
+  margin: 0;
+  padding: 4px 8px;
+  background: var(--surface-scrim-dark);
+  border: 1px solid var(--hud-card-border);
+  font: 600 11px/15px var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--planet-saturn);
 }
 
 .knStage {
-  flex: 1 1 auto;
-  min-height: 0;
-  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .knPane {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
 .knWindow .knPane[hidden] {
   display: none;
 }
 
+/* Graph Canvas */
 .knGraph {
-  flex: 3 1 0;
-  min-height: 0;
   position: relative;
+  width: 100%;
+  height: 210px;
+  min-height: 180px;
+  background: var(--hud-card-bg);
+  border: 1px solid var(--hud-card-border);
   overflow: hidden;
-  display: block;
-  clip-path: none;
-  background: transparent;
-  border: 0;
 }
 
 .knGraphSvg {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
 }
 
 .kgEdge {
-  stroke: var(--apple-kn-edge-stroke);
-  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--planet-saturn) 38%, transparent);
+  stroke-width: 1.25;
 }
 
 .kgNode {
   cursor: pointer;
 }
 
-.kgNodeRing {
-  fill: none;
-  stroke: var(--apple-system-blue);
-  stroke-width: 2;
-}
-
 .kgNodeCircle {
-  fill: var(--apple-kn-node-fill);
-  stroke: var(--apple-kn-node-stroke);
-  stroke-width: 1.5px;
+  fill: var(--surface-scrim-dark);
+  stroke: var(--planet-saturn);
+  stroke-width: 1.5;
 }
 
 .kgNodeSelected .kgNodeCircle {
-  fill: var(--apple-kn-node-selected-fill);
-  stroke: var(--apple-kn-node-selected-stroke);
-  stroke-width: 2px;
+  fill: color-mix(in srgb, var(--planet-saturn) 24%, var(--surface-scrim-dark));
+  stroke: var(--planet-saturn);
+  stroke-width: 2;
+}
+
+.kgNodeRing {
+  fill: none;
+  stroke: color-mix(in srgb, var(--planet-saturn) 48%, transparent);
+  stroke-width: 1.25;
+}
+
+.kgNode:focus-visible {
+  outline: none;
+}
+
+.kgNode:focus-visible .kgNodeCircle,
+.kgNodeSelected:focus-visible .kgNodeCircle {
+  stroke: var(--hv-focus-ring);
+  stroke-width: 3;
 }
 
 .knGraphLabel {
   position: absolute;
-  width: 72px;
   height: 18px;
-  min-height: 18px;
-  padding: 2px 6px;
-  box-sizing: border-box;
-  overflow: hidden;
-  white-space: nowrap;
-  background: var(--apple-kn-graph-label-bg);
-  border-radius: 10px;
-  text-align: center;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-scrim-dark);
+  border: 1px solid var(--hud-card-border);
+  border-radius: 0;
+  color: var(--hv-text-primary);
+  font: 500 10px/14px var(--font-mono);
   pointer-events: none;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--apple-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+.knGraphLabel[hidden] {
+  display: none;
+}
+
+/* Backlinks */
 .knBacklinksWrap {
-  flex: 2 1 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 8px 8px;
+  gap: 4px;
 }
 
 .knBackLabel {
   margin: 0;
-  height: 16px;
-  flex: none;
-}
-
-.knBackLabel > span {
-  display: block;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--apple-secondary-label);
+  padding: 2px 8px;
+  background: var(--surface-scrim-dark);
+  font: 600 10px/14px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hv-text-secondary);
+  align-self: flex-start;
 }
 
 .knBacklinks {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden auto;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .knBack {
-  width: 100%;
-  height: 32px;
-  min-height: 32px;
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0;
-  padding: 0 8px;
-  border: 0;
-  border-bottom: 1px solid var(--apple-kn-divider);
-  background: transparent;
-  color: inherit;
-  font: inherit;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--hud-card-border);
+  border-radius: 0;
+  background: var(--hud-card-bg);
+  color: var(--hv-text-primary);
   text-align: left;
   cursor: pointer;
 }
 
-.knBackTitle,
+.knBack:hover {
+  background: var(--hud-card-bg-hover);
+}
+
+.knBack:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
+}
+
+.knBackTitle {
+  font: 600 12px/15px var(--font-ui);
+  color: var(--planet-saturn);
+}
+
 .knBackSnip {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
+  font: 400 11px/14px var(--font-ui);
+  color: var(--hv-text-secondary);
 }
 
-.knBackTitle > span {
-  font-size: 13px;
-  line-height: 16px;
-}
-
-.knBackSnip > span {
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--apple-secondary-label);
-}
-
+/* Outline & Properties */
 .knOutline,
 .knProps {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
   margin: 0;
-  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--hud-card-bg);
+  border: 1px solid var(--hud-card-border);
 }
 
 .knOutlineRow {
-  height: 28px;
-  display: flex;
-  align-items: center;
+  font: 500 12px/16px var(--font-ui);
+  color: var(--hv-text-primary);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--hud-row-divider);
 }
 
-.knOutlineRow > span {
-  font-size: 13px;
-  line-height: 16px;
+.knOutlineRow:last-child {
+  border-bottom: 0;
 }
 
 .knProp {
-  height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--apple-kn-divider);
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--hud-row-divider);
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.knProp:last-child {
+  border-bottom: 0;
 }
 
 .knPropKey {
-  flex: none;
-  width: 72px;
-  color: var(--apple-secondary-label);
-  font-size: 13px;
-  line-height: 16px;
+  font-family: var(--font-mono);
+  color: var(--hv-text-secondary);
+  text-transform: uppercase;
 }
 
 .knPropVal {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 13px;
-  line-height: 16px;
-  text-align: right;
+  color: var(--hv-text-primary);
+  overflow-wrap: anywhere;
 }
 
 .knAbilities {
-  flex: none;
-  height: 32px;
-  margin: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--apple-kn-abilities-bg);
-  color: var(--apple-label);
-  font: inherit;
-  font-size: 13px;
-  line-height: 16px;
-  text-align: left;
-  padding: 0 12px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--hv-edge);
+  border-radius: 0;
+  background: var(--hv-prism-tab-active-bg);
+  color: var(--planet-saturn);
+  font: 600 11px/15px var(--font-mono);
   cursor: pointer;
 }
 
-.knStatus {
-  flex: none;
-  height: 28px;
+.knAbilities:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
+}
+
+/* Note Reader inside Right Inspector */
+.knReader {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 10px;
+  background: var(--hud-card-bg);
+  border: 1px solid var(--hud-card-border);
+}
+
+.knMeasure {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.knCrumb {
+  flex: none;
+  margin: 0;
+  font: 500 10px/14px var(--font-mono);
+  color: var(--hv-text-secondary);
+}
+
+.knBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--hv-text-primary);
+}
+
+.knTitle {
+  margin: 0;
+  font: 600 15px/20px var(--font-ui);
+  color: var(--hv-text-primary);
+}
+
+.knMeta {
+  margin: 0;
+  font: 500 11px/15px var(--font-mono);
+  color: var(--hv-text-secondary);
+}
+
+.knBody h2 {
+  margin: 4px 0 0;
+  font: 600 13px/18px var(--font-ui);
+  color: var(--planet-saturn);
+}
+
+.knBody h3 {
+  margin: 2px 0 0;
+  font: 600 11px/15px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--hv-text-secondary);
+}
+
+.knBody p,
+.knBody ul {
+  margin: 0;
+}
+
+.knBody ul {
+  padding-left: 16px;
+}
+
+.knLinks {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 0 16px;
-  border-top: 1px solid var(--apple-kn-divider);
+  gap: 4px;
 }
 
-.knStatus > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--apple-secondary-label);
-  font-variant-numeric: tabular-nums;
+.knWiki {
+  padding: 2px 6px;
+  border: 1px solid var(--hv-edge-dim);
+  border-radius: 0;
+  background: var(--hv-prism-tab-active-bg);
+  color: var(--planet-saturn);
+  font: 500 11px/14px var(--font-mono);
+  cursor: pointer;
 }
 
-.knWindow button {
-  transition: transform 120ms ease;
+.knWiki:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
 }
 
-.knWindow button:active {
-  transform: scale(0.97);
+.knTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
-.knWindow button:focus-visible,
-.knWindow input:focus-visible {
-  outline: 2px solid var(--apple-system-blue);
-  outline-offset: 2px;
+.knTag {
+  padding: 2px 6px;
+  border: 1px solid var(--hud-card-border);
+  border-radius: 0;
+  background: var(--surface-scrim-dark);
+  color: var(--planet-saturn);
+  font: 500 10px/14px var(--font-mono);
 }
 
-@media (width >= 1700px) {
-  .knShell {
-    grid-template-columns: 300px minmax(0, 1fr) 380px;
+@media (height <= 700px) {
+  .knGraph {
+    height: 164px;
+    min-height: 150px;
+  }
+
+  .knReader {
+    flex: none;
+  }
+
+  .knBody {
+    overflow-y: visible;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .knPillsIndicator,
-  .knWindow button {
+  .knFolder,
+  .knFile,
+  .knPillTab {
     transition: none;
   }
+}
 
-  .knWindow button:active {
-    transform: none;
-  }
+:root[data-motion='reduced'] .knPillsIndicator,
+:root[data-motion='reduced'] .knFolder,
+:root[data-motion='reduced'] .knFile,
+:root[data-motion='reduced'] .knPillTab {
+  transition: none;
 }

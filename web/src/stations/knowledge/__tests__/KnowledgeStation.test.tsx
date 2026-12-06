@@ -273,20 +273,25 @@ describe('KnowledgeStation (R4.5 1:1 port)', () => {
 
     const ids = Array.from(panel.querySelectorAll('[id]')).map((el) => el.id).sort();
     expect(ids).toEqual([
+      'knowledge-anchor-layer',
       'knowledge-article-body',
       'knowledge-backlinks',
       'knowledge-breadcrumb',
       'knowledge-graph-canvas',
+      'knowledge-inspector',
       'knowledge-list',
       'knowledge-olympus-window',
       'knowledge-outline',
       'knowledge-properties',
       'knowledge-reader',
+      'knowledge-saturn-caption',
       'knowledge-savant-strip',
       'knowledge-savant-toggle',
       'knowledge-search-input',
       'knowledge-sidebar',
       'knowledge-status-text',
+      'knowledge-strip',
+      'knowledge-tether-svg',
       'olympus-stage-title',
     ]);
   });
@@ -373,5 +378,72 @@ describe('KnowledgeStation (R4.5 1:1 port)', () => {
     expect(contrast?.sections[0]?.bullets?.[2]).toContain(
       `Non-text borders and ${DOC_COLOR_LITERALS.focusRing} focus rings`,
     );
+  });
+
+  it('T15 (D2): #knowledge-list tree supports ArrowDown, ArrowUp, End, and Home across visible notes', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=knowledge']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const panel = document.getElementById('panel-knowledge')!;
+    const list = document.getElementById('knowledge-list')!;
+    const visibleFiles = Array.from(
+      list.querySelectorAll<HTMLButtonElement>('[data-knowledge-doc]'),
+    ).filter((el) => !el.closest('[hidden]'));
+    expect(visibleFiles.length).toBeGreaterThan(3);
+
+    visibleFiles[0]!.focus();
+    expect(document.activeElement).toBe(visibleFiles[0]);
+
+    fireEvent.keyDown(list, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(visibleFiles[1]);
+    expect(visibleFiles[1]).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.keyDown(list, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(visibleFiles[0]);
+    expect(visibleFiles[0]).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.keyDown(list, { key: 'End' });
+    const last = visibleFiles[visibleFiles.length - 1]!;
+    expect(document.activeElement).toBe(last);
+    expect(last).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.keyDown(list, { key: 'Home' });
+    expect(document.activeElement).toBe(visibleFiles[0]);
+    expect(visibleFiles[0]).toHaveAttribute('aria-pressed', 'true');
+
+    // Collapsed folders are skipped when filtering to specs
+    fireEvent.click(panel.querySelector('[data-knowledge-type="specs"]')!);
+    const specFiles = Array.from(
+      list.querySelectorAll<HTMLButtonElement>('[data-knowledge-doc]'),
+    ).filter((el) => !el.closest('[hidden]'));
+    expect(specFiles.length).toBeGreaterThanOrEqual(2);
+    specFiles[0]!.focus();
+    fireEvent.keyDown(list, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(specFiles[1]);
+  });
+
+  it('T16 (D3b): .kn-graph-label elements carry full doc title in title and aria-label', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=knowledge']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const fileRow = document.querySelector('.kn-file[data-knowledge-doc="liquid-glass-formula"]')!;
+    fireEvent.click(fileRow);
+
+    const labels = Array.from(
+      document.querySelectorAll<HTMLElement>('#knowledge-graph-canvas .kn-graph-label:not([hidden])'),
+    );
+    expect(labels.length).toBeGreaterThan(0);
+    const activeLabel = labels.find(
+      (el) => el.textContent === 'Apple Liquid Glass and Engine HUD Rim',
+    );
+    expect(activeLabel).toBeDefined();
+    expect(activeLabel).toHaveAttribute('title', 'Apple Liquid Glass and Engine HUD Rim');
+    expect(activeLabel).toHaveAttribute('aria-label', 'Apple Liquid Glass and Engine HUD Rim');
   });
 });

@@ -1,3 +1,5 @@
+import type { CSSProperties, KeyboardEvent } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import {
   KNOWLEDGE_DOCS,
@@ -6,7 +8,11 @@ import {
   type KnowledgeDoc,
   type KnowledgeDocType,
 } from '../../../data/knowledge';
+import { planetGlass } from '../../../shell/PlanetAnchorLayer';
+import planet from '../KnowledgePlanet.module.css';
 import styles from '../KnowledgeStation.module.css';
+
+const CUT_MD = { '--cut': 'var(--hv-chamfer-md)' } as CSSProperties;
 
 interface KnowledgeSidebarProps {
   filteredDocs: readonly KnowledgeDoc[];
@@ -108,15 +114,18 @@ export function KnowledgeSidebar({ filteredDocs, activeDocId }: KnowledgeSidebar
   };
 
   return (
-    <aside id="knowledge-sidebar" className={`${styles.knSide} kn-side`} aria-label="Local Vault">
-      <svg
-        className={`${styles.knPlate} kn-plate`}
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        role="presentation"
-      >
-        <rect width="100" height="100" className={styles.knPlateSide} />
-      </svg>
+    <aside
+      id="knowledge-sidebar"
+      className={`${chamferStyles.chamfer} ${planetGlass} ${planet.knowledgeSidebar} ${styles.knSide} kn-side`}
+      style={CUT_MD}
+      aria-label="Local Vault"
+    >
+      <header className={planet.knowledgeHeader}>
+        <div className={planet.knowledgeHeaderTop}>
+          <span className={planet.knowledgeWord}>Knowledge</span>
+        </div>
+        <span className={planet.knowledgeMeta}>VETAVAULT · NOTES · GRAPH · DISCOVER</span>
+      </header>
       <p className={`${styles.knSector} kn-sector`}>
         <span>Savant Knowledge Sector</span>
       </p>
@@ -144,7 +153,42 @@ export function KnowledgeSidebar({ filteredDocs, activeDocId }: KnowledgeSidebar
           onChange={(e) => setKnowledgeQuery(e.target.value)}
         />
       </div>
-      <div id="knowledge-list" className={`${styles.knTree} kn-tree`} role="tree" aria-label="Vault Knowledge">
+      <div
+        id="knowledge-list"
+        className={`${styles.knTree} kn-tree`}
+        role="tree"
+        aria-label="Vault Knowledge"
+        onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+          if (
+            e.key !== 'ArrowDown' &&
+            e.key !== 'ArrowUp' &&
+            e.key !== 'Home' &&
+            e.key !== 'End'
+          ) {
+            return;
+          }
+          const items = Array.from(
+            e.currentTarget.querySelectorAll<HTMLElement>('[data-knowledge-doc]'),
+          ).filter((el) => !el.closest('[hidden]'));
+          if (items.length === 0) return;
+          e.preventDefault();
+          const idx = items.findIndex(
+            (item) => item === document.activeElement || item.contains(document.activeElement),
+          );
+          let next = 0;
+          if (e.key === 'ArrowDown') {
+            next = idx < 0 ? 0 : (idx + 1) % items.length;
+          } else if (e.key === 'ArrowUp') {
+            next = idx <= 0 ? items.length - 1 : idx - 1;
+          } else if (e.key === 'End') {
+            next = items.length - 1;
+          }
+          const target = items[next];
+          const id = target?.getAttribute('data-knowledge-doc');
+          target?.focus();
+          if (id) setKnowledgeDocId(id);
+        }}
+      >
         <button
           type="button"
           className={`${styles.knFolder} kn-folder${knowledgeType === 'all' ? ' is-active' : ''}`}
