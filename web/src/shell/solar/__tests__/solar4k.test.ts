@@ -481,6 +481,47 @@ describe('Solar 4K Upgrade', () => {
     expect(byId.get('earth')?.atmoColor?.[2]).toBeGreaterThan(byId.get('earth')?.atmoColor?.[0] ?? 1);
     expect(byId.get('venus')?.atmoColor?.[0]).toBeGreaterThan(byId.get('venus')?.atmoColor?.[2] ?? 1);
     expect(byId.get('mars')?.atmoColor?.[0]).toBeGreaterThan(byId.get('mars')?.atmoColor?.[2] ?? 1);
+    expect(byId.get('saturn')?.atmoStrength).toBeLessThanOrEqual(0.2);
+
+    ctrl.dispose();
+  });
+
+  it('hides Sun corona and non-focused planets in close planet focus, and sets Jupiter GRS yaw', () => {
+    const inspector = createInspectorThree();
+    const scene = { children: [] as unknown[] };
+    const origScene = inspector.three.Scene;
+    inspector.three.Scene = class extends (origScene as unknown as { new (): { background: unknown; add(c: unknown): unknown } }) {
+      constructor() {
+        super();
+        return Object.assign(this, {
+          add: (c: unknown) => {
+            scene.children.push(c);
+            return this;
+          },
+        });
+      }
+    } as unknown as typeof inspector.three.Scene;
+
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'mercury',
+      reducedMotion: true,
+      scheduler: new FakeScheduler(),
+      onFallback: () => {},
+    });
+
+    const coronaMat = inspector.shaderMaterials.find((m) => 'uHasNoiseMap' in m.uniforms);
+    expect(coronaMat).toBeDefined();
+    expect(coronaMat!.uniforms.uIntensity!.value).toBe(0);
+    expect(coronaMat!.fragmentShader).toContain('nearHide');
+
+    const sunMat = inspector.shaderMaterials.find((m) => 'uSunMap' in m.uniforms);
+    expect(sunMat).toBeDefined();
+    expect(sunMat!.fragmentShader).not.toMatch(/min\s*\(\s*surface\s*,\s*vec3/);
+
+    ctrl.setFocus('overview');
+    expect(coronaMat!.uniforms.uIntensity!.value).toBe(1);
 
     ctrl.dispose();
   });

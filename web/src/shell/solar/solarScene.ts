@@ -146,6 +146,9 @@ interface ThreeTexture {
   generateMipmaps?: boolean;
   minFilter?: unknown;
   wrapS?: unknown;
+  wrapT?: unknown;
+  flipY?: boolean;
+  needsUpdate?: boolean;
   dispose(): void;
 }
 
@@ -192,6 +195,7 @@ export interface ThreeModuleLike {
       onError?: (err: unknown) => void,
     ): ThreeTexture;
   };
+  Texture?: new (image?: unknown) => ThreeTexture;
   Color: new (color?: string | number) => unknown;
   Vector3: new (x?: number, y?: number, z?: number) => ThreeVector3;
   DoubleSide: unknown;
@@ -378,11 +382,14 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   };
 
   const pendingInitTextures: ThreeTexture[] = [];
+  const readyBitmaps: Array<() => void> = [];
 
-  const handleTextureLoad = (tex: ThreeTexture, isColor: boolean, isPriority = true) => {
+  const handleTextureLoad = (tex: ThreeTexture, isColor: boolean, isPriority = true, skipInitQueue = false) => {
     configureTexture(tex, isColor);
     loadedTextures += 1;
-    pendingInitTextures.push(tex);
+    if (!skipInitQueue) {
+      pendingInitTextures.push(tex);
+    }
     if (
       !disposed &&
       !failed &&
@@ -401,12 +408,55 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     onFallback('texture-error');
   };
 
-  const loadTex = (url: string, isColor = true): ThreeTexture => {
+  const canUseImageBitmap =
+    typeof fetch === 'function' &&
+    typeof createImageBitmap === 'function' &&
+    typeof THREE.Texture === 'function';
+
+  const loadTexAsync = (url: string, isColor: boolean, onReady?: (tex: ThreeTexture) => void): ThreeTexture => {
     expectedTextures += 1;
+    if (canUseImageBitmap && THREE.Texture) {
+      const tex = trackTex(new THREE.Texture());
+      configureTexture(tex, isColor);
+      tex.flipY = true;
+      fetch(url)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.blob();
+        })
+        .then((blob) => createImageBitmap(blob))
+        .then((bitmap) => {
+          if (disposed || failed) {
+            bitmap.close?.();
+            return;
+          }
+          const applyBitmap = () => {
+            if (disposed || failed) {
+              bitmap.close?.();
+              return;
+            }
+            (tex as ThreeTexture & { image?: unknown }).image = bitmap;
+            tex.needsUpdate = true;
+            onReady?.(tex);
+            handleTextureLoad(tex, isColor, true, true);
+            renderer.initTexture?.(tex);
+          };
+          if (reducedMotion || !running) {
+            applyBitmap();
+          } else {
+            readyBitmaps.push(applyBitmap);
+          }
+        })
+        .catch(() => handleTextureError());
+      return tex;
+    }
     const tex = trackTex(
       loader.load(
         url,
-        (loaded) => handleTextureLoad(loaded, isColor),
+        (loaded) => {
+          onReady?.(loaded);
+          handleTextureLoad(loaded, isColor);
+        },
         undefined,
         handleTextureError,
       ),
@@ -414,6 +464,8 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     configureTexture(tex, isColor);
     return tex;
   };
+
+  const loadTex = (url: string, isColor = true): ThreeTexture => loadTexAsync(url, isColor);
 
   const shaderThree = THREE.ShaderMaterial ? (THREE as unknown as ShaderThreeLike) : null;
   const sharedSunDir = new THREE.Vector3(1, 0, 0);
@@ -442,7 +494,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   // Volumetric inner chromosphere & coronal streamer shell (2D baked noise texture, zero 3D snoise ALU)
   let coronaNoiseTex: ThreeTexture | null = null;
   if (THREE.DataTexture) {
-    const size = 128;
+    const size = 256;
     const data = new Uint8Array(size * size * 4);
     let nSeed = 424242;
     const nRand = () => {
@@ -470,7 +522,10 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       }
     }
     const dt = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-    if (THREE.RepeatWrapping !== undefined) dt.wrapS = THREE.RepeatWrapping;
+    if (THREE.RepeatWrapping !== undefined) {
+      dt.wrapS = THREE.RepeatWrapping;
+      dt.wrapT = THREE.RepeatWrapping;
+    }
     if (THREE.LinearFilter !== undefined) {
       dt.minFilter = THREE.LinearFilter;
       dt.magFilter = THREE.LinearFilter;
@@ -554,7 +609,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     );
   scene.add(new THREE.Points(starGeo, starMat));
 
-  function orbitOpacity(_id: string): number {
+  function orbitOpacity(): number {
     return 0;
   }
 
@@ -592,15 +647,8 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       expectedTextures += 1;
       deferredLoads.push(() => {
         if (disposed || failed) return;
-        const tex = trackTex(
-          loader.load(
-            url,
-            (loaded) => handleTextureLoad(loaded, isColor, false),
-            undefined,
-            handleTextureError,
-          ),
-        );
-        configureTexture(tex, isColor);
+        expectedTextures -= 1;
+        const tex = loadTexAsync(url, isColor, assign);
         assign(tex);
       });
     }
@@ -619,7 +667,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       new THREE.LineBasicMaterial({
         color: colors.orbitRing ? new THREE.Color(colors.orbitRing) : undefined,
         transparent: true,
-        opacity: orbitOpacity(spec.id),
+        opacity: orbitOpacity(),
       }),
     );
     const orbitLine = new THREE.LineLoop(orbitGeo, orbitMat);
@@ -688,7 +736,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     if (spec.id === 'earth') {
       mesh.rotation.y = 2.1;
     } else if (spec.id === 'jupiter') {
-      mesh.rotation.y = -0.95;
+      mesh.rotation.y = -2.85;
     }
     group.add(mesh);
 
@@ -782,14 +830,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     planetById.set(spec.id, runtime);
   }
 
-  // Prioritize focused + Earth + Sun first; load remaining secondary textures asynchronously
-  let deferredTimer: ReturnType<typeof setTimeout> | null = null;
-  if (deferredLoads.length > 0) {
-    deferredTimer = setTimeout(() => {
-      deferredTimer = null;
-      for (const fn of deferredLoads) fn();
-    }, 0);
-  }
+  // Prioritize focused + Earth + Sun first; stagger remaining secondary textures per frame
 
   function syncSaturnUniforms(p: PlanetRuntime, scaleFactor: number) {
     const center = p.group.position;
@@ -813,11 +854,13 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     const sunScale = isOverview ? OVERVIEW_SUN_RADIUS / SUN_RADIUS : 1;
     sunMesh.scale?.set(sunScale, sunScale, sunScale);
     coronaMesh.scale?.set(sunScale, sunScale, sunScale);
+    coronaMesh.visible = isOverview || currentFocus === 'sun';
     if ('uniforms' in coronaMat && coronaMat.uniforms.uIntensity) {
-      coronaMat.uniforms.uIntensity.value = isOverview ? 1.0 : 0.85;
+      coronaMat.uniforms.uIntensity.value = isOverview ? 1.0 : currentFocus === 'sun' ? 0.95 : 0.0;
     }
 
     for (const p of planets) {
+      p.group.visible = isOverview || p.spec.id === currentFocus;
       let scaleFactor = 1;
       if (isOverview) {
         const ov = OVERVIEW_PLANET_OVERRIDES[p.spec.id];
@@ -931,7 +974,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
 
   function updateOrbitHighlight() {
     for (const p of planets) {
-      p.orbitMat.opacity = orbitOpacity(p.spec.id);
+      p.orbitMat.opacity = orbitOpacity();
     }
   }
 
@@ -1216,7 +1259,14 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     if (!running || disposed || failed) return;
     const dt = lastTimeMs > 0 ? Math.max(0, Math.min(0.1, (nowMs - lastTimeMs) / 1000)) : 1 / 60;
     lastTimeMs = nowMs;
-    if (pendingInitTextures.length > 0 && frameCount % 2 === 0) {
+    if (frameCount >= 2 && deferredLoads.length > 0) {
+      const fn = deferredLoads.shift()!;
+      fn();
+    }
+    if (readyBitmaps.length > 0 && frameCount % 2 === 0) {
+      const apply = readyBitmaps.shift()!;
+      apply();
+    } else if (texturedFrames > 0 && pendingInitTextures.length > 0 && frameCount % 3 === 0) {
       const tex = pendingInitTextures.shift()!;
       renderer.initTexture?.(tex);
     }
@@ -1233,11 +1283,6 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     if (disposed || failed || running) return;
     running = true;
     lastTimeMs = scheduler.now();
-    if (renderer.compileAsync) {
-      void renderer.compileAsync(scene, camera).catch(() => undefined);
-    } else {
-      renderer.compile?.(scene, camera);
-    }
     if (reducedMotion) {
       snapToGoal();
       renderCurrentFrame();
@@ -1358,10 +1403,6 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     dispose: () => {
       if (disposed) return;
       disposed = true;
-      if (deferredTimer !== null) {
-        clearTimeout(deferredTimer);
-        deferredTimer = null;
-      }
       stopLoop();
       canvas.removeEventListener('webglcontextlost', onContextLost);
       for (const g of geometries) g.dispose();
