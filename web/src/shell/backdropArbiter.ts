@@ -44,5 +44,8 @@ export function resolveBackdropOwner(input: BackdropArbiterInput): BackdropOwner
   if (input.engineTab === 'orbital') {
     return 'earth';
   }
+  if (input.engineTab === 'overview') {
+    return 'solar';
+  }
   return input.earthBackdrop === 'on' ? 'earth' : 'none';
 }

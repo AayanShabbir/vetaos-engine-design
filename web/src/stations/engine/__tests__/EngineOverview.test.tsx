@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
@@ -126,5 +129,26 @@ describe('Engine Overview', () => {
     expect(pillFor('parallel: UI Polish & Local Lint')?.textContent).toBe('○ UNVERIFIED');
     // demo-t01 is VERIFIED.
     expect(pillFor('phase: Intake & Lock')?.textContent).toBe('✓ VERIFIED');
+  });
+
+  it('T10: Overview mounts solar backdrop owner, high-contrast scrims, and compact 1024x600 rules', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/engine/overview']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    const shell = container.querySelector('#v4-viewport-shell');
+    expect(shell).toHaveAttribute('data-backdrop-owner', 'solar');
+    expect(container.querySelector('#solar-stage')).toHaveAttribute('data-focus', 'sun');
+
+    const here = dirname(fileURLToPath(import.meta.url));
+    const overviewCss = readFileSync(join(here, '../overview/EngineOverviewView.module.css'), 'utf8');
+    expect(overviewCss).not.toMatch(/!important/i);
+    expect(overviewCss).not.toMatch(/#0a84ff/i);
+    expect(overviewCss).toMatch(/color-mix\(in srgb, var\(--hv-surface\) (8\d|9\d)%/);
+    expect(overviewCss).toMatch(/@media\s*\([^)]*(700px|1120px)/);
+
+    const shellCss = readFileSync(join(here, '../../../shell/ViewportShell.module.css'), 'utf8');
+    expect(shellCss).not.toMatch(/min-height:\s*700px/);
   });
 });

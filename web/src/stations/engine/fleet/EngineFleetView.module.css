@@ -1139,3 +1139,17 @@
 .denseTable td:first-child > span:first-child {
   display: inline-grid;
 }
+
+@media (height <= 700px), (width <= 1120px) {
+  .fleetLayout {
+    padding: 56px 12px 40px 80px;
+    gap: 10px;
+  }
+
+  .fleetRoster,
+  .fleetCenter,
+  .fleetInspector {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+}
