@@ -6,7 +6,11 @@ import {
   moneyQuote,
   moneyUpClass,
 } from '../../../data/money';
+import { onPlanetListKey } from '../../../shell/planetListKey';
 import styles from '../MoneyStation.module.css';
+import planet from '../MoneyPlanet.module.css';
+import { moneyRowId } from '../moneyAnchor';
+import { selectMoney } from '../moneySelection';
 
 function sparklinePoints(values: number[]): string {
   const w = 56;
@@ -24,6 +28,7 @@ function sparklinePoints(values: number[]): string {
     .join(' ');
 }
 
+/** Watchlist rows are listbox options. Arrow keys move the selection (SPEC §3.1). */
 export function MoneyWatchlist({ now }: { now: Date }) {
   const { moneySymbol, setMoneySymbol, moneyQuery, setMoneyQuery } = useDomains();
   const query = moneyQuery.trim().toLowerCase();
@@ -32,6 +37,10 @@ export function MoneyWatchlist({ now }: { now: Date }) {
     return `${quote.symbol} ${quote.company}`.toLowerCase().includes(query);
   });
   const selected = moneyQuote(moneySymbol);
+  const pick = (id: string) => {
+    setMoneySymbol(id.slice('money-row-'.length));
+    selectMoney(id);
+  };
 
   return (
     <div className={`${styles.moneyWatch} money-watch`}>
@@ -57,7 +66,12 @@ export function MoneyWatchlist({ now }: { now: Date }) {
           onChange={(e) => setMoneyQuery(e.target.value)}
         />
       </div>
-      <div className={`${styles.moneyWatchList} money-watch-list`}>
+      <div
+        className={`${styles.moneyWatchList} ${planet.moneyListBox} money-watch-list`}
+        role="listbox"
+        aria-label="Watchlist"
+        onKeyDown={(event) => onPlanetListKey(event, 'data-money-id', pick)}
+      >
         {!visible.length ? (
           <button
             type="button"
@@ -73,51 +87,61 @@ export function MoneyWatchlist({ now }: { now: Date }) {
             const series = demoMoneySeries(quote, '1D', now);
             const up = quote.changePct >= 0;
             const upClass = moneyUpClass(quote.changePct);
+            const rowId = moneyRowId(quote.symbol);
 
             return (
-              <button
+              <div
                 key={quote.symbol}
-                type="button"
-                className={`${styles.moneyRow} money-row${
-                  isSelected ? ` ${styles.isSelected} is-selected` : ''
-                }`}
-                aria-pressed={isSelected ? 'true' : 'false'}
-                aria-label={`${quote.symbol} ${quote.price.toFixed(2)} ${moneyPct(quote.changePct)}`}
-                onClick={() => setMoneySymbol(quote.symbol)}
+                role="option"
+                aria-selected={isSelected}
+                tabIndex={-1}
+                data-money-id={rowId}
+                data-money-label={quote.symbol}
+                className={planet.moneyOption}
               >
-                <span className={`${styles.moneyCopy} money-copy`}>
-                  <span className={`${styles.moneySymbol} money-symbol`}>{quote.symbol}</span>
-                  <span className={`${styles.moneyCompany} money-company`}>{quote.company}</span>
-                </span>
-                <svg
-                  className={`${styles.moneySpark} money-spark`}
-                  viewBox="0 0 56 24"
-                  width={56}
-                  height={24}
-                  aria-hidden="true"
+                <button
+                  type="button"
+                  className={`${styles.moneyRow} money-row${
+                    isSelected ? ` ${styles.isSelected} is-selected` : ''
+                  }`}
+                  aria-pressed={isSelected ? 'true' : 'false'}
+                  aria-label={`${quote.symbol} ${quote.price.toFixed(2)} ${moneyPct(quote.changePct)}`}
+                  onClick={() => pick(rowId)}
                 >
-                  <polyline
-                    points={sparklinePoints(series.values)}
-                    fill="none"
-                    className={`${styles.moneySparkPath} ${up ? styles.isUpStroke : styles.isDownStroke}`}
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span className={`${styles.moneyQuote} money-quote`}>
-                  <span className={`${styles.moneyLast} money-last`}>
-                    <span>{quote.price.toFixed(2)}</span>
+                  <span className={`${styles.moneyCopy} money-copy`}>
+                    <span className={`${styles.moneySymbol} money-symbol`}>{quote.symbol}</span>
+                    <span className={`${styles.moneyCompany} money-company`}>{quote.company}</span>
                   </span>
-                  <span
-                    className={`${styles.moneyChangePill} ${
-                      upClass === 'is-up' ? styles.isUp : styles.isDown
-                    } money-change-pill ${upClass}`}
+                  <svg
+                    className={`${styles.moneySpark} money-spark`}
+                    viewBox="0 0 56 24"
+                    width={56}
+                    height={24}
+                    aria-hidden="true"
                   >
-                    <span>{moneyPct(quote.changePct)}</span>
+                    <polyline
+                      points={sparklinePoints(series.values)}
+                      fill="none"
+                      className={`${styles.moneySparkPath} ${up ? styles.isUpStroke : styles.isDownStroke}`}
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span className={`${styles.moneyQuote} money-quote`}>
+                    <span className={`${styles.moneyLast} money-last`}>
+                      <span>{quote.price.toFixed(2)}</span>
+                    </span>
+                    <span
+                      className={`${styles.moneyChangePill} ${
+                        upClass === 'is-up' ? styles.isUp : styles.isDown
+                      } money-change-pill ${upClass}`}
+                    >
+                      <span>{moneyPct(quote.changePct)}</span>
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+              </div>
             );
           })
         )}
