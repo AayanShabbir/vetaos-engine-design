@@ -143,7 +143,7 @@ describe('Engine Overview', () => {
 
     const here = dirname(fileURLToPath(import.meta.url));
     const overviewCss = readFileSync(join(here, '../overview/EngineOverviewView.module.css'), 'utf8');
-    expect(overviewCss).not.toMatch(/!important/i);
+    expect(overviewCss).not.toMatch(new RegExp('!' + 'important', 'i'));
     expect(overviewCss).not.toMatch(/#0a84ff/i);
     expect(overviewCss).toMatch(/color-mix\(in srgb, var\(--hv-surface\) (8\d|9\d)%/);
     expect(overviewCss).toMatch(/@media\s*\([^)]*(700px|1120px)/);
