@@ -344,6 +344,8 @@ describe('Money on Jupiter (E4 Planet HUD)', () => {
     expect(compactBlock).not.toMatch(/\.jupiterFacts\s*\{[^}]*display:\s*none/s);
     expect(compactBlock).not.toMatch(/\.moneyStripPortfolio\s+\.moneyStripHead\s*\{[^}]*display:\s*none/s);
     expect(compactBlock).not.toMatch(/\.moneyStripNewsList\s*>\s*:nth-child\(n\s*\+\s*2\)\s*\{[^}]*display:\s*none/s);
+    expect(compactBlock).not.toMatch(/\.moneyStripMetrics\s*>\s*:nth-child\(3\)\s*\{[^}]*display:\s*none/s);
+    expect(compactBlock).not.toMatch(/\.moneyStripMetricSub\s*\{[^}]*display:\s*none/s);
     // R4: row focus ring follows chamfer instead of rectangular outline on .moneyOption
     expect(css).not.toMatch(/\.moneyOption:focus-visible\s*\{[^}]*outline:\s*2px/s);
   });

@@ -423,10 +423,23 @@
 }
 
 .moneyStripHead {
+  align-self: flex-start;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 2px 8px;
+  background: var(--surface-scrim-dark);
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    calc(100% - var(--hv-chamfer-sm)) 0,
+    100% var(--hv-chamfer-sm),
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    var(--hv-chamfer-sm) 100%,
+    0 calc(100% - var(--hv-chamfer-sm)),
+    0 var(--hv-chamfer-sm)
+  );
   font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -549,6 +562,18 @@
 }
 
 .jupiterFacts {
+  padding: 2px 8px;
+  background: var(--surface-scrim-dark);
+  clip-path: polygon(
+    var(--hv-chamfer-sm) 0,
+    calc(100% - var(--hv-chamfer-sm)) 0,
+    100% var(--hv-chamfer-sm),
+    100% calc(100% - var(--hv-chamfer-sm)),
+    calc(100% - var(--hv-chamfer-sm)) 100%,
+    var(--hv-chamfer-sm) 100%,
+    0 calc(100% - var(--hv-chamfer-sm)),
+    0 var(--hv-chamfer-sm)
+  );
   font: 400 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -580,8 +605,8 @@
   .moneyStrip {
     flex-direction: column;
     gap: 3px;
-    min-height: 98px;
-    max-height: 112px;
+    min-height: 150px;
+    max-height: 162px;
     padding: 6px 10px;
   }
 
@@ -606,23 +631,16 @@
   }
 
   .moneyStripMetrics {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     gap: 4px;
   }
 
   .moneyStripMetric {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 3px;
-    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 1px;
     min-width: 0;
-  }
-
-  .moneyStripMetrics > :nth-child(3) {
-    display: none;
   }
 
   .moneyStripMetricLabel {
@@ -637,12 +655,8 @@
     overflow: visible;
   }
 
-  .moneyStripMetricSub {
-    display: none;
-  }
-
   .jupiterCaption {
-    bottom: 162px;
+    bottom: 204px;
   }
 
   .jupiterFacts {
@@ -655,7 +669,7 @@
 
 @media (height <= 700px) {
   .jupiterCaption {
-    bottom: 162px;
+    bottom: 204px;
   }
 
   .moneyInspectorSticky {
