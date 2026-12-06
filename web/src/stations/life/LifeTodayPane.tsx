@@ -42,6 +42,55 @@ function sparklinePoints(values: number[]): string {
     .join(' ');
 }
 
+function GlanceIcon({ id }: { id: string }) {
+  if (id === 'glance-focus') {
+    return (
+      <svg className={styles.lifeGlanceIcon} viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4.5 2.5h7M4.5 13.5h7M5 2.5c0 2.6 3 4 3 5.5s-3 2.9-3 5.5M11 2.5c0 2.6-3 4-3 5.5s3 2.9 3 5.5" />
+      </svg>
+    );
+  }
+  if (id === 'glance-school') {
+    return (
+      <svg className={styles.lifeGlanceIcon} viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3.5 3A1.5 1.5 0 0 1 5 1.5h7.5v12H5A1.5 1.5 0 0 0 3.5 15z" />
+        <path d="M3.5 12.5A1.5 1.5 0 0 1 5 11h7.5M8.5 1.5v4l1.25-1 1.25 1v-4" />
+      </svg>
+    );
+  }
+  return (
+    <svg className={styles.lifeGlanceIcon} viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4.5" y="4.5" width="7" height="7" rx="1" />
+      <path d="M6.5 2v2.5M9.5 2v2.5M6.5 11.5V14M9.5 11.5V14M2 6.5h2.5M2 9.5h2.5M11.5 6.5H14M11.5 9.5H14" />
+    </svg>
+  );
+}
+
+function PriorityIcon({ course }: { course: string | null }) {
+  const prefix = /^([A-Za-z]+)/.exec(course ?? '')?.[1]?.toUpperCase() ?? '';
+  if (prefix === 'CHEM' || prefix === 'BIO') {
+    return (
+      <svg className={styles.lifePriorityIcon} data-tone="teal" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" role="presentation">
+        <path d="M6 2h4M6.8 2v3.8L3.4 12a1.2 1.2 0 0 0 1.05 1.8h7.1A1.2 1.2 0 0 0 12.6 12L9.2 5.8V2" />
+        <path d="M5 10h6" />
+      </svg>
+    );
+  }
+  if (course) {
+    return (
+      <svg className={styles.lifePriorityIcon} data-tone="blue" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" role="presentation">
+        <path d="M1.5 6.5 8 3.2l6.5 3.3L8 9.8 1.5 6.5z" />
+        <path d="M4.2 8v3.2c0 .9 1.7 1.8 3.8 1.8s3.8-.9 3.8-1.8V8M14 7v3.8" />
+      </svg>
+    );
+  }
+  return (
+    <svg className={styles.lifePriorityIcon} data-tone="fitness" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" role="presentation">
+      <path d="M5 8h6M3.5 5.5v5M12.5 5.5v5M2 6.5v3M14 6.5v3" />
+    </svg>
+  );
+}
+
 export function LifeTodayList({ now }: { now: Date }) {
   const { schoolDueItems } = useDomains();
   const { day, isToday, footLabel } = getTodaySchedule(now);
@@ -70,11 +119,15 @@ export function LifeTodayList({ now }: { now: Date }) {
               {num}
               {unit ? <span className={styles.lifeGlanceUnit}>{unit}</span> : null}
             </span>
+            <GlanceIcon id={id} />
             <span className={`${styles.lifeGlanceLabel} life-glance-label`}>{label}</span>
           </LifeOption>
         ))}
       </div>
-      <div className={`${styles.lifeLabel} life-widget-title`}>Schedule</div>
+      <div className={`${styles.lifeLabel} ${styles.lifeLabelWithDot} life-widget-title`}>
+        <span className={styles.lifeScheduleDot} aria-hidden="true" />
+        <span>Schedule</span>
+      </div>
       <LifeOption id="class-next" label={next?.course ?? '—'} className={`life-class ${styles.lifeClassCard} ${styles.lifeScheduleRow}`}>
         <span className={styles.lifeClassRow}>
           <span className={styles.lifeRowMeta}>{next?.time ?? '—'}</span>
@@ -222,18 +275,25 @@ export function LifeAthenaBlock() {
           const { course, rest } = parseLeadingCourseCode(item.text);
           return (
             <div key={item.id} className={`${styles.lifePriorityRow} life-detail-row`}>
-              {course ? (
-                <span className={styles.lifePriorityPill} data-course-tone={coursePillTone(course)}>
-                  {course}
-                </span>
-              ) : null}
-              <span>{rest}</span>
+              <PriorityIcon course={course} />
+              <span className={styles.lifePriorityText}>
+                {course ? (
+                  <span className={styles.lifePriorityPill} data-course-tone={coursePillTone(course)}>
+                    {course}
+                  </span>
+                ) : null}
+                <span>{rest}</span>
+              </span>
             </div>
           );
         })}
       </div>
       <button type="button" className={`${chamferStyles.chamfer} ${styles.lifeAsk} life-ask`} style={ASK_CUT} onClick={(event) => { event.stopPropagation(); openAthena(); }}>
-        Ask Veta
+        <svg className={styles.lifeAskIcon} viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" role="presentation">
+          <path d="M8 2.2 9.1 5.4 12.3 6.5 9.1 7.6 8 10.8 6.9 7.6 3.7 6.5 6.9 5.4z" />
+          <path d="M12.5 10.5 13 12l1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5z" />
+        </svg>
+        <span>Ask Veta</span>
       </button>
     </div>
   );
@@ -258,7 +318,7 @@ export function LifeAgentsBlock() {
           const statusKey = harness.holoStatus === 'working' ? 'running' : harness.holoStatus === 'attention' ? 'error' : harness.holoStatus;
           return (
             <button key={harness.id} type="button" className={`${styles.lifeAgent} life-agent`} data-status={statusKey} data-life-id={`agent-${harness.id}`} data-life-label={harness.name} onClick={() => selectLife(`agent-${harness.id}`)}>
-              <HarnessOrb harness={harness} status={harness.holoStatus === 'attention' ? 'error' : harness.holoStatus} size={16} />
+              <HarnessOrb harness={harness} status={harness.holoStatus === 'attention' ? 'error' : harness.holoStatus} size={20} />
               <span className={`${styles.lifeAgentName} life-agent-name`}>{harness.name}</span>
               <span className={styles.lifeAgentStatusWrap}>
                 <span className={styles.lifeAgentDot} data-status={statusKey} aria-hidden="true" />

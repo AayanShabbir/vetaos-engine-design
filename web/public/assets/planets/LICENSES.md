@@ -25,5 +25,5 @@ All planetary textures under `web/public/assets/planets/` are local files shippe
 
 ## Fallback Stills
 
-- **Files:** `fallback-earth.webp`, `fallback-mars.webp`, `fallback-jupiter.webp`, `fallback-venus.webp`, `fallback-saturn.webp`, `fallback-mercury.webp`, `fallback-sun.webp`
+- **Files:** `fallback-overview.webp`, `fallback-earth.webp`, `fallback-mars.webp`, `fallback-jupiter.webp`, `fallback-venus.webp`, `fallback-saturn.webp`, `fallback-mercury.webp`, `fallback-sun.webp`
 - **Source & Modifications:** Rendered locally from the `SolarStage` WebGL scene at 1440x900 with UI chrome hidden and encoded to WebP (`q=86`). Derived from the Solar System Scope (CC BY 4.0) and three.js Earth (MIT) textures above.

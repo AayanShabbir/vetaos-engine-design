@@ -373,6 +373,22 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     expect(scheduler.pendingCount()).toBe(0);
   });
 
+  it('uses an overview-specific solar system fallback still in Life instead of fallback-earth.webp', async () => {
+    const scheduler = new FakeScheduler();
+    const fakeErr = createFakeThree({ rendererThrows: true });
+    render(
+      <SolarStage active={true} focus="overview" reducedMotion={false} loadThree={async () => fakeErr.three} scheduler={scheduler} />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    const still = document.getElementById('solar-fallback-still') as HTMLImageElement;
+    expect(still).not.toHaveAttribute('hidden');
+    expect(still.getAttribute('src')).toBe('/assets/planets/fallback-overview.webp');
+    expect(still.getAttribute('src')).not.toBe('/assets/planets/fallback-earth.webp');
+  });
+
   it('enforces stop-before-start, document.hidden pause/resume, and last-route-wins during Earth import', async () => {
     const simulateMock = vi.fn();
     let resolveEarthImport!: () => void;

@@ -342,7 +342,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     new THREE.MeshBasicMaterial({
       color: colors.sunGlow ? new THREE.Color(colors.sunGlow) : undefined,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.26,
       blending: THREE.AdditiveBlending,
     }),
   );
@@ -389,7 +389,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     const mat = trackMat(
       new THREE.MeshStandardMaterial({
         map: tex,
-        roughness: 0.85,
+        roughness: 0.68,
         metalness: 0.05,
       }),
     );

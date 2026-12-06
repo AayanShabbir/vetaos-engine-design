@@ -16,18 +16,18 @@ export interface PlanetSpec {
 }
 
 export const SUN_TEXTURE_URL = '/assets/planets/2k_sun.jpg';
-export const SUN_RADIUS = 3.2;
+export const SUN_RADIUS = 4.6;
 
 export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
     id: 'mercury',
     name: 'Mercury',
-    orbitRadius: 6.2,
-    radius: 0.58,
+    orbitRadius: 7.8,
+    radius: 0.68,
     orbitSpeed: 0.036,
     axialSpeed: 0.06,
     tilt: 0.03,
-    initialAngle: 0.85,
+    initialAngle: 0.15,
     textureUrl: '/assets/planets/2k_mercury.jpg',
     focusOffset: [2.3, 0.9, 3.1],
     lookOffset: [-0.55, 0.05, 0],
@@ -35,12 +35,12 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
     id: 'venus',
     name: 'Venus',
-    orbitRadius: 8.8,
-    radius: 0.92,
+    orbitRadius: 9.8,
+    radius: 1.02,
     orbitSpeed: 0.026,
     axialSpeed: -0.03,
     tilt: 3.1,
-    initialAngle: 2.1,
+    initialAngle: 2.15,
     textureUrl: '/assets/planets/2k_venus_atmosphere.jpg',
     focusOffset: [3.3, 1.25, 4.3],
     lookOffset: [-0.8, 0.08, 0],
@@ -48,8 +48,8 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
     id: 'earth',
     name: 'Earth',
-    orbitRadius: 11.8,
-    radius: 1.05,
+    orbitRadius: 12.0,
+    radius: 1.18,
     orbitSpeed: 0.02,
     axialSpeed: 0.08,
     tilt: 0.41,
@@ -61,8 +61,8 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
     id: 'mars',
     name: 'Mars',
-    orbitRadius: 14.8,
-    radius: 0.74,
+    orbitRadius: 14.5,
+    radius: 0.92,
     orbitSpeed: 0.015,
     axialSpeed: 0.075,
     tilt: 0.44,
@@ -74,8 +74,8 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
     id: 'jupiter',
     name: 'Jupiter',
-    orbitRadius: 19.6,
-    radius: 2.15,
+    orbitRadius: 18.6,
+    radius: 2.35,
     orbitSpeed: 0.009,
     axialSpeed: 0.14,
     tilt: 0.05,
@@ -87,8 +87,8 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
     id: 'saturn',
     name: 'Saturn',
-    orbitRadius: 25.4,
-    radius: 1.8,
+    orbitRadius: 22.8,
+    radius: 1.95,
     orbitSpeed: 0.0065,
     axialSpeed: 0.12,
     tilt: 0.47,
@@ -101,8 +101,8 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
     id: 'uranus',
     name: 'Uranus',
-    orbitRadius: 30.4,
-    radius: 1.28,
+    orbitRadius: 26.4,
+    radius: 1.42,
     orbitSpeed: 0.0045,
     axialSpeed: 0.09,
     tilt: 1.7,
@@ -114,8 +114,8 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
     id: 'neptune',
     name: 'Neptune',
-    orbitRadius: 34.8,
-    radius: 1.24,
+    orbitRadius: 29.6,
+    radius: 1.38,
     orbitSpeed: 0.0035,
     axialSpeed: 0.095,
     tilt: 0.49,
@@ -134,7 +134,7 @@ export const FALLBACK_STILLS: Record<SolarFocusTarget, string> = {
   saturn: '/assets/planets/fallback-saturn.webp',
   mercury: '/assets/planets/fallback-mercury.webp',
   sun: '/assets/planets/fallback-sun.webp',
-  overview: '/assets/planets/fallback-earth.webp', // Life's previous still; the overview has no still of its own
+  overview: '/assets/planets/fallback-overview.webp',
 };
 
 /** Bounding sphere of every orbit plus its body: the overview must keep this inside the clear centre. */
