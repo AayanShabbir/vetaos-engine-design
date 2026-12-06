@@ -9,7 +9,7 @@ export const RING_RADIAL_SEGMENTS = 128;
 export const RING_THETA_SEGMENTS = 64;
 export const TONE_MAPPING_EXPOSURE = 1.08;
 export const STAR_COUNT = 2400;
-export const SKY_EXPOSURE = 0.2;
+export const SKY_EXPOSURE = 0.26;
 export const SOLAR_MAX_BACKING_PIXELS = 5_600_000;
 export const SOLAR_MSAA_MAX_BACKING_PIXELS = 4_000_000;
 

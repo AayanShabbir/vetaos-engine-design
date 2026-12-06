@@ -124,10 +124,11 @@ export function createHeroSunMaterial(three: ShaderThreeLike, sunTex: unknown): 
 
         float luma = dot(tex, vec3(0.2126, 0.7152, 0.0722));
         // Fine-scale multi-octave solar granulation (crisp convection cells, zero mushy blobs)
-        float g1 = snoise(vObjDir * 24.0 + vec3(0.0, t * 1.1, -t * 0.7));
-        float g2 = snoise(vObjDir * 52.0 - vec3(t * 0.8, 0.0, t * 1.3));
-        float fineCell = 0.65 * g1 + 0.35 * g2;
-        float granule = 0.86 + 0.36 * smoothstep(-0.28, 0.52, fineCell);
+        float g1 = snoise(vObjDir * 42.0 + vec3(0.0, t * 1.1, -t * 0.7));
+        float g2 = snoise(vObjDir * 96.0 - vec3(t * 0.8, 0.0, t * 1.3));
+        float g3 = snoise(vObjDir * 180.0 + vec3(t * 1.4, -t * 0.9, 0.0));
+        float fineCell = 0.36 * g1 + 0.36 * g2 + 0.28 * g3;
+        float granule = 0.45 + 0.95 * smoothstep(-0.16, 0.34, fineCell);
 
         // Dark sunspot umbrae/pores & bright magnetic faculae
         float sunspot = smoothstep(0.08, 0.30, luma);
@@ -135,18 +136,19 @@ export function createHeroSunMaterial(three: ShaderThreeLike, sunTex: unknown): 
 
         // True 5800K white-gold core -> Eddington limb darkening -> solar gold -> crimson chromospheric rim
         float mu = max(ndotv, 0.015);
-        float eddington = 0.38 + 0.62 * pow(mu, 0.55);
+        float eddington = 0.14 + 0.86 * pow(mu, 0.88);
         vec3 coreTint = vec3(1.0, 0.98, 0.91);
         vec3 goldTint = vec3(1.0, 0.72, 0.30);
         vec3 limbTint = vec3(0.85, 0.24, 0.05);
-        vec3 thermalRamp = mix(limbTint, mix(goldTint, coreTint, smoothstep(0.32, 0.92, mu)), smoothstep(0.04, 0.58, mu));
+        vec3 thermalRamp = mix(limbTint, mix(goldTint, coreTint, smoothstep(0.36, 0.92, mu)), smoothstep(0.04, 0.62, mu));
 
-        vec3 surface = tex * (0.65 + 0.85 * sunspot) * granule * eddington * thermalRamp * 2.15;
-        surface += coreTint * facula * pow(mu, 0.32) * 0.95;
+        vec3 baseTex = pow(max(tex, vec3(0.001)), vec3(0.75));
+        vec3 surface = baseTex * (0.65 + 0.85 * sunspot) * granule * eddington * thermalRamp * 2.15;
+        surface += coreTint * facula * pow(mu, 2.2) * 0.75;
 
         // Crisp chromospheric rim glow
-        float rim = pow(1.0 - ndotv, 5.2);
-        surface += vec3(0.95, 0.36, 0.08) * rim * 1.15;
+        float rim = pow(1.0 - ndotv, 5.5);
+        surface += vec3(0.92, 0.28, 0.04) * rim * 0.95;
 
         // Smooth filmic shoulder preserving granulation & true warm-gold spectrum (zero olive/green clamp)
         surface = surface / (vec3(1.0) + surface * 0.14);
@@ -265,6 +267,7 @@ export function createHeroPlanetMaterial(
       uHasNight: { value: opts.nightMap ? 1.0 : 0.0 },
       uHasSpecular: { value: opts.specularMap ? 1.0 : 0.0 },
       uHasCloudShadow: { value: isEarth && opts.cloudsMap ? 1.0 : 0.0 },
+      uCloudUvOffset: { value: 0.0 },
       uIsMercury: { value: isMercury ? 1.0 : 0.0 },
       uIsMars: { value: isMars ? 1.0 : 0.0 },
       uIsJupiter: { value: isJupiter ? 1.0 : 0.0 },
@@ -315,6 +318,7 @@ export function createHeroPlanetMaterial(
       uniform float uHasNight;
       uniform float uHasSpecular;
       uniform float uHasCloudShadow;
+      uniform float uCloudUvOffset;
       uniform float uIsMercury;
       uniform float uIsMars;
       uniform float uIsJupiter;
@@ -364,7 +368,7 @@ export function createHeroPlanetMaterial(
         vec3 pN = N;
         if (uHasNormal > 0.5) {
           vec3 mapN = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
-          float normalAmp = uIsMercury > 0.5 ? 1.35 : (uIsMars > 0.5 ? 1.15 : 0.72);
+          float normalAmp = uIsMercury > 0.5 ? 1.35 : (uIsMars > 0.5 ? 3.20 : 0.72);
           mapN.xy *= normalAmp;
           pN = perturbNormal(N, vWorldPosition, vUv, mapN);
         }
@@ -401,6 +405,11 @@ export function createHeroPlanetMaterial(
           albedo *= (1.0 + band);
         }
 
+        if (uIsMars > 0.5) {
+          float polarCap = smoothstep(0.68, 0.86, abs(vLocalNormal.y));
+          albedo = mix(albedo, vec3(0.92, 0.94, 0.96), polarCap * 0.90);
+        }
+
         float boost = mix(1.06, uAlbedoBoost, uOverviewMix);
         albedo *= boost;
 
@@ -428,12 +437,12 @@ export function createHeroPlanetMaterial(
           }
         }
 
-        // Earth soft cloud shadow offset
+        // Earth soft cloud shadow offset (synced to cloud shell rotation)
         float cloudShadow = 1.0;
         if (uHasCloudShadow > 0.5 && sunDotMacro > 0.0) {
-          vec2 shadowUv = vUv + vec2(0.0035, -0.002);
-          float cDensity = texture2D(uCloudsMap, shadowUv).r;
-          cloudShadow = 1.0 - smoothstep(0.25, 0.85, cDensity) * 0.24;
+          vec2 shadowUv = vec2(fract(vUv.x + uCloudUvOffset + 0.010), clamp(vUv.y - 0.006, 0.0, 1.0));
+          float cDensity = pow(max(texture2D(uCloudsMap, shadowUv).r, 0.0), 0.45);
+          cloudShadow = 1.0 - smoothstep(0.18, 0.72, cDensity) * 0.62;
         }
 
         // Diffuse response: Mercury gets rough matte Lommel-Seeliger/Oren-Nayar-ish terminator
@@ -441,17 +450,20 @@ export function createHeroPlanetMaterial(
         if (uIsMercury > 0.5) {
           float ndotv = max(dot(pN, V), 0.05);
           diff = (sunDotDetail / (sunDotDetail + ndotv + 0.18)) * 1.45;
+        } else if (uIsMars > 0.5) {
+          diff = pow(max(sunDotDetail, 0.0), 1.05);
         } else {
           diff = pow(clamp((sunDotDetail + 0.06) / 1.06, 0.0, 1.0), 0.82);
         }
 
         float dayFactor = uIsSaturn > 0.5
           ? smoothstep(-0.10, 0.16, sunDotMacro)
-          : smoothstep(-0.14, 0.22, sunDotMacro);
+          : (uIsMars > 0.5 ? smoothstep(-0.18, 0.04, sunDotMacro) : smoothstep(-0.14, 0.22, sunDotMacro));
         vec3 warmKey = vec3(1.05, 0.99, 0.90);
+        float ambientFloor = uIsMars > 0.5 ? 0.035 : 0.10;
         vec3 dayColor = uIsSaturn > 0.5
           ? albedo * warmKey * (0.04 + 1.12 * diff) * mix(0.28, 1.0, ringShadow)
-          : albedo * warmKey * (0.10 + 1.10 * diff * ringShadow * cloudShadow);
+          : albedo * warmKey * (ambientFloor + 1.10 * diff * ringShadow * cloudShadow);
 
         float nightLift = mix(0.12, uNightLift, uOverviewMix);
         float nightBounce = 0.78 + 0.22 * max(dot(N, V), 0.0);
@@ -471,21 +483,22 @@ export function createHeroPlanetMaterial(
           nightLights = vec3(1.0, 0.80, 0.45) * pow(max(cleanLights, vec3(0.0)), vec3(0.80)) * 3.8 * nightMask;
         }
 
-        // Earth ocean specular glint
+        // Earth ocean specular glint (natural two-lobe sea sheen + crisp glint core)
         vec3 oceanGlint = vec3(0.0);
         if (uHasSpecular > 0.5 && uIsMercury < 0.5) {
           float specMask = smoothstep(0.35, 0.75, texture2D(uSpecularMap, vUv).r);
           vec3 H = normalize(L + V);
           float specFresnel = 0.25 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 3.0);
-          float specInt = pow(max(dot(pN, H), 0.0), 960.0) * specMask * specFresnel;
-          oceanGlint = vec3(0.95, 0.98, 1.0) * specInt * 2.35 * smoothstep(0.02, 0.24, sunDotMacro) * ringShadow;
+          float ndoth = max(dot(pN, H), 0.0);
+          float specInt = (pow(ndoth, 12.0) * 0.35 + pow(ndoth, 220.0) * 1.25) * specMask * specFresnel;
+          oceanGlint = vec3(0.95, 0.98, 1.0) * specInt * 1.45 * smoothstep(0.02, 0.24, sunDotMacro) * ringShadow;
         }
 
         // Mars polar ice sheen
         vec3 polarSheen = vec3(0.0);
         if (uIsMars > 0.5) {
-          float polar = smoothstep(0.80, 0.94, abs(vLocalNormal.y));
-          polarSheen = vec3(0.96, 0.94, 0.92) * polar * 0.36 * dayFactor;
+          float polar = smoothstep(0.68, 0.86, abs(vLocalNormal.y));
+          polarSheen = vec3(0.96, 0.96, 0.98) * polar * 0.85 * max(dayFactor, 0.72);
         }
 
         // Warm twilight band (disabled for airless Mercury)
@@ -728,8 +741,17 @@ export function createSkyDomeMaterial(
       varying vec2 vUv;
 
       void main() {
-        vec3 raw = texture2D(uSkyMap, vUv).rgb;
-        vec3 col = pow(max(raw, vec3(0.0)), vec3(1.18)) * uExposure * 2.2;
+        vec2 d = vec2(0.0012, 0.0024);
+        vec3 raw = 0.25 * (
+          texture2D(uSkyMap, vUv + vec2(-d.x, -d.y)).rgb +
+          texture2D(uSkyMap, vUv + vec2( d.x, -d.y)).rgb +
+          texture2D(uSkyMap, vUv + vec2(-d.x,  d.y)).rgb +
+          texture2D(uSkyMap, vUv + vec2( d.x,  d.y)).rgb
+        );
+        vec3 srgb = pow(max(raw, vec3(0.0)), vec3(1.0 / 2.2));
+        float srgbLuma = dot(srgb, vec3(0.299, 0.587, 0.114));
+        float cleanMask = smoothstep(0.014, 0.050, srgbLuma);
+        vec3 col = pow(max(srgb, vec3(0.0)), vec3(1.15)) * cleanMask * uExposure * 2.8;
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }
@@ -829,7 +851,7 @@ export function createOverviewOrbitMaterial(three: ShaderThreeLike, colorHex: nu
         // Subtle leading-arc phase brightness: brighter near planet's orbital position, fading behind
         float angle = atan(vWorldPos.z, vWorldPos.x);
         float diff = mod(uPlanetAngle - angle + 6.2831853, 6.2831853);
-        float trail = 0.45 + 1.15 * exp(-diff * 1.0);
+        float trail = 0.55 + 1.15 * exp(-diff * 1.0);
         float alpha = uOrbitOpacity * depthWeight * edgeMask * trail;
         if (alpha < 0.005) discard;
         gl_FragColor = vec4(uColor, alpha);
