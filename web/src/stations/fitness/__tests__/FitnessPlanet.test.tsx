@@ -33,10 +33,12 @@ import { FitnessBodyScanCard } from '../parts/FitnessBodyScanCard';
 import { FitnessHistoryCard } from '../parts/FitnessHistoryCard';
 import { FitnessListHeader } from '../parts/FitnessListHeader';
 import { FitnessMoveCard } from '../parts/FitnessMoveCard';
+import { FitnessRangeControl } from '../parts/FitnessRangeControl';
 import { FitnessStrip } from '../parts/FitnessStrip';
 import { FitnessTodayCard } from '../parts/FitnessTodayCard';
 import { FitnessWeightCard } from '../parts/FitnessWeightCard';
 import { FitnessWorkoutCard } from '../parts/FitnessWorkoutCard';
+import { useDomains } from '../../../data/domainsStore';
 import { DEMO_ACTIVITY, DEMO_FITNESS_WORKOUTS } from '../../../data/fitness';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
@@ -318,6 +320,22 @@ describe('Fitness on Venus (E5 Planet HUD)', () => {
     expect(stationCss).toMatch(/\.fitnessRangeIndicator\s*\{[^}]*border-radius:\s*0;/s);
     expect(stationCss).toMatch(/\.fitnessRangeBtn\s*\{[^}]*border-radius:\s*0;/s);
     expect(stationCss).toMatch(/\.fitnessScanLine\s*\{\s*animation:\s*none;/s);
+
+    // B1: Every .isSelected class in FitnessPlanet.module.css must have a matching .isSelected:focus-visible gold ring rule
+    const selectedClasses = Array.from(
+      new Set(Array.from(planetCss.matchAll(/\.([A-Za-z0-9_-]+)\.isSelected\b/g), (m) => m[1]!)),
+    );
+    expect(selectedClasses.length).toBeGreaterThanOrEqual(3);
+    for (const cls of selectedClasses) {
+      const re = new RegExp(
+        `\\.${cls}\\.isSelected:focus-visible\\s*\\{[^}]*outline:\\s*none;[^}]*box-shadow:[^;]*inset 0 0 0 2px var\\(--hv-focus-ring\\)`,
+        's',
+      );
+      expect(planetCss, `Missing ${cls}.isSelected:focus-visible gold ring rule`).toMatch(re);
+    }
+    expect(planetCss).toMatch(
+      /\.fitnessTab\[aria-selected='true'\]:focus-visible\s*\{[^}]*outline:\s*none;[^}]*box-shadow:[^;]*inset 0 0 0 2px var\(--hv-focus-ring\)/s,
+    );
   });
 
   it('V1a: exercises all 7 Fitness parts, pinDetail branches (Today/History/defaultRing), and Strip double-click', () => {
@@ -431,6 +449,24 @@ describe('Fitness on Venus (E5 Planet HUD)', () => {
     stripRun.focus();
     fireEvent.keyDown(stripRun, { key: 'ArrowDown' });
     expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-workout-strength');
+
+    // Today listbox navigation
+    const stepsRow = container.querySelector<HTMLElement>('#fitness-list [data-fitness-id="fitness-metric-steps"]')!;
+    stepsRow.focus();
+    fireEvent.keyDown(stepsRow, { key: 'ArrowDown' });
+    expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-metric-distance');
+
+    // Workouts & History listbox navigation
+    fireEvent.click(container.querySelector('[data-testid="fitness-tab-workouts"]')!);
+    const runCard = container.querySelector<HTMLElement>('#fitness-list [data-fitness-id="fitness-workout-run"]')!;
+    runCard.focus();
+    fireEvent.keyDown(runCard, { key: 'ArrowDown' });
+    expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-workout-strength');
+
+    const hist0 = container.querySelector<HTMLElement>('#fitness-list [data-fitness-id="fitness-history-0"]')!;
+    hist0.focus();
+    fireEvent.keyDown(hist0, { key: 'ArrowDown' });
+    expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-history-1');
   });
 
   it('V1b: PlanetAnchorLayer compactGapDiameter clamps pin geometry via rAF at 1024x600', () => {
@@ -501,7 +537,28 @@ describe('Fitness on Venus (E5 Planet HUD)', () => {
     expect(clampedLeft).not.toBe(unclampedLeft);
     expect(clampedLeft).toBeLessThan(unclampedLeft);
 
-    // Also verify FitnessStation itself passes compactGapDiameter at 1024x600
+    // Also verify FitnessStation itself passes compactGapDiameter at 1024x600 with real layout rects
+    // (without mocking getBoundingClientRect, jsdom returns 0 and clamps both branches to x=18)
+    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (this.id === 'fitness-list') {
+        return DOMRect.fromRect({ x: 88, y: 64, width: 280, height: vh - 108 });
+      }
+      if (this.id === 'fitness-inspector') {
+        return DOMRect.fromRect({ x: vw - 356, y: 64, width: 340, height: vh - 108 });
+      }
+      if (this.id === 'fitness-strip') {
+        return DOMRect.fromRect({ x: 384, y: vh - 264, width: vw - 756, height: 220 });
+      }
+      if (this.id === 'fitness-venus-caption') {
+        return DOMRect.fromRect({ x: 384, y: 240, width: vw - 756, height: 88 });
+      }
+      return DOMRect.fromRect({ x: 0, y: 0, width: 0, height: 0 });
+    });
+
     const stationRender = render(
       <MemoryRouter initialEntries={['/?tab=fitness']}>
         <DomainsProvider>
@@ -515,9 +572,106 @@ describe('Fitness on Venus (E5 Planet HUD)', () => {
       flushRaf(48);
     });
     const stationDot = stationRender.container.querySelector<HTMLElement>('#fitness-anchor-layer .earth-marker-dot')!;
-    expect(parseFloat(stationDot.style.left)).toBeLessThan(unclampedLeft);
+    const stationCompactLeft = parseFloat(stationDot.style.left);
+    expect(stationCompactLeft).toBeGreaterThan(400);
+    expect(stationCompactLeft).toBeCloseTo(clampedLeft, 2);
+    expect(stationCompactLeft).toBeLessThan(unclampedLeft);
 
+    // Non-compact viewport (1440x900) leaves projection diameter unchanged
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 });
+    const wideStationRender = render(
+      <MemoryRouter initialEntries={['/?tab=fitness']}>
+        <DomainsProvider>
+          <StationProvider>
+            <FitnessStation />
+          </StationProvider>
+        </DomainsProvider>
+      </MemoryRouter>,
+    );
+    act(() => {
+      flushRaf(64);
+    });
+    const wideStationDot = wideStationRender.container.querySelector<HTMLElement>(
+      '#fitness-anchor-layer .earth-marker-dot',
+    )!;
+    expect(parseFloat(wideStationDot.style.left)).toBeGreaterThan(800);
+
+    rectSpy.mockRestore();
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: origInnerW });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: origInnerH });
+  });
+
+  it('B3a: FitnessWorkoutCard Play button selects an unselected workout without bubbling to parent', () => {
+    selectFitness(fitnessMetricId('Move'));
+    const outerClick = vi.fn();
+    let currentSelected = '';
+    function SelectionProbe() {
+      currentSelected = useFitnessSelection().selectedId;
+      return null;
+    }
+
+    const { container } = render(
+      <div onClick={outerClick}>
+        <SelectionProbe />
+        <FitnessWorkoutCard workout={DEMO_FITNESS_WORKOUTS[1]!} />
+      </div>,
+    );
+    const card = container.querySelector('article.fitness-workout')!;
+    expect(card).toHaveAttribute('aria-selected', 'false');
+
+    const playBtn = container.querySelector<HTMLButtonElement>('button.fitness-play')!;
+    fireEvent.click(playBtn);
+    expect(currentSelected).toBe(fitnessWorkoutId(DEMO_FITNESS_WORKOUTS[1]!.id));
+    expect(card).toHaveAttribute('aria-selected', 'true');
+    expect(outerClick).not.toHaveBeenCalled();
+
+    // Also verify in full FitnessStation Workouts tab: clicking Play on an unselected card moves Venus pin
+    selectFitness(fitnessWorkoutId('run'));
+    const full = renderFitness();
+    fireEvent.click(full.container.querySelector('[data-testid="fitness-tab-workouts"]')!);
+    const strengthPlay = full.container.querySelector<HTMLButtonElement>(
+      `[data-fitness-id="${fitnessWorkoutId('strength')}"] button.fitness-play`,
+    )!;
+    fireEvent.click(strengthPlay);
+    expect(full.container.querySelector('#fitness-anchor-layer .earth-marker-name')).toHaveTextContent('Strength');
+  });
+
+  it('B3b: FitnessRangeControl renders 1W/1M/3M group and updates selected range and Domains state on click', () => {
+    let range = '';
+    function RangeProbe() {
+      range = useDomains().fitnessWeightRange;
+      return null;
+    }
+
+    render(
+      <DomainsProvider>
+        <RangeProbe />
+        <FitnessRangeControl />
+      </DomainsProvider>,
+    );
+
+    const group = screen.getByRole('group', { name: 'Weight range' });
+    expect(group).toBeInTheDocument();
+    const btn1w = screen.getByTestId('fitness-range-1w');
+    const btn1m = screen.getByTestId('fitness-range-1m');
+    const btn3m = screen.getByTestId('fitness-range-3m');
+
+    expect(btn1m).toHaveAttribute('aria-pressed', 'true');
+    expect(btn1m.className).toContain('is-active');
+    expect(btn1w).toHaveAttribute('aria-pressed', 'false');
+    expect(range).toBe('1M');
+
+    fireEvent.click(btn1w);
+    expect(btn1w).toHaveAttribute('aria-pressed', 'true');
+    expect(btn1w.className).toContain('is-active');
+    expect(btn1m).toHaveAttribute('aria-pressed', 'false');
+    expect(btn1m.className).not.toContain('is-active');
+    expect(range).toBe('1W');
+
+    fireEvent.click(btn3m);
+    expect(btn3m).toHaveAttribute('aria-pressed', 'true');
+    expect(btn3m.className).toContain('is-active');
+    expect(range).toBe('3M');
   });
 });

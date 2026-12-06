@@ -112,6 +112,11 @@
   box-shadow: var(--hv-selection-glow);
 }
 
+.fitnessTab[aria-selected='true']:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring), var(--hv-selection-glow);
+}
+
 .fitnessList:focus-visible,
 .fitnessInspector:focus-visible,
 .fitnessTab:focus-visible,
@@ -202,6 +207,11 @@
   color: var(--apple-amber-label);
 }
 
+.fitnessSelectableRow.isSelected:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
+}
+
 .fitnessHistoryRow.fitnessHistoryRow {
   display: flex;
   flex-direction: column;
@@ -236,6 +246,7 @@
 }
 
 .fitnessWorkoutCard.fitnessWorkoutCard {
+  position: relative;
   border-radius: 0;
   clip-path: polygon(
     var(--hv-chamfer-md) 0,
@@ -256,6 +267,19 @@
   background: var(--hv-prism-tab-active-bg);
   outline: 1px solid var(--hv-selection-outline);
   box-shadow: var(--hv-selection-glow);
+}
+
+.fitnessWorkoutCard.isSelected:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring), var(--hv-selection-glow);
+}
+
+.fitnessWorkoutCard:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
 }
 
 .fitnessWorkoutCard > img {
@@ -534,6 +558,11 @@
 
 .fitnessStripWorkoutBtn.isSelected {
   color: var(--apple-amber-label);
+}
+
+.fitnessStripWorkoutBtn.isSelected:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
 }
 
 .fitnessStripWorkoutBtn:focus-visible {
