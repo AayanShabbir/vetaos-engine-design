@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import {
@@ -153,7 +153,42 @@ export function KnowledgeSidebar({ filteredDocs, activeDocId }: KnowledgeSidebar
           onChange={(e) => setKnowledgeQuery(e.target.value)}
         />
       </div>
-      <div id="knowledge-list" className={`${styles.knTree} kn-tree`} role="tree" aria-label="Vault Knowledge">
+      <div
+        id="knowledge-list"
+        className={`${styles.knTree} kn-tree`}
+        role="tree"
+        aria-label="Vault Knowledge"
+        onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+          if (
+            e.key !== 'ArrowDown' &&
+            e.key !== 'ArrowUp' &&
+            e.key !== 'Home' &&
+            e.key !== 'End'
+          ) {
+            return;
+          }
+          const items = Array.from(
+            e.currentTarget.querySelectorAll<HTMLElement>('[data-knowledge-doc]'),
+          ).filter((el) => !el.closest('[hidden]'));
+          if (items.length === 0) return;
+          e.preventDefault();
+          const idx = items.findIndex(
+            (item) => item === document.activeElement || item.contains(document.activeElement),
+          );
+          let next = 0;
+          if (e.key === 'ArrowDown') {
+            next = idx < 0 ? 0 : (idx + 1) % items.length;
+          } else if (e.key === 'ArrowUp') {
+            next = idx <= 0 ? items.length - 1 : idx - 1;
+          } else if (e.key === 'End') {
+            next = items.length - 1;
+          }
+          const target = items[next];
+          const id = target?.getAttribute('data-knowledge-doc');
+          target?.focus();
+          if (id) setKnowledgeDocId(id);
+        }}
+      >
         <button
           type="button"
           className={`${styles.knFolder} kn-folder${knowledgeType === 'all' ? ' is-active' : ''}`}

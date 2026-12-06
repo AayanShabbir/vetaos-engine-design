@@ -17,6 +17,7 @@ interface KnowledgeGraphProps {
 interface LabelBox {
   id: string;
   title: string;
+  fullTitle: string;
   width: number;
   left: number;
   top: number;
@@ -203,6 +204,7 @@ export function KnowledgeGraph({ activeDoc, filteredDocs }: KnowledgeGraphProps)
     labels.push({
       id,
       title,
+      fullTitle: doc.title,
       width: labelWidth,
       left: chosen.left,
       top: chosen.top,
@@ -286,6 +288,8 @@ export function KnowledgeGraph({ activeDoc, filteredDocs }: KnowledgeGraphProps)
           <div
             key={label.id}
             className={`${styles.knGraphLabel} kn-graph-label`}
+            title={label.fullTitle}
+            aria-label={label.fullTitle}
             style={{
               width: `${label.width}px`,
               left: `${label.left}px`,

@@ -288,6 +288,7 @@ describe('Knowledge on Saturn (E6 Planet HUD)', () => {
 
     expect(planetCss).toContain('--surface-scrim-dark');
     expect(planetCss).toContain('--glass-solid-fallback');
+    expect(stationCss).toMatch(/\.knFile\.isSelected:focus-visible\s*\{[^}]*--hv-focus-ring/);
 
     const compactSection = planetCss.slice(planetCss.indexOf('@media (width <= 1180px)'));
     expect(compactSection).not.toMatch(/display:\s*none/);
@@ -367,5 +368,179 @@ describe('Knowledge on Saturn (E6 Planet HUD)', () => {
 
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: origInnerW });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: origInnerH });
+  });
+
+  it('D4 (M02): KnowledgeStation calls focusKnowledgeAnchor on mount to update Saturn anchor', () => {
+    const setAnchor = vi.fn();
+    window.__vetaSolar = {
+      getState: () => ({
+        mode: 'webgl',
+        focus: 'saturn',
+        settled: true,
+        frameCount: 1,
+        texturedFrames: 1,
+        running: true,
+        fallbackReason: null,
+      }),
+      setFocus: vi.fn(),
+      setAnchor,
+    };
+    window.__planetPendingAnchor = null;
+
+    render(
+      <MemoryRouter initialEntries={['/?tab=knowledge']}>
+        <DomainsProvider>
+          <StationProvider>
+            <KnowledgeStation />
+          </StationProvider>
+        </DomainsProvider>
+      </MemoryRouter>,
+    );
+
+    const expected = knowledgeAnchorForId(knowledgeDocAnchorId('vetaos-design-system'));
+    expect(setAnchor).toHaveBeenCalledWith(expected);
+    expect(window.__planetPendingAnchor).toEqual(expected);
+  });
+
+  it('D4 (M05): KnowledgeStation passes compactGapDiameter at 1024x600 so pin is clamped', () => {
+    const origInnerW = window.innerWidth;
+    const origInnerH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 });
+
+    let rafId = 0;
+    const rafMap = new Map<number, FrameRequestCallback>();
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      rafId += 1;
+      rafMap.set(rafId, cb);
+      return rafId;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+      rafMap.delete(id);
+    });
+    const flushRaf = (time = 16) => {
+      const entries = Array.from(rafMap.entries());
+      rafMap.clear();
+      for (const [, cb] of entries) cb(time);
+    };
+
+    window.__vetaSolar = {
+      getState: () => ({
+        mode: 'webgl',
+        focus: 'saturn',
+        settled: true,
+        frameCount: 1,
+        texturedFrames: 1,
+        running: true,
+        fallbackReason: null,
+      }),
+      setFocus: vi.fn(),
+      setAnchor: vi.fn(),
+      getAnchor: () => ({
+        yaw: 0,
+        targetYaw: 0,
+        yawVel: 0,
+        settled: true,
+        bearing: 0,
+        restYaw: 0,
+        anchor: { lat: 30, lon: 20 },
+      }),
+    };
+
+    const { container: stationContainer, unmount: unmountStation } = render(
+      <MemoryRouter initialEntries={['/?tab=knowledge']}>
+        <DomainsProvider>
+          <StationProvider>
+            <KnowledgeStation />
+          </StationProvider>
+        </DomainsProvider>
+      </MemoryRouter>,
+    );
+    const listEl = document.getElementById('knowledge-list')!;
+    const inspEl = document.getElementById('knowledge-inspector')!;
+    vi.spyOn(listEl, 'getBoundingClientRect').mockReturnValue({
+      left: 88,
+      right: 368,
+      top: 64,
+      bottom: 556,
+      width: 280,
+      height: 492,
+      x: 88,
+      y: 64,
+      toJSON: () => {},
+    });
+    vi.spyOn(inspEl, 'getBoundingClientRect').mockReturnValue({
+      left: 668,
+      right: 1008,
+      top: 64,
+      bottom: 556,
+      width: 340,
+      height: 492,
+      x: 668,
+      y: 64,
+      toJSON: () => {},
+    });
+    act(() => {
+      flushRaf(16);
+    });
+    const stationDotLeft = parseFloat(
+      stationContainer.querySelector<HTMLElement>('#knowledge-anchor-layer .earth-marker-dot')!.style.left,
+    );
+    unmountStation();
+
+    const { container: unclampedContainer } = render(
+      <PlanetAnchorLayer
+        prefix="knowledge"
+        selectedId="knowledge-doc-vetaos-design-system"
+        tabLabels={KNOWLEDGE_TAB_LABELS}
+        resolveLabel={knowledgeLabelForId}
+        pinDetail={knowledgePinDetail(KNOWLEDGE_DOCS[0]!)}
+        compactGapDiameter={false}
+      />,
+    );
+    act(() => {
+      flushRaf(32);
+    });
+    const unclampedLeft = parseFloat(
+      unclampedContainer.querySelector<HTMLElement>('.earth-marker-dot')!.style.left,
+    );
+
+    expect(stationDotLeft).toBeLessThan(unclampedLeft);
+
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: origInnerW });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: origInnerH });
+  });
+
+  it('D4 (M18): #knowledge-strip listbox handles ArrowDown, ArrowUp, End, and Home via onPlanetListKey', () => {
+    renderKnowledge();
+    const listbox = document.querySelector<HTMLElement>('#knowledge-strip [role="listbox"]')!;
+    const getOptions = () =>
+      Array.from(listbox.querySelectorAll<HTMLButtonElement>('[data-knowledge-strip-doc]'));
+    expect(getOptions()).toHaveLength(3);
+
+    const initialFirst = getOptions()[0]!;
+    const initialSecondId = getOptions()[1]!.getAttribute('data-knowledge-strip-doc')!;
+    initialFirst.focus();
+    expect(document.activeElement).toBe(initialFirst);
+
+    fireEvent.keyDown(listbox, { key: 'ArrowDown' });
+    expect(document.querySelector('#knowledge-article-body h1')?.textContent).toBe(
+      KNOWLEDGE_DOCS.find((d) => d.id === initialSecondId)?.title,
+    );
+
+    const thirdId = getOptions()[2]!.getAttribute('data-knowledge-strip-doc')!;
+    fireEvent.keyDown(listbox, { key: 'End' });
+    expect(document.querySelector('#knowledge-article-body h1')?.textContent).toBe(
+      KNOWLEDGE_DOCS.find((d) => d.id === thirdId)?.title,
+    );
+
+    const lastIdAfterEnd = getOptions()[2]!.getAttribute('data-knowledge-strip-doc')!;
+    fireEvent.keyDown(listbox, { key: 'ArrowUp' });
+    expect(document.querySelector('#knowledge-article-body h1')?.textContent).toBe(
+      KNOWLEDGE_DOCS.find((d) => d.id === lastIdAfterEnd)?.title,
+    );
+
+    fireEvent.keyDown(listbox, { key: 'Home' });
+    expect(document.activeElement).toBe(getOptions()[0]);
   });
 });

@@ -353,6 +353,10 @@
   white-space: nowrap;
 }
 
+.knGraphLabel[hidden] {
+  display: none;
+}
+
 /* Backlinks */
 .knBacklinksWrap {
   display: flex;
