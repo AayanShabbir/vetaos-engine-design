@@ -11,6 +11,12 @@ import { useStation } from '../../shell';
 import { innerChamfer } from '../../tokens/radius';
 import { LifeOption } from './LifeChrome';
 import { selectLife } from './lifeSelection';
+import {
+  computeDueUrgency,
+  countHarnessStatuses,
+  coursePillTone,
+  parseLeadingCourseCode,
+} from './lifeTodayHelpers';
 import styles from './LifeStation.module.css';
 
 const TAG_CUT = { '--cut': `${innerChamfer(6, 8)}px` } as CSSProperties;
@@ -44,10 +50,10 @@ export function LifeTodayList({ now }: { now: Date }) {
   const focus = computeFocusWeekHours().toFixed(1);
   const agents = HARNESS_SPECS.filter((h) => h.holoStatus === 'working').length;
   const glances = [
-    ['glance-focus', `${focus} h`, 'Focus this week'],
-    ['glance-school', String(openSchoolItems.length), 'School items open'],
-    ['glance-agents', String(agents), 'Agents running'],
-  ] as const;
+    { id: 'glance-focus', num: focus, unit: ' h', label: 'Focus this week' },
+    { id: 'glance-school', num: String(openSchoolItems.length), unit: '', label: 'School items open' },
+    { id: 'glance-agents', num: String(agents), unit: '', label: 'Agents running' },
+  ];
 
   return (
     <div className={`${styles.lifeScroll} life-grid`} data-life-pane="today">
@@ -57,53 +63,71 @@ export function LifeTodayList({ now }: { now: Date }) {
           <div className={`${styles.lifeClockDate} life-clock-date`}>{formatLifeClockDate(now)}</div>
         </div>
       </div>
-      <div className="life-glance">
-        {glances.map(([id, value, label]) => (
-          <LifeOption key={id} id={id} label={label} className="life-glance-stat">
-            <span className={`${styles.lifeGlanceValue} life-glance-value`}>{value}</span>
-            <span className="life-glance-label">{label}</span>
+      <div className={`${styles.lifeGlanceList} life-glance`}>
+        {glances.map(({ id, num, unit, label }) => (
+          <LifeOption key={id} id={id} label={label} className={`${styles.lifeGlanceStat} life-glance-stat`}>
+            <span className={`${styles.lifeGlanceValue} life-glance-value`}>
+              {num}
+              {unit ? <span className={styles.lifeGlanceUnit}>{unit}</span> : null}
+            </span>
+            <span className={`${styles.lifeGlanceLabel} life-glance-label`}>{label}</span>
           </LifeOption>
         ))}
       </div>
       <div className={`${styles.lifeLabel} life-widget-title`}>Schedule</div>
-      <LifeOption id="class-next" label={next?.course ?? '—'} className={`life-class ${styles.lifeClassCard}`}>
+      <LifeOption id="class-next" label={next?.course ?? '—'} className={`life-class ${styles.lifeClassCard} ${styles.lifeScheduleRow}`}>
         <span className={styles.lifeClassRow}>
-          <span className={`${styles.lifeCourse} life-course`}>{next?.course ?? '—'}</span>
-          <span className="life-class-kind">{next?.kind ?? '—'}</span>
+          <span className={styles.lifeRowMeta}>{next?.time ?? '—'}</span>
+          <span className={`${styles.lifeCoursePill} life-course`} data-course-tone={coursePillTone(next?.course)}>{next?.course ?? '—'}</span>
+          <span className={`${styles.lifeScheduleKind} life-class-kind`}>{next?.kind ?? '—'}</span>
+          {next?.room ? <span className={styles.lifeRowMeta}>{`· ${next.room}`}</span> : null}
         </span>
-        <span className={styles.lifeClassRow}>
-          <span className={`${styles.lifeRowMeta} life-muted`}>{next ? `${next.time} · ${next.room}` : '—'}</span>
-          <span className={`${styles.lifeWidgetFoot} life-widget-foot`}>{footLabel}</span>
-        </span>
+        <span className={`${styles.lifeWidgetFoot} life-widget-foot`}>{footLabel}</span>
       </LifeOption>
       {day.blocks.slice(1, 3).map((block, index) => (
         <LifeOption
           key={`${block.course}-${block.time}`}
           id={`class-block-${index + 1}`}
           label={block.course}
-          className="life-wide-detail life-detail-row"
+          className={`life-wide-detail life-detail-row ${styles.lifeScheduleRow}`}
         >
-          <span className="life-row-text">{`${block.time} · ${block.course} · ${block.room}`}</span>
+          <span className={styles.lifeRowMeta}>{block.time}</span>
+          <span className={styles.lifeCoursePill} data-course-tone={coursePillTone(block.course)}>{block.course}</span>
+          <span className={`${styles.lifeRowText} life-row-text`}>{`${block.kind} · ${block.room}`}</span>
         </LifeOption>
       ))}
       <div className={`${styles.lifeLabel} life-widget-title`}>Due soon</div>
-      <div className="life-due">
+      <div className={`${styles.lifeDueList} life-due`}>
         {openSchoolItems.length === 0 ? (
           <div className="life-muted">No school items open.</div>
         ) : (
-          openSchoolItems.slice(0, 4).map((item) => (
-            <LifeOption key={item.id} id={`due-${item.id}`} label={item.text} className={`life-due-row ${styles.lifeTwoLine}`}>
-              <span className={`${styles.lifeRowText} life-row-text`}>{item.text}</span>
-              <span className={`${styles.lifeRowMeta} life-muted`}>
-                <span className={`${chamferStyles.chamfer} ${styles.lifeCourseTag} life-course-tag`} style={TAG_CUT}>
-                  {item.course}
+          openSchoolItems.slice(0, 4).map((item) => {
+            const due = schoolDueDate(item, now);
+            const urgency = computeDueUrgency(due, now);
+            return (
+              <LifeOption
+                key={item.id}
+                id={`due-${item.id}`}
+                label={item.text}
+                urgency={urgency.tone}
+                className={`life-due-row ${styles.lifeDueCard}`}
+              >
+                <span className={`${styles.lifeDueDate} life-due-date`} data-urgency={urgency.tone}>
+                  <span className={styles.lifeDueMonth}>{urgency.month}</span>
+                  <span className={styles.lifeDueDay}>{` ${urgency.day}`}</span>
                 </span>
-                <span className={`${styles.lifeDueDate} life-due-date`}>
-                  {schoolDueDate(item, now)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) ?? '—'}
+                <span className={styles.lifeDueBody} data-urgency={urgency.tone}>
+                  <span className={styles.lifeDueLine1}>
+                    <span className={styles.lifeDueBadge} data-urgency={urgency.tone}>{urgency.badge}</span>
+                    <span className={`${styles.lifeRowText} life-row-text`}>{item.text}</span>
+                  </span>
+                  <span className={`${chamferStyles.chamfer} ${styles.lifeCourseTag} life-course-tag`} style={TAG_CUT} data-course-tone={coursePillTone(item.course)}>
+                    {item.course}
+                  </span>
                 </span>
-              </span>
-            </LifeOption>
-          ))
+              </LifeOption>
+            );
+          })
         )}
       </div>
       <div className={`${styles.lifeLabel} life-widget-title`}>Today calendar</div>
@@ -118,7 +142,8 @@ export function LifeTodayList({ now }: { now: Date }) {
             className="life-calendar-row"
           >
             <span className={`${styles.lifeRowMeta} life-muted`}>{block.time}</span>
-            <span className={`${styles.lifeRowText} life-row-text`}>{`${block.course} · ${block.kind}`}</span>
+            <span className={styles.lifeCoursePill} data-course-tone={coursePillTone(block.course)}>{block.course}</span>
+            <span className={`${styles.lifeRowText} life-row-text`}>{`· ${block.kind}`}</span>
             <span className={`${styles.lifeRowMeta} life-muted`}>{block.room}</span>
           </LifeOption>
         ))}
@@ -188,14 +213,24 @@ export function LifeAthenaBlock() {
   const openLifeTasks = lifeTasks.filter((item) => !item.done);
 
   return (
-    <div className={`${styles.lifeBlock} life-athena life-widget`} data-life-id="athena" data-life-label="Veta" onClick={() => selectLife('athena')} role="button" tabIndex={0}>
-      <span className="life-widget-title">Veta</span>
+    <div className={`${styles.lifeBlock} ${styles.lifeVetaHero} life-athena life-widget`} data-life-id="athena" data-life-label="Veta" onClick={() => selectLife('athena')} role="button" tabIndex={0}>
+      <span className={`${styles.lifeVetaEyebrow} life-widget-title`}>Veta</span>
       <div className="life-athena-title">Your day at a glance</div>
       <p className="life-muted">{`${openSchoolItems.length} school items are open. Review your priorities and plan a focus block.`}</p>
       <div className="life-priorities">
-        {openLifeTasks.slice(0, 3).map((item) => (
-          <div key={item.id} className="life-detail-row">{item.text}</div>
-        ))}
+        {openLifeTasks.slice(0, 3).map((item) => {
+          const { course, rest } = parseLeadingCourseCode(item.text);
+          return (
+            <div key={item.id} className={`${styles.lifePriorityRow} life-detail-row`}>
+              {course ? (
+                <span className={styles.lifePriorityPill} data-course-tone={coursePillTone(course)}>
+                  {course}
+                </span>
+              ) : null}
+              <span>{rest}</span>
+            </div>
+          );
+        })}
       </div>
       <button type="button" className={`${chamferStyles.chamfer} ${styles.lifeAsk} life-ask`} style={ASK_CUT} onClick={(event) => { event.stopPropagation(); openAthena(); }}>
         Ask Veta
@@ -205,21 +240,33 @@ export function LifeAthenaBlock() {
 }
 
 export function LifeAgentsBlock() {
-  const running = HARNESS_SPECS.filter((h) => h.holoStatus === 'working').length;
+  const tally = countHarnessStatuses(HARNESS_SPECS);
   return (
     <section className={`${styles.lifeBlock} ${styles.lifeAgentsRoster} life-agents life-widget`} aria-labelledby="life-agents-title">
       <div className={styles.lifeAgentsHead}>
         <h3 id="life-agents-title" className={`${styles.lifeAgentsTitle} life-widget-title`}>Running agents</h3>
-        <span className={styles.lifeAgentsCount}>{`${running} running`}</span>
+        <div className={styles.lifeAgentsCapsule}>
+          <span className={styles.lifeAgentsCount}>{`${tally.running} running`}</span>
+          <span className={styles.lifeAgentsTally}>
+            <span aria-hidden="true">{tally.summary}</span>
+            <span className={styles.lifeSrOnly}>{tally.ariaLabel}</span>
+          </span>
+        </div>
       </div>
       <div className={`${styles.lifeAgentGrid} life-agent-grid`}>
-        {HARNESS_SPECS.map((harness) => (
-          <button key={harness.id} type="button" className={`${styles.lifeAgent} life-agent`} data-life-id={`agent-${harness.id}`} data-life-label={harness.name} onClick={() => selectLife(`agent-${harness.id}`)}>
-            <HarnessOrb harness={harness} status={harness.holoStatus === 'attention' ? 'error' : harness.holoStatus} size={16} />
-            <span className={`${styles.lifeAgentName} life-agent-name`}>{harness.name}</span>
-            <span className="life-agent-status">{statusLabel(harness.holoStatus)}</span>
-          </button>
-        ))}
+        {HARNESS_SPECS.map((harness) => {
+          const statusKey = harness.holoStatus === 'working' ? 'running' : harness.holoStatus === 'attention' ? 'error' : harness.holoStatus;
+          return (
+            <button key={harness.id} type="button" className={`${styles.lifeAgent} life-agent`} data-status={statusKey} data-life-id={`agent-${harness.id}`} data-life-label={harness.name} onClick={() => selectLife(`agent-${harness.id}`)}>
+              <HarnessOrb harness={harness} status={harness.holoStatus === 'attention' ? 'error' : harness.holoStatus} size={16} />
+              <span className={`${styles.lifeAgentName} life-agent-name`}>{harness.name}</span>
+              <span className={styles.lifeAgentStatusWrap}>
+                <span className={styles.lifeAgentDot} data-status={statusKey} aria-hidden="true" />
+                <span className="life-agent-status">{statusLabel(harness.holoStatus)}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

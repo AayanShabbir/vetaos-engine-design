@@ -54,6 +54,7 @@ export function LifeOption({
   className,
   children,
   pressed,
+  urgency,
   onToggle,
 }: {
   id: string;
@@ -61,6 +62,7 @@ export function LifeOption({
   className?: string;
   children: ReactNode;
   pressed?: boolean;
+  urgency?: string;
   onToggle?: () => void;
 }) {
   const { selectedId } = useLifeSelection();
@@ -73,6 +75,7 @@ export function LifeOption({
       style={CUT}
       data-life-id={id}
       data-life-label={label}
+      data-urgency={urgency}
       aria-selected={selected}
       aria-pressed={pressed}
       onClick={() => {

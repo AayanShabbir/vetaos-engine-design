@@ -9,6 +9,7 @@ import {
   formatLifeWeekRange,
 } from '../../../data/life';
 import { resetLifeSelection } from '../lifeSelection';
+import * as todayHelpers from '../lifeTodayHelpers';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
 
@@ -363,4 +364,90 @@ describe('LifeStation (R4 1:1 port)', () => {
       expect(clearIntervalSpy).toHaveBeenCalled();
     },
   );
+
+  describe('S3 Today derivations and markup hooks', () => {
+    type TodayHelpers = {
+      parseLeadingCourseCode?: (text: string) => { course: string | null; rest: string };
+      coursePillTone?: (course: string | null | undefined) => 'blue' | 'teal';
+      countHarnessStatuses?: (specs: readonly { holoStatus: 'working' | 'idle' | 'attention' | 'offline' }[]) => {
+        running: number;
+        idle: number;
+        error: number;
+        offline: number;
+        summary: string;
+        ariaLabel: string;
+      };
+      computeDueUrgency?: (due: Date | null, now: Date) => {
+        tone: 'overdue' | 'today' | 'tomorrow' | 'neutral';
+        badge: string;
+        month: string;
+        day: string;
+      };
+    };
+    const helpers = todayHelpers as TodayHelpers;
+
+    it('parses leading course codes and maps prefix tones without inventing courses', () => {
+      expect(helpers.parseLeadingCourseCode?.('PHYS-131 Exam 1 review & Kinematics check')).toEqual({
+        course: 'PHYS-131',
+        rest: ' Exam 1 review & Kinematics check',
+      });
+      expect(helpers.parseLeadingCourseCode?.('CHEM-107 Partial Lab Report Methods')).toEqual({
+        course: 'CHEM-107',
+        rest: ' Partial Lab Report Methods',
+      });
+      expect(helpers.parseLeadingCourseCode?.('Upper body push/pull + 45m hitting conditioning')).toEqual({
+        course: null,
+        rest: 'Upper body push/pull + 45m hitting conditioning',
+      });
+      expect(helpers.coursePillTone?.('CHEM-107')).toBe('teal');
+      expect(helpers.coursePillTone?.('PHYS-131')).toBe('blue');
+      expect(helpers.coursePillTone?.('MATH-224/225')).toBe('blue');
+    });
+
+    it('derives agent status tally counts against HARNESS_SPECS', () => {
+      const tally = helpers.countHarnessStatuses?.(HARNESS_SPECS);
+      expect(tally).toEqual({
+        running: 5,
+        idle: 1,
+        error: 2,
+        offline: 1,
+        summary: '5 R · 1 I · 2 E · 1 O',
+        ariaLabel: '5 running, 1 idle, 2 error, 1 offline',
+      });
+    });
+
+    it('derives calendar-day urgency badges and handles null due dates', () => {
+      const base = new Date(2026, 11, 5, 22, 0, 0);
+      expect(helpers.computeDueUrgency?.(new Date(2026, 11, 3, 8, 0, 0), base)).toEqual({
+        tone: 'overdue',
+        badge: '2d overdue',
+        month: 'Dec',
+        day: '3',
+      });
+      expect(helpers.computeDueUrgency?.(new Date(2026, 11, 5, 1, 0, 0), base)?.badge).toBe('Today');
+      expect(helpers.computeDueUrgency?.(new Date(2026, 11, 6, 9, 0, 0), base)?.badge).toBe('Tomorrow');
+      expect(helpers.computeDueUrgency?.(new Date(2026, 11, 10, 9, 0, 0), base)?.badge).toBe('Dec 10');
+      expect(helpers.computeDueUrgency?.(null, base)).toEqual({
+        tone: 'neutral',
+        badge: '—',
+        month: '—',
+        day: '—',
+      });
+    });
+
+    it('renders split agent tally capsule and Due Soon urgency badges in Today view', () => {
+      render(
+        <MemoryRouter initialEntries={['/?tab=life']}>
+          <AppRoutes />
+        </MemoryRouter>,
+      );
+      const inspector = document.getElementById('life-inspector')!;
+      expect(inspector).toHaveTextContent('5 R · 1 I · 2 E · 1 O');
+      expect(inspector).toHaveTextContent('5 running, 1 idle, 2 error, 1 offline');
+      expect(inspector.querySelector('[aria-hidden="true"]')).toHaveTextContent('5 R · 1 I · 2 E · 1 O');
+      const dueRows = document.querySelectorAll('.life-due .life-due-row');
+      expect(dueRows).toHaveLength(4);
+      expect(dueRows[0]).toHaveAttribute('data-urgency');
+    });
+  });
 });
