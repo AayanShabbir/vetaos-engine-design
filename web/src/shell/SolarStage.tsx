@@ -7,7 +7,11 @@ import {
   useState,
 } from 'react';
 import type { SolarFocusTarget } from './backdropArbiter';
-import { FALLBACK_STILLS } from './solar/solarConfig';
+import {
+  FALLBACK_STILLS,
+  OVERVIEW_COMPACT_FALLBACK,
+  OVERVIEW_COMPACT_MEDIA,
+} from './solar/solarConfig';
 import {
   createSolarController,
   type SolarAnchorState,
@@ -228,13 +232,18 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
       aria-hidden="true"
     >
       <canvas ref={canvasRef} id="solar-webgl-canvas" className={styles.webglCanvas} />
-      <img
-        id="solar-fallback-still"
-        className={styles.fallbackStill}
-        src={FALLBACK_STILLS[focus]}
-        alt=""
-        hidden={!showFallback}
-      />
+      <picture className={styles.fallbackPicture} hidden={!showFallback}>
+        {focus === 'overview' ? (
+          <source media={OVERVIEW_COMPACT_MEDIA} srcSet={OVERVIEW_COMPACT_FALLBACK} />
+        ) : null}
+        <img
+          id="solar-fallback-still"
+          className={styles.fallbackStill}
+          src={FALLBACK_STILLS[focus]}
+          alt=""
+          hidden={!showFallback}
+        />
+      </picture>
       {focus !== 'overview' ? (
         <div className={styles.hudOverlay} aria-hidden="true">
           <svg

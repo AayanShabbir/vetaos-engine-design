@@ -174,6 +174,9 @@ export const FALLBACK_STILLS: Record<SolarFocusTarget, string> = {
   overview: '/assets/planets/fallback-overview.webp',
 };
 
+export const OVERVIEW_COMPACT_FALLBACK = '/assets/planets/fallback-overview-compact.webp';
+export const OVERVIEW_COMPACT_MEDIA = '(max-width: 1200px), (max-height: 700px)';
+
 /** Bounding sphere of every orbit plus its body: the overview must keep this inside the clear centre. */
 export const OVERVIEW_BOUND_RADIUS = Math.max(
   ...PLANET_SPECS.map((p) => OVERVIEW_PLANET_OVERRIDES[p.id].orbitRadius + OVERVIEW_PLANET_OVERRIDES[p.id].radius),

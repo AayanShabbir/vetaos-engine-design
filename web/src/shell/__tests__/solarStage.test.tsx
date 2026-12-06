@@ -408,6 +408,33 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     expect(still.getAttribute('src')).not.toBe('/assets/planets/fallback-earth.webp');
   });
 
+  it('provides a compact responsive <picture> source for overview fallback while keeping desktop img src', async () => {
+    const scheduler = new FakeScheduler();
+    const fakeErr = createFakeThree({ rendererThrows: true });
+    const { rerender } = render(
+      <SolarStage active={true} focus="overview" reducedMotion={false} loadThree={async () => fakeErr.three} scheduler={scheduler} />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    const still = document.getElementById('solar-fallback-still') as HTMLImageElement;
+    const picture = still.parentElement;
+    expect(picture?.tagName).toBe('PICTURE');
+    expect(picture).not.toHaveAttribute('hidden');
+    const source = picture?.querySelector('source');
+    expect(source).not.toBeNull();
+    expect(source?.getAttribute('srcset')).toBe('/assets/planets/fallback-overview-compact.webp');
+    expect(source?.getAttribute('media')).toBe('(max-width: 1200px), (max-height: 700px)');
+    expect(still.getAttribute('src')).toBe('/assets/planets/fallback-overview.webp');
+
+    rerender(
+      <SolarStage active={true} focus="mars" reducedMotion={false} loadThree={async () => fakeErr.three} scheduler={scheduler} />,
+    );
+    const marsStill = document.getElementById('solar-fallback-still') as HTMLImageElement;
+    expect(marsStill.parentElement?.querySelector('source')).toBeNull();
+  });
+
   it('enforces stop-before-start, document.hidden pause/resume, and last-route-wins during Earth import', async () => {
     const simulateMock = vi.fn();
     let resolveEarthImport!: () => void;

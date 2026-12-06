@@ -218,6 +218,18 @@
       "license": "CC BY 4.0 / MIT (derived from Solar System Scope + three.js Earth textures)",
       "attribution": "Solar System Scope (CC BY 4.0) and three.js Earth texture (MIT)",
       "modifications": "Rendered in SolarStage at 1440x900 and encoded to WebP (q=86)"
+    },
+    {
+      "file": "fallback-overview-compact.webp",
+      "role": "fallback-still",
+      "description": "Compact 1024x600 fallback still for SolarStage focus=overview (Sun + eight planets)",
+      "width": 1024,
+      "height": 600,
+      "bytes": 7870,
+      "source": "Captured from SolarStage WebGL scene in headed Chrome",
+      "license": "CC BY 4.0 / MIT (derived from Solar System Scope + three.js Earth textures)",
+      "attribution": "Solar System Scope (CC BY 4.0) and three.js Earth texture (MIT)",
+      "modifications": "Rendered in SolarStage at 1024x600 and encoded to WebP (q=86)"
     }
   ]
 }

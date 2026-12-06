@@ -27,6 +27,18 @@
   display: none;
 }
 
+.fallbackPicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fallbackPicture[hidden] {
+  display: none;
+}
+
 .fallbackStill {
   position: absolute;
   inset: 0;
