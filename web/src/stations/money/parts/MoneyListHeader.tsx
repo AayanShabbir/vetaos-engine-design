@@ -1,22 +1,27 @@
 import type { CSSProperties } from 'react';
 import chamferStyles from '../../../components/chamfer.module.css';
-import { type MoneyPaneId } from '../../../data/money';
+import { useDomains } from '../../../data/domainsStore';
+import type { MoneyPaneId } from '../../../data/money';
 import { useStation } from '../../../shell';
 import planet from '../MoneyPlanet.module.css';
-import { MONEY_TAB_LABELS, moneyTabId } from '../moneyAnchor';
+import { MONEY_TAB_LABELS, moneyRowId, moneyTabId } from '../moneyAnchor';
 import { selectMoney } from '../moneySelection';
 
 const CUT = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
 const TABS: readonly MoneyPaneId[] = ['stocks', 'budget', 'paper'];
 
-/** List header: station name, planet, and the Stocks / Budget / Paper trade tabs (testids kept from the top tablist). */
+/** List header: station name, subtitle, and Stocks / Budget / Paper trade tabs (testids kept from the top tablist). */
 export function MoneyListHeader({ pane }: { pane: MoneyPaneId }) {
   const { selectSubTab } = useStation();
+  const { moneySymbol } = useDomains();
 
   return (
     <div className={planet.moneyHeader}>
-      <span className={planet.moneyWord}>Money</span>
-      <span className={`${planet.moneyMeta} money-muted`}>Jupiter</span>
+      <div className={planet.moneyHeaderTop}>
+        <span className={planet.moneyWord}>Money</span>
+        <span className={`${planet.moneyMeta} money-muted`}>Jupiter</span>
+      </div>
+      <span className={planet.moneyMeta}>MARKETS · BUDGET · PAPER TRADE</span>
       <div
         id="money-tabs"
         className={`${chamferStyles.chamfer} ${planet.moneyTabs}`}
@@ -40,7 +45,7 @@ export function MoneyListHeader({ pane }: { pane: MoneyPaneId }) {
               aria-selected={selected}
               onClick={() => {
                 selectSubTab('money', id);
-                selectMoney(tabId);
+                selectMoney(id === 'stocks' ? moneyRowId(moneySymbol) : tabId);
               }}
             >
               <span data-testid={`menubar-word-${id}`} aria-pressed={selected ? 'true' : 'false'}>

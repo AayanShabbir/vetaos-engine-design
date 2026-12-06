@@ -1,3 +1,5 @@
+import { useRef, type CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import {
   DEMO_MONEY_QUOTES,
@@ -11,6 +13,8 @@ import styles from '../MoneyStation.module.css';
 import planet from '../MoneyPlanet.module.css';
 import { moneyRowId } from '../moneyAnchor';
 import { selectMoney } from '../moneySelection';
+
+const CUT = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
 
 function sparklinePoints(values: number[]): string {
   const w = 56;
@@ -28,9 +32,10 @@ function sparklinePoints(values: number[]): string {
     .join(' ');
 }
 
-/** Watchlist rows are listbox options. Arrow keys move the selection (SPEC §3.1). */
+/** Watchlist rows are listbox options. Arrow keys move the selection. */
 export function MoneyWatchlist({ now }: { now: Date }) {
   const { moneySymbol, setMoneySymbol, moneyQuery, setMoneyQuery } = useDomains();
+  const searchRef = useRef<HTMLInputElement>(null);
   const query = moneyQuery.trim().toLowerCase();
   const visible = DEMO_MONEY_QUOTES.filter((quote) => {
     if (!query) return true;
@@ -58,13 +63,26 @@ export function MoneyWatchlist({ now }: { now: Date }) {
           <path d="M10.2 10.2L13 13" strokeLinecap="round" />
         </svg>
         <input
-          className={`${styles.moneySearch} money-search`}
+          ref={searchRef}
+          className={`${chamferStyles.chamfer} ${styles.moneySearch} money-search`}
+          style={CUT}
           type="search"
-          placeholder="Search"
+          placeholder="Search ticker, company, or ETF..."
           aria-label="Search watchlist"
           value={moneyQuery}
           onChange={(e) => setMoneyQuery(e.target.value)}
         />
+      </div>
+      <div className={planet.moneyListSubhead}>
+        <span>{`WATCHLIST (${visible.length})`}</span>
+        <button
+          type="button"
+          className={`${chamferStyles.chamfer} ${planet.moneyAddPill}`}
+          style={CUT}
+          onClick={() => searchRef.current?.focus()}
+        >
+          + Add
+        </button>
       </div>
       <div
         className={`${styles.moneyWatchList} ${planet.moneyListBox} money-watch-list`}
@@ -101,16 +119,17 @@ export function MoneyWatchlist({ now }: { now: Date }) {
               >
                 <button
                   type="button"
-                  className={`${styles.moneyRow} money-row${
+                  className={`${chamferStyles.chamfer} ${styles.moneyRow} money-row${
                     isSelected ? ` ${styles.isSelected} is-selected` : ''
                   }`}
+                  style={CUT}
                   aria-pressed={isSelected ? 'true' : 'false'}
                   aria-label={`${quote.symbol} ${quote.price.toFixed(2)} ${moneyPct(quote.changePct)}`}
                   onClick={() => pick(rowId)}
                 >
-                  <span className={`${styles.moneyCopy} money-copy`}>
+                  <span className={`${styles.moneyCopy} ${planet.moneyRowCopy} money-copy`}>
                     <span className={`${styles.moneySymbol} money-symbol`}>{quote.symbol}</span>
-                    <span className={`${styles.moneyCompany} money-company`}>{quote.company}</span>
+                    <span className={`${styles.moneyCompany} ${planet.moneyRowCompany} money-company`}>{quote.company}</span>
                   </span>
                   <svg
                     className={`${styles.moneySpark} money-spark`}

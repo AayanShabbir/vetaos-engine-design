@@ -1,24 +1,36 @@
+import type { CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { Chart } from '../../../components/Chart';
 import { useDomains } from '../../../data/domainsStore';
 import {
   DEMO_MONEY_PAPER,
   MONEY_EQUITY_SERIES,
+  moneyPct,
   moneyQuote,
   moneyUpClass,
   moneyUsd,
 } from '../../../data/money';
+import { onPlanetListKey } from '../../../shell/planetListKey';
 import { CHART_PALETTE } from '../../../tokens/palette';
+import planet from '../MoneyPlanet.module.css';
 import styles from '../MoneyStation.module.css';
+import { moneyPaperId } from '../moneyAnchor';
+import { selectMoney } from '../moneySelection';
 import { MoneyCard } from './MoneyCard';
 
-const PAPER_HEADERS = ['Symbol', 'Shares', 'Avg', 'Last', 'Market value', 'P&L'] as const;
+const CUT = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
+const PAPER_HEADERS = ['Symbol', 'Shares', 'Avg', 'Last', 'Mkt val', 'P&L'] as const;
 
-export function MoneyPaperPane({ hidden }: { hidden: boolean }) {
+export function MoneyPaperList({ hidden, selectedId }: { hidden: boolean; selectedId: string }) {
   const { setMoneySymbol } = useDomains();
+  const pick = (id: string) => {
+    setMoneySymbol(id.slice('money-paper-'.length));
+    selectMoney(id);
+  };
 
   return (
     <div
-      className={`${styles.moneyPane} ${styles.moneyPaper} money-pane money-paper`}
+      className={planet.moneyPaneList}
       data-money-pane="paper"
       hidden={hidden}
     >
@@ -40,12 +52,19 @@ export function MoneyPaperPane({ hidden }: { hidden: boolean }) {
             </span>
           ))}
         </div>
-        <div className={`${styles.moneyPaperBody} money-paper-body`}>
+        <div
+          className={`${styles.moneyPaperBody} ${planet.moneyListBox} money-paper-body`}
+          role="listbox"
+          aria-label="Paper holdings"
+          onKeyDown={(event) => onPlanetListKey(event, 'data-money-id', pick)}
+        >
           {Object.entries(DEMO_MONEY_PAPER.holdings).map(([symbol, holding]) => {
             const quote = moneyQuote(symbol);
             const market = holding.shares * quote.price;
             const pnl = market - holding.shares * holding.avg;
             const pnlUpClass = moneyUpClass(pnl);
+            const rowId = moneyPaperId(symbol);
+            const isSelected = selectedId === rowId;
             const cells = [
               symbol,
               String(holding.shares),
@@ -56,25 +75,35 @@ export function MoneyPaperPane({ hidden }: { hidden: boolean }) {
             ];
 
             return (
-              <button
+              <div
                 key={symbol}
-                type="button"
-                className={`${styles.moneyPaperRow} money-paper-row`}
-                onClick={() => setMoneySymbol(symbol)}
+                role="option"
+                aria-selected={isSelected}
+                tabIndex={-1}
+                data-money-id={rowId}
+                data-money-label={symbol}
+                className={planet.moneyOption}
+                onClick={() => pick(rowId)}
               >
-                {cells.map((value, index) => (
-                  <span
-                    key={PAPER_HEADERS[index]}
-                    className={`${styles.moneyPaperCell}${
-                      index === 5
-                        ? ` ${pnlUpClass === 'is-up' ? styles.isUp : styles.isDown} ${pnlUpClass}`
-                        : ''
-                    } money-paper-cell`}
-                  >
-                    <span>{value}</span>
-                  </span>
-                ))}
-              </button>
+                <button
+                  type="button"
+                  className={`${chamferStyles.chamfer} ${styles.moneyPaperRow} money-paper-row`}
+                  style={CUT}
+                >
+                  {cells.map((value, index) => (
+                    <span
+                      key={PAPER_HEADERS[index]}
+                      className={`${styles.moneyPaperCell}${
+                        index === 5
+                          ? ` ${pnlUpClass === 'is-up' ? styles.isUp : styles.isDown} ${pnlUpClass}`
+                          : ''
+                      } money-paper-cell`}
+                    >
+                      <span>{value}</span>
+                    </span>
+                  ))}
+                </button>
+              </div>
             );
           })}
           <button type="button" className={`${styles.moneyPair} money-pair`}>
@@ -87,8 +116,39 @@ export function MoneyPaperPane({ hidden }: { hidden: boolean }) {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
 
-      <MoneyCard title="P&L" className={`${styles.moneyPnl} money-pnl`}>
+export function MoneyPaperInspector({ selectedId }: { selectedId: string }) {
+  const entries = Object.entries(DEMO_MONEY_PAPER.holdings);
+  const [symbol, holding] =
+    entries.find(([sym]) => moneyPaperId(sym) === selectedId) ?? entries[0]!;
+  const quote = moneyQuote(symbol);
+  const market = holding.shares * quote.price;
+  const pnl = market - holding.shares * holding.avg;
+  const pnlPct = ((quote.price - holding.avg) / holding.avg) * 100;
+
+  return (
+    <div className={planet.moneyInspectorBody}>
+      <div className={planet.moneyInspectorHead}>
+        <span className={planet.moneyInspectorTitle}>PAPER TRADE INSPECTOR</span>
+        <span className={`${chamferStyles.chamfer} ${planet.moneySelectedBadge}`} style={CUT}>
+          LONG
+        </span>
+      </div>
+
+      <div className={`${styles.moneyHead} money-head`}>
+        <div className={`${styles.moneyId} money-id`}>
+          <span className={`${styles.moneyIdSymbol} money-id-symbol`}>{symbol}</span>
+          <span className={`${styles.moneyIdCompany} money-id-company`}>{quote.company}</span>
+        </div>
+        <p className={`${styles.moneyVenue} money-venue`}>
+          {`${holding.shares} shares · Avg ${moneyUsd(holding.avg)} · ${moneyPct(pnlPct)}`}
+        </p>
+      </div>
+
+      <MoneyCard title="P&L" className={`${styles.moneyPnl} ${planet.moneyChartCard} money-pnl`}>
         <div className={`${styles.moneyChart} money-chart`} data-chart="pnl">
           <Chart
             spec={{
@@ -108,6 +168,18 @@ export function MoneyPaperPane({ hidden }: { hidden: boolean }) {
           />
         </div>
       </MoneyCard>
+
+      <div className={planet.moneyActionBar}>
+        <button type="button" className={`${chamferStyles.chamfer} ${planet.moneyActionPrimary}`} style={CUT}>
+          Buy (Paper)
+        </button>
+        <button type="button" className={`${chamferStyles.chamfer} ${planet.moneyActionSecondary}`} style={CUT}>
+          Sell (Paper)
+        </button>
+        <button type="button" className={`${chamferStyles.chamfer} ${planet.moneyActionSecondary}`} style={CUT}>
+          {moneyUsd(pnl, true)}
+        </button>
+      </div>
     </div>
   );
 }

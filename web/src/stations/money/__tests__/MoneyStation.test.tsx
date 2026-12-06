@@ -203,7 +203,14 @@ describe('MoneyStation (R4.4 1:1 port)', () => {
 
     const panel = document.getElementById('panel-money')!;
     expect(panel.querySelectorAll('[data-testid]')).toHaveLength(14);
-    expect(panel.querySelectorAll('[id]')).toHaveLength(0);
+    expect(Array.from(panel.querySelectorAll('[id]')).map((el) => el.id)).toEqual([
+      'money-list',
+      'money-tabs',
+      'money-inspector',
+      'money-strip',
+      'money-tether-svg',
+      'money-anchor-layer',
+    ]);
     expect(DEMO_MONEY_PAPER.equity).toBeCloseTo(147350.86, 2);
     expect(moneyQuote('NVDA').price).toBe(146.13);
 

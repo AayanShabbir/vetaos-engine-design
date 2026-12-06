@@ -1,34 +1,56 @@
+import type { CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { Chart } from '../../../components/Chart';
 import { DEMO_MONEY_BUDGET, moneyUsd } from '../../../data/money';
+import { onPlanetListKey } from '../../../shell/planetListKey';
 import { CHART_PALETTE } from '../../../tokens/palette';
+import planet from '../MoneyPlanet.module.css';
 import styles from '../MoneyStation.module.css';
+import { moneyBudgetId } from '../moneyAnchor';
+import { selectMoney } from '../moneySelection';
 import { MoneyCard } from './MoneyCard';
 
-export function MoneyBudgetPane({ hidden }: { hidden: boolean }) {
+const CUT = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
+
+export function MoneyBudgetList({ hidden, selectedId }: { hidden: boolean; selectedId: string }) {
   const spent = DEMO_MONEY_BUDGET.categories.reduce((sum, cat) => sum + cat.spent, 0);
 
   return (
     <div
-      className={`${styles.moneyPane} ${styles.moneyBudget} money-pane money-budget`}
+      className={planet.moneyPaneList}
       data-money-pane="budget"
       hidden={hidden}
     >
-      <MoneyCard
-        title={DEMO_MONEY_BUDGET.month}
-        className={`${styles.moneyBudgetListCard} money-budget-list-card`}
+      <p className={`${styles.moneyBudgetAssigned} money-budget-assigned`}>
+        {`Assigned ${moneyUsd(DEMO_MONEY_BUDGET.income)} · Spent ${moneyUsd(spent)}`}
+      </p>
+      <div
+        className={`${styles.moneyBudgetList} ${planet.moneyListBox} money-budget-list`}
+        role="listbox"
+        aria-label="Budget categories"
+        onKeyDown={(event) => onPlanetListKey(event, 'data-money-id', selectMoney)}
       >
-        <p className={`${styles.moneyBudgetAssigned} money-budget-assigned`}>
-          {`Assigned ${moneyUsd(DEMO_MONEY_BUDGET.income)} · Spent ${moneyUsd(spent)}`}
-        </p>
-        <div className={`${styles.moneyBudgetList} money-budget-list`}>
-          {DEMO_MONEY_BUDGET.categories.map((cat) => {
-            const pct = cat.budget ? Math.max(0, Math.min(100, (cat.spent / cat.budget) * 100)) : 0;
-            const over = cat.spent > cat.budget;
-            return (
+        {DEMO_MONEY_BUDGET.categories.map((cat) => {
+          const pct = cat.budget ? Math.max(0, Math.min(100, (cat.spent / cat.budget) * 100)) : 0;
+          const over = cat.spent > cat.budget;
+          const rowId = moneyBudgetId(cat.name);
+          const isSelected = selectedId === rowId;
+
+          return (
+            <div
+              key={cat.name}
+              role="option"
+              aria-selected={isSelected}
+              tabIndex={-1}
+              data-money-id={rowId}
+              data-money-label={cat.name}
+              className={planet.moneyOption}
+              onClick={() => selectMoney(rowId)}
+            >
               <button
-                key={cat.name}
                 type="button"
-                className={`${styles.moneyBudgetRow} money-budget-row`}
+                className={`${chamferStyles.chamfer} ${styles.moneyBudgetRow} ${planet.moneyBudgetRowGrid} money-budget-row`}
+                style={CUT}
               >
                 <span className={`${styles.moneyBudgetName} money-budget-name`}>
                   <span>{cat.name}</span>
@@ -45,14 +67,44 @@ export function MoneyBudgetPane({ hidden }: { hidden: boolean }) {
                   <span>{`${moneyUsd(cat.spent)} / ${moneyUsd(cat.budget)}`}</span>
                 </span>
               </button>
-            );
-          })}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function MoneyBudgetInspector({ selectedId }: { selectedId: string }) {
+  const cat =
+    DEMO_MONEY_BUDGET.categories.find((c) => moneyBudgetId(c.name) === selectedId) ??
+    DEMO_MONEY_BUDGET.categories[0]!;
+  const remaining = cat.budget - cat.spent;
+
+  return (
+    <div className={planet.moneyInspectorBody}>
+      <div className={planet.moneyInspectorHead}>
+        <span className={planet.moneyInspectorTitle}>BUDGET INSPECTOR</span>
+        <span className={`${chamferStyles.chamfer} ${planet.moneySelectedBadge}`} style={CUT}>
+          {DEMO_MONEY_BUDGET.month}
+        </span>
+      </div>
+
+      <div className={`${styles.moneyHead} money-head`}>
+        <div className={`${styles.moneyId} money-id`}>
+          <span className={`${styles.moneyIdSymbol} money-id-symbol`}>{cat.name}</span>
+          <span className={`${styles.moneyIdCompany} money-id-company`}>
+            {`${moneyUsd(cat.spent)} of ${moneyUsd(cat.budget)}`}
+          </span>
         </div>
-      </MoneyCard>
+        <p className={`${styles.moneyVenue} money-venue`}>
+          {`${moneyUsd(remaining)} remaining`}
+        </p>
+      </div>
 
       <MoneyCard
         title="Monthly spend"
-        className={`${styles.moneyBudgetChartCard} money-budget-chart-card`}
+        className={`${styles.moneyBudgetChartCard} ${planet.moneyChartCard} money-budget-chart-card`}
       >
         <div className={`${styles.moneyChart} money-chart`} data-chart="budget">
           <Chart
