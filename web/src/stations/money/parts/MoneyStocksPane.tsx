@@ -1,6 +1,7 @@
+import type { CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import {
-  DEMO_MONEY_NEWS,
   DEMO_MONEY_PAPER,
   DEMO_MONEY_RANGES,
   demoMoneySeries,
@@ -10,11 +11,13 @@ import {
   moneyUpClass,
   moneyUsd,
 } from '../../../data/money';
+import planet from '../MoneyPlanet.module.css';
 import styles from '../MoneyStation.module.css';
 import { MoneyCard } from './MoneyCard';
 import { MoneyPriceChart } from './MoneyPriceChart';
 import { MoneyRangeControl } from './MoneyRangeControl';
-import { MoneyWatchlist } from './MoneyWatchlist';
+
+const CUT = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
 
 function MoneyPair({
   label,
@@ -41,7 +44,8 @@ function MoneyPair({
   );
 }
 
-export function MoneyStocksPane({ hidden, now }: { hidden: boolean; now: Date }) {
+/** Right-panel Stock Inspector for the Jupiter Money HUD. */
+export function MoneyStockInspector({ now }: { now: Date }) {
   const { moneySymbol, moneyRange } = useDomains();
   const selected = moneyQuote(moneySymbol);
   const range = DEMO_MONEY_RANGES.includes(moneyRange) ? moneyRange : '1D';
@@ -52,10 +56,16 @@ export function MoneyStocksPane({ hidden, now }: { hidden: boolean; now: Date })
   const changeUpClass = moneyUpClass(series.pct);
   const intraday = demoMoneySeries(selected, '1D', now).values;
 
-  const stats: Array<[string, string]> = [
+  // Deterministic quote spread derived from existing demo price (data layer has last price only).
+  const bid = (selected.price - 0.03).toFixed(2);
+  const ask = (selected.price + 0.03).toFixed(2);
+
+  const leftStats: Array<[string, string]> = [
     ['Open', (intraday[0] ?? selected.open).toFixed(2)],
     ['High', Math.max(...intraday).toFixed(2)],
     ['Low', Math.min(...intraday).toFixed(2)],
+  ];
+  const rightStats: Array<[string, string]> = [
     ['Vol', selected.vol],
     ['P/E', selected.pe],
     [
@@ -64,10 +74,6 @@ export function MoneyStocksPane({ hidden, now }: { hidden: boolean; now: Date })
         ? `${((selected.price * selected.sharesOutstanding) / 1e12).toFixed(2)}T`
         : '—',
     ],
-    ['52W H', selected.hi52],
-    ['52W L', selected.lo52],
-    ['Avg Vol', selected.avg],
-    ['Yield', selected.yld],
   ];
 
   let positionRows;
@@ -99,14 +105,15 @@ export function MoneyStocksPane({ hidden, now }: { hidden: boolean; now: Date })
   }
 
   return (
-    <div
-      className={`${styles.moneyPane} ${styles.moneyStocks} money-pane money-stocks`}
-      data-money-pane="stocks"
-      hidden={hidden}
-    >
-      <MoneyWatchlist now={now} />
+    <div className={`${planet.moneyInspectorBody} money-main`}>
+      <div className={planet.moneyInspectorSticky}>
+        <div className={planet.moneyInspectorHead}>
+          <span className={planet.moneyInspectorTitle}>STOCK INSPECTOR</span>
+          <span className={`${chamferStyles.chamfer} ${planet.moneySelectedBadge}`} style={CUT}>
+            SELECTED
+          </span>
+        </div>
 
-      <div className={`${styles.moneyMain} money-main`}>
         <div className={`${styles.moneyHead} money-head`}>
           <div className={`${styles.moneyId} money-id`}>
             <span className={`${styles.moneyIdSymbol} money-id-symbol`}>
@@ -121,7 +128,7 @@ export function MoneyStocksPane({ hidden, now }: { hidden: boolean; now: Date })
           </p>
         </div>
 
-        <div className={`${styles.moneyPriceRow} money-price-row`}>
+        <div className={`${styles.moneyPriceRow} ${planet.moneyQuoteRow} money-price-row`}>
           <span className={`${styles.moneyPrice} money-price`}>
             <span>{selected.price.toFixed(2)}</span>
           </span>
@@ -133,52 +140,48 @@ export function MoneyStocksPane({ hidden, now }: { hidden: boolean; now: Date })
             <span>{`${moneyUsd(changeAbs, true)} (${moneyPct(series.pct)})`}</span>
           </span>
         </div>
-
-        <MoneyRangeControl />
-        <MoneyPriceChart quote={selected} range={range} series={series} />
-
-        <div className={`${styles.moneyStats} money-stats`}>
-          {stats.map(([label, value]) => (
-            <div key={label} className={`${styles.moneyStat} money-stat`}>
-              <span className={`${styles.moneyStatLabel} money-stat-label`}>{label}</span>
-              <span className={`${styles.moneyStatValue} money-stat-value`}>{value}</span>
-            </div>
-          ))}
-        </div>
       </div>
 
-      <div className={`${styles.moneyRail} money-rail`}>
-        <MoneyCard title="Paper position" className={`${styles.moneyPosition} money-position`}>
-          <div className={`${styles.moneyPositionRows} money-position-rows`}>{positionRows}</div>
-        </MoneyCard>
+      <div className={planet.moneySpreadLine}>
+        {`Bid ${bid} · Ask ${ask} · Spread 0.06`}
+      </div>
 
-        <MoneyCard title="News" className={`${styles.moneyNews} money-news`}>
-          <div className={`${styles.moneyNewsList} money-news-list`}>
-            {DEMO_MONEY_NEWS.map((item) => (
-              <button
-                key={item.headline}
-                type="button"
-                className={`${styles.moneyNewsItem} money-news-item`}
-                aria-label={`${item.source}, ${item.headline}`}
-              >
-                <img
-                  className={`${styles.moneyNewsImg} money-news-img`}
-                  src={item.image}
-                  alt=""
-                  width={64}
-                  height={64}
-                />
-                <span className={`${styles.moneyNewsCopy} money-news-copy`}>
-                  <span className={`${styles.moneySource} money-source`}>
-                    {`${item.source} · ${item.time}`}
-                  </span>
-                  <span className={`${styles.moneyHeadline} money-headline`}>{item.headline}</span>
-                </span>
-              </button>
+      <MoneyRangeControl />
+      <div className={planet.moneyPriceChartWrap}>
+        <MoneyPriceChart quote={selected} range={range} series={series} />
+      </div>
+
+      <div className={`${planet.moneyStatsGrid} money-stats`}>
+        {[leftStats, rightStats].map((group, idx) => (
+          <div
+            key={idx}
+            className={`${chamferStyles.chamfer} ${planet.moneyStatCard}`}
+            style={CUT}
+          >
+            {group.map(([label, value]) => (
+              <div key={label} className={`${planet.moneyStatCardRow} money-stat`}>
+                <span className={`${styles.moneyStatLabel} money-stat-label`}>{label}</span>
+                <span className={`${styles.moneyStatValue} money-stat-value`}>{value}</span>
+              </div>
             ))}
           </div>
-        </MoneyCard>
+        ))}
       </div>
+
+      <MoneyCard title="Paper trade position" className={`${styles.moneyPosition} ${planet.moneyPositionCard} money-position`}>
+        <div className={`${styles.moneyPositionRows} ${planet.moneyPositionRowsCompact} money-position-rows`}>{positionRows}</div>
+        <div className={planet.moneyActionBar}>
+          <button type="button" className={`${chamferStyles.chamfer} ${planet.moneyActionPrimary}`} style={CUT}>
+            Buy (Paper)
+          </button>
+          <button type="button" className={`${chamferStyles.chamfer} ${planet.moneyActionSecondary}`} style={CUT}>
+            Sell (Paper)
+          </button>
+          <button type="button" className={`${chamferStyles.chamfer} ${planet.moneyActionSecondary}`} style={CUT}>
+            Close Pos.
+          </button>
+        </div>
+      </MoneyCard>
     </div>
   );
 }

@@ -10,10 +10,14 @@
   margin: 0;
   padding: 8px 16px 16px;
   gap: 0;
-  font-family: var(--apple-font);
+
+  --engine-roster: 280px;
+  --engine-inspector: 340px;
+
+  font-family: var(--font-ui);
   font-size: 13px;
   line-height: 1.45;
-  color: var(--apple-label);
+  color: var(--hv-text-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -70,7 +74,7 @@
   width: 100%;
   box-sizing: border-box;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   background-color: var(--apple-money-search-bg);
   color: var(--apple-focus-white);
   font: inherit;
@@ -105,14 +109,14 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   border: 0;
   border-bottom: 1px solid var(--apple-money-row-divider);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
-  padding: 0 8px;
+  padding: 0 6px;
   min-width: 0;
 }
 
@@ -122,7 +126,7 @@
 
 .moneyRow.isSelected {
   background: var(--apple-money-row-selected);
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .moneyCopy,
@@ -137,6 +141,7 @@
 
 .moneySymbol,
 .moneyIdSymbol {
+  font-family: var(--font-mono);
   font-size: 15px;
   line-height: 20px;
   font-weight: 600;
@@ -191,8 +196,8 @@
 
 .moneySpark {
   flex: none;
-  width: 56px;
-  height: 24px;
+  width: 30px;
+  height: 20px;
 }
 
 .moneySparkPath {
@@ -200,18 +205,18 @@
 }
 
 .isUpStroke {
-  stroke: var(--apple-system-green);
+  stroke: var(--apple-amber-label);
 }
 
 .isDownStroke {
-  stroke: var(--apple-system-red);
+  stroke: var(--hv-status-offline);
 }
 
 .moneyQuote {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .moneyLast,
@@ -222,24 +227,26 @@
 .moneyBudgetNums,
 .moneyPaperCell,
 .moneyPaperEquity {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .moneyLast {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 16px;
   font-weight: 600;
   text-align: right;
 }
 
 .moneyChangePill {
-  width: 64px;
-  height: 24px;
-  border-radius: 6px;
+  width: 48px;
+  height: 22px;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--apple-focus-white);
+  color: var(--hv-text-primary);
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 14px;
   font-weight: 600;
@@ -247,21 +254,25 @@
 }
 
 .isUp {
-  color: var(--apple-system-green);
+  color: var(--hv-status-working);
 }
 
 .isDown {
-  color: var(--apple-system-red);
+  color: var(--hv-status-offline);
 }
 
 .moneyChangePill.isUp {
-  background: var(--apple-system-green);
-  color: var(--apple-focus-white);
+  background: var(--hud-status-up-bg);
+  color: var(--hv-status-working);
+
+  --hv-edge-dim: color-mix(in srgb, var(--hv-status-working) 45%, transparent);
 }
 
 .moneyChangePill.isDown {
-  background: var(--apple-system-red);
-  color: var(--apple-focus-white);
+  background: var(--hud-status-down-bg);
+  color: var(--hv-status-offline);
+
+  --hv-edge-dim: color-mix(in srgb, var(--hv-status-offline) 45%, transparent);
 }
 
 .moneyHead {
@@ -319,8 +330,8 @@
   gap: 2px;
   width: fit-content;
   padding: 2px;
-  border-radius: 8px;
-  background: var(--apple-money-search-bg);
+  border-radius: 0;
+  background: var(--hud-card-bg);
 }
 
 .moneyRangeIndicator {
@@ -328,9 +339,9 @@
   top: 0;
   left: 0;
   z-index: 0;
-  border-radius: 999px;
-  background: var(--apple-station-tab-active-bg);
-  box-shadow: var(--apple-station-tab-active-shadow);
+  border-radius: 0;
+  background: var(--hv-prism-tab-active-bg);
+  box-shadow: var(--hv-selection-glow);
   pointer-events: none;
   transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -341,13 +352,14 @@
   height: 24px;
   min-width: 36px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   background: transparent;
-  color: var(--apple-money-range-inactive);
-  font: inherit;
-  font-size: 12px;
+  color: var(--hv-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
   line-height: 16px;
-  padding: 0 8px;
+  padding: 0 7px;
+  cursor: pointer;
 }
 
 .moneyRangeBtn.isActive {
@@ -421,12 +433,12 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
-  background: var(--station-card-fill);
-  border: var(--station-card-border);
+  border-radius: 0;
+  background: var(--hud-card-bg);
+  border: 0;
   overflow: hidden;
   padding: 8px 12px;
-  color: var(--apple-focus-white);
+  color: var(--hv-text-primary);
   transition: transform 120ms ease;
 }
 
@@ -486,7 +498,7 @@
   flex: none;
   width: 64px;
   height: 64px;
-  border-radius: 8px;
+  border-radius: 0;
   object-fit: cover;
   background: var(--apple-money-news-placeholder);
 }
@@ -536,11 +548,11 @@
 }
 
 .moneyBudgetFill.isUp {
-  background: var(--apple-system-green);
+  background: var(--hv-status-working);
 }
 
 .moneyBudgetFill.isDown {
-  background: var(--apple-system-red);
+  background: var(--hv-status-offline);
 }
 
 .moneyBudgetNums {
@@ -576,34 +588,48 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
-  background: var(--station-card-fill);
-  border: var(--station-card-border);
+  border-radius: 0;
+  background: var(--hud-card-bg);
+  border: 0;
   overflow: hidden;
-  padding: 8px 12px;
+  padding: 8px 10px;
 }
 
 .moneyPaperHeader,
 .moneyPaperRow {
   display: grid;
-  grid-template-columns: 72px 64px 96px 80px minmax(0, 1fr) 104px;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
 }
 
 .moneyPaperHeader {
   flex: none;
   height: 24px;
   align-items: center;
+  padding: 0 8px;
 }
 
 .moneyPaperH {
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 14px;
-  color: var(--apple-secondary-label);
+  color: var(--hv-text-secondary);
 }
 
 .moneyPaperRow {
   border-radius: 0;
+  flex: none;
+  height: auto;
+  min-height: 44px;
+  padding: 6px 8px;
+  align-items: center;
+}
+
+.moneyPaperRow > :nth-child(2),
+.moneyPaperRow > :nth-child(4),
+.moneyPaperHeader > :nth-child(2) {
+  text-align: right;
+  justify-self: end;
 }
 
 .moneyShell button {
@@ -616,13 +642,51 @@
 
 .moneyShell button:focus-visible,
 .moneyShell input:focus-visible {
-  outline: 2px solid var(--apple-system-blue);
-  outline-offset: 2px;
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
+}
+
+@media (width >= 1920px) {
+  .moneyShell[data-pane] {
+    --engine-roster: 320px;
+    --engine-inspector: 400px;
+  }
 }
 
 @media (width >= 1700px) {
   .moneyStocks {
     grid-template-columns: 320px minmax(0, 1fr) 380px;
+  }
+}
+
+@media (height <= 700px) {
+  .moneyHead {
+    gap: 1px;
+  }
+
+  .moneyIdSymbol {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .moneyVenue {
+    font-size: 11px;
+    line-height: 13px;
+  }
+
+  .moneyPriceRow {
+    min-height: 22px;
+  }
+
+  .moneyPrice {
+    font-size: 20px;
+    line-height: 22px;
+  }
+
+  .moneyPriceChange {
+    font-size: 12px;
+    line-height: 16px;
   }
 }
 
