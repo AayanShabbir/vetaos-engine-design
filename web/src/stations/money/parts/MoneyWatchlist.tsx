@@ -130,7 +130,12 @@ export function MoneyWatchlist({ now }: { now: Date }) {
                 >
                   <span className={`${styles.moneyCopy} ${planet.moneyRowCopy} money-copy`}>
                     <span className={`${styles.moneySymbol} money-symbol`}>{quote.symbol}</span>
-                    <span className={`${styles.moneyCompany} ${planet.moneyRowCompany} money-company`}>{quote.company}</span>
+                    <span
+                      className={`${styles.moneyCompany} ${planet.moneyRowCompany} money-company`}
+                      title={quote.company}
+                    >
+                      {quote.company}
+                    </span>
                   </span>
                   <svg
                     className={`${styles.moneySpark} money-spark`}

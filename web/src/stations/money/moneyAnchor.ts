@@ -36,6 +36,21 @@ export function moneyPaperId(symbol: string): string {
   return `money-paper-${symbol}`;
 }
 
+const BUDGET_ABBR: Record<string, string> = {
+  Rent: 'RNT',
+  Food: 'FOD',
+  Transit: 'TRN',
+  School: 'SCH',
+  Training: 'TRG',
+  Software: 'SFT',
+  Buffer: 'BUF',
+};
+
+/** Short ticker-style badge for a budget category (avoids awkward 3-letter prefixes like FOO). */
+export function moneyBudgetBadge(name: string): string {
+  return BUDGET_ABBR[name] ?? (name.slice(0, 3).toUpperCase() || 'BDG');
+}
+
 /** Which Money tab owns a selection id. Items and tabs share one selection (SPEC §6). */
 export function moneyPaneOfId(id: string): 'stocks' | 'budget' | 'paper' {
   if (id.startsWith('money-budget-') || id === 'money-tab-budget') return 'budget';
@@ -51,17 +66,18 @@ export function moneyAnchorForId(id: string): LifeLatLon {
   return lifeAnchor(id, STOCKS_BAND);
 }
 
-/** Human-readable label for any Money anchor id, independent of whether its row is in the DOM (D8). */
+/** Human-readable label for any Money anchor id, independent of whether its row is in the DOM (D8). Never returns raw id. */
 export function moneyLabelForId(id: string): string {
   const tab = MONEY_TAB_LABELS[id];
   if (tab) return tab;
-  if (id.startsWith('money-row-')) return id.slice('money-row-'.length);
-  if (id.startsWith('money-paper-')) return id.slice('money-paper-'.length);
+  if (id.startsWith('money-row-')) return id.slice('money-row-'.length) || 'Stock';
+  if (id.startsWith('money-paper-')) return id.slice('money-paper-'.length) || 'Paper';
   if (id.startsWith('money-budget-')) {
     const match = DEMO_MONEY_BUDGET.categories.find((c) => moneyBudgetId(c.name) === id);
     if (match) return match.name;
-    const slug = id.slice('money-budget-'.length).replace(/-/g, ' ');
-    return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : id;
+    const slug = id.slice('money-budget-'.length).replace(/-/g, ' ').trim();
+    return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : 'Budget';
   }
-  return id;
+  const clean = id.replace(/^money-/, '').replace(/-/g, ' ').trim();
+  return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : 'Money';
 }

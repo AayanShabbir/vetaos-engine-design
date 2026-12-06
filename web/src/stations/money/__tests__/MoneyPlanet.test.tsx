@@ -4,12 +4,15 @@ import { fileURLToPath } from 'node:url';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
-import { MoneyStation } from '../MoneyStation';
+import { MoneyStation, moneyStyles } from '../index';
+import { type MoneyStationProps } from '../MoneyStation';
 import { DomainsProvider } from '../../../data/domainsStore';
 import { StationProvider } from '../../../shell';
+import { PlanetAnchorLayer, type PlanetAnchorLayerProps } from '../../../shell/PlanetAnchorLayer';
 import {
   MONEY_TAB_LABELS,
   moneyAnchorForId,
+  moneyBudgetBadge,
   moneyBudgetId,
   moneyLabelForId,
   moneyPaneOfId,
@@ -17,7 +20,22 @@ import {
   moneyRowId,
   moneyTabId,
 } from '../moneyAnchor';
-import { clearMoneyAnchor, focusMoneyAnchor, selectMoney } from '../moneySelection';
+import {
+  clearMoneyAnchor,
+  focusMoneyAnchor,
+  selectMoney,
+  useMoneySelection,
+} from '../moneySelection';
+import { MoneyBudgetInspector, MoneyBudgetList } from '../parts/MoneyBudgetPane';
+import { MoneyCard } from '../parts/MoneyCard';
+import { MoneyListHeader } from '../parts/MoneyListHeader';
+import { MoneyPaperInspector, MoneyPaperList } from '../parts/MoneyPaperPane';
+import { MoneyPriceChart } from '../parts/MoneyPriceChart';
+import { MoneyRangeControl } from '../parts/MoneyRangeControl';
+import { MoneyStockInspector } from '../parts/MoneyStocksPane';
+import { MoneyStrip } from '../parts/MoneyStrip';
+import { MoneyWatchlist } from '../parts/MoneyWatchlist';
+import { DEMO_MONEY_RANGES, demoMoneySeries, moneyQuote } from '../../../data/money';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
 
@@ -310,5 +328,196 @@ describe('Money on Jupiter (E4 Planet HUD)', () => {
         .filter((val) => val !== '0' && val !== '4px' && val !== '50%');
       expect(nonZeroRadii, `${cssFile} unexpected border-radius`).toEqual([]);
     }
+  });
+
+  it('R1/R2/R4 CSS guards: opaque sticky header, spread flex:none, visible 1024 strip/caption, chamfered row focus', () => {
+    const baseDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+    const css = readFileSync(join(baseDir, 'MoneyPlanet.module.css'), 'utf8');
+    // R1: sticky header uses opaque --glass-solid-fallback, not translucent --hud-card-bg
+    expect(css).toMatch(/\.moneyInspectorSticky\s*\{[^}]*background:\s*var\(--glass-solid-fallback\)/s);
+    // R2: spread line does not shrink to 0 height
+    expect(css).toMatch(/\.moneySpreadLine\s*\{[^}]*flex:\s*none;/s);
+    // R2: 1024x600 compact block must not hide jupiterFacts, portfolio header, or news items 2+
+    const compactIdx = css.indexOf('@media (width <= 1180px)');
+    expect(compactIdx).toBeGreaterThan(-1);
+    const compactBlock = css.slice(compactIdx);
+    expect(compactBlock).not.toMatch(/\.jupiterFacts\s*\{[^}]*display:\s*none/s);
+    expect(compactBlock).not.toMatch(/\.moneyStripPortfolio\s+\.moneyStripHead\s*\{[^}]*display:\s*none/s);
+    expect(compactBlock).not.toMatch(/\.moneyStripNewsList\s*>\s*:nth-child\(n\s*\+\s*2\)\s*\{[^}]*display:\s*none/s);
+    // R4: row focus ring follows chamfer instead of rectangular outline on .moneyOption
+    expect(css).not.toMatch(/\.moneyOption:focus-visible\s*\{[^}]*outline:\s*2px/s);
+  });
+
+  it('R3: moneyPaneOfId and moneyLabelForId handle all prefixes, slugs, and unknown fallbacks without raw id leak', () => {
+    expect(moneyPaneOfId('unknown-id')).toBe('stocks');
+    expect(moneyPaneOfId('money-tab-stocks')).toBe('stocks');
+    expect(moneyPaneOfId('money-tab-budget')).toBe('budget');
+    expect(moneyPaneOfId('money-tab-paper')).toBe('paper');
+
+    expect(moneyLabelForId('money-budget-dining-out')).toBe('Dining out');
+    expect(moneyLabelForId('money-budget-')).toBe('Budget');
+    expect(moneyLabelForId('money-row-')).toBe('Stock');
+    expect(moneyLabelForId('money-paper-')).toBe('Paper');
+    expect(moneyBudgetBadge('Food')).toBe('FOD');
+    expect(moneyBudgetBadge('')).toBe('BDG');
+    const unknown = moneyLabelForId('money-unknown-item');
+    expect(unknown).not.toBe('money-unknown-item');
+    expect(unknown).not.toMatch(/^money-/);
+  });
+
+  it('R3/R4/R5: + Add focuses search, company tooltips exist, Budget badge avoids FOO, Paper tab shows symbol', () => {
+    renderMoney();
+    const addBtn = screen.getByRole('button', { name: '+ Add' });
+    const search = document.querySelector<HTMLInputElement>('.money-search')!;
+    fireEvent.click(addBtn);
+    expect(document.activeElement).toBe(search);
+
+    const spyCompany = Array.from(document.querySelectorAll<HTMLElement>('.money-company')).find(
+      (el) => el.textContent === 'SPDR S&P 500 ETF',
+    );
+    expect(spyCompany).toHaveAttribute('title', 'SPDR S&P 500 ETF');
+
+    fireEvent.click(screen.getByTestId('money-tab-budget'));
+    const foodRow = document.querySelector<HTMLElement>('[data-money-id="money-budget-food"]')!;
+    fireEvent.click(foodRow);
+    const budgetBadge = document.querySelector('#money-anchor-layer [class*="calloutBadge"]')?.textContent?.trim();
+    expect(budgetBadge).toBeTruthy();
+    expect(budgetBadge).not.toBe('FOO');
+
+    fireEvent.click(screen.getByTestId('money-tab-paper'));
+    const paperTitle = document.querySelector('#money-anchor-layer [class*="calloutTitle"]')?.textContent?.trim();
+    expect(paperTitle).toBe('NVDA');
+  });
+
+  it('R3: PlanetAnchorLayer compactGapDiameter clamps pin geometry via rAF and handles pinDetail tones, omitted delta, badge fallback, and resolveLabel', () => {
+    const origInnerW = window.innerWidth;
+    const origInnerH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 });
+
+    let rafId = 0;
+    const rafMap = new Map<number, FrameRequestCallback>();
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      rafId += 1;
+      rafMap.set(rafId, cb);
+      return rafId;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+      rafMap.delete(id);
+    });
+    const flushRaf = (time = 16) => {
+      const entries = Array.from(rafMap.entries());
+      rafMap.clear();
+      for (const [, cb] of entries) cb(time);
+    };
+
+    window.__vetaSolar = {
+      getState: () => ({
+        mode: 'webgl',
+        focus: 'jupiter',
+        settled: true,
+        frameCount: 1,
+        texturedFrames: 1,
+        running: true,
+        fallbackReason: null,
+      }),
+      setFocus: vi.fn(),
+      setAnchor: vi.fn(),
+      getAnchor: () => ({
+        yaw: 0,
+        targetYaw: 0,
+        yawVel: 0,
+        settled: true,
+        bearing: 0,
+        restYaw: 0,
+        anchor: { lat: 33, lon: 20 },
+      }),
+    };
+
+    const propsBase: PlanetAnchorLayerProps = {
+      prefix: 'money',
+      selectedId: 'money-row-NVDA',
+      tabLabels: MONEY_TAB_LABELS,
+      resolveLabel: (id: string) => `Custom:${id}`,
+      pinDetail: { value: '$146.13', delta: '+3.65%', tone: 'up', badge: 'NVDA' },
+      compactGapDiameter: false,
+    };
+
+    const { rerender, container } = render(<PlanetAnchorLayer {...propsBase} />);
+    act(() => {
+      flushRaf(16);
+    });
+    const dotUnclamped = container.querySelector<HTMLElement>('.earth-marker-dot')!;
+    const unclampedLeft = parseFloat(dotUnclamped.style.left);
+
+    // Enable compactGapDiameter -> effectiveDiameter shrinks on 1024x600 so pin X moves closer to centreX
+    rerender(<PlanetAnchorLayer {...propsBase} compactGapDiameter />);
+    act(() => {
+      flushRaf(32);
+    });
+    const dotClamped = container.querySelector<HTMLElement>('.earth-marker-dot')!;
+    const clampedLeft = parseFloat(dotClamped.style.left);
+    expect(clampedLeft).not.toBe(unclampedLeft);
+    expect(clampedLeft).toBeLessThan(unclampedLeft);
+
+    // tone: 'down' + badge fallback (omitted badge -> falls back to resolved label)
+    rerender(
+      <PlanetAnchorLayer
+        {...propsBase}
+        pinDetail={{ value: '$212.08', delta: '-2.31%', tone: 'down' }}
+      />,
+    );
+    expect(container.querySelector('[class*="calloutBadge"]')?.textContent).toBe('Custom:money-row-NVDA');
+    expect(container.querySelector('[class*="calloutDelta"]')?.className).toMatch(/calloutDown/);
+
+    // tone: 'neutral' + omitted delta
+    rerender(
+      <PlanetAnchorLayer
+        {...propsBase}
+        pinDetail={{ value: '$100.00', tone: 'neutral', badge: 'NEU' }}
+      />,
+    );
+    expect(container.querySelector('[class*="calloutBadge"]')?.textContent).toBe('NEU');
+    expect(container.querySelector('[class*="calloutDelta"]')).toBeNull();
+
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: origInnerW });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: origInnerH });
+  });
+
+  it('R3: exercises all exported Money parts and selection hook', () => {
+    const stationProps: MoneyStationProps = { isExiting: true };
+    expect(stationProps.isExiting).toBe(true);
+    expect(moneyStyles).toBeDefined();
+
+    let hookSelection = '';
+    function HookProbe() {
+      hookSelection = useMoneySelection().selectedId;
+      return null;
+    }
+
+    const nvda = moneyQuote('NVDA');
+    const series = demoMoneySeries(nvda, DEMO_MONEY_RANGES[0]!, FROZEN_NOW);
+    render(
+      <MemoryRouter initialEntries={['/?tab=money']}>
+        <DomainsProvider>
+          <StationProvider>
+            <HookProbe />
+            <MoneyCard title="Test Card">card-body</MoneyCard>
+            <MoneyListHeader pane="stocks" />
+            <MoneyWatchlist now={FROZEN_NOW} />
+            <MoneyBudgetList hidden={false} selectedId="money-budget-rent" />
+            <MoneyBudgetInspector selectedId="money-budget-rent" />
+            <MoneyPaperList hidden={false} selectedId="money-paper-NVDA" />
+            <MoneyPaperInspector selectedId="money-paper-NVDA" />
+            <MoneyStockInspector now={FROZEN_NOW} />
+            <MoneyRangeControl />
+            <MoneyPriceChart quote={nvda} range="1D" series={series} />
+            <MoneyStrip />
+          </StationProvider>
+        </DomainsProvider>
+      </MemoryRouter>,
+    );
+    expect(hookSelection).toBeTruthy();
+    expect(screen.getByText('Test Card')).toBeInTheDocument();
   });
 });

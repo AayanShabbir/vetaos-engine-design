@@ -173,11 +173,12 @@
 }
 
 .moneyOption:focus-visible {
-  outline: 2px solid var(--hv-focus-ring);
-  outline-offset: -2px;
+  outline: none;
 }
 
 .moneyOption:focus-visible > button {
+  --hv-edge-dim: var(--hv-focus-ring);
+
   box-shadow: inset 0 0 0 2px var(--hv-focus-ring);
 }
 
@@ -232,6 +233,7 @@
 }
 
 .moneySpreadLine {
+  flex: none;
   font: 400 11px/16px var(--font-mono);
   color: var(--hv-text-secondary);
   white-space: nowrap;
@@ -573,34 +575,34 @@
   backdrop-filter: blur(6px);
 }
 
-/* Compact viewport (1024x600): keep all four zones usable — compact strip portfolio + caption + sticky inspector header */
+/* Compact viewport (1024x600): keep all four zones usable — visible strip labels/headlines + caption + opaque compact sticky header */
 @media (width <= 1180px) {
   .moneyStrip {
     flex-direction: column;
-    gap: 4px;
-    min-height: 82px;
-    max-height: 92px;
+    gap: 3px;
+    min-height: 98px;
+    max-height: 112px;
     padding: 6px 10px;
   }
 
-  .moneyStripNewsList > :nth-child(n + 2) {
-    display: none;
+  .moneyStripNewsList {
+    gap: 2px;
+  }
+
+  .moneyStripNewsBtn {
+    font-size: 11px;
+    line-height: 14px;
+    padding: 0;
   }
 
   .moneyStripPortfolio {
     flex: none;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    flex-direction: column;
+    gap: 2px;
     padding-left: 0;
     padding-top: 4px;
     border-left: 0;
     border-top: 1px solid var(--hud-row-divider);
-  }
-
-  .moneyStripPortfolio .moneyStripHead {
-    display: none;
   }
 
   .moneyStripMetrics {
@@ -608,18 +610,25 @@
     align-items: baseline;
     justify-content: space-between;
     width: 100%;
-    gap: 6px;
+    gap: 4px;
   }
 
   .moneyStripMetric {
     flex-direction: row;
     align-items: baseline;
-    gap: 4px;
+    gap: 3px;
     flex: 0 0 auto;
+    min-width: 0;
   }
 
   .moneyStripMetrics > :nth-child(3) {
     display: none;
+  }
+
+  .moneyStripMetricLabel {
+    flex: none;
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .moneyStripMetricValue {
@@ -628,32 +637,44 @@
     overflow: visible;
   }
 
-  .moneyStripMetricLabel,
   .moneyStripMetricSub {
     display: none;
   }
 
   .jupiterCaption {
-    bottom: 142px;
+    bottom: 162px;
   }
 
   .jupiterFacts {
-    display: none;
+    letter-spacing: 0;
+    max-width: calc(100vw - 88px - var(--engine-roster) - 16px - var(--engine-inspector) - 16px);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
 @media (height <= 700px) {
   .jupiterCaption {
-    bottom: 142px;
+    bottom: 162px;
   }
 
   .moneyInspectorSticky {
     position: sticky;
     top: -10px;
     z-index: 3;
-    background: var(--hud-card-bg);
+    background: var(--glass-solid-fallback);
+    border-bottom: 1px solid var(--hud-row-divider);
     margin: -10px -10px 0;
-    padding: 10px 10px 6px;
+    padding: 4px 10px 3px;
+    gap: 2px;
+  }
+
+  .moneyInspectorHead {
+    padding-bottom: 2px;
+  }
+
+  .moneySelectedBadge {
+    padding: 1px 6px;
   }
 
   .moneyPriceChartWrap.moneyPriceChartWrap {

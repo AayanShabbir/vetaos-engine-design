@@ -1,14 +1,15 @@
 import type { CSSProperties } from 'react';
 import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
-import type { MoneyPaneId } from '../../../data/money';
+import { DEMO_MONEY_PAPER, type MoneyPaneId } from '../../../data/money';
 import { useStation } from '../../../shell';
 import planet from '../MoneyPlanet.module.css';
-import { MONEY_TAB_LABELS, moneyRowId, moneyTabId } from '../moneyAnchor';
+import { MONEY_TAB_LABELS, moneyPaperId, moneyRowId, moneyTabId } from '../moneyAnchor';
 import { selectMoney } from '../moneySelection';
 
 const CUT = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
 const TABS: readonly MoneyPaneId[] = ['stocks', 'budget', 'paper'];
+const DEFAULT_PAPER_ID = moneyPaperId(Object.keys(DEMO_MONEY_PAPER.holdings)[0] ?? 'NVDA');
 
 /** List header: station name, subtitle, and Stocks / Budget / Paper trade tabs (testids kept from the top tablist). */
 export function MoneyListHeader({ pane }: { pane: MoneyPaneId }) {
@@ -45,7 +46,13 @@ export function MoneyListHeader({ pane }: { pane: MoneyPaneId }) {
               aria-selected={selected}
               onClick={() => {
                 selectSubTab('money', id);
-                selectMoney(id === 'stocks' ? moneyRowId(moneySymbol) : tabId);
+                selectMoney(
+                  id === 'stocks'
+                    ? moneyRowId(moneySymbol)
+                    : id === 'paper'
+                      ? DEFAULT_PAPER_ID
+                      : tabId,
+                );
               }}
             >
               <span data-testid={`menubar-word-${id}`} aria-pressed={selected ? 'true' : 'false'}>

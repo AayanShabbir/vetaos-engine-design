@@ -12,7 +12,14 @@ import {
 import { PlanetAnchorLayer, planetGlass, planetStripGlass, type PinDetail } from '../../shell/PlanetAnchorLayer';
 import { useStation } from '../../shell';
 import planet from './MoneyPlanet.module.css';
-import { MONEY_TAB_LABELS, moneyBudgetId, moneyLabelForId, moneyPaperId, moneyRowId } from './moneyAnchor';
+import {
+  MONEY_TAB_LABELS,
+  moneyBudgetBadge,
+  moneyBudgetId,
+  moneyLabelForId,
+  moneyPaperId,
+  moneyRowId,
+} from './moneyAnchor';
 import { clearMoneyAnchor, focusMoneyAnchor, selectMoney, useMoneySelection } from './moneySelection';
 import { MoneyBudgetInspector, MoneyBudgetList } from './parts/MoneyBudgetPane';
 import { MoneyListHeader } from './parts/MoneyListHeader';
@@ -29,6 +36,8 @@ export interface MoneyStationProps {
 const CUT_MD = { '--cut': 'var(--hv-chamfer-md)' } as CSSProperties;
 const CUT_SM = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
 const STOCKS_TAB_ID = 'money-tab-stocks';
+const PAPER_TAB_ID = 'money-tab-paper';
+const DEFAULT_PAPER_SYMBOL = Object.keys(DEMO_MONEY_PAPER.holdings)[0] ?? 'NVDA';
 
 /** Legacy moneyPaneName() (domains.js:2451-2457). Lowercases and maps papertrade -> paper. */
 function normalizeMoneyPane(raw: string | undefined): MoneyPaneId {
@@ -46,10 +55,14 @@ export function MoneyStation({ isExiting = false }: MoneyStationProps) {
   const pane = normalizeMoneyPane(activeSubTabs.money);
   const now = new Date();
 
-  // Stocks is the default: select the active symbol row on mount or when returning to Stocks tab.
+  // Stocks / Paper default: select the active symbol row on mount or when returning to tab.
   useEffect(() => {
-    if (isExiting || pane !== 'stocks' || selectedId !== STOCKS_TAB_ID) return;
-    selectMoney(moneyRowId(moneySymbol));
+    if (isExiting) return;
+    if (pane === 'stocks' && selectedId === STOCKS_TAB_ID) {
+      selectMoney(moneyRowId(moneySymbol));
+    } else if (pane === 'paper' && selectedId === PAPER_TAB_ID) {
+      selectMoney(moneyPaperId(DEFAULT_PAPER_SYMBOL));
+    }
   }, [isExiting, pane, selectedId, moneySymbol]);
 
   // The planet yaws to the selection. The exiting copy does not take the pin.
@@ -67,7 +80,7 @@ export function MoneyStation({ isExiting = false }: MoneyStationProps) {
         DEMO_MONEY_BUDGET.categories[0]!;
       const pct = cat.budget ? Math.round((cat.spent / cat.budget) * 100) : 0;
       return {
-        badge: cat.name.slice(0, 3).toUpperCase(),
+        badge: moneyBudgetBadge(cat.name),
         value: moneyUsd(cat.spent),
         delta: `${pct}%`,
         tone: cat.spent > cat.budget ? 'down' : 'up',

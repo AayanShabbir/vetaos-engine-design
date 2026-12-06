@@ -196,7 +196,7 @@
 
 .moneySpark {
   flex: none;
-  width: 36px;
+  width: 30px;
   height: 20px;
 }
 
@@ -239,7 +239,7 @@
 }
 
 .moneyChangePill {
-  width: 52px;
+  width: 48px;
   height: 22px;
   border-radius: 0;
   display: flex;
@@ -657,6 +657,36 @@
 @media (width >= 1700px) {
   .moneyStocks {
     grid-template-columns: 320px minmax(0, 1fr) 380px;
+  }
+}
+
+@media (height <= 700px) {
+  .moneyHead {
+    gap: 1px;
+  }
+
+  .moneyIdSymbol {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .moneyVenue {
+    font-size: 11px;
+    line-height: 13px;
+  }
+
+  .moneyPriceRow {
+    min-height: 22px;
+  }
+
+  .moneyPrice {
+    font-size: 20px;
+    line-height: 22px;
+  }
+
+  .moneyPriceChange {
+    font-size: 12px;
+    line-height: 16px;
   }
 }
 
