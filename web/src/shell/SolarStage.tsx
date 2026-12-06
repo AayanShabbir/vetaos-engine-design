@@ -2,11 +2,16 @@ import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import type { SolarFocusTarget } from './backdropArbiter';
-import { FALLBACK_STILLS } from './solar/solarConfig';
+import {
+  FALLBACK_STILLS,
+  OVERVIEW_COMPACT_FALLBACK,
+  OVERVIEW_COMPACT_MEDIA,
+} from './solar/solarConfig';
 import {
   createSolarController,
   type SolarAnchorState,
@@ -17,6 +22,7 @@ import {
   type SolarScheduler,
   type ThreeModuleLike,
 } from './solar/solarScene';
+import { useStation } from './useStation';
 import styles from './SolarStage.module.css';
 
 const THREE_SPECIFIER = '/vendor/three.module.min.js';
@@ -25,6 +31,7 @@ export interface SolarStageHandle {
   stop: () => void;
   start: () => void;
   getState: () => SolarSceneState;
+  projectBody: (id: 'mars') => SolarFocusProjection | null;
 }
 
 export interface SolarStageProps {
@@ -43,6 +50,8 @@ declare global {
       setAnchor?: (anchor: { lat: number; lon: number } | null) => void;
       getAnchor?: () => SolarAnchorState;
       projectFocused?: () => SolarFocusProjection | null;
+      projectBody?: (id: 'mars') => SolarFocusProjection | null;
+      setOverviewOrbits?: (visible: boolean) => void;
     };
   }
 }
@@ -58,9 +67,11 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
   const reducedMotionRef = useRef(reducedMotion);
   const [fallbackReason, setFallbackReason] = useState<SolarFallbackReason | null>(null);
 
-  activeRef.current = active;
-  focusRef.current = focus;
-  reducedMotionRef.current = reducedMotion;
+  useLayoutEffect(() => {
+    activeRef.current = active;
+    focusRef.current = focus;
+    reducedMotionRef.current = reducedMotion;
+  }, [active, focus, reducedMotion]);
 
   useImperativeHandle(
     ref,
@@ -82,6 +93,7 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
           texturedFrames: 0,
           running: false,
         },
+      projectBody: (id) => controllerRef.current?.projectBody(id) ?? null,
     }),
     [fallbackReason],
   );
@@ -115,6 +127,8 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
         anchor: null,
       },
       projectFocused: () => controllerRef.current?.projectFocused() ?? null,
+      projectBody: (id) => controllerRef.current?.projectBody(id) ?? null,
+      setOverviewOrbits: (visible) => controllerRef.current?.setOverviewOrbits?.(visible),
     };
     return () => {
       delete window.__vetaSolar;
@@ -218,25 +232,90 @@ export const SolarStage = forwardRef<SolarStageHandle, SolarStageProps>(function
       aria-hidden="true"
     >
       <canvas ref={canvasRef} id="solar-webgl-canvas" className={styles.webglCanvas} />
-      <img
-        id="solar-fallback-still"
-        className={styles.fallbackStill}
-        src={FALLBACK_STILLS[focus]}
-        alt=""
-        hidden={!showFallback}
-      />
-      <div className={styles.hudOverlay} aria-hidden="true">
-        <svg
-          className={styles.hudRings}
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <circle className={styles.hudRing} cx="720" cy="450" r="290" />
-          <circle className={styles.hudRingDashed} cx="720" cy="450" r="440" />
-          <circle className={styles.hudRing} cx="720" cy="450" r="610" />
-        </svg>
-      </div>
+      <picture className={styles.fallbackPicture} hidden={!showFallback}>
+        {focus === 'overview' ? (
+          <source media={OVERVIEW_COMPACT_MEDIA} srcSet={OVERVIEW_COMPACT_FALLBACK} />
+        ) : null}
+        <img
+          id="solar-fallback-still"
+          className={styles.fallbackStill}
+          src={FALLBACK_STILLS[focus]}
+          alt=""
+          hidden={!showFallback}
+        />
+      </picture>
+      {focus !== 'overview' ? (
+        <div className={styles.hudOverlay} aria-hidden="true">
+          <svg
+            className={styles.hudRings}
+            viewBox="0 0 1440 900"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <circle className={styles.hudRing} cx="720" cy="450" r="290" />
+            <circle className={styles.hudRingDashed} cx="720" cy="450" r="440" />
+            <circle className={styles.hudRing} cx="720" cy="450" r="610" />
+          </svg>
+        </div>
+      ) : null}
+      {focus === 'overview' && !showFallback ? (
+        <span className={styles.scaleNote} aria-hidden="true">
+          Orbital overview · not to scale
+        </span>
+      ) : null}
       <div className={styles.scrim} aria-hidden="true" />
     </div>
   );
 });
+
+/**
+ * Life's only way to School: a native button over the live projection of the real Mars body.
+ * Mount it only while the overview is the active, rendered backdrop. Position is written straight to the DOM
+ * each frame (no React state), and the button is hidden while there is no live, in-frustum projection.
+ */
+export function MarsTarget({ projectMars }: { projectMars: () => SolarFocusProjection | null }) {
+  const { selectStation } = useStation();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const tick = () => {
+      const button = buttonRef.current;
+      const mars = projectMars();
+      if (button) {
+        if (mars) {
+          const size = Math.max(44, mars.diameter);
+          button.style.width = `${size}px`;
+          button.style.height = `${size}px`;
+          button.style.transform = `translate(${mars.centreX - size / 2}px, ${mars.centreY - size / 2}px)`;
+        }
+        button.hidden = !mars;
+      }
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [projectMars]);
+
+  return (
+    <button
+      ref={buttonRef}
+      id="life-mars-target"
+      type="button"
+      className={styles.marsTarget}
+      aria-label="Mars: Open School"
+      hidden
+      onClick={() => {
+        const mars = projectMars();
+        if (!mars) {
+          if (buttonRef.current) buttonRef.current.hidden = true;
+          return;
+        }
+        selectStation('school');
+      }}
+    >
+      <span className={styles.marsCue} aria-hidden="true">
+        Mars · School
+      </span>
+    </button>
+  );
+}

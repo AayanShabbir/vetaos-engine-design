@@ -10,7 +10,8 @@ export type SolarFocusTarget =
   | 'venus'
   | 'saturn'
   | 'mercury'
-  | 'sun';
+  | 'sun'
+  | 'overview';
 
 export interface BackdropArbiterInput {
   domain: StationId;
@@ -20,7 +21,7 @@ export interface BackdropArbiterInput {
 }
 
 export const STATION_TO_SOLAR_FOCUS: Record<AppleStationId, SolarFocusTarget> = {
-  life: 'earth',
+  life: 'overview',
   school: 'mars',
   money: 'jupiter',
   fitness: 'venus',

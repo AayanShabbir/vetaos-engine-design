@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import chamferStyles from './chamfer.module.css';
 import styles from './Segmented.module.css';
 
@@ -7,6 +7,10 @@ export interface SegmentedOption<T extends string> {
   label: string;
   testId?: string;
   disabled?: boolean;
+  /** Optional extra data-* attributes on the option button. */
+  attrs?: Record<`data-${string}`, string>;
+  /** Optional node rendered instead of the plain label text. */
+  content?: ReactNode;
 }
 
 export interface SegmentedProps<T extends string> {
@@ -20,6 +24,7 @@ export interface SegmentedProps<T extends string> {
   emptyText?: string;
   error?: string;
   testId?: string;
+  className?: string;
 }
 
 export function Segmented<T extends string>({
@@ -33,6 +38,7 @@ export function Segmented<T extends string>({
   emptyText = 'No options.',
   error,
   testId,
+  className,
 }: SegmentedProps<T>) {
   const btnRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedIndex = Math.max(
@@ -108,7 +114,7 @@ export function Segmented<T extends string>({
 
   return (
     <div
-      className={[styles.root, styles[variant]].join(' ')}
+      className={[styles.root, styles[variant], className].filter(Boolean).join(' ')}
       role={roleMode}
       aria-label={ariaLabel}
       data-testid={testId}
@@ -138,13 +144,14 @@ export function Segmented<T extends string>({
             tabIndex={isSelected ? 0 : -1}
             className={[styles.option, isSelected ? styles.active : ''].filter(Boolean).join(' ')}
             data-testid={opt.testId}
+            {...opt.attrs}
             onClick={() => {
               if (!opt.disabled) onChange(opt.value);
             }}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             {...roleProps}
           >
-            {opt.label}
+            {opt.content ?? opt.label}
           </button>
         );
       })}

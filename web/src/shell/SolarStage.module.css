@@ -27,6 +27,18 @@
   display: none;
 }
 
+.fallbackPicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fallbackPicture[hidden] {
+  display: none;
+}
+
 .fallbackStill {
   position: absolute;
   inset: 0;
@@ -34,6 +46,10 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.solarStage[data-focus='overview'] .fallbackStill {
+  object-fit: contain;
 }
 
 .fallbackStill[hidden] {
@@ -72,4 +88,70 @@
   background: var(--solar-fallback-scrim);
   pointer-events: none;
   z-index: 3;
+}
+
+/* Life overview: transparent hit target over the projected Mars. Only the button takes pointer events. */
+.marsTarget {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 12;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.marsTarget[hidden] {
+  display: none;
+}
+
+.marsTarget:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--solar-orbit-ring-active) 70%, transparent);
+}
+
+.marsTarget:focus-visible {
+  outline: 2px solid var(--solar-orbit-ring-active);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--solar-orbit-ring-active) 35%, transparent);
+}
+
+.marsCue {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--hv-text-primary) 88%, transparent);
+  text-shadow: 0 1px 3px var(--hv-surface-obsidian);
+  user-select: none;
+}
+
+.marsTarget:hover .marsCue,
+.marsTarget:focus-visible .marsCue {
+  color: var(--hv-text-primary);
+}
+
+.scaleNote {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--hv-text-secondary) 64%, transparent);
 }

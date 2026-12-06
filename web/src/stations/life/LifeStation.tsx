@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { type LifePaneId } from '../../data/life';
 import { useStation } from '../../shell';
-import { PlanetAnchorLayer, planetGlass, planetStripGlass } from '../../shell/PlanetAnchorLayer';
+import { planetGlass, planetStripGlass } from '../../shell/PlanetAnchorLayer';
 import { LifeListHeader, onLifeListKey } from './LifeChrome';
 import { LifeGoalsList } from './LifeGoalsPane';
 import { LifeInspector } from './LifeInspector';
-import { clearLifeAnchor, focusLifeAnchor, getLifeSelection, selectLife, useLifeSelection } from './lifeSelection';
+import { getLifeSelection, selectLife, useLifeSelection } from './lifeSelection';
 import { LifeTodayList, LifeTodayStrip } from './LifeTodayPane';
 import { LifeWeekList } from './LifeWeekPane';
 import styles from './LifeStation.module.css';
-
-const LIFE_TAB_LABELS = { 'life-tab-today': 'Today', 'life-tab-week': 'Week', 'life-tab-goals': 'Goals' };
 
 function normalizePane(raw: string | undefined): LifePaneId {
   if (raw === 'week' || raw === 'goals') return raw;
@@ -37,10 +35,28 @@ export function LifeStation() {
   }, [activePane]);
 
   useEffect(() => {
-    focusLifeAnchor(selectedId);
-  }, [selectedId]);
-
-  useEffect(() => () => clearLifeAnchor(), []);
+    const sync = (el: HTMLElement) => {
+      el.dataset.scrollFade = el.scrollHeight - el.clientHeight - el.scrollTop > 2 ? 'true' : 'false';
+    };
+    const targets = [
+      document.getElementById('life-inspector'),
+      document.getElementById('life-strip'),
+      document.querySelector<HTMLElement>('#life-list [data-life-pane]'),
+    ].filter((el): el is HTMLElement => el !== null);
+    const cleanups: Array<() => void> = [];
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => targets.forEach(sync)) : null;
+    for (const el of targets) {
+      sync(el);
+      const onScroll = () => sync(el);
+      el.addEventListener('scroll', onScroll, { passive: true });
+      ro?.observe(el);
+      cleanups.push(() => el.removeEventListener('scroll', onScroll));
+    }
+    return () => {
+      ro?.disconnect();
+      for (const fn of cleanups) fn();
+    };
+  }, [activePane]);
 
   return (
     <>
@@ -57,15 +73,14 @@ export function LifeStation() {
         {activePane === 'week' ? <LifeWeekList now={now} /> : null}
         {activePane === 'goals' ? <LifeGoalsList now={now} /> : null}
       </aside>
-      <aside id="life-inspector" className={`${planetGlass} ${styles.lifeInspector}`}>
+      <aside id="life-inspector" tabIndex={0} aria-label="Life inspector" className={`${planetGlass} ${styles.lifeInspector} ${selectedId === 'life-tab-today' ? styles.lifeTodayInspector : ''}`}>
         <LifeInspector now={now} pane={activePane} />
       </aside>
       {activePane === 'today' ? (
-        <div id="life-strip" className={`${planetStripGlass} ${styles.lifeStrip}`}>
+        <div id="life-strip" tabIndex={0} role="region" aria-label="Activity and stocks" className={`${planetStripGlass} ${styles.lifeStrip}`}>
           <LifeTodayStrip />
         </div>
       ) : null}
-      <PlanetAnchorLayer prefix="life" selectedId={selectedId} tabLabels={LIFE_TAB_LABELS} />
     </>
   );
 }

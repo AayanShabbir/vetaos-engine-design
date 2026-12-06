@@ -74,8 +74,8 @@ describe('backdropArbiter', () => {
     ).toBe('none');
   });
 
-  it('maps each station to its locked planet focus target', () => {
-    expect(resolveSolarFocus('life')).toBe('earth');
+  it('maps Life to the overview camera target and each other station to its locked planet', () => {
+    expect(resolveSolarFocus('life')).toBe('overview');
     expect(resolveSolarFocus('school')).toBe('mars');
     expect(resolveSolarFocus('money')).toBe('jupiter');
     expect(resolveSolarFocus('fitness')).toBe('venus');

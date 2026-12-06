@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
@@ -9,6 +9,7 @@ import {
   formatLifeWeekRange,
 } from '../../../data/life';
 import { resetLifeSelection } from '../lifeSelection';
+import * as todayHelpers from '../lifeTodayHelpers';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
 
@@ -100,8 +101,8 @@ describe('LifeStation (R4 1:1 port)', () => {
       formatLifeWeekRange(FROZEN_NOW),
     );
     expect(document.querySelectorAll('.life-week .life-day')).toHaveLength(7);
-    expect(document.querySelector('.life-focus-chart')).toHaveTextContent('7.0');
-    expect(document.querySelector('.life-focus-chart')).toHaveTextContent('7.1');
+    expect(document.querySelector('.life-focus-chart')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-testid="life-week-timeline"] h2')).toHaveTextContent('Today');
     expect(document.querySelector('[data-testid="menubar-word-week"]')).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -127,7 +128,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     expect(document.querySelector('.life-week')).not.toBeInTheDocument();
   });
 
-  it('shares one selection and yaws the tab anchor on tab click', () => {
+  it('shares one selection on tab click without a pin or tether', () => {
     render(
       <MemoryRouter initialEntries={['/?tab=life']}>
         <AppRoutes />
@@ -140,8 +141,22 @@ describe('LifeStation (R4 1:1 port)', () => {
 
     fireEvent.click(document.querySelector('[data-testid="life-tab-week"]')!);
     expect(document.querySelector('[data-life-id="life-tab-week"]')).toHaveAttribute('aria-selected', 'true');
-    expect(document.querySelector('.earth-marker-name')).toHaveTextContent('Week');
-    expect(document.querySelectorAll('.tetherPath')).toHaveLength(1);
+    expect(document.querySelector('.earth-marker-name')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.tetherPath')).toHaveLength(0);
+    expect(document.getElementById('life-tether-svg')).not.toBeInTheDocument();
+    expect(document.getElementById('life-anchor-layer')).not.toBeInTheDocument();
+  });
+
+  it('does not set a planet anchor (no Earth yaw) when Life selection changes', () => {
+    delete window.__planetPendingAnchor;
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    fireEvent.click(document.querySelector('[data-life-id="due-sch-1"]')!);
+    fireEvent.click(document.querySelector('[data-testid="life-tab-goals"]')!);
+    expect(window.__planetPendingAnchor ?? null).toBeNull();
   });
 
   it('selects the pane tab anchor on direct load of ?life=week', () => {
@@ -152,7 +167,7 @@ describe('LifeStation (R4 1:1 port)', () => {
     );
 
     expect(document.querySelector('[data-life-id="life-tab-week"]')).toHaveAttribute('aria-selected', 'true');
-    expect(document.querySelector('.earth-marker-name')).toHaveTextContent('Week');
+    expect(document.querySelector('.earth-marker-name')).not.toBeInTheDocument();
     expect(document.getElementById('life-strip')).not.toBeInTheDocument();
   });
 
@@ -168,6 +183,37 @@ describe('LifeStation (R4 1:1 port)', () => {
 
     expect(document.querySelector('[data-life-id="life-tab-today"]')).toHaveAttribute('aria-selected', 'true');
     expect(document.querySelector('.life-back')).not.toBeInTheDocument();
+  });
+
+  it('titles the Running agents roster with a derived count and ordered status rows', async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/?tab=life']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const roster = within(document.getElementById('life-inspector')!).getByRole('region', { name: 'Running agents' });
+    expect(within(roster).getByRole('heading', { name: 'Running agents' })).toBeInTheDocument();
+    const running = HARNESS_SPECS.filter((h) => h.holoStatus === 'working').length;
+    expect(roster).toHaveTextContent(`${running} running`);
+    expect(roster.querySelector('[aria-live]')).toBeNull();
+
+    const labels = { working: 'Running', idle: 'Idle', attention: 'Error', offline: 'Offline' } as const;
+    const rows = Array.from(roster.querySelectorAll<HTMLElement>('button[data-life-id^="agent-"]'));
+    expect(rows.map((r) => [r.dataset.lifeId, r.querySelector('.life-agent-status')?.textContent])).toEqual(
+      HARNESS_SPECS.map((h) => [`agent-${h.id}`, labels[h.holoStatus]]),
+    );
+
+    rows[1]!.focus();
+    expect(rows[1]).toHaveFocus();
+    await user.keyboard('{Enter}');
+    const inspector = document.getElementById('life-inspector')!;
+    expect(inspector).toHaveTextContent(HARNESS_SPECS[1]!.name);
+    await user.click(inspector.querySelector('.life-back')!);
+    expect(document.querySelector('.life-back')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-life-id="agent-claude"]')).toBeInTheDocument();
   });
 
   it('shows real due dates for Due Soon rows', () => {
@@ -318,4 +364,95 @@ describe('LifeStation (R4 1:1 port)', () => {
       expect(clearIntervalSpy).toHaveBeenCalled();
     },
   );
+
+  describe('S3 Today derivations and markup hooks', () => {
+    type TodayHelpers = {
+      parseLeadingCourseCode?: (text: string) => { course: string | null; rest: string };
+      coursePillTone?: (course: string | null | undefined) => 'blue' | 'teal';
+      countHarnessStatuses?: (specs: readonly { holoStatus: 'working' | 'idle' | 'attention' | 'offline' }[]) => {
+        running: number;
+        idle: number;
+        error: number;
+        offline: number;
+        summary: string;
+        ariaLabel: string;
+      };
+      computeDueUrgency?: (due: Date | null, now: Date) => {
+        tone: 'overdue' | 'today' | 'tomorrow' | 'neutral';
+        badge: string;
+        month: string;
+        day: string;
+      };
+    };
+    const helpers = todayHelpers as TodayHelpers;
+
+    it('parses leading course codes and maps prefix tones without inventing courses', () => {
+      expect(helpers.parseLeadingCourseCode?.('PHYS-131 Exam 1 review & Kinematics check')).toEqual({
+        course: 'PHYS-131',
+        rest: ' Exam 1 review & Kinematics check',
+      });
+      expect(helpers.parseLeadingCourseCode?.('CHEM-107 Partial Lab Report Methods')).toEqual({
+        course: 'CHEM-107',
+        rest: ' Partial Lab Report Methods',
+      });
+      expect(helpers.parseLeadingCourseCode?.('Upper body push/pull + 45m hitting conditioning')).toEqual({
+        course: null,
+        rest: 'Upper body push/pull + 45m hitting conditioning',
+      });
+      expect(helpers.coursePillTone?.('CHEM-107')).toBe('teal');
+      expect(helpers.coursePillTone?.('PHYS-131')).toBe('blue');
+      expect(helpers.coursePillTone?.('MATH-224/225')).toBe('blue');
+    });
+
+    it('derives agent status tally counts against HARNESS_SPECS', () => {
+      const tally = helpers.countHarnessStatuses?.(HARNESS_SPECS);
+      expect(tally).toEqual({
+        running: 5,
+        idle: 1,
+        error: 2,
+        offline: 1,
+        summary: '5 running · 1 idle · 2 error · 1 offline',
+        ariaLabel: '5 running, 1 idle, 2 error, 1 offline',
+      });
+    });
+
+    it('derives calendar-day urgency badges and handles null due dates', () => {
+      const base = new Date(2026, 11, 5, 22, 0, 0);
+      expect(helpers.computeDueUrgency?.(new Date(2026, 11, 3, 8, 0, 0), base)).toEqual({
+        tone: 'overdue',
+        badge: '2d overdue',
+        month: 'Dec',
+        day: '3',
+      });
+      expect(helpers.computeDueUrgency?.(new Date(2026, 11, 5, 1, 0, 0), base)?.badge).toBe('Today');
+      expect(helpers.computeDueUrgency?.(new Date(2026, 11, 6, 9, 0, 0), base)?.badge).toBe('Tomorrow');
+      expect(helpers.computeDueUrgency?.(new Date(2026, 11, 10, 9, 0, 0), base)?.badge).toBe('Dec 10');
+      expect(helpers.computeDueUrgency?.(null, base)).toEqual({
+        tone: 'neutral',
+        badge: '—',
+        month: '—',
+        day: '—',
+      });
+    });
+
+    it('renders split agent tally capsule and Due Soon urgency badges in Today view', () => {
+      render(
+        <MemoryRouter initialEntries={['/?tab=life']}>
+          <AppRoutes />
+        </MemoryRouter>,
+      );
+      const inspector = document.getElementById('life-inspector')!;
+      expect(inspector).toHaveTextContent('5 running · 1 idle · 2 error · 1 offline');
+      expect(inspector).toHaveTextContent('5 running, 1 idle, 2 error, 1 offline');
+      const dueRows = document.querySelectorAll('.life-due .life-due-row');
+      expect(dueRows).toHaveLength(4);
+      expect(dueRows[0]).toHaveAttribute('data-urgency');
+
+      const scrollGrid = document.querySelector('.life-grid[data-life-pane="today"]');
+      expect(scrollGrid).toHaveAttribute('tabindex', '0');
+      expect(scrollGrid).toHaveAttribute('aria-label');
+      expect(inspector).toHaveAttribute('tabindex', '0');
+      expect(document.getElementById('life-strip')).toHaveAttribute('tabindex', '0');
+    });
+  });
 });

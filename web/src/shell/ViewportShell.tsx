@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useOptics } from '../hooks/useOptics';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { AthenaDrawer } from './AthenaDrawer';
@@ -7,7 +7,7 @@ import { CommandPalette } from './CommandPalette';
 import { EarthStage, type EarthImportState, type EarthStageHandle } from './EarthStage';
 import { EngineChrome } from './EngineChrome';
 import { type SolarScheduler } from './solar/solarScene';
-import { SolarStage, type SolarStageHandle } from './SolarStage';
+import { MarsTarget, SolarStage, type SolarStageHandle } from './SolarStage';
 import { Spotlight } from './Spotlight';
 import { StationSwitcher } from './StationSwitcher';
 import { useStation } from './useStation';
@@ -41,6 +41,7 @@ export function ViewportShell({
 
   const solarRef = useRef<SolarStageHandle>(null);
   const earthRef = useRef<EarthStageHandle>(null);
+  const projectMars = useCallback(() => solarRef.current?.projectBody('mars') ?? null, []);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -128,6 +129,7 @@ export function ViewportShell({
         loadThree={loadThree}
         scheduler={scheduler}
       />
+      {solarActive && solarFocus === 'overview' ? <MarsTarget projectMars={projectMars} /> : null}
       <EarthStage
         ref={earthRef}
         active={earthActive}

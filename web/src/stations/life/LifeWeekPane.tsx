@@ -1,4 +1,3 @@
-import { Chart } from '../../components';
 import { LIFE_WEEK_DAYS, formatLifeWeekRange, splitScheduleStart } from '../../data/life';
 import { SCHOOL_TIMETABLE } from '../../data/school';
 import { LifeOption } from './LifeChrome';
@@ -36,30 +35,5 @@ export function LifeWeekList({ now }: { now: Date }) {
         ))}
       </div>
     </div>
-  );
-}
-
-/** Week's inspector summary: the Focus hours chart, filling the inspector height. */
-export function LifeWeekSummary() {
-  return (
-    <section className={`${styles.lifeWeekSummary} life-week-chart life-widget`}>
-      <h2 className="life-widget-title">Focus hours</h2>
-      <div className={`${styles.lifeFocusChart} life-focus-chart`}>
-        <Chart
-          hideSummary
-          spec={{
-            kind: 'bar',
-            label: 'Focus hours',
-            unit: 'h',
-            lifeFocus: true,
-            hud: true,
-            fill: true,
-            accent: 'var(--hv-accent)',
-            labels: LIFE_WEEK_DAYS.map((d) => d.label),
-            values: LIFE_WEEK_DAYS.map((d) => d.school + d.code),
-          }}
-        />
-      </div>
-    </section>
   );
 }

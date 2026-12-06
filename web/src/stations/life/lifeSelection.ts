@@ -7,6 +7,5 @@ export const getLifeSelection = life.getSelection;
 export const setLifeSelection = life.setSelection;
 export const resetLifeSelection = life.resetSelection;
 export const useLifeSelection = life.useSelection;
-export const selectLife = life.select;
-export const focusLifeAnchor = life.focusAnchor;
-export const clearLifeAnchor = life.clearAnchor;
+// Life shows the whole system: selecting never pins or yaws a planet, so it is a plain selection change.
+export const selectLife = life.setSelection;

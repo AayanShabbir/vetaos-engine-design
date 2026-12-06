@@ -8,15 +8,16 @@ import { DEMO_MONEY_PAPER, moneyQuote, moneyUsd } from '../../data/money';
 import { SCHOOL_TIMETABLE, schoolDueDate } from '../../data/school';
 import { GoalBullet, LifeGoalsSummary, SelectedGoalChart, useGoalGroups } from './LifeGoalsPane';
 import { LifeAthenaBlock, LifeTodayInspector, statusLabel } from './LifeTodayPane';
-import { LifeWeekSummary, weekRows } from './LifeWeekPane';
+import { weekRows } from './LifeWeekPane';
+import { LifeWeekTimeline } from './LifeWeekTimeline';
 import { selectLife, useLifeSelection } from './lifeSelection';
 import styles from './LifeStation.module.css';
 
 const CUT = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
 const TAB_LABEL: Record<LifePaneId, string> = { today: 'Today', week: 'Week', goals: 'Goals' };
 
-function TabSummary({ pane }: { pane: LifePaneId }) {
-  if (pane === 'week') return <LifeWeekSummary />;
+function TabSummary({ pane, now }: { pane: LifePaneId; now: Date }) {
+  if (pane === 'week') return <LifeWeekTimeline now={now} />;
   if (pane === 'goals') return <LifeGoalsSummary />;
   return <LifeTodayInspector />;
 }
@@ -162,7 +163,7 @@ function ItemDetail({ id, now }: { id: string; now: Date }) {
 export function LifeInspector({ now, pane }: { now: Date; pane: LifePaneId }) {
   const { selectedId } = useLifeSelection();
   if (selectedId.startsWith('life-tab-')) {
-    return <TabSummary pane={selectedId.slice('life-tab-'.length) as LifePaneId} />;
+    return <TabSummary pane={selectedId.slice('life-tab-'.length) as LifePaneId} now={now} />;
   }
   return (
     <>

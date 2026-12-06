@@ -1,5 +1,5 @@
-import { act, fireEvent, render } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AppRoutes } from '../../App';
 import { DomainsProvider } from '../../data/domainsStore';
 import { EngineProvider } from '../../data/engineStore';
@@ -48,6 +48,12 @@ interface FakeThreeControls {
   rendererThrows: boolean;
   failNextTexture: boolean;
   triggerTextureError: () => void;
+  projectZ: number;
+  projectShiftX: number;
+  ambientLights: Array<{ color: unknown; intensity: number }>;
+  sunLights: Array<{ intensity: number }>;
+  shaderMaterials: Array<{ uniforms: Record<string, { value: unknown }>; dispose: () => void }>;
+  meshes: Array<{ rotation: { x: number; y: number; z: number }; scale: { x: number; y: number; z: number }; material?: unknown; visible?: boolean }>;
 }
 
 function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls {
@@ -57,6 +63,12 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
     disposed: false,
     rendererThrows: Boolean(opts?.rendererThrows),
     failNextTexture: false,
+    projectZ: 0.5,
+    projectShiftX: 0,
+    ambientLights: [],
+    sunLights: [],
+    shaderMaterials: [],
+    meshes: [],
     triggerTextureError: () => {
       textureErrorCb?.(new Error('decode failed'));
     },
@@ -84,11 +96,34 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
       this.z = v.z;
       return this;
     }
+    clone() {
+      return new Vec3(this.x, this.y, this.z);
+    }
+    add(v: Vec3) {
+      this.x += v.x;
+      this.y += v.y;
+      this.z += v.z;
+      return this;
+    }
+    multiplyScalar(s: number) {
+      this.x *= s;
+      this.y *= s;
+      this.z *= s;
+      return this;
+    }
+    // Deterministic stand-in for camera projection: linear NDC, test-controlled depth and horizontal shift.
+    project() {
+      this.x = (this.x + controls.projectShiftX) / 40;
+      this.y = this.y / 25;
+      this.z = controls.projectZ;
+      return this;
+    }
   }
 
   class Obj3D {
     position = new Vec3();
     rotation = { x: 0, y: 0, z: 0 };
+    scale = new Vec3(1, 1, 1);
     children: Obj3D[] = [];
     add(child: Obj3D) {
       this.children.push(child);
@@ -115,6 +150,16 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
 
   class Mat {
     opacity = 1;
+    roughness?: number;
+    uniforms: Record<string, { value: unknown }> = {};
+    constructor(opts?: { opacity?: number; roughness?: number; uniforms?: Record<string, { value: unknown }> }) {
+      if (opts?.opacity !== undefined) this.opacity = opts.opacity;
+      if (opts?.roughness !== undefined) this.roughness = opts.roughness;
+      if (opts?.uniforms !== undefined) {
+        this.uniforms = opts.uniforms;
+        controls.shaderMaterials.push(this as unknown as { uniforms: Record<string, { value: unknown }>; dispose: () => void });
+      }
+    }
     dispose() {}
   }
 
@@ -147,18 +192,44 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
     },
     SphereGeometry: Geo,
     RingGeometry: Geo,
+    PlaneGeometry: Geo,
     BufferGeometry: Geo,
     BufferAttribute: class {},
     PointsMaterial: Mat,
     Points: Obj3D,
     MeshBasicMaterial: Mat,
     MeshStandardMaterial: Mat,
+    ShaderMaterial: Mat,
     LineBasicMaterial: Mat,
-    Mesh: Obj3D,
+    Mesh: class extends Obj3D {
+      material?: unknown;
+      visible = true;
+      constructor(_geo?: unknown, mat?: unknown) {
+        super();
+        this.material = mat;
+        controls.meshes.push(this);
+      }
+    },
     LineLoop: Obj3D,
     Group: Obj3D,
-    AmbientLight: Obj3D,
-    PointLight: Obj3D,
+    AmbientLight: class extends Obj3D {
+      color: unknown;
+      intensity: number;
+      constructor(color: unknown, intensity: number) {
+        super();
+        this.color = color;
+        this.intensity = intensity;
+        controls.ambientLights.push(this);
+      }
+    },
+    PointLight: class extends Obj3D {
+      intensity: number;
+      constructor(_color: unknown, intensity: number) {
+        super();
+        this.intensity = intensity;
+        controls.sunLights.push(this);
+      }
+    },
     TextureLoader: class {
       load(
         _url: string,
@@ -180,6 +251,7 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
     Vector3: Vec3,
     DoubleSide: 2,
     AdditiveBlending: 2,
+    NormalBlending: 1,
     SRGBColorSpace: 'srgb',
   };
 
@@ -320,6 +392,49 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     expect(scheduler.pendingCount()).toBe(0);
   });
 
+  it('uses an overview-specific solar system fallback still in Life instead of fallback-earth.webp', async () => {
+    const scheduler = new FakeScheduler();
+    const fakeErr = createFakeThree({ rendererThrows: true });
+    render(
+      <SolarStage active={true} focus="overview" reducedMotion={false} loadThree={async () => fakeErr.three} scheduler={scheduler} />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    const still = document.getElementById('solar-fallback-still') as HTMLImageElement;
+    expect(still).not.toHaveAttribute('hidden');
+    expect(still.getAttribute('src')).toBe('/assets/planets/fallback-overview.webp');
+    expect(still.getAttribute('src')).not.toBe('/assets/planets/fallback-earth.webp');
+  });
+
+  it('provides a compact responsive <picture> source for overview fallback while keeping desktop img src', async () => {
+    const scheduler = new FakeScheduler();
+    const fakeErr = createFakeThree({ rendererThrows: true });
+    const { rerender } = render(
+      <SolarStage active={true} focus="overview" reducedMotion={false} loadThree={async () => fakeErr.three} scheduler={scheduler} />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    const still = document.getElementById('solar-fallback-still') as HTMLImageElement;
+    const picture = still.parentElement;
+    expect(picture?.tagName).toBe('PICTURE');
+    expect(picture).not.toHaveAttribute('hidden');
+    const source = picture?.querySelector('source');
+    expect(source).not.toBeNull();
+    expect(source?.getAttribute('srcset')).toBe('/assets/planets/fallback-overview-compact.webp');
+    expect(source?.getAttribute('media')).toBe('(max-width: 1200px), (max-height: 700px)');
+    expect(still.getAttribute('src')).toBe('/assets/planets/fallback-overview.webp');
+
+    rerender(
+      <SolarStage active={true} focus="mars" reducedMotion={false} loadThree={async () => fakeErr.three} scheduler={scheduler} />,
+    );
+    const marsStill = document.getElementById('solar-fallback-still') as HTMLImageElement;
+    expect(marsStill.parentElement?.querySelector('source')).toBeNull();
+  });
+
   it('enforces stop-before-start, document.hidden pause/resume, and last-route-wins during Earth import', async () => {
     const simulateMock = vi.fn();
     let resolveEarthImport!: () => void;
@@ -444,7 +559,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     const shell = document.getElementById('v4-viewport-shell')!;
     const solar = document.getElementById('solar-stage')!;
     expect(shell).toHaveAttribute('data-backdrop-owner', 'solar');
-    expect(solar).toHaveAttribute('data-focus', 'earth');
+    expect(solar).toHaveAttribute('data-focus', 'overview');
     expect(solar).toHaveAttribute('data-active', 'true');
 
     fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
@@ -546,4 +661,376 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       expect(producers.size).toBeLessThanOrEqual(1);
     }
   });
+
+  describe('Life overview and Mars round trip', () => {
+    const MARS = { name: 'Mars: Open School' } as const;
+
+    type SolarDebugWithBody = NonNullable<Window['__vetaSolar']> & {
+      projectBody?: (id: 'mars') => { centreX: number; centreY: number; diameter: number } | null;
+    };
+
+    const projectMars = () =>
+      (window.__vetaSolar as SolarDebugWithBody | undefined)?.projectBody?.('mars') ?? null;
+
+    function installManualRaf() {
+      let nextId = 1;
+      const queue = new Map<number, FrameRequestCallback>();
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+        const id = nextId;
+        nextId += 1;
+        queue.set(id, cb);
+        return id;
+      });
+      vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+        queue.delete(id);
+      });
+      return {
+        flush: () => {
+          const entries = Array.from(queue.entries());
+          queue.clear();
+          act(() => {
+            for (const [, cb] of entries) cb(0);
+          });
+        },
+      };
+    }
+
+    async function mountShell(entry: string, fake: FakeThreeControls) {
+      const scheduler = new FakeScheduler();
+      const raf = installManualRaf();
+      const routes: string[] = [];
+      function RouteTracker() {
+        const loc = useLocation();
+        const next = `${loc.pathname}${loc.search}`;
+        if (routes[routes.length - 1] !== next) routes.push(next);
+        return null;
+      }
+      const earthLoader = async () => {
+        window.__vetaEngine = { getState: () => ({ mode: 'webgl' }), simulateWebGLFallback: vi.fn() };
+      };
+      render(
+        <MemoryRouter initialEntries={[entry]}>
+          <DomainsProvider>
+            <EngineProvider>
+              <StationProvider>
+                <RouteTracker />
+                <ViewportShell scheduler={scheduler} loadThree={async () => fake.three} loadEarthEngine={earthLoader} />
+              </StationProvider>
+            </EngineProvider>
+          </DomainsProvider>
+        </MemoryRouter>,
+      );
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      act(() => {
+        scheduler.step(16);
+      });
+      raf.flush();
+      return { scheduler, raf, routes };
+    }
+
+    // jsdom's CSSOM rounds transform numbers, so compare parsed values with a tolerance.
+    const expectTranslate = (el: HTMLElement, p: { centreX: number; centreY: number; diameter: number }) => {
+      const size = Math.max(44, p.diameter);
+      const [x, y] = (el.style.transform.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+      expect(x).toBeCloseTo(p.centreX - size / 2, 1);
+      expect(y).toBeCloseTo(p.centreY - size / 2, 1);
+    };
+
+    it('opens Life on the overview target with a projected Mars button that routes to School once and back', async () => {
+      const fake = createFakeThree();
+      const { scheduler, raf, routes } = await mountShell('/life', fake);
+
+      const shell = document.getElementById('v4-viewport-shell')!;
+      const solar = document.getElementById('solar-stage')!;
+      expect(solar).toHaveAttribute('data-focus', 'overview');
+      expect(window.__vetaSolar?.getState().focus).toBe('overview');
+
+      const mars = screen.getByRole('button', MARS);
+      expect(mars).toHaveAttribute('id', 'life-mars-target');
+      expect(mars.tagName).toBe('BUTTON');
+      const marsProjection = projectMars();
+      expect(marsProjection).not.toBeNull();
+      expectTranslate(mars, marsProjection!);
+
+      const countBeforeClick = routes.length;
+      fireEvent.click(mars);
+      expect(routes.slice(countBeforeClick)).toEqual(['/school']);
+      expect(shell).toHaveAttribute('data-domain', 'school');
+      expect(solar).toHaveAttribute('data-focus', 'mars');
+      // No leftover control from the departing Life panel, even before another frame runs.
+      expect(document.getElementById('life-mars-target')).toBeNull();
+
+      fireEvent.click(document.querySelector('[data-testid="dock-life"]')!);
+      expect(shell).toHaveAttribute('data-domain', 'life');
+      expect(solar).toHaveAttribute('data-focus', 'overview');
+      act(() => {
+        scheduler.step(16);
+      });
+      raf.flush();
+      expect(screen.getByRole('button', MARS)).toBeInTheDocument();
+    });
+
+    it('keeps the wide overview camera stable across Today, Week, and Goals tabs', async () => {
+      const fake = createFakeThree();
+      const { scheduler, raf } = await mountShell('/life', fake);
+      const solar = document.getElementById('solar-stage')!;
+      const before = window.__vetaSolar?.projectFocused?.();
+      expect(solar).toHaveAttribute('data-focus', 'overview');
+
+      for (const tab of ['life-tab-week', 'life-tab-goals', 'life-tab-today']) {
+        fireEvent.click(document.querySelector(`[data-testid="${tab}"]`)!);
+        act(() => {
+          scheduler.step(16);
+        });
+        raf.flush();
+        expect(solar).toHaveAttribute('data-focus', 'overview');
+        expect(window.__vetaSolar?.getState().focus).toBe('overview');
+        expect(window.__vetaSolar?.projectFocused?.()).toEqual(before);
+      }
+    });
+
+    it('preserves School Mars focus/projection and Engine Earth handoff', async () => {
+      const fake = createFakeThree();
+      const { scheduler, raf } = await mountShell('/life', fake);
+      const shell = document.getElementById('v4-viewport-shell')!;
+      const solar = document.getElementById('solar-stage')!;
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      act(() => {
+        scheduler.step(16);
+      });
+      raf.flush();
+      expect(shell).toHaveAttribute('data-domain', 'school');
+      expect(solar).toHaveAttribute('data-focus', 'mars');
+      expect(window.__vetaSolar?.projectFocused?.()).not.toBeNull();
+
+      fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
+      await act(async () => {
+        scheduler.step(16);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(shell).toHaveAttribute('data-backdrop-owner', 'earth');
+      expect(solar).toHaveAttribute('data-active', 'false');
+    });
+
+    it.each(['/school', '/money', '/engine'])('mounts no Mars control outside Life (%s)', async (entry) => {
+      await mountShell(entry, createFakeThree());
+      expect(document.getElementById('life-mars-target')).toBeNull();
+    });
+
+    it('shows no Mars control for the renderer fallback', async () => {
+      await mountShell('/life', createFakeThree({ rendererThrows: true }));
+      expect(document.getElementById('solar-fallback-still')).not.toHaveAttribute('hidden');
+      expect(document.getElementById('life-mars-target')?.hidden ?? true).toBe(true);
+      expect(screen.queryByRole('button', MARS)).toBeNull();
+    });
+
+    it('hides the control when Mars is behind the camera or outside the viewport, then restores it', async () => {
+      const fake = createFakeThree();
+      const { scheduler, raf } = await mountShell('/life', fake);
+      expect(screen.getByRole('button', MARS)).toBeInTheDocument();
+
+      fake.projectZ = 2;
+      act(() => {
+        scheduler.step(16);
+      });
+      raf.flush();
+      expect(screen.queryByRole('button', MARS)).toBeNull();
+
+      fake.projectZ = 0.5;
+      fake.projectShiftX = 400;
+      act(() => {
+        scheduler.step(16);
+      });
+      raf.flush();
+      expect(screen.queryByRole('button', MARS)).toBeNull();
+
+      fake.projectShiftX = 0;
+      act(() => {
+        scheduler.step(16);
+      });
+      raf.flush();
+      expect(screen.getByRole('button', MARS)).toBeInTheDocument();
+    });
+
+    it('hides the control when the solar stage is paused (inactive)', async () => {
+      const { scheduler, raf } = await mountShell('/life', createFakeThree());
+      expect(screen.getByRole('button', MARS)).toBeInTheDocument();
+      act(() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      act(() => {
+        scheduler.step(16);
+      });
+      raf.flush();
+      expect(screen.queryByRole('button', MARS)).toBeNull();
+    });
+
+    it('follows the projection when the viewport resizes, without a React state update per frame', async () => {
+      const { scheduler, raf } = await mountShell('/life', fakeOrDefault(createFakeThree()));
+      const mars = screen.getByRole('button', MARS);
+      const before = projectMars();
+      expect(before).not.toBeNull();
+      expectTranslate(mars, before!);
+
+      const prevWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1920 });
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+        scheduler.step(16);
+      });
+      raf.flush();
+      const after = projectMars();
+      expect(after).not.toBeNull();
+      expect(after!.centreX).not.toBe(before!.centreX);
+      // Same DOM node moved by transform, not remounted.
+      expect(screen.getByRole('button', MARS)).toBe(mars);
+      expectTranslate(mars, after!);
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: prevWidth });
+    });
+
+    it('keeps the same route, snapped, under reduced motion', async () => {
+      localStorage.setItem('vetaos.v3.reducedMotion', 'true');
+      const fake = createFakeThree();
+      const { scheduler } = await mountShell('/life', fake);
+      expect(scheduler.pendingCount()).toBe(0);
+      expect(window.__vetaSolar?.getState().settled).toBe(true);
+      fireEvent.click(screen.getByRole('button', MARS));
+      expect(document.getElementById('v4-viewport-shell')).toHaveAttribute('data-domain', 'school');
+      expect(window.__vetaSolar?.getState().focus).toBe('mars');
+      expect(window.__vetaSolar?.getState().settled).toBe(true);
+    });
+
+    it('only projects Mars while the overview is the focus', async () => {
+      await mountShell('/life', createFakeThree());
+      expect(projectMars()).not.toBeNull();
+      act(() => {
+        window.__vetaSolar!.setFocus('earth');
+      });
+      expect(projectMars()).toBeNull();
+    });
+
+    it('drops Mars projection and blocks stale click routing immediately on live WebGL context loss', async () => {
+      const fake = createFakeThree();
+      const { raf, routes } = await mountShell('/life', fake);
+      const shell = document.getElementById('v4-viewport-shell')!;
+      const canvas = document.getElementById('solar-webgl-canvas')!;
+      const mars = screen.getByRole('button', MARS);
+      expect(projectMars()).not.toBeNull();
+
+      act(() => {
+        canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+      });
+
+      expect(window.__vetaSolar?.getState().mode).toBe('fallback');
+      expect(projectMars()).toBeNull();
+      // Even before the next rAF hides the DOM button, clicking it must not route to School.
+      fireEvent.click(mars);
+      expect(shell).toHaveAttribute('data-domain', 'life');
+      expect(routes).toEqual(['/life']);
+
+      raf.flush();
+      expect(screen.queryByRole('button', MARS)).toBeNull();
+      expect(document.getElementById('solar-fallback-still')).not.toHaveAttribute('hidden');
+    });
+
+    it('omits HUD guide rings in overview (including fallback) while keeping them in School and Engine', async () => {
+      await mountShell('/life', createFakeThree());
+      expect(document.querySelector('#solar-stage svg')).toBeNull();
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      expect(document.querySelectorAll('#solar-stage svg circle')).toHaveLength(3);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
+      expect(document.querySelectorAll('#solar-stage svg circle')).toHaveLength(3);
+
+      cleanup();
+      await mountShell('/life', createFakeThree({ rendererThrows: true }));
+      expect(document.querySelectorAll('#solar-stage svg')).toHaveLength(0);
+    });
+
+    it('pauses orbital drift in overview while keeping axial spin, and adds neutral fill only in overview', async () => {
+      const fake = createFakeThree();
+      const { scheduler } = await mountShell('/life', fake);
+
+      const totalAmbient = () => fake.ambientLights.reduce((sum, l) => sum + l.intensity, 0);
+      expect(totalAmbient()).toBeCloseTo(1.25, 4);
+      expect(fake.sunLights[0]?.intensity).toBe(12);
+
+      const marsBefore = projectMars();
+      const sunSpinBefore = fake.meshes[0]?.rotation.y ?? 0;
+      act(() => {
+        scheduler.step(50);
+        scheduler.step(50);
+      });
+      expect(projectMars()).toEqual(marsBefore);
+      expect(fake.meshes[0]?.rotation.y).toBeGreaterThan(sunSpinBefore);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      expect(totalAmbient()).toBeCloseTo(0.95, 4);
+      expect(fake.sunLights[0]?.intensity).toBe(12);
+
+      const closeFocusBefore = window.__vetaSolar?.projectFocused?.();
+      act(() => {
+        scheduler.step(50);
+        scheduler.step(50);
+      });
+      expect(window.__vetaSolar?.projectFocused?.()).not.toEqual(closeFocusBefore);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-life"]')!);
+      expect(totalAmbient()).toBeCloseTo(1.25, 4);
+    });
+
+    it('renders a plain Mars · School cue inside the 44px hit button without changing its accessible name', async () => {
+      await mountShell('/life', createFakeThree());
+      const mars = screen.getByRole('button', MARS);
+      expect(parseFloat(mars.style.width)).toBeGreaterThanOrEqual(44);
+      expect(parseFloat(mars.style.height)).toBeGreaterThanOrEqual(44);
+      const cue = mars.querySelector('span');
+      expect(cue).not.toBeNull();
+      expect(cue).toHaveTextContent('Mars · School');
+      expect(cue).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('isolates overview scale, corona, and roughness from close-mode School and Engine stations', async () => {
+      const fake = createFakeThree();
+      await mountShell('/life', fake);
+      const sunMesh = fake.meshes[0]!;
+      expect(sunMesh.scale.x).toBeGreaterThan(1.4);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      expect(sunMesh.scale.x).toBe(1);
+    });
+
+    it('renders overview shaders, depth-aware orbit guides (toggleable for probe), and quiet not-to-scale caption only in WebGL overview', async () => {
+      const fake = createFakeThree();
+      await mountShell('/life', fake);
+      expect(fake.shaderMaterials.length).toBeGreaterThanOrEqual(10);
+      const orbitMats = fake.shaderMaterials.filter((m) => 'uOrbitOpacity' in m.uniforms);
+      expect(orbitMats.length).toBe(8);
+      expect(orbitMats.every((m) => Number(m.uniforms.uOrbitOpacity?.value) > 0)).toBe(true);
+      expect(document.getElementById('solar-stage')).toHaveTextContent('Orbital overview · not to scale');
+
+      act(() => {
+        (window.__vetaSolar as { setOverviewOrbits?: (v: boolean) => void } | undefined)?.setOverviewOrbits?.(false);
+      });
+      expect(orbitMats.every((m) => Number(m.uniforms.uOrbitOpacity?.value) === 0)).toBe(true);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      expect(document.getElementById('solar-stage')).not.toHaveTextContent('Orbital overview · not to scale');
+
+      cleanup();
+      await mountShell('/life', createFakeThree({ rendererThrows: true }));
+      expect(document.getElementById('solar-stage')).not.toHaveTextContent('Orbital overview · not to scale');
+    });
+  });
 });
+
+function fakeOrDefault(fake: FakeThreeControls): FakeThreeControls {
+  return fake;
+}
