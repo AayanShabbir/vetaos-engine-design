@@ -6,7 +6,7 @@ import { KnowledgeStation, knowledgeStyles } from '../stations/knowledge';
 import { LifeStation, lifeStyles } from '../stations/life';
 import { MoneyStation, moneyStyles } from '../stations/money';
 import { SchoolStation, schoolStyles } from '../stations/school';
-import { SettingsStation } from '../stations/settings';
+import { SettingsStation, settingsStyles } from '../stations/settings';
 import { StationWindow } from './StationWindow';
 import { useStation } from './useStation';
 import styles from './StationSwitcher.module.css';
@@ -163,7 +163,9 @@ export function StationSwitcher() {
                       ? `${moneyStyles.moneyShell} money-shell`
                       : station === 'knowledge'
                         ? `${knowledgeStyles.knWindow} kn-window`
-                        : undefined
+                        : station === 'settings'
+                          ? `${settingsStyles.settingsShell} settings-shell`
+                          : undefined
             }
           >
             {station === 'life' ? <LifeStation /> : null}
@@ -171,7 +173,7 @@ export function StationSwitcher() {
             {station === 'fitness' ? <FitnessStation isExiting={isExiting} /> : null}
             {station === 'money' ? <MoneyStation isExiting={isExiting} /> : null}
             {station === 'knowledge' ? <KnowledgeStation isExiting={isExiting} /> : null}
-            {station === 'settings' ? <SettingsStation /> : null}
+            {station === 'settings' ? <SettingsStation isExiting={isExiting} /> : null}
           </StationWindow>
         )}
       </section>

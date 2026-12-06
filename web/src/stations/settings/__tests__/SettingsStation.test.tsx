@@ -57,7 +57,15 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
       'menubar-word-stations',
     ]);
     const panelIds = Array.from(panel?.querySelectorAll('[id]') ?? []).map((el) => el.id);
-    expect(panelIds).toEqual(['settings-root']);
+    expect(panelIds).toEqual([
+      'settings-root',
+      'settings-list',
+      'settings-inspector',
+      'settings-strip',
+      'settings-mercury-caption',
+      'settings-tether-svg',
+      'settings-anchor-layer',
+    ]);
   });
 
   it('T2: sidebar search filters nav rows and hides empty sections, clearing restores all 8', () => {
@@ -224,14 +232,18 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('T9: Settings files contain zero forbidden CSS/DOM patterns', () => {
+  it('T9: Settings files contain zero forbidden CSS/DOM patterns and zero --apple-* tokens', () => {
     const dir = path.resolve(process.cwd(), 'src/stations/settings');
-    const css = fs.readFileSync(path.join(dir, 'SettingsStation.module.css'), 'utf8');
-    expect(css).not.toMatch(new RegExp(`!${'important'}`));
-    expect(css).not.toMatch(/#[A-Za-z_-]/);
-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(css).not.toMatch(/rgba?\(/);
-    expect(css).not.toMatch(/https?:\/\//);
+    const cssFiles = ['SettingsStation.module.css', 'SettingsPlanet.module.css'];
+    for (const file of cssFiles) {
+      const css = fs.readFileSync(path.join(dir, file), 'utf8');
+      expect(css).not.toMatch(new RegExp(`!${'important'}`));
+      expect(css).not.toMatch(/#[A-Za-z_-]/);
+      expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(css).not.toMatch(/rgba?\(/);
+      expect(css).not.toMatch(/https?:\/\//);
+      expect(css).not.toMatch(/--apple-/);
+    }
 
     const forbidden = [
       new RegExp(`dangerouslySet${'InnerHTML'}`),
@@ -243,12 +255,96 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
       path.join(dir, 'SettingsStation.tsx'),
       path.join(dir, 'parts/SettingsSidebar.tsx'),
       path.join(dir, 'parts/SettingsContent.tsx'),
+      path.join(dir, 'parts/SettingsStrip.tsx'),
     ];
     for (const file of tsxFiles) {
       const src = fs.readFileSync(file, 'utf8');
+      expect(src).not.toMatch(/--apple-/);
       for (const rx of forbidden) {
         expect(src).not.toMatch(rx);
       }
     }
+  });
+
+  it('T10: renders Mercury planet HUD wiring, caption, strip, and anchor callout', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=settings']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const win = document.querySelector('#panel-settings .veta-station-window');
+    expect(win).toHaveAttribute('data-hud', 'on');
+    expect(win).toHaveAttribute('data-planet', 'mercury');
+    expect(win).toHaveAttribute('data-station', 'settings');
+
+    const caption = document.getElementById('settings-mercury-caption');
+    expect(caption).toBeInTheDocument();
+    expect(caption?.textContent).toContain('MERCURY');
+    expect(caption?.textContent).toContain('0.387 AU');
+
+    const strip = document.getElementById('settings-strip');
+    expect(strip).toBeInTheDocument();
+    expect(strip?.textContent).toContain('ACTIVE CONFIGURATION');
+    expect(strip?.textContent).toContain('OPTICS & MOTION');
+    expect(document.getElementById('settings-anchor-layer')).toBeInTheDocument();
+  });
+
+  it('T11: sidebar supports ArrowDown, ArrowUp, Home, and End keyboard navigation', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=settings']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const nav = document.querySelector('#panel-settings .settings-nav')!;
+    const generalBtn = nav.querySelector<HTMLButtonElement>('[data-settings-page="general"]')!;
+    const appearanceBtn = nav.querySelector<HTMLButtonElement>('[data-settings-page="appearance"]')!;
+    const aboutBtn = nav.querySelector<HTMLButtonElement>('[data-settings-page="about"]')!;
+
+    generalBtn.focus();
+    fireEvent.keyDown(nav, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(appearanceBtn);
+    expect(appearanceBtn).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.keyDown(nav, { key: 'End' });
+    expect(document.activeElement).toBe(aboutBtn);
+    expect(aboutBtn).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.keyDown(nav, { key: 'Home' });
+    expect(document.activeElement).toBe(generalBtn);
+    expect(generalBtn).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.keyDown(nav, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(aboutBtn);
+    expect(aboutBtn).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('T12: Crystal / Frosted / Solid glass mode buttons update data-glass, storage, and strip', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=settings&settings=appearance']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const panel = document.getElementById('panel-settings')!;
+    const crystalBtn = panel.querySelector<HTMLButtonElement>('[data-glass-mode="crystal"]')!;
+    const frostedBtn = panel.querySelector<HTMLButtonElement>('[data-glass-mode="frosted"]')!;
+    const solidBtn = panel.querySelector<HTMLButtonElement>('[data-glass-mode="solid"]')!;
+
+    expect(crystalBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.getAttribute('data-glass')).toBe('crystal');
+
+    fireEvent.click(frostedBtn);
+    expect(frostedBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.getAttribute('data-glass')).toBe('frosted');
+    expect(localStorage.getItem('vetaos.v5.glassMode')).toBe('frosted');
+    expect(document.getElementById('settings-strip')?.textContent).toContain('FROSTED');
+
+    fireEvent.click(solidBtn);
+    expect(solidBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.getAttribute('data-glass')).toBe('solid');
+    expect(localStorage.getItem('vetaos.v5.glassMode')).toBe('solid');
+    expect(document.getElementById('settings-strip')?.textContent).toContain('SOLID');
   });
 });
