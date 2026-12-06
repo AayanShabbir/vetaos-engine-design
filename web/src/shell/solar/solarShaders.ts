@@ -118,45 +118,45 @@ export function createHeroSunMaterial(three: ShaderThreeLike, sunTex: unknown): 
         float ndotv = clamp(dot(N, V), 0.0, 1.0);
 
         float t = uTime * 0.07;
-        float warp = fbm3(vObjDir * 6.5 + vec3(t, -t * 0.7, t * 0.5));
-        vec2 uvWarped = vUv + vec2(warp * 0.004, fbm3(vObjDir * 8.0 - vec3(t * 0.6)) * 0.004);
+        float warp = snoise(vObjDir * 6.5 + vec3(t, -t * 0.7, t * 0.5));
+        vec2 uvWarped = vUv + vec2(warp * 0.0038, -warp * 0.0032);
         vec3 tex = texture2D(uSunMap, uvWarped).rgb;
 
         float luma = dot(tex, vec3(0.2126, 0.7152, 0.0722));
-        float granule = fbm3(vObjDir * 18.0 + vec3(0.0, t * 1.4, -t));
-        float plasma = 0.85 + 0.30 * smoothstep(-0.35, 0.55, granule);
+        float granule = snoise(vObjDir * 14.0 + vec3(0.0, t * 1.2, -t * 0.8));
+        float plasma = 0.88 + 0.34 * smoothstep(-0.35, 0.55, granule);
 
         // Sunspot dark umbra & bright penumbral filaments
         float sunspot = smoothstep(0.14, 0.34, luma);
         float filament = smoothstep(0.24, 0.44, luma) * (1.0 - smoothstep(0.44, 0.65, luma));
 
-        // Wavelength-dependent limb darkening: white-gold core -> orange -> deep crimson rim
-        vec3 limbDark = pow(vec3(max(ndotv, 0.02)), vec3(0.32, 0.56, 0.94));
-        vec3 surface = tex * (0.72 + 0.58 * sunspot) * plasma * limbDark * 1.42;
+        // Wavelength-dependent limb darkening: bright yellow-white core -> orange -> deep crimson rim
+        vec3 limbDark = pow(vec3(max(ndotv, 0.02)), vec3(0.24, 0.46, 0.86));
+        vec3 surface = tex * (0.85 + 0.75 * sunspot) * plasma * limbDark * 2.45;
 
-        // Active-region hotspots
-        float activeNoise = snoise(vObjDir * 9.0 + vec3(t * 0.8));
-        float hot = smoothstep(0.40, 0.90, luma + activeNoise * 0.16) * pow(ndotv, 0.42);
-        surface += vec3(1.0, 0.84, 0.46) * hot * 0.42;
-        surface += vec3(1.0, 0.58, 0.22) * filament * 0.22;
+        // Active-region hotspots (HDR values for ACESFilmicToneMapping)
+        float hot = smoothstep(0.36, 0.86, luma + granule * 0.14) * pow(ndotv, 0.35);
+        surface += vec3(1.0, 0.90, 0.58) * hot * 1.35;
+        surface += vec3(1.0, 0.60, 0.20) * filament * 0.48;
 
-        // Chromosphere crimson-amber rim
-        float rim = pow(1.0 - ndotv, 3.6);
-        surface += vec3(0.96, 0.24, 0.04) * rim * 0.34;
+        // Bright thin chromosphere rim
+        float rim = pow(1.0 - ndotv, 4.2);
+        surface += vec3(1.0, 0.66, 0.20) * rim * 1.45;
 
-        vec3 col = surface / (vec3(1.0) + surface * 0.36);
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(surface, 1.0);
         #include <colorspace_fragment>
       }
     `,
   });
 }
 
-export function createSunCoronaMaterial(three: ShaderThreeLike): ShaderMaterialLike {
+export function createSunCoronaMaterial(three: ShaderThreeLike, noiseTex: unknown = null): ShaderMaterialLike {
   return new three.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
       uIntensity: { value: 1.0 },
+      uNoiseMap: { value: noiseTex },
+      uHasNoiseMap: { value: noiseTex ? 1.0 : 0.0 },
     },
     transparent: true,
     depthWrite: false,
@@ -179,12 +179,12 @@ export function createSunCoronaMaterial(three: ShaderThreeLike): ShaderMaterialL
     fragmentShader: /* glsl */ `
       uniform float uTime;
       uniform float uIntensity;
+      uniform sampler2D uNoiseMap;
+      uniform float uHasNoiseMap;
 
       varying vec3 vObjDir;
       varying vec3 vWorldNormal;
       varying vec3 vWorldPosition;
-
-      ${GLSL_SIMPLEX_3D}
 
       void main() {
         vec3 N = normalize(vWorldNormal);
@@ -193,16 +193,26 @@ export function createSunCoronaMaterial(three: ShaderThreeLike): ShaderMaterialL
         float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
         float shellFade = smoothstep(0.03, 0.58, ndotv);
         float limbFocus = pow(ndotv, 2.2) * shellFade;
+        if (limbFocus < 0.002) discard;
 
-        float t = uTime * 0.05;
+        float t = uTime * 0.04;
         vec3 radialDir = normalize(vObjDir - V * dot(vObjDir, V) + vec3(1e-5));
-        float streamer = fbm3(radialDir * 7.5 + vec3(t * 0.6, -t * 0.4, t * 0.3));
-        float fineRays = snoise(radialDir * 19.0 - vec3(t * 0.9));
-        float rays = 0.55 + 0.55 * smoothstep(-0.25, 0.55, streamer) + 0.25 * smoothstep(0.1, 0.75, fineRays);
-        float eqBias = 0.75 + 0.35 * (1.0 - abs(vObjDir.y));
+        float theta = atan(radialDir.y, radialDir.x + radialDir.z * 0.35) / 6.2831853 + 0.5;
+        float rays = 0.72;
+        if (uHasNoiseMap > 0.5) {
+          float n1 = texture2D(uNoiseMap, vec2(theta * 3.0 + t * 0.15, 0.35 + radialDir.z * 0.25)).r;
+          float n2 = texture2D(uNoiseMap, vec2((theta + n1 * 0.06) * 7.0 - t * 0.22, 0.72 - radialDir.y * 0.25)).r;
+          rays = 0.50 + 0.55 * n1 + 0.30 * n2;
+        } else {
+          float s1 = 0.5 + 0.5 * sin(theta * 43.98 + t * 2.0);
+          float s2 = 0.5 + 0.5 * cos(theta * 81.68 - t * 3.0);
+          rays = 0.55 + 0.45 * s1 + 0.22 * s2;
+        }
+        float eqBias = 0.78 + 0.32 * (1.0 - abs(vObjDir.y));
 
-        float glow = limbFocus * rays * eqBias * uIntensity * 0.78;
-        vec3 col = mix(vec3(0.95, 0.30, 0.05), vec3(1.0, 0.80, 0.42), smoothstep(0.22, 0.76, ndotv));
+        float glow = limbFocus * rays * eqBias * uIntensity * 1.38;
+        if (glow < 0.004) discard;
+        vec3 col = mix(vec3(1.0, 0.46, 0.10), vec3(1.0, 0.88, 0.54), smoothstep(0.22, 0.76, ndotv));
         gl_FragColor = vec4(col * glow, glow);
         #include <colorspace_fragment>
       }
@@ -355,12 +365,23 @@ export function createHeroPlanetMaterial(
           sampleUv.x += sin(vUv.y * 42.0 + uTime * 0.15) * 0.0014;
         }
         vec3 albedo = texture2D(uMap, sampleUv).rgb;
+        if (uIsJupiter > 0.5) {
+          vec3 jupLuma = vec3(dot(albedo, vec3(0.299, 0.587, 0.114)));
+          albedo = mix(jupLuma, albedo, 1.28);
+          float redMask = smoothstep(0.05, 0.22, albedo.r - albedo.b);
+          albedo += vec3(0.16, 0.02, -0.04) * redMask;
+          albedo = max(albedo, vec3(0.0));
+        }
+        if (uIsSaturn > 0.5) {
+          float satLuma = dot(albedo, vec3(0.299, 0.587, 0.114));
+          albedo = mix(vec3(satLuma), pow(max(albedo, vec3(0.001)), vec3(1.32)), 1.30);
+        }
         if (uIsIceGiant > 0.5) {
           float band = sin(vUv.y * 54.0 + uTime * 0.08) * 0.04 + sin(vUv.y * 19.0) * 0.03;
           albedo *= (1.0 + band);
         }
 
-        float boost = mix(1.05, uAlbedoBoost, uOverviewMix);
+        float boost = mix(1.06, uAlbedoBoost, uOverviewMix);
         albedo *= boost;
 
         float sunDotMacro = dot(N, L);
@@ -379,7 +400,8 @@ export function createHeroPlanetMaterial(
               float radial = (dist - uRingInner) / max(uRingOuter - uRingInner, 0.001);
               if (radial > 0.0 && radial < 1.0) {
                 float rAlpha = texture2D(uRingMap, vec2(radial, 0.5)).a;
-                ringShadow = 1.0 - clamp(rAlpha * 0.78, 0.0, 0.78);
+                float rAtten = smoothstep(0.06, 0.52, rAlpha);
+                ringShadow = 1.0 - rAtten * 0.76;
               }
             }
           }
@@ -402,22 +424,26 @@ export function createHeroPlanetMaterial(
           diff = pow(clamp((sunDotDetail + 0.06) / 1.06, 0.0, 1.0), 0.82);
         }
 
-        float dayFactor = smoothstep(-0.18, 0.24, sunDotMacro);
+        float dayFactor = uIsSaturn > 0.5
+          ? smoothstep(-0.10, 0.16, sunDotMacro)
+          : smoothstep(-0.14, 0.22, sunDotMacro);
         vec3 warmKey = vec3(1.05, 0.99, 0.90);
-        vec3 dayColor = albedo * warmKey * (0.12 + 1.08 * diff * ringShadow * cloudShadow);
+        vec3 dayColor = uIsSaturn > 0.5
+          ? albedo * warmKey * (0.04 + 1.12 * diff) * mix(0.28, 1.0, ringShadow)
+          : albedo * warmKey * (0.10 + 1.10 * diff * ringShadow * cloudShadow);
 
-        float nightLift = mix(0.25, uNightLift, uOverviewMix);
+        float nightLift = mix(0.14, uNightLift, uOverviewMix);
         float nightBounce = 0.78 + 0.22 * max(dot(N, V), 0.0);
-        vec3 nightColor = (albedo * 0.12 + vec3(0.010, 0.014, 0.022)) * nightLift * nightBounce;
+        vec3 nightColor = (albedo * 0.10 + vec3(0.008, 0.011, 0.018)) * nightLift * nightBounce;
 
         // Earth night city lights
         vec3 nightLights = vec3(0.0);
         if (uHasNight > 0.5) {
-          float nightMask = 1.0 - smoothstep(-0.18, 0.08, sunDotMacro);
+          float nightMask = 1.0 - smoothstep(-0.16, 0.14, sunDotMacro);
           vec3 lightsRgb = texture2D(uNightMap, vUv).rgb;
           float luma = dot(lightsRgb, vec3(0.299, 0.587, 0.114));
-          vec3 cleanLights = lightsRgb * smoothstep(0.025, 0.16, luma);
-          nightLights = vec3(1.0, 0.80, 0.45) * pow(max(cleanLights, vec3(0.0)), vec3(0.82)) * 2.5 * nightMask;
+          vec3 cleanLights = lightsRgb * smoothstep(0.018, 0.12, luma);
+          nightLights = vec3(1.0, 0.80, 0.45) * pow(max(cleanLights, vec3(0.0)), vec3(0.80)) * 3.8 * nightMask;
         }
 
         // Earth ocean specular glint
@@ -425,8 +451,9 @@ export function createHeroPlanetMaterial(
         if (uHasSpecular > 0.5 && uIsMercury < 0.5) {
           float specMask = texture2D(uSpecularMap, vUv).r;
           vec3 H = normalize(L + V);
-          float specInt = pow(max(dot(pN, H), 0.0), 34.0) * specMask;
-          oceanGlint = vec3(0.88, 0.94, 1.0) * specInt * 0.46 * smoothstep(-0.04, 0.25, sunDotMacro) * ringShadow;
+          float specFresnel = 0.25 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 3.0);
+          float specInt = pow(max(dot(pN, H), 0.0), 180.0) * specMask * specFresnel;
+          oceanGlint = vec3(0.92, 0.96, 1.0) * specInt * 1.15 * smoothstep(-0.02, 0.24, sunDotMacro) * ringShadow;
         }
 
         // Mars polar ice sheen
@@ -493,13 +520,19 @@ export function createCloudShellMaterial(
 
       void main() {
         vec4 tex = texture2D(uCloudsMap, vUv);
+        vec3 N = normalize(vWorldNormal);
+        vec3 V = normalize(cameraPosition - vWorldPosition);
         vec3 L = normalize(-vWorldPosition);
-        float sunDot = dot(normalize(vWorldNormal), L);
+        float sunDot = dot(N, L);
         float dayLit = smoothstep(-0.20, 0.30, sunDot);
         float twilight = exp(-pow(sunDot * 4.2, 2.0));
 
         float density = uIsVenus > 0.5 ? 1.0 : dot(tex.rgb, vec3(0.3333));
-        vec3 venusBand = pow(max(tex.rgb, vec3(0.0)), vec3(1.22)) * vec3(1.08, 0.96, 0.78);
+        float vLuma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+        float vContrast = smoothstep(0.22, 0.78, vLuma);
+        vec3 venusBand = mix(vec3(0.58, 0.36, 0.14), vec3(1.0, 0.86, 0.56), vContrast);
+        float vFresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+        venusBand += vec3(1.0, 0.68, 0.22) * vFresnel * 0.45 * dayLit;
         vec3 baseCol = uIsVenus > 0.5 ? venusBand : vec3(0.94, 0.96, 1.0);
         vec3 cloudCol = mix(baseCol, vec3(0.95, 0.72, 0.48), twilight * 0.42);
         float alpha = density * uOpacity * (0.04 + 0.96 * dayLit);
@@ -547,10 +580,15 @@ export function createAtmosphereShellMaterial(
         vec3 N = normalize(vWorldNormal);
         vec3 V = normalize(cameraPosition - vWorldPosition);
         vec3 L = normalize(-vWorldPosition);
-        float limb = clamp(0.72 - abs(dot(N, V)), 0.0, 1.0);
-        float intensity = pow(limb, 3.1);
-        float sunMask = 0.14 + 0.72 * smoothstep(-0.30, 0.58, dot(N, L));
-        gl_FragColor = vec4(uAtmoColor, intensity * sunMask * uStrength);
+        float ndotv = abs(dot(N, V));
+        float outerFade = smoothstep(0.02, 0.32, ndotv);
+        float innerPeak = pow(clamp(1.0 - ndotv, 0.0, 1.0), 3.6);
+        float intensity = outerFade * innerPeak * 3.2;
+        float sunMask = 0.08 + 0.92 * smoothstep(-0.25, 0.55, dot(N, L));
+        vec3 linColor = pow(max(uAtmoColor, vec3(0.0)), vec3(2.2));
+        float alpha = clamp(intensity * sunMask * uStrength, 0.0, 1.0);
+        if (alpha < 0.002) discard;
+        gl_FragColor = vec4(linColor * alpha, alpha);
         #include <colorspace_fragment>
       }
     `,
@@ -690,7 +728,7 @@ export function createStarfieldMaterial(three: ShaderThreeLike): ShaderMaterialL
         float t = uReducedMotion > 0.5 ? 0.0 : uTime;
         vTwinkle = 0.84 + 0.16 * sin(t * 1.7 + aPhase);
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = clamp(aSize * uPixelRatio * (200.0 / max(-mvPosition.z, 1.0)), 1.2, 12.0);
+        gl_PointSize = clamp(aSize * 1.5 * uPixelRatio * (200.0 / max(-mvPosition.z, 1.0)), 2.0, 18.0);
         gl_Position = projectionMatrix * mvPosition;
       }
     `,
@@ -699,10 +737,12 @@ export function createStarfieldMaterial(three: ShaderThreeLike): ShaderMaterialL
       varying float vTwinkle;
 
       void main() {
-        vec2 d = gl_PointCoord - vec2(0.5);
-        float r2 = dot(d, d);
-        if (r2 > 0.25) discard;
-        float falloff = exp(-r2 * 18.0) * (1.0 - smoothstep(0.14, 0.25, r2));
+        float r = length(gl_PointCoord - vec2(0.5)) * 2.0;
+        if (r >= 1.0) discard;
+        float core = exp(-r * r * 6.5);
+        float edge = 1.0 - smoothstep(0.45, 0.96, r);
+        float falloff = core * edge;
+        if (falloff < 0.002) discard;
         gl_FragColor = vec4(vColor * vTwinkle, falloff);
         #include <colorspace_fragment>
       }

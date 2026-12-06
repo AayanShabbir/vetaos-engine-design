@@ -10,6 +10,17 @@ export const RING_THETA_SEGMENTS = 64;
 export const TONE_MAPPING_EXPOSURE = 1.08;
 export const STAR_COUNT = 2400;
 export const SKY_EXPOSURE = 0.2;
+export const SOLAR_MAX_BACKING_PIXELS = 5_600_000;
+export const SOLAR_MSAA_MAX_BACKING_PIXELS = 4_000_000;
+
+export function computeSolarPixelRatio(width: number, height: number, devicePixelRatio: number): number {
+  const clampedDpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? Math.min(devicePixelRatio, 2) : 1;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return Math.max(1, clampedDpr);
+  }
+  const maxRatio = Math.sqrt(SOLAR_MAX_BACKING_PIXELS / (width * height));
+  return Math.max(1, Math.min(clampedDpr, Math.floor(maxRatio * 1000) / 1000));
+}
 
 export const SUN_TEXTURE_URL = '/assets/planets/4k_sun.webp';
 export const SKY_DOME_TEXTURE_URL = '/assets/planets/4k_stars_milky_way.webp';
@@ -67,9 +78,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     cloudsTextureUrl: '/assets/planets/4k_venus_atmosphere.webp',
     cloudScale: 1.016,
     cloudSpeed: -0.025,
-    atmoColor: [0.96, 0.78, 0.44],
+    atmoColor: [1.0, 0.68, 0.22],
     atmoScale: 1.045,
-    atmoStrength: 0.45,
+    atmoStrength: 0.72,
     focusOffset: [3.3, 1.25, 4.3],
     lookOffset: [-0.8, 0.08, 0],
   },
@@ -89,9 +100,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     specularTextureUrl: '/assets/planets/4k_earth_specular.webp',
     cloudScale: 1.014,
     cloudSpeed: -0.018,
-    atmoColor: [0.46, 0.72, 0.98],
+    atmoColor: [0.36, 0.68, 1.0],
     atmoScale: 1.045,
-    atmoStrength: 0.62,
+    atmoStrength: 0.78,
     focusOffset: [6.0, 1.2, 8.0],
     lookOffset: [-2.75, -2.8, 0],
   },
@@ -106,9 +117,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     initialAngle: 1.35,
     textureUrl: '/assets/planets/4k_mars.webp',
     normalTextureUrl: '/assets/planets/4k_mars_normal.webp',
-    atmoColor: [0.95, 0.56, 0.36],
-    atmoScale: 1.032,
-    atmoStrength: 0.34,
+    atmoColor: [0.96, 0.52, 0.32],
+    atmoScale: 1.035,
+    atmoStrength: 0.52,
     focusOffset: [2.7, 1.05, 3.6],
     lookOffset: [-0.65, 0.06, 0],
   },
@@ -122,9 +133,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     tilt: 0.05,
     initialAngle: -2.15,
     textureUrl: '/assets/planets/4k_jupiter.webp',
-    atmoColor: [0.96, 0.84, 0.68],
+    atmoColor: [0.96, 0.78, 0.52],
     atmoScale: 1.028,
-    atmoStrength: 0.24,
+    atmoStrength: 0.34,
     focusOffset: [7.2, 2.7, 9.4],
     lookOffset: [-1.8, 0.15, 0],
   },
@@ -139,9 +150,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     initialAngle: 0.55,
     textureUrl: '/assets/planets/4k_saturn.webp',
     ringTextureUrl: '/assets/planets/4k_saturn_ring_alpha.webp',
-    atmoColor: [0.96, 0.88, 0.68],
-    atmoScale: 1.028,
-    atmoStrength: 0.24,
+    atmoColor: [0.98, 0.84, 0.56],
+    atmoScale: 1.03,
+    atmoStrength: 0.36,
     focusOffset: [7.4, 3.1, 9.8],
     lookOffset: [-1.85, 0.15, 0],
   },

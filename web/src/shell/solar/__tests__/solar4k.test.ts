@@ -444,6 +444,43 @@ describe('Solar 4K Upgrade', () => {
     expect(starPoints, 'Starfield must use 2400 Points').toBeDefined();
     expect(starPoints!.mat.fragmentShader).toContain('gl_PointCoord');
     expect(starPoints!.mat.fragmentShader).toContain('discard');
+    expect(starPoints!.mat.fragmentShader).toContain('smoothstep');
+
+    ctrl.dispose();
+  });
+
+  it('caps backing pixel ratio via computeSolarPixelRatio to <= 5.6 MP', () => {
+    expect(solarConfig.computeSolarPixelRatio(1440, 900, 2)).toBe(2);
+    expect(solarConfig.computeSolarPixelRatio(1024, 600, 2)).toBe(2);
+    const ratio1080 = solarConfig.computeSolarPixelRatio(1920, 1080, 2);
+    expect(ratio1080).toBeLessThanOrEqual(1.7);
+    expect(ratio1080).toBeGreaterThanOrEqual(1.5);
+    expect(1920 * 1080 * ratio1080 * ratio1080).toBeLessThanOrEqual(5_600_000);
+  });
+
+  it('tints per-body atmosphere shells and fades out cleanly at the outer limb', () => {
+    const inspector = createInspectorThree();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'earth',
+      reducedMotion: true,
+      scheduler: new FakeScheduler(),
+      onFallback: () => {},
+    });
+
+    const atmoMats = inspector.shaderMaterials.filter((m) => 'uAtmoColor' in m.uniforms);
+    expect(atmoMats.length).toBeGreaterThanOrEqual(5);
+    for (const m of atmoMats) {
+      expect(m.fragmentShader).toContain('outerFade');
+      expect(m.fragmentShader).toContain('smoothstep');
+    }
+
+    const byId = new Map(solarConfig.PLANET_SPECS.map((p) => [p.id, p]));
+    expect(byId.get('mercury')?.atmoColor).toBeUndefined();
+    expect(byId.get('earth')?.atmoColor?.[2]).toBeGreaterThan(byId.get('earth')?.atmoColor?.[0] ?? 1);
+    expect(byId.get('venus')?.atmoColor?.[0]).toBeGreaterThan(byId.get('venus')?.atmoColor?.[2] ?? 1);
+    expect(byId.get('mars')?.atmoColor?.[0]).toBeGreaterThan(byId.get('mars')?.atmoColor?.[2] ?? 1);
 
     ctrl.dispose();
   });
