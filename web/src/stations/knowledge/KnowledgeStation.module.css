@@ -34,6 +34,10 @@
   box-shadow: none;
 }
 
+.knRail {
+  flex: 1 1 auto;
+}
+
 .knSector,
 .knSearchWrap,
 .knTree,
@@ -255,6 +259,7 @@
 }
 
 .knStageTitle {
+  flex: none;
   margin: 0;
   padding: 4px 8px;
   background: var(--surface-scrim-dark);
@@ -480,25 +485,32 @@
 
 /* Note Reader inside Right Inspector */
 .knReader {
-  flex: none;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 8px 10px;
   background: var(--hud-card-bg);
   border: 1px solid var(--hud-card-border);
 }
 
 .knMeasure {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
 .knCrumb {
+  flex: none;
   margin: 0;
   font: 500 10px/14px var(--font-mono);
   color: var(--hv-text-secondary);
 }
 
 .knBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -583,6 +595,14 @@
   .knGraph {
     height: 164px;
     min-height: 150px;
+  }
+
+  .knReader {
+    flex: none;
+  }
+
+  .knBody {
+    overflow-y: visible;
   }
 }
 
