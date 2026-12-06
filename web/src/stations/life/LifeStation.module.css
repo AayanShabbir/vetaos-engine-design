@@ -100,6 +100,12 @@
   outline-offset: -2px;
 }
 
+.lifeScroll[data-scroll-fade='true'],
+.lifeStrip[data-scroll-fade='true'],
+.lifeInspector[data-scroll-fade='true'] {
+  mask-image: linear-gradient(to bottom, black calc(100% - 22px), transparent 100%);
+}
+
 .lifeHeader,
 .lifeOption,
 .lifeStockRow,
@@ -326,11 +332,11 @@
   .lifeStrip {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 10px;
     height: auto;
     min-height: 0;
     max-height: 156px;
-    padding: 10px 12px;
+    padding: 10px 14px 14px;
     overflow: hidden auto;
     scroll-padding-block: 10px;
   }
@@ -821,12 +827,16 @@
   overflow-wrap: anywhere;
 }
 
-/* Today calendar hierarchy (Ld4.2): time and room recede, the course/kind title leads. Same DOM, 32px row. */
+/* Today calendar hierarchy (Ld4.2): time and room recede, the course/kind title leads. Wraps cleanly at 280px. */
 /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeScroll[data-life-pane='today'] :global(.life-calendar-row) {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  height: auto;
+  min-height: 32px;
+  padding: 5px 8px;
 }
 
 /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
@@ -837,6 +847,10 @@
 
 /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeScroll[data-life-pane='today'] :global(.life-calendar-row) > .lifeRowText {
+  flex: 0 0 auto;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
   color: var(--hv-text-primary);
   font-weight: 600;
 }
@@ -1233,7 +1247,7 @@
 .lifeDueList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .lifeDueCard.lifeDueCard {
@@ -1243,7 +1257,7 @@
   gap: 10px;
   height: auto;
   min-height: 46px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 22%, transparent);
   border-radius: var(--apple-radius-10);
   background: color-mix(in srgb, var(--hv-surface) 60%, transparent);

@@ -34,6 +34,30 @@ export function LifeStation() {
     if (changed || getLifeSelection().startsWith('life-tab-')) selectLife(`life-tab-${activePane}`);
   }, [activePane]);
 
+  useEffect(() => {
+    const sync = (el: HTMLElement) => {
+      el.dataset.scrollFade = el.scrollHeight - el.clientHeight - el.scrollTop > 2 ? 'true' : 'false';
+    };
+    const targets = [
+      document.getElementById('life-inspector'),
+      document.getElementById('life-strip'),
+      document.querySelector<HTMLElement>('#life-list [data-life-pane]'),
+    ].filter((el): el is HTMLElement => el !== null);
+    const cleanups: Array<() => void> = [];
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => targets.forEach(sync)) : null;
+    for (const el of targets) {
+      sync(el);
+      const onScroll = () => sync(el);
+      el.addEventListener('scroll', onScroll, { passive: true });
+      ro?.observe(el);
+      cleanups.push(() => el.removeEventListener('scroll', onScroll));
+    }
+    return () => {
+      ro?.disconnect();
+      for (const fn of cleanups) fn();
+    };
+  }, [activePane]);
+
   return (
     <>
       <aside

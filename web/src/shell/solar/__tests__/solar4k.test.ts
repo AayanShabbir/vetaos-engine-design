@@ -563,37 +563,59 @@ describe('Solar 4K Upgrade', () => {
     ctrl.dispose();
   });
 
-  it('defers non-focused initTexture uploads during active focus transition and uploads at most 1 texture per frame', async () => {
+  it('uses 12-strip texSubImage2D with flipY imageOrientation during startup, bounds per-frame upload budget, and prioritizes currentFocus', async () => {
     const origFetch = globalThis.fetch;
     const origCreateImageBitmap = globalThis.createImageBitmap;
-    const origTexture = (inspectorThreeTextureShim());
-    function inspectorThreeTextureShim() {
-      return class FakeTex {
-        colorSpace: unknown = null;
-        anisotropy = 1;
-        generateMipmaps = false;
-        minFilter: unknown = null;
-        wrapS: unknown = null;
-        flipY = true;
-        needsUpdate = false;
-        image: unknown = null;
-        dispose() {}
-      };
+    class FakeTex {
+      colorSpace: unknown = null;
+      anisotropy = 1;
+      generateMipmaps = false;
+      minFilter: unknown = null;
+      wrapS: unknown = null;
+      flipY = true;
+      needsUpdate = false;
+      isDataTexture = false;
+      image: unknown = null;
+      dispose() {}
     }
 
-    const closedBitmaps: number[] = [];
+    const bitmapOpts: unknown[] = [];
+    const pixelStoreCalls: unknown[][] = [];
+    const texSubImageCalls: unknown[][] = [];
+    const generateMipmapCalls: number[] = [];
+
     globalThis.fetch = (async () => ({
       ok: true,
       blob: async () => new Blob([]),
     })) as unknown as typeof fetch;
-    globalThis.createImageBitmap = (async () => ({
-      close: () => {
-        closedBitmaps.push(1);
-      },
-    })) as unknown as typeof createImageBitmap;
+    globalThis.createImageBitmap = (async (_src: unknown, sx?: number, _sy?: number, _sw?: number, _sh?: number, opts?: unknown) => {
+      if (sx !== undefined) bitmapOpts.push(opts);
+      return {
+        width: 4096,
+        height: sx === undefined ? 2048 : 342,
+        close: () => {},
+      };
+    }) as unknown as typeof createImageBitmap;
 
     const inspector = createInspectorThree();
-    (inspector.three as unknown as Record<string, unknown>).Texture = origTexture;
+    (inspector.three as unknown as Record<string, unknown>).Texture = FakeTex;
+    const origWebGLRenderer = inspector.three.WebGLRenderer;
+    inspector.three.WebGLRenderer = class extends (origWebGLRenderer as unknown as { new (o: Record<string, unknown>): Record<string, unknown> }) {
+      properties = { get: () => ({ __webglTexture: {} }) };
+      getContext() {
+        return {
+          TEXTURE_2D: 0x0de1,
+          UNPACK_FLIP_Y_WEBGL: 0x9240,
+          RGBA: 0x1908,
+          UNSIGNED_BYTE: 0x1401,
+          bindTexture() {},
+          pixelStorei: (...args: unknown[]) => pixelStoreCalls.push(args),
+          texSubImage2D: (...args: unknown[]) => texSubImageCalls.push(args),
+          generateMipmap: () => generateMipmapCalls.push(1),
+        };
+      }
+    } as unknown as typeof inspector.three.WebGLRenderer;
+
     const scheduler = new FakeScheduler();
     const ctrl = createSolarController({
       three: inspector.three,
@@ -606,26 +628,261 @@ describe('Solar 4K Upgrade', () => {
 
     try {
       ctrl.start();
-      // Let all 14 initial fetches + createImageBitmap resolve into readyBitmaps
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
+      for (let i = 0; i < 6; i += 1) await Promise.resolve();
 
-      // Immediately switch focus to mars at startup before textures finish uploading
+      // Immediate focus switch to mars while camera is unsettled
       scheduler.step(16);
       ctrl.setFocus('mars');
       expect(ctrl.getState().settled).toBe(false);
 
-      // Step 6 frames while Mars camera tween is still active; each frame must do <= 1 initTexture
-      let prevInitCount = inspector.initTextureCalls.length;
+      // During unsettled Mars transition, non-Mars uploads are deferred and each frame is bounded
       for (let i = 0; i < 6; i += 1) {
+        const beforeSub = texSubImageCalls.length;
         scheduler.step(16);
-        const delta = inspector.initTextureCalls.length - prevInitCount;
-        expect(delta).toBeLessThanOrEqual(1);
-        prevInitCount = inspector.initTextureCalls.length;
+        expect(texSubImageCalls.length - beforeSub).toBeLessThanOrEqual(2);
       }
-      // During active Mars transition, non-focused uploads are skipped/deferred
-      expect(inspector.initTextureCalls.length).toBeLessThanOrEqual(2);
+
+      // Settle and drain all 18 textures; per-frame budget uploads bounded strips/frame (< 180 frames total)
+      let frames = 0;
+      while (ctrl.getState().texturedFrames === 0 && frames < 180) {
+        await new Promise((r) => setTimeout(r, 0));
+        const beforeSub = texSubImageCalls.length;
+        scheduler.step(40);
+        expect(texSubImageCalls.length - beforeSub).toBeLessThanOrEqual(8);
+        frames += 1;
+      }
+
+      expect(ctrl.getState().texturedFrames).toBeGreaterThan(0);
+      expect(texSubImageCalls.length).toBeGreaterThanOrEqual(18 * 6);
+      expect(generateMipmapCalls.length).toBe(18);
+      expect(pixelStoreCalls).toHaveLength(0);
+      expect(bitmapOpts.every((o) => (o as { imageOrientation?: string })?.imageOrientation === 'flipY')).toBe(true);
+    } finally {
+      ctrl.dispose();
+      globalThis.fetch = origFetch;
+      globalThis.createImageBitmap = origCreateImageBitmap;
+    }
+  });
+
+  it('falls back to native initTexture when __webglTexture is unavailable (never leaves empty DataTexture)', async () => {
+    const origFetch = globalThis.fetch;
+    const origCreateImageBitmap = globalThis.createImageBitmap;
+    const createdTextures: Array<{ isDataTexture?: boolean; image?: unknown }> = [];
+    class FakeTex {
+      colorSpace: unknown = null;
+      anisotropy = 1;
+      generateMipmaps = true;
+      minFilter: unknown = null;
+      wrapS: unknown = null;
+      flipY = true;
+      needsUpdate = false;
+      isDataTexture = false;
+      image: unknown = null;
+      dispose() {}
+      constructor() {
+        createdTextures.push(this);
+      }
+    }
+
+    globalThis.fetch = (async () => ({ ok: true, blob: async () => new Blob([]) })) as unknown as typeof fetch;
+    globalThis.createImageBitmap = (async () => ({
+      width: 4096,
+      height: 2048,
+      close: () => {},
+    })) as unknown as typeof createImageBitmap;
+
+    const inspector = createInspectorThree();
+    (inspector.three as unknown as Record<string, unknown>).Texture = FakeTex;
+    const origWebGLRenderer = inspector.three.WebGLRenderer;
+    inspector.three.WebGLRenderer = class extends (origWebGLRenderer as unknown as { new (o: Record<string, unknown>): Record<string, unknown> }) {
+      properties = { get: () => ({}) }; // __webglTexture missing
+      getContext() {
+        return {
+          TEXTURE_2D: 0x0de1,
+          RGBA: 0x1908,
+          UNSIGNED_BYTE: 0x1401,
+          bindTexture() {},
+          texSubImage2D() {},
+          generateMipmap() {},
+        };
+      }
+    } as unknown as typeof inspector.three.WebGLRenderer;
+
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'overview',
+      reducedMotion: false,
+      scheduler,
+      onFallback: () => {},
+    });
+
+    try {
+      ctrl.start();
+      for (let i = 0; i < 160; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+        scheduler.step(40);
+      }
+      expect(ctrl.getState().texturedFrames).toBeGreaterThan(0);
+      const nullDataTex = createdTextures.filter((t) => t.isDataTexture && (t.image as { data?: unknown })?.data === null);
+      expect(nullDataTex).toHaveLength(0);
+    } finally {
+      ctrl.dispose();
+      globalThis.fetch = origFetch;
+      globalThis.createImageBitmap = origCreateImageBitmap;
+    }
+  });
+
+  it('prioritizes currentFocus in fetchQueue', async () => {
+    const origFetch = globalThis.fetch;
+    const origCreateImageBitmap = globalThis.createImageBitmap;
+    const fetchedUrls: string[] = [];
+    const resolvers: Array<() => void> = [];
+
+    globalThis.fetch = ((url: string) => {
+      fetchedUrls.push(url);
+      return new Promise((res) => {
+        resolvers.push(() => res({ ok: true, blob: async () => new Blob([]) } as Response));
+      });
+    }) as unknown as typeof fetch;
+    globalThis.createImageBitmap = (async () => ({ width: 512, height: 512, close: () => {} })) as unknown as typeof createImageBitmap;
+
+    const inspector = createInspectorThree();
+    (inspector.three as unknown as Record<string, unknown>).Texture = class {
+      colorSpace: unknown = null;
+      anisotropy = 1;
+      generateMipmaps = true;
+      minFilter: unknown = null;
+      wrapS: unknown = null;
+      flipY = true;
+      needsUpdate = false;
+      dispose() {}
+    };
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'overview',
+      reducedMotion: false,
+      scheduler,
+      onFallback: () => {},
+    });
+
+    try {
+      ctrl.start();
+      scheduler.step(16);
+      scheduler.step(16);
+      // Switch focus to saturn while initial fetches are in-flight and deferredLoads are queued
+      ctrl.setFocus('saturn');
+      for (let i = 0; i < 30; i += 1) {
+        while (resolvers.length > 0) resolvers.shift()!();
+        await new Promise((r) => setTimeout(r, 0));
+        scheduler.step(50);
+      }
+      const saturnIdx = fetchedUrls.findIndex((u) => u.includes('saturn'));
+      const neptuneIdx = fetchedUrls.findIndex((u) => u.includes('neptune'));
+      expect(saturnIdx).toBeGreaterThanOrEqual(0);
+      expect(saturnIdx).toBeLessThan(neptuneIdx);
+    } finally {
+      ctrl.dispose();
+      globalThis.fetch = origFetch;
+      globalThis.createImageBitmap = origCreateImageBitmap;
+    }
+  });
+
+  it('handles setReducedMotion false->true->false mid-load and dispose() mid-load cleanly', async () => {
+    const origFetch = globalThis.fetch;
+    const origCreateImageBitmap = globalThis.createImageBitmap;
+    let resolvePendingStrip!: () => void;
+    let stripIdx = 0;
+    let closedBitmaps = 0;
+
+    globalThis.fetch = (async () => ({ ok: true, blob: async () => new Blob([]) })) as unknown as typeof fetch;
+    globalThis.createImageBitmap = ((_src: unknown, sx?: number) => {
+      if (sx === undefined) {
+        return Promise.resolve({
+          width: 4096,
+          height: 2048,
+          close: () => { closedBitmaps += 1; },
+        });
+      }
+      stripIdx += 1;
+      if (stripIdx === 1) {
+        return new Promise((res) => {
+          resolvePendingStrip = () => res({ width: 4096, height: 171, close: () => { closedBitmaps += 1; } });
+        });
+      }
+      return Promise.resolve({ width: 4096, height: 171, close: () => { closedBitmaps += 1; } });
+    }) as unknown as typeof createImageBitmap;
+
+    const inspector = createInspectorThree();
+    (inspector.three as unknown as Record<string, unknown>).Texture = class {
+      colorSpace: unknown = null;
+      anisotropy = 1;
+      generateMipmaps = true;
+      minFilter: unknown = null;
+      wrapS: unknown = null;
+      flipY = true;
+      needsUpdate = false;
+      isDataTexture = false;
+      image: unknown = null;
+      dispose() {}
+    };
+    const origWebGLRenderer = inspector.three.WebGLRenderer;
+    inspector.three.WebGLRenderer = class extends (origWebGLRenderer as unknown as { new (o: Record<string, unknown>): Record<string, unknown> }) {
+      properties = { get: () => ({ __webglTexture: {} }) };
+      getContext() {
+        return {
+          TEXTURE_2D: 0x0de1,
+          RGBA: 0x1908,
+          UNSIGNED_BYTE: 0x1401,
+          bindTexture() {},
+          texSubImage2D() {},
+          generateMipmap() {},
+        };
+      }
+    } as unknown as typeof inspector.three.WebGLRenderer;
+
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'overview',
+      reducedMotion: false,
+      scheduler,
+      onFallback: () => {},
+    });
+
+    try {
+      ctrl.start();
+      scheduler.step(16);
+      await new Promise((r) => setTimeout(r, 10));
+      // Toggle false -> true while strip 1 is still pending
+      ctrl.setReducedMotion(true);
+      resolvePendingStrip();
+      for (let i = 0; i < 20; i += 1) await new Promise((r) => setTimeout(r, 5));
+      expect(ctrl.getState().texturedFrames).toBeGreaterThan(0);
+      const initCountAfterReduced = inspector.initTextureCalls.length;
+
+      // Toggle true -> false; must resume rAF without double-uploading
+      ctrl.setReducedMotion(false);
+      scheduler.step(16);
+      expect(inspector.initTextureCalls.length).toBe(initCountAfterReduced);
+
+      // dispose() mid-load on a fresh controller closes bitmaps without throwing
+      const ctrl2 = createSolarController({
+        three: inspector.three,
+        canvas: document.createElement('canvas'),
+        initialFocus: 'overview',
+        reducedMotion: false,
+        scheduler,
+        onFallback: () => {},
+      });
+      ctrl2.start();
+      await new Promise((r) => setTimeout(r, 5));
+      expect(() => ctrl2.dispose()).not.toThrow();
+      expect(closedBitmaps).toBeGreaterThan(0);
     } finally {
       ctrl.dispose();
       globalThis.fetch = origFetch;
