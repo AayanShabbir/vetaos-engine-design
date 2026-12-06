@@ -3,6 +3,14 @@ import path from 'node:path';
 import { act, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../../App';
+import { settingsStyles } from '..';
+import * as settingsSelection from '../settingsSelection';
+import {
+  clearSettingsAnchor,
+  focusSettingsAnchor,
+  selectSettings,
+  useSettingsSelection,
+} from '../settingsSelection';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
 
@@ -346,5 +354,112 @@ describe('SettingsStation (R4.6 1:1 port)', () => {
     expect(document.documentElement.getAttribute('data-glass')).toBe('solid');
     expect(localStorage.getItem('vetaos.v5.glassMode')).toBe('solid');
     expect(document.getElementById('settings-strip')?.textContent).toContain('SOLID');
+  });
+
+  it('T13 (D1: M01/M02/M04): syncs selection/focus on mount/navigation, clears on unmount, and exposes settingsStyles', () => {
+    const selectSpy = vi.spyOn(settingsSelection, 'selectSettings');
+    const focusSpy = vi.spyOn(settingsSelection, 'focusSettingsAnchor');
+    const clearSpy = vi.spyOn(settingsSelection, 'clearSettingsAnchor');
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/?tab=settings']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(settingsStyles.settingsRoot).toBeTruthy();
+    expect(document.getElementById('settings-root')).toHaveClass(settingsStyles.settingsRoot!);
+    expect(selectSpy).toHaveBeenCalledWith('settings-page-harnesses');
+    expect(focusSpy).toHaveBeenCalledWith('settings-page-harnesses');
+
+    selectSpy.mockClear();
+    focusSpy.mockClear();
+
+    fireEvent.click(document.querySelector('.settings-nav-row[data-settings-page="appearance"]')!);
+    expect(selectSpy).toHaveBeenCalledWith('settings-page-appearance');
+    expect(focusSpy).toHaveBeenCalledWith('settings-page-appearance');
+
+    unmount();
+    expect(clearSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('T14 (D1): useSettingsSelection reflects selectSettings, focusSettingsAnchor, and clearSettingsAnchor', () => {
+    function SelectionProbe() {
+      const { selectedId } = useSettingsSelection();
+      return <output data-testid="settings-selection-probe">{selectedId}</output>;
+    }
+
+    act(() => {
+      selectSettings('settings-page-harnesses');
+    });
+    const { getByTestId } = render(<SelectionProbe />);
+    expect(getByTestId('settings-selection-probe').textContent).toBe('settings-page-harnesses');
+
+    act(() => {
+      selectSettings('settings-page-about');
+      focusSettingsAnchor('settings-page-about');
+    });
+    expect(getByTestId('settings-selection-probe').textContent).toBe('settings-page-about');
+
+    act(() => {
+      clearSettingsAnchor();
+    });
+    expect(getByTestId('settings-selection-probe').textContent).toBe('settings-page-about');
+  });
+
+  it('T15 (D1: M05): compactGapDiameter clamps Mercury pin above #settings-mercury-caption at 1024x600', () => {
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    const origSolar = window.__vetaSolar;
+
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 });
+    const rectSpy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.id === 'settings-list') {
+          return { left: 88, right: 368, top: 64, bottom: 556, width: 280, height: 492, x: 88, y: 64, toJSON: () => ({}) } as DOMRect;
+        }
+        if (this.id === 'settings-inspector') {
+          return { left: 668, right: 1008, top: 64, bottom: 556, width: 340, height: 492, x: 668, y: 64, toJSON: () => ({}) } as DOMRect;
+        }
+        if (this.id === 'settings-strip') {
+          return { left: 384, right: 652, top: 400, bottom: 556, width: 268, height: 156, x: 384, y: 400, toJSON: () => ({}) } as DOMRect;
+        }
+        if (this.id === 'settings-mercury-caption') {
+          return { left: 384, right: 652, top: 260, bottom: 300, width: 268, height: 40, x: 384, y: 260, toJSON: () => ({}) } as DOMRect;
+        }
+        return { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+      });
+    try {
+      render(
+        <MemoryRouter initialEntries={['/?tab=settings&settings=about']}>
+          <AppRoutes />
+        </MemoryRouter>,
+      );
+
+      window.__vetaSolar = {
+        getAnchor: () => ({
+          yaw: 0,
+          bearing: 0,
+          restYaw: 0,
+          anchor: { lat: -54, lon: 0 },
+        }),
+      } as unknown as typeof window.__vetaSolar;
+
+      act(() => {
+        vi.advanceTimersByTime(32);
+      });
+
+      const dot = document.querySelector<HTMLElement>('#settings-anchor-layer .earth-marker-dot');
+      expect(dot).toBeInTheDocument();
+      const topPx = Number.parseFloat(dot!.style.top);
+      expect(topPx).toBeLessThanOrEqual(246);
+    } finally {
+      rectSpy.mockRestore();
+      window.__vetaSolar = origSolar;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: origW });
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: origH });
+    }
   });
 });

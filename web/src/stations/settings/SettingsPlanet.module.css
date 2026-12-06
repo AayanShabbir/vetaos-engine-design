@@ -292,6 +292,16 @@
     border-top: 1px solid var(--hud-row-divider);
   }
 
+  .settingsStripHead {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding: 2px 6px;
+    font-size: 10px;
+    line-height: 13px;
+    letter-spacing: 0.04em;
+    white-space: normal;
+  }
+
   .mercuryCaption {
     bottom: 222px;
   }

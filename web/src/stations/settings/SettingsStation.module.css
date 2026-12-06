@@ -332,9 +332,9 @@
 }
 
 .settingsRowText > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 16px;
 }
 
 .settingsFooter {

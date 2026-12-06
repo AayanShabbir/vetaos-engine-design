@@ -72,7 +72,7 @@ export function settingsPinDetail(pageId: SettingsPageId, optics: OpticsState): 
     return {
       badge: 'OPTICS',
       value: optics.glass.toUpperCase(),
-      delta: optics.reducedMotion ? 'REDUCED' : 'MOTION ON',
+      delta: optics.reducedMotion ? 'REDUCED' : 'ON',
       tone: optics.reducedMotion ? 'neutral' : 'up',
     };
   }

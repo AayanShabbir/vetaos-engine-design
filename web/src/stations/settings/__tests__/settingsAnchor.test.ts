@@ -33,6 +33,12 @@ describe('settingsAnchor helpers', () => {
       value: '9/9 ON',
       tone: 'up',
     });
+    expect(settingsPinDetail('appearance', { ...optics, glass: 'crystal', reducedMotion: false })).toMatchObject({
+      badge: 'OPTICS',
+      value: 'CRYSTAL',
+      delta: 'ON',
+      tone: 'up',
+    });
     expect(settingsPinDetail('appearance', { ...optics, glass: 'frosted', reducedMotion: true })).toMatchObject({
       badge: 'OPTICS',
       value: 'FROSTED',

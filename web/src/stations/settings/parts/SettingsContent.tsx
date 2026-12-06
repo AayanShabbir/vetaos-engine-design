@@ -198,7 +198,7 @@ export function SettingsContent({
                     <div className={`settings-row-label ${styles.settingsRowLabel}`}>
                       {renderIcon(row)}
                       <span className={`settings-row-text ${styles.settingsRowText}`}>
-                        <span>{row.label}</span>
+                        <span title={row.label}>{row.label}</span>
                         {row.subtitle ? <small>{row.subtitle}</small> : null}
                       </span>
                     </div>
