@@ -52,7 +52,7 @@ interface FakeThreeControls {
   projectShiftX: number;
   ambientLights: Array<{ color: unknown; intensity: number }>;
   sunLights: Array<{ intensity: number }>;
-  meshes: Array<{ rotation: { x: number; y: number; z: number } }>;
+  meshes: Array<{ rotation: { x: number; y: number; z: number }; scale: { x: number; y: number; z: number } }>;
 }
 
 function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls {
@@ -121,6 +121,7 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
   class Obj3D {
     position = new Vec3();
     rotation = { x: 0, y: 0, z: 0 };
+    scale = new Vec3(1, 1, 1);
     children: Obj3D[] = [];
     add(child: Obj3D) {
       this.children.push(child);
@@ -147,6 +148,11 @@ function createFakeThree(opts?: { rendererThrows?: boolean }): FakeThreeControls
 
   class Mat {
     opacity = 1;
+    roughness?: number;
+    constructor(opts?: { opacity?: number; roughness?: number }) {
+      if (opts?.opacity !== undefined) this.opacity = opts.opacity;
+      if (opts?.roughness !== undefined) this.roughness = opts.roughness;
+    }
     dispose() {}
   }
 
@@ -949,6 +955,16 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       expect(cue).not.toBeNull();
       expect(cue).toHaveTextContent('Mars · School');
       expect(cue).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('isolates overview scale, corona, and roughness from close-mode School and Engine stations', async () => {
+      const fake = createFakeThree();
+      await mountShell('/life', fake);
+      const sunMesh = fake.meshes[0]!;
+      expect(sunMesh.scale.x).toBeGreaterThan(1.4);
+
+      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+      expect(sunMesh.scale.x).toBe(1);
     });
   });
 });

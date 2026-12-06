@@ -82,8 +82,10 @@
   flex-direction: column;
   gap: 4px;
   overflow: hidden auto;
-  padding: 4px 0 8px;
+  padding: 4px 0 12px;
   scroll-padding-block: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hv-edge-dim) transparent;
 }
 
 .lifeHeader,
@@ -161,20 +163,20 @@
 }
 
 :root[data-transparency='reduced'] .lifeTabs.lifeTabs {
-  background: var(--hv-glass-solid);
+  background: var(--hv-panel-solid);
   backdrop-filter: none;
 }
 
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-transparency='full']) .lifeTabs.lifeTabs {
-    background: var(--hv-glass-solid);
+    background: var(--hv-panel-solid);
     backdrop-filter: none;
   }
 }
 
 @supports not (backdrop-filter: blur(1px)) {
   .lifeTabs.lifeTabs {
-    background: var(--hv-glass-solid);
+    background: var(--hv-panel-solid);
     backdrop-filter: none;
   }
 }
@@ -250,7 +252,8 @@
   white-space: nowrap;
 }
 
-.lifeDueLine1 .lifeRowText {
+.lifeDueLine1 .lifeRowText,
+.lifeScheduleRow .lifeRowText {
   flex: 1 1 120px;
   white-space: normal;
   overflow: visible;
@@ -309,14 +312,26 @@
 
 @media (width <= 1180px) {
   .lifeStrip {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
     height: auto;
-    max-height: 156px;
+    max-height: 148px;
+    padding: 8px;
     overflow: hidden auto;
   }
 
   .lifeStripCell {
     flex: none;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: max-content;
+    overflow: visible;
+  }
+
+  .lifeRings svg {
+    width: 56px;
+    height: 56px;
   }
 }
 
@@ -540,13 +555,13 @@
 }
 
 :root[data-transparency='reduced'] .lifeTodayInspector .lifeBlock.lifeAgentsRoster {
-  background: var(--hv-glass-solid);
+  background: var(--hv-panel-solid);
   backdrop-filter: none;
 }
 
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-transparency='full']) .lifeTodayInspector .lifeBlock.lifeAgentsRoster {
-    background: var(--hv-glass-solid);
+    background: var(--hv-panel-solid);
     backdrop-filter: none;
   }
 }
@@ -652,7 +667,7 @@
 :root[data-transparency='reduced'] .lifeInspector,
 :root[data-transparency='reduced'] .lifeStrip {
   backdrop-filter: none;
-  background: var(--hv-glass-solid);
+  background: var(--hv-panel-solid);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -660,21 +675,21 @@
   :root:not([data-transparency='full']) .lifeInspector,
   :root:not([data-transparency='full']) .lifeStrip {
     backdrop-filter: none;
-    background: var(--hv-glass-solid);
+    background: var(--hv-panel-solid);
   }
 }
 
 /* Duplicated panel classes (0,4,0) beat the (0,3,0) rules above; the strip keeps them. */
 :root[data-transparency='reduced'] .lifeList.lifeList,
 :root[data-transparency='reduced'] .lifeInspector.lifeInspector {
-  background: var(--hv-glass-solid);
+  background: var(--hv-panel-solid);
   backdrop-filter: none;
 }
 
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-transparency='full']) .lifeList.lifeList,
   :root:not([data-transparency='full']) .lifeInspector.lifeInspector {
-    background: var(--hv-glass-solid);
+    background: var(--hv-panel-solid);
     backdrop-filter: none;
   }
 }
@@ -1142,6 +1157,8 @@
 }
 
 .lifeScheduleRow.lifeScheduleRow {
+  flex-wrap: wrap;
+  gap: 2px 6px;
   height: auto;
   min-height: 36px;
   padding: 7px 10px;
@@ -1458,7 +1475,7 @@
 :root[data-transparency='reduced'] .lifeInspector .lifeAgentsTally,
 :root[data-transparency='reduced'] .lifeInspector .lifeAgent,
 :root[data-transparency='reduced'] .lifeTodayInspector .lifeBlock.lifeAgentsRoster {
-  background: var(--hv-glass-solid);
+  background: var(--hv-panel-solid);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -1470,6 +1487,6 @@
   :root:not([data-transparency='full']) .lifeInspector .lifeAgentsTally,
   :root:not([data-transparency='full']) .lifeInspector .lifeAgent,
   :root:not([data-transparency='full']) .lifeTodayInspector .lifeBlock.lifeAgentsRoster {
-    background: var(--hv-glass-solid);
+    background: var(--hv-panel-solid);
   }
 }

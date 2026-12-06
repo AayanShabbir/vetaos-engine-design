@@ -3,6 +3,8 @@ import * as solarConfig from '../solar/solarConfig';
 
 type OverviewConfigExports = {
   OVERVIEW_BOUND_RADIUS?: number;
+  OVERVIEW_SUN_RADIUS?: number;
+  OVERVIEW_PLANET_OVERRIDES?: Record<string, { orbitRadius: number; radius: number; initialAngle: number }>;
   overviewCameraDistance?: (width: number, height: number, fovDeg: number) => number;
   overviewCameraOffset?: (length: number) => [number, number, number];
   overviewClearWidth?: (width: number) => number;
@@ -12,6 +14,8 @@ type OverviewConfigExports = {
 
 const {
   OVERVIEW_BOUND_RADIUS,
+  OVERVIEW_SUN_RADIUS,
+  OVERVIEW_PLANET_OVERRIDES,
   overviewCameraDistance,
   overviewCameraOffset,
   overviewClearWidth,
@@ -58,9 +62,13 @@ function projectOverviewSphere(
 
 // Math only: this checks the intended framing, not what the browser paints.
 describe('overview framing (config math)', () => {
-  it('bounds every orbit including body radius', () => {
+  it('preserves base close-mode SUN_RADIUS and PLANET_SPECS while bounding overview overrides', () => {
+    expect(SUN_RADIUS).toBe(3.2);
+    expect(PLANET_SPECS.find((p) => p.id === 'mars')?.orbitRadius).toBe(14.8);
+    expect(OVERVIEW_SUN_RADIUS).toBeGreaterThanOrEqual(SUN_RADIUS * 1.4);
     for (const p of PLANET_SPECS) {
-      expect(OVERVIEW_BOUND_RADIUS).toBeGreaterThanOrEqual(p.orbitRadius + p.radius);
+      const ov = OVERVIEW_PLANET_OVERRIDES?.[p.id] ?? p;
+      expect(OVERVIEW_BOUND_RADIUS).toBeGreaterThanOrEqual(ov.orbitRadius + ov.radius);
     }
   });
 
@@ -105,12 +113,15 @@ describe('overview static separation (config + camera math)', () => {
     const rightBound = w - (88 + (wide ? 320 : 280) + 16);
 
     const bodies = [
-      { id: 'sun-corona', pos: [0, 0, 0] as [number, number, number], radius: SUN_RADIUS * 1.16 },
-      ...PLANET_SPECS.map((p) => ({
-        id: p.id,
-        pos: [Math.cos(p.initialAngle) * p.orbitRadius, 0, Math.sin(p.initialAngle) * p.orbitRadius] as [number, number, number],
-        radius: p.radius,
-      })),
+      { id: 'sun-corona', pos: [0, 0, 0] as [number, number, number], radius: (OVERVIEW_SUN_RADIUS ?? SUN_RADIUS) * 1.16 },
+      ...PLANET_SPECS.map((p) => {
+        const ov = OVERVIEW_PLANET_OVERRIDES?.[p.id] ?? p;
+        return {
+          id: p.id,
+          pos: [Math.cos(ov.initialAngle) * ov.orbitRadius, 0, Math.sin(ov.initialAngle) * ov.orbitRadius] as [number, number, number],
+          radius: ov.radius,
+        };
+      }),
     ].map((b) => ({ id: b.id, ...projectOverviewSphere(camPos, w, h, 42, b.pos, b.radius) }));
 
     for (const b of bodies) {

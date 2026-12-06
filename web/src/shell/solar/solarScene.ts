@@ -9,6 +9,8 @@ import {
   type LifeLatLon,
 } from '../planetAnchor';
 import {
+  OVERVIEW_PLANET_OVERRIDES,
+  OVERVIEW_SUN_RADIUS,
   overviewCameraDistance,
   overviewCameraOffset,
   PLANET_SPECS,
@@ -82,6 +84,7 @@ interface ThreeVector3 {
 interface ThreeObject3D {
   position: ThreeVector3;
   rotation: { x: number; y: number; z: number };
+  scale?: { set(x: number, y: number, z: number): void };
   add(child: ThreeObject3D): this;
 }
 
@@ -99,6 +102,7 @@ interface ThreeCamera extends ThreeObject3D {
 
 interface ThreeMaterial {
   opacity?: number;
+  roughness?: number;
   dispose(): void;
 }
 
@@ -342,11 +346,12 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     new THREE.MeshBasicMaterial({
       color: colors.sunGlow ? new THREE.Color(colors.sunGlow) : undefined,
       transparent: true,
-      opacity: 0.26,
+      opacity: currentFocus === 'overview' ? 0.26 : 0.16,
       blending: THREE.AdditiveBlending,
     }),
   );
-  scene.add(new THREE.Mesh(coronaGeo, coronaMat));
+  const coronaMesh = new THREE.Mesh(coronaGeo, coronaMat);
+  scene.add(coronaMesh);
 
   // The overview drops the decorative orbit guides; real bodies and Saturn's ring stay.
   function orbitOpacity(id: string): number {
@@ -358,6 +363,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     spec: PlanetSpec;
     group: ThreeObject3D;
     mesh: ThreeObject3D;
+    mat: ThreeMaterial;
     orbitMat: ThreeMaterial;
     angle: number;
   }
@@ -389,7 +395,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     const mat = trackMat(
       new THREE.MeshStandardMaterial({
         map: tex,
-        roughness: 0.68,
+        roughness: 0.85,
         metalness: 0.05,
       }),
     );
@@ -434,10 +440,34 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     group.position.set(Math.cos(angle) * spec.orbitRadius, 0, Math.sin(angle) * spec.orbitRadius);
     scene.add(group);
 
-    const runtime: PlanetRuntime = { spec, group, mesh, orbitMat, angle };
+    const runtime: PlanetRuntime = { spec, group, mesh, mat, orbitMat, angle };
     planets.push(runtime);
     planetById.set(spec.id, runtime);
   }
+
+  function applyFocusComposition() {
+    const isOverview = currentFocus === 'overview';
+    const sunScale = isOverview ? OVERVIEW_SUN_RADIUS / SUN_RADIUS : 1;
+    sunMesh.scale?.set(sunScale, sunScale, sunScale);
+    coronaMesh.scale?.set(sunScale, sunScale, sunScale);
+    coronaMat.opacity = isOverview ? 0.26 : 0.16;
+
+    for (const p of planets) {
+      if (isOverview) {
+        const ov = OVERVIEW_PLANET_OVERRIDES[p.spec.id];
+        const s = ov.radius / p.spec.radius;
+        p.group.scale?.set(s, s, s);
+        p.mat.roughness = 0.68;
+        p.group.position.set(Math.cos(ov.initialAngle) * ov.orbitRadius, 0, Math.sin(ov.initialAngle) * ov.orbitRadius);
+      } else {
+        p.group.scale?.set(1, 1, 1);
+        p.mat.roughness = 0.85;
+        p.angle = p.spec.initialAngle + simTimeSec * p.spec.orbitSpeed;
+        p.group.position.set(Math.cos(p.angle) * p.spec.orbitRadius, 0, Math.sin(p.angle) * p.spec.orbitRadius);
+      }
+    }
+  }
+  applyFocusComposition();
 
   function computePlanetCenter(focus: SolarFocusTarget): [number, number, number] {
     if (focus === 'sun' || focus === 'overview') return [0, 0, 0];
@@ -627,7 +657,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     // The overview frames the Sun-centred system on the Life clear centre.
     const target =
       currentFocus === 'overview'
-        ? { x: 0, y: 0, z: 0, radius: SUN_RADIUS }
+        ? { x: 0, y: 0, z: 0, radius: OVERVIEW_SUN_RADIUS }
         : (() => {
             const body = anchorRuntime();
             return body
@@ -645,7 +675,8 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     if (disposed || failed || !running || currentFocus !== 'overview') return null;
     const body = planetById.get(id);
     if (!body) return null;
-    const full = projectSphere(body.group.position.x, body.group.position.y, body.group.position.z, body.spec.radius);
+    const radius = OVERVIEW_PLANET_OVERRIDES[id].radius;
+    const full = projectSphere(body.group.position.x, body.group.position.y, body.group.position.z, radius);
     if (!full) return null;
     const [nx, ny, nz] = full.ndc;
     // Outside the frustum (off-screen or behind the camera): no target.
@@ -816,6 +847,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     setFocus: (nextFocus: SolarFocusTarget) => {
       if (currentFocus === nextFocus) return;
       currentFocus = nextFocus;
+      applyFocusComposition();
       prevFocusCenter = computePlanetCenter(currentFocus);
       updateOrbitHighlight();
       updateLightingForFocus();
