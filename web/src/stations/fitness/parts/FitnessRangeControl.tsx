@@ -1,7 +1,10 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import { FITNESS_WEIGHT_RANGES } from '../../../data/fitness';
 import styles from '../FitnessStation.module.css';
+
+const CUT_XS = { '--cut': '4px' } as CSSProperties;
 
 export function FitnessRangeControl() {
   const { fitnessWeightRange, setFitnessWeightRange } = useDomains();
@@ -26,13 +29,15 @@ export function FitnessRangeControl() {
   return (
     <div
       ref={trackRef}
-      className={`${styles.fitnessRange} fitness-range motion-segmented`}
+      className={`${chamferStyles.chamfer} ${styles.fitnessRange} fitness-range motion-segmented`}
+      style={CUT_XS}
       role="group"
       aria-label="Weight range"
     >
       <span
         ref={indicatorRef}
-        className={`${styles.fitnessRangeIndicator} motion-indicator`}
+        className={`${chamferStyles.chamfer} ${styles.fitnessRangeIndicator} motion-indicator`}
+        style={CUT_XS}
         aria-hidden="true"
       />
       {FITNESS_WEIGHT_RANGES.map((id) => {
@@ -41,9 +46,10 @@ export function FitnessRangeControl() {
           <button
             key={id}
             type="button"
-            className={`${styles.fitnessRangeBtn} fitness-range-btn${
+            className={`${chamferStyles.chamfer} ${styles.fitnessRangeBtn} fitness-range-btn${
               active ? ` ${styles.isActive} is-active` : ''
             }`}
+            style={CUT_XS}
             data-testid={`fitness-range-${id.toLowerCase()}`}
             aria-pressed={active ? 'true' : 'false'}
             onClick={() => setFitnessWeightRange(id)}
