@@ -1,4 +1,5 @@
-import { Fragment } from 'react';
+import { Fragment, type CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import {
   KNOWLEDGE_SNAPSHOT_DATE,
@@ -6,6 +7,8 @@ import {
   type KnowledgeDoc,
 } from '../../../data/knowledge';
 import styles from '../KnowledgeStation.module.css';
+
+const CUT_MD = { '--cut': 'var(--hv-chamfer-md)' } as CSSProperties;
 
 interface KnowledgeReaderProps {
   doc: KnowledgeDoc;
@@ -21,15 +24,12 @@ export function KnowledgeReader({ doc }: KnowledgeReaderProps) {
   };
 
   return (
-    <article id="knowledge-reader" className={`${styles.knReader} kn-reader`} aria-label="Knowledge note">
-      <svg
-        className={`${styles.knPlate} kn-plate`}
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        role="presentation"
-      >
-        <rect width="100" height="100" className={styles.knPlateReader} />
-      </svg>
+    <article
+      id="knowledge-reader"
+      className={`${chamferStyles.chamfer} ${styles.knReader} kn-reader`}
+      style={CUT_MD}
+      aria-label="Knowledge note"
+    >
       <div className={`${styles.knMeasure} kn-measure`}>
         <p id="knowledge-breadcrumb" className={`${styles.knCrumb} kn-crumb`}>
           <span>{`Local Vault / Savant Knowledge Sector / ${doc.typeLabel} / ${doc.shortTitle || doc.title}`}</span>

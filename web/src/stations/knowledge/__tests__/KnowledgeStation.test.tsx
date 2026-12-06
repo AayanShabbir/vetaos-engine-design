@@ -273,20 +273,25 @@ describe('KnowledgeStation (R4.5 1:1 port)', () => {
 
     const ids = Array.from(panel.querySelectorAll('[id]')).map((el) => el.id).sort();
     expect(ids).toEqual([
+      'knowledge-anchor-layer',
       'knowledge-article-body',
       'knowledge-backlinks',
       'knowledge-breadcrumb',
       'knowledge-graph-canvas',
+      'knowledge-inspector',
       'knowledge-list',
       'knowledge-olympus-window',
       'knowledge-outline',
       'knowledge-properties',
       'knowledge-reader',
+      'knowledge-saturn-caption',
       'knowledge-savant-strip',
       'knowledge-savant-toggle',
       'knowledge-search-input',
       'knowledge-sidebar',
       'knowledge-status-text',
+      'knowledge-strip',
+      'knowledge-tether-svg',
       'olympus-stage-title',
     ]);
   });

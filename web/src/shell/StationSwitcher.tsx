@@ -170,7 +170,7 @@ export function StationSwitcher() {
             {station === 'school' ? <SchoolStation isExiting={isExiting} /> : null}
             {station === 'fitness' ? <FitnessStation isExiting={isExiting} /> : null}
             {station === 'money' ? <MoneyStation isExiting={isExiting} /> : null}
-            {station === 'knowledge' ? <KnowledgeStation /> : null}
+            {station === 'knowledge' ? <KnowledgeStation isExiting={isExiting} /> : null}
             {station === 'settings' ? <SettingsStation /> : null}
           </StationWindow>
         )}

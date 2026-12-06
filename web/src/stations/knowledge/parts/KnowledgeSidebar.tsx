@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import {
   KNOWLEDGE_DOCS,
@@ -6,7 +8,11 @@ import {
   type KnowledgeDoc,
   type KnowledgeDocType,
 } from '../../../data/knowledge';
+import { planetGlass } from '../../../shell/PlanetAnchorLayer';
+import planet from '../KnowledgePlanet.module.css';
 import styles from '../KnowledgeStation.module.css';
+
+const CUT_MD = { '--cut': 'var(--hv-chamfer-md)' } as CSSProperties;
 
 interface KnowledgeSidebarProps {
   filteredDocs: readonly KnowledgeDoc[];
@@ -108,15 +114,18 @@ export function KnowledgeSidebar({ filteredDocs, activeDocId }: KnowledgeSidebar
   };
 
   return (
-    <aside id="knowledge-sidebar" className={`${styles.knSide} kn-side`} aria-label="Local Vault">
-      <svg
-        className={`${styles.knPlate} kn-plate`}
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        role="presentation"
-      >
-        <rect width="100" height="100" className={styles.knPlateSide} />
-      </svg>
+    <aside
+      id="knowledge-sidebar"
+      className={`${chamferStyles.chamfer} ${planetGlass} ${planet.knowledgeSidebar} ${styles.knSide} kn-side`}
+      style={CUT_MD}
+      aria-label="Local Vault"
+    >
+      <header className={planet.knowledgeHeader}>
+        <div className={planet.knowledgeHeaderTop}>
+          <span className={planet.knowledgeWord}>Knowledge</span>
+        </div>
+        <span className={planet.knowledgeMeta}>VETAVAULT · NOTES · GRAPH · DISCOVER</span>
+      </header>
       <p className={`${styles.knSector} kn-sector`}>
         <span>Savant Knowledge Sector</span>
       </p>

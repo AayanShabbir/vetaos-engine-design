@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { useDomains } from '../../../data/domainsStore';
 import {
   KNOWLEDGE_SNAPSHOT_CREATED,
@@ -7,9 +8,15 @@ import {
   type KnowledgeDoc,
   type KnowledgePaneId,
 } from '../../../data/knowledge';
+import { planetGlass } from '../../../shell/PlanetAnchorLayer';
 import { useStation } from '../../../shell/useStation';
-import { KnowledgeGraph } from './KnowledgeGraph';
+import planet from '../KnowledgePlanet.module.css';
 import styles from '../KnowledgeStation.module.css';
+import { KnowledgeGraph } from './KnowledgeGraph';
+import { KnowledgeReader } from './KnowledgeReader';
+
+const CUT_MD = { '--cut': 'var(--hv-chamfer-md)' } as CSSProperties;
+const CUT_SM = { '--cut': 'var(--hv-chamfer-sm)' } as CSSProperties;
 
 interface KnowledgeOlympusRailProps {
   activeDoc: KnowledgeDoc;
@@ -73,25 +80,29 @@ export function KnowledgeOlympusRail({ activeDoc, filteredDocs }: KnowledgeOlymp
 
   return (
     <aside
-      id="knowledge-olympus-window"
-      className={`${styles.knRail} kn-rail`}
-      aria-label="Savant Olympus Direct Console Window"
+      id="knowledge-inspector"
+      className={`${chamferStyles.chamfer} ${planetGlass} ${planet.knowledgeInspector}`}
+      style={CUT_MD}
+      aria-label="Knowledge inspector"
     >
-      <svg
-        className={`${styles.knPlate} kn-plate`}
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        role="presentation"
-      >
-        <rect width="100" height="100" className={styles.knPlateSide} />
-      </svg>
-
       <div
-        ref={pillsRef}
-        className={`${styles.knPills} kn-pills veta-station-tabs motion-segmented`}
-        role="tablist"
-        aria-label="Graph, outline, and properties"
+        id="knowledge-olympus-window"
+        className={`${styles.knRail} kn-rail`}
+        aria-label="Savant Olympus Direct Console Window"
       >
+        <div className={planet.knowledgeInspectorSticky}>
+          <div className={planet.knowledgeInspectorHead}>
+            <span className={planet.knowledgeInspectorTitle}>INSPECTOR</span>
+            <span className={planet.knowledgeInspectorNote}>{activeDoc.shortTitle || activeDoc.title}</span>
+          </div>
+
+          <div
+            ref={pillsRef}
+            className={`${chamferStyles.chamfer} ${styles.knPills} kn-pills veta-station-tabs motion-segmented`}
+            style={CUT_SM}
+            role="tablist"
+            aria-label="Graph, outline, and properties"
+          >
         <span
           ref={indicatorRef}
           className={`${styles.knPillsIndicator} motion-indicator`}
@@ -119,7 +130,8 @@ export function KnowledgeOlympusRail({ activeDoc, filteredDocs }: KnowledgeOlymp
             </button>
           );
         })}
-      </div>
+          </div>
+        </div>
 
       <p id="olympus-stage-title" className={`${styles.knStageTitle} kn-stage-title`}>
         <span>{stage.title}</span>
@@ -175,6 +187,9 @@ export function KnowledgeOlympusRail({ activeDoc, filteredDocs }: KnowledgeOlymp
             <span>Abilities :8092</span>
           </button>
         </div>
+      </div>
+
+      <KnowledgeReader doc={activeDoc} />
       </div>
     </aside>
   );
