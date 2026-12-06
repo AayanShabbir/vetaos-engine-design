@@ -12,7 +12,10 @@ export function FitnessWorkoutCard({ workout }: { workout: FitnessWorkout }) {
 
   return (
     <article
-      className={`${styles.fitnessWorkout} ${planet.fitnessWorkoutCard} ${selected ? planet.isSelected : ''} fitness-workout`}
+      role="option"
+      aria-selected={selected}
+      tabIndex={0}
+      className={`${styles.fitnessWorkout} ${planet.fitnessWorkoutCard} ${planet.fitnessOption} ${selected ? planet.isSelected : ''} fitness-workout`}
       data-fitness-id={id}
       data-fitness-label={workout.title}
       onClick={() => selectFitness(id)}

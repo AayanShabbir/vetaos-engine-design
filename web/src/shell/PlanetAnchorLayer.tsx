@@ -82,7 +82,12 @@ export function PlanetAnchorLayer({
 
       if (pinDetail) {
         const minY = 56;
-        const maxY = Math.max(minY + 40, (strip?.top ?? vh - 44) - 36);
+        const caption =
+          compactGapDiameter && (vw <= 1180 || vh <= 700)
+            ? document.querySelector<HTMLElement>(`[id^="${prefix}-"][id$="-caption"]`)?.getBoundingClientRect()
+            : undefined;
+        const rawMaxY = Math.max(minY + 40, (strip?.top ?? vh - 44) - 36);
+        const maxY = caption ? Math.max(minY + 24, Math.min(rawMaxY, caption.top - 14)) : rawMaxY;
         const clampedPinX = Math.max(gapLeft + 8, Math.min(gapRight - 8, pin.x));
         const clampedPinY = Math.max(minY + 12, Math.min(maxY, pin.y));
         const calloutW = 180;
@@ -91,7 +96,10 @@ export function PlanetAnchorLayer({
         const rawCalloutX = placeLeft ? clampedPinX - 44 - calloutW : clampedPinX + 40;
         const rawCalloutY = clampedPinY - 46;
         const calloutX = Math.max(gapLeft, Math.min(gapRight - calloutW, rawCalloutX));
-        const calloutY = Math.max(minY, Math.min(maxY - calloutH, rawCalloutY));
+        const maxCalloutY = caption
+          ? Math.max(minY, Math.min(maxY - calloutH, caption.top - calloutH - 8))
+          : maxY - calloutH;
+        const calloutY = Math.max(minY, Math.min(maxCalloutY, rawCalloutY));
         const tetherTargetX = placeLeft ? calloutX + calloutW : calloutX;
         const tetherTargetY = calloutY + calloutH * 0.5;
         setBox({

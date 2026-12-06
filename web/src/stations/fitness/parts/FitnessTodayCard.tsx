@@ -1,4 +1,5 @@
 import { DEMO_FITNESS_TODAY } from '../../../data/fitness';
+import { onPlanetListKey } from '../../../shell/planetListKey';
 import styles from '../FitnessStation.module.css';
 import planet from '../FitnessPlanet.module.css';
 import { fitnessMetricId } from '../fitnessAnchor';
@@ -17,7 +18,12 @@ export function FitnessTodayCard() {
 
   return (
     <FitnessCard title="Today" className={`${styles.fitnessToday} ${planet.fitnessHudCard} fitness-today`}>
-      <div className={`${styles.fitnessStats} fitness-stats`}>
+      <div
+        className={`${styles.fitnessStats} fitness-stats`}
+        role="listbox"
+        aria-label="Today metrics"
+        onKeyDown={(event) => onPlanetListKey(event, 'data-fitness-id', selectFitness)}
+      >
         {TODAY_ROWS.map(([label, value]) => {
           const id = fitnessMetricId(label);
           const selected = selectedId === id;
@@ -25,10 +31,11 @@ export function FitnessTodayCard() {
             <button
               key={label}
               type="button"
+              role="option"
+              aria-selected={selected}
               className={`${styles.fitnessStat} ${planet.fitnessSelectableRow} ${selected ? planet.isSelected : ''} fitness-stat`}
               data-fitness-id={id}
               data-fitness-label={label}
-              aria-pressed={selected}
               onClick={() => selectFitness(id)}
             >
               <span className={`${styles.fitnessStatLabel} fitness-stat-label`}>

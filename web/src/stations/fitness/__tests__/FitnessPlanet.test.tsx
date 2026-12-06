@@ -24,8 +24,19 @@ import {
   selectFitness,
   useFitnessSelection,
 } from '../fitnessSelection';
+import {
+  PlanetAnchorLayer,
+  type PlanetAnchorLayerProps,
+} from '../../../shell/PlanetAnchorLayer';
+import { FitnessActivityCard } from '../parts/FitnessActivityCard';
+import { FitnessBodyScanCard } from '../parts/FitnessBodyScanCard';
+import { FitnessHistoryCard } from '../parts/FitnessHistoryCard';
 import { FitnessListHeader } from '../parts/FitnessListHeader';
+import { FitnessMoveCard } from '../parts/FitnessMoveCard';
 import { FitnessStrip } from '../parts/FitnessStrip';
+import { FitnessTodayCard } from '../parts/FitnessTodayCard';
+import { FitnessWeightCard } from '../parts/FitnessWeightCard';
+import { FitnessWorkoutCard } from '../parts/FitnessWorkoutCard';
 import { DEMO_ACTIVITY, DEMO_FITNESS_WORKOUTS } from '../../../data/fitness';
 
 const FROZEN_NOW = new Date('2026-12-01T15:00:00.000Z');
@@ -124,6 +135,8 @@ describe('Fitness on Venus (E5 Planet HUD)', () => {
     expect(fitnessLabelForId('fitness-tab-trends')).toBe('Trends');
     expect(fitnessLabelForId('fitness-unknown-xyz')).toBe('Unknown xyz');
     expect(fitnessLabelForId('fitness-')).toBe('Fitness');
+    expect(fitnessLabelForId('fitness-metric-')).toBe('Metric');
+    expect(fitnessLabelForId('fitness-history-99')).toBe('History 99');
   });
 
   it('renders Venus Engine HUD layout: #fitness-list, #fitness-inspector, #fitness-strip, Venus caption, tether, and anchor layer', () => {
@@ -271,5 +284,240 @@ describe('Fitness on Venus (E5 Planet HUD)', () => {
     expect(selectFitness).toBeDefined();
     expect(DEMO_ACTIVITY).toHaveLength(3);
     expect(DEMO_FITNESS_WORKOUTS).toHaveLength(3);
+  });
+
+  it('CSS guards: no --apple-font, no --apple-system-blue, 0/50% radii only, reduced-motion blocks present', () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const planetCss = readFileSync(join(here, '..', 'FitnessPlanet.module.css'), 'utf8');
+    const stationCss = readFileSync(join(here, '..', 'FitnessStation.module.css'), 'utf8');
+
+    for (const [name, css] of [
+      ['FitnessPlanet.module.css', planetCss],
+      ['FitnessStation.module.css', stationCss],
+    ] as const) {
+      expect(css, name).not.toMatch(/var\(--apple-font\)/);
+      expect(css, name).not.toMatch(/var\(--apple-system-blue\)/);
+      expect(css, name).not.toMatch(/#0a84ff/i);
+      const nonZeroRadii = Array.from(css.matchAll(/border-radius:\s*([^;]+);/g))
+        .map((m) => m[1]!.trim())
+        .filter((val) => val !== '0' && val !== '50%');
+      // Only legacy non-HUD .fitnessCard/.fitnessWorkout/.fitnessPlay in FitnessStation.module.css may have radii if unused,
+      // but FitnessRange must be 0.
+      if (name === 'FitnessPlanet.module.css') {
+        expect(nonZeroRadii, `${name} unexpected border-radius`).toEqual([]);
+      }
+      expect(css, `${name} @media prefers-reduced-motion`).toMatch(
+        /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*transition:\s*none;/,
+      );
+      expect(css, `${name} :root[data-motion='reduced']`).toMatch(
+        /:root\[data-motion='reduced'\][\s\S]*transition:\s*none;/,
+      );
+    }
+
+    expect(stationCss).toMatch(/\.fitnessRange\s*\{[^}]*border-radius:\s*0;/s);
+    expect(stationCss).toMatch(/\.fitnessRangeIndicator\s*\{[^}]*border-radius:\s*0;/s);
+    expect(stationCss).toMatch(/\.fitnessRangeBtn\s*\{[^}]*border-radius:\s*0;/s);
+    expect(stationCss).toMatch(/\.fitnessScanLine\s*\{\s*animation:\s*none;/s);
+  });
+
+  it('V1a: exercises all 7 Fitness parts, pinDetail branches (Today/History/defaultRing), and Strip double-click', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/?tab=fitness']}>
+        <DomainsProvider>
+          <StationProvider>
+            <FitnessActivityCard />
+            <FitnessBodyScanCard />
+            <FitnessHistoryCard withConnectors />
+            <FitnessMoveCard now={FROZEN_NOW} />
+            <FitnessTodayCard />
+            <FitnessWeightCard now={FROZEN_NOW} />
+            <FitnessWorkoutCard workout={DEMO_FITNESS_WORKOUTS[0]!} />
+          </StationProvider>
+        </DomainsProvider>
+      </MemoryRouter>,
+    );
+
+    expect(container.querySelector('.fitness-activity')).toBeInTheDocument();
+    expect(container.querySelector('.fitness-scan')).toBeInTheDocument();
+    expect(container.querySelector('.fitness-history')).toBeInTheDocument();
+    expect(container.querySelector('.fitness-move')).toHaveTextContent('TOTAL 2,860 kcal');
+    expect(container.querySelector('.fitness-today')).toBeInTheDocument();
+    expect(container.querySelector('.fitness-weight')).toBeInTheDocument();
+    expect(container.querySelector('.fitness-workout')).toBeInTheDocument();
+
+    // Click Today row, History row, Workout card, and Play button
+    fireEvent.click(container.querySelector('[data-fitness-id="fitness-metric-steps"]')!);
+    expect(container.querySelector('[data-fitness-id="fitness-metric-steps"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    fireEvent.click(container.querySelector('[data-fitness-id="fitness-history-0"]')!);
+    expect(container.querySelector('[data-fitness-id="fitness-history-0"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    fireEvent.click(container.querySelector('article.fitness-workout')!);
+    expect(container.querySelector('article.fitness-workout')).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(container.querySelector('button.fitness-play')!);
+    expect(container.querySelector('article.fitness-workout')).toHaveAttribute('aria-selected', 'true');
+
+    // Full FitnessStation pinDetail branches & Strip double-click
+    const full = renderFitness();
+    fireEvent.click(full.container.querySelector('#fitness-list [data-fitness-id="fitness-metric-steps"]')!);
+    expect(full.container.querySelector('#fitness-anchor-layer [class*="calloutBadge"]')).toHaveTextContent('STP');
+    fireEvent.click(full.container.querySelector('#fitness-list [data-fitness-id="fitness-metric-distance"]')!);
+    expect(full.container.querySelector('#fitness-anchor-layer [class*="calloutBadge"]')).toHaveTextContent('DST');
+    fireEvent.click(full.container.querySelector('#fitness-list [data-fitness-id="fitness-metric-flights"]')!);
+    expect(full.container.querySelector('#fitness-anchor-layer [class*="calloutBadge"]')).toHaveTextContent('FLT');
+    fireEvent.click(full.container.querySelector('#fitness-list [data-fitness-id="fitness-metric-resting-hr"]')!);
+    expect(full.container.querySelector('#fitness-anchor-layer [class*="calloutBadge"]')).toHaveTextContent('RHR');
+
+    // Trends tab -> defaultRing fallback ('FIT')
+    fireEvent.click(full.container.querySelector('[data-testid="fitness-tab-trends"]')!);
+    expect(full.container.querySelector('#fitness-anchor-layer [class*="calloutBadge"]')).toHaveTextContent('FIT');
+    expect(full.container.querySelector('#fitness-anchor-layer [class*="calloutValue"]')).toHaveTextContent('420/600 kcal');
+
+    // Strip double-click -> switches to workouts pane & selects workout ('LOG' on history click)
+    const stripRun = full.container.querySelector('#fitness-strip [data-fitness-id="fitness-workout-run"]')!;
+    fireEvent.doubleClick(stripRun);
+    expect(full.container.querySelector('[data-testid="fitness-tab-workouts"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    fireEvent.click(full.container.querySelector('#fitness-list [data-fitness-id="fitness-history-0"]')!);
+    expect(full.container.querySelector('#fitness-anchor-layer [class*="calloutBadge"]')).toHaveTextContent('LOG');
+  });
+
+  it('D7: Weekly Move switches to 3 ticks (0/400/800) at compact height <=700px', () => {
+    const origH = window.innerHeight;
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 });
+    const { container } = render(<FitnessMoveCard now={FROZEN_NOW} />);
+    const compactTicks = Array.from(container.querySelectorAll('[data-chart="move"] svg text'))
+      .map((el) => el.textContent?.trim())
+      .filter((t) => /^\d+$/.test(t ?? ''));
+    expect(compactTicks).toEqual(['0', '400', '800']);
+
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 });
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    const fullTicks = Array.from(container.querySelectorAll('[data-chart="move"] svg text'))
+      .map((el) => el.textContent?.trim())
+      .filter((t) => /^\d+$/.test(t ?? ''));
+    expect(fullTicks).toEqual(['0', '200', '400', '600', '800']);
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: origH });
+  });
+
+  it('V2: ArrowDown, ArrowUp, Home, and End navigate Fitness listboxes and update selection', () => {
+    const { container } = renderFitness();
+    const moveBtn = container.querySelector<HTMLElement>('#fitness-list [data-fitness-id="fitness-metric-move"]')!;
+    moveBtn.focus();
+    fireEvent.keyDown(moveBtn, { key: 'ArrowDown' });
+    expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-metric-exercise');
+    expect(container.querySelector('#fitness-anchor-layer .earth-marker-name')).toHaveTextContent('Exercise');
+
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-metric-stand');
+    expect(container.querySelector('#fitness-anchor-layer .earth-marker-name')).toHaveTextContent('Stand');
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-metric-move');
+
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
+    expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-metric-stand');
+
+    // Strip listbox navigation
+    const stripRun = container.querySelector<HTMLElement>('#fitness-strip [data-fitness-id="fitness-workout-run"]')!;
+    stripRun.focus();
+    fireEvent.keyDown(stripRun, { key: 'ArrowDown' });
+    expect(document.activeElement).toHaveAttribute('data-fitness-id', 'fitness-workout-strength');
+  });
+
+  it('V1b: PlanetAnchorLayer compactGapDiameter clamps pin geometry via rAF at 1024x600', () => {
+    const origInnerW = window.innerWidth;
+    const origInnerH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 });
+
+    let rafId = 0;
+    const rafMap = new Map<number, FrameRequestCallback>();
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      rafId += 1;
+      rafMap.set(rafId, cb);
+      return rafId;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+      rafMap.delete(id);
+    });
+    const flushRaf = (time = 16) => {
+      const entries = Array.from(rafMap.entries());
+      rafMap.clear();
+      for (const [, cb] of entries) cb(time);
+    };
+
+    window.__vetaSolar = {
+      getState: () => ({
+        mode: 'webgl',
+        focus: 'venus',
+        settled: true,
+        frameCount: 1,
+        texturedFrames: 1,
+        running: true,
+        fallbackReason: null,
+      }),
+      setFocus: vi.fn(),
+      setAnchor: vi.fn(),
+      getAnchor: () => ({
+        yaw: 0,
+        targetYaw: 0,
+        yawVel: 0,
+        settled: true,
+        bearing: 0,
+        restYaw: 0,
+        anchor: { lat: 33, lon: 20 },
+      }),
+    };
+
+    const propsBase: PlanetAnchorLayerProps = {
+      prefix: 'fitness',
+      selectedId: 'fitness-metric-move',
+      tabLabels: FITNESS_TAB_LABELS,
+      resolveLabel: fitnessLabelForId,
+      pinDetail: { value: '420/600 kcal', delta: '70%', tone: 'up', badge: 'MOV' },
+      compactGapDiameter: false,
+    };
+
+    const { rerender, container } = render(<PlanetAnchorLayer {...propsBase} />);
+    act(() => {
+      flushRaf(16);
+    });
+    const unclampedLeft = parseFloat(container.querySelector<HTMLElement>('.earth-marker-dot')!.style.left);
+
+    rerender(<PlanetAnchorLayer {...propsBase} compactGapDiameter />);
+    act(() => {
+      flushRaf(32);
+    });
+    const clampedLeft = parseFloat(container.querySelector<HTMLElement>('.earth-marker-dot')!.style.left);
+    expect(clampedLeft).not.toBe(unclampedLeft);
+    expect(clampedLeft).toBeLessThan(unclampedLeft);
+
+    // Also verify FitnessStation itself passes compactGapDiameter at 1024x600
+    const stationRender = render(
+      <MemoryRouter initialEntries={['/?tab=fitness']}>
+        <DomainsProvider>
+          <StationProvider>
+            <FitnessStation />
+          </StationProvider>
+        </DomainsProvider>
+      </MemoryRouter>,
+    );
+    act(() => {
+      flushRaf(48);
+    });
+    const stationDot = stationRender.container.querySelector<HTMLElement>('#fitness-anchor-layer .earth-marker-dot')!;
+    expect(parseFloat(stationDot.style.left)).toBeLessThan(unclampedLeft);
+
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: origInnerW });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: origInnerH });
   });
 });

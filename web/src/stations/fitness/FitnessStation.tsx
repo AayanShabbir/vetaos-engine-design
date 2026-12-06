@@ -8,6 +8,7 @@ import {
   type FitnessPaneId,
 } from '../../data/fitness';
 import { PlanetAnchorLayer, planetGlass, planetStripGlass, type PinDetail } from '../../shell/PlanetAnchorLayer';
+import { onPlanetListKey } from '../../shell/planetListKey';
 import { useStation } from '../../shell';
 import planet from './FitnessPlanet.module.css';
 import {
@@ -16,7 +17,7 @@ import {
   fitnessMetricId,
   fitnessWorkoutId,
 } from './fitnessAnchor';
-import { clearFitnessAnchor, focusFitnessAnchor, useFitnessSelection } from './fitnessSelection';
+import { clearFitnessAnchor, focusFitnessAnchor, selectFitness, useFitnessSelection } from './fitnessSelection';
 import { FitnessActivityCard } from './parts/FitnessActivityCard';
 import { FitnessBodyScanCard } from './parts/FitnessBodyScanCard';
 import { FitnessHistoryCard } from './parts/FitnessHistoryCard';
@@ -132,7 +133,12 @@ export function FitnessStation({ isExiting = false }: FitnessStationProps) {
           data-fitness-pane="workouts"
           hidden={pane !== 'workouts'}
         >
-          <div className={`${planet.fitnessWorkoutGrid} fitness-workout-grid`}>
+          <div
+            className={`${planet.fitnessWorkoutGrid} fitness-workout-grid`}
+            role="listbox"
+            aria-label="Workouts"
+            onKeyDown={(event) => onPlanetListKey(event, 'data-fitness-id', selectFitness)}
+          >
             {DEMO_FITNESS_WORKOUTS.map((workout) => (
               <FitnessWorkoutCard key={workout.id} workout={workout} />
             ))}

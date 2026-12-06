@@ -4,6 +4,7 @@ import {
   INITIAL_PRIMAL_CHECKLIST,
 } from '../../../data/fitness';
 import { useStation } from '../../../shell';
+import { onPlanetListKey } from '../../../shell/planetListKey';
 import planet from '../FitnessPlanet.module.css';
 import { fitnessWorkoutId } from '../fitnessAnchor';
 import { selectFitness, useFitnessSelection } from '../fitnessSelection';
@@ -22,7 +23,12 @@ export function FitnessStrip() {
         <div className={planet.fitnessStripHead}>
           <span>RECENT WORKOUTS</span>
         </div>
-        <div className={planet.fitnessStripWorkoutList}>
+        <div
+          className={planet.fitnessStripWorkoutList}
+          role="listbox"
+          aria-label="Recent workouts"
+          onKeyDown={(event) => onPlanetListKey(event, 'data-fitness-id', selectFitness)}
+        >
           {DEMO_FITNESS_WORKOUTS.map((w) => {
             const wid = fitnessWorkoutId(w.id);
             const active = selectedId === wid;
@@ -30,10 +36,11 @@ export function FitnessStrip() {
               <button
                 key={w.id}
                 type="button"
+                role="option"
+                aria-selected={active}
                 className={`${planet.fitnessStripWorkoutBtn} ${active ? planet.isSelected : ''}`}
                 data-fitness-id={wid}
                 data-fitness-label={w.title}
-                aria-pressed={active}
                 onClick={() => selectFitness(wid)}
                 onDoubleClick={() => {
                   selectSubTab('fitness', 'workouts');
