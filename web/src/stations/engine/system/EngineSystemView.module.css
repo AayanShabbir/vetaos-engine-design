@@ -450,17 +450,65 @@
 
 @media (height <= 700px), (width <= 1120px) {
   .layout {
-    gap: 10px;
-    padding: 56px 12px 40px 80px;
+    gap: 8px;
+    padding: 52px 12px 36px 80px;
+  }
+
+  .masthead {
+    padding-bottom: 2px;
   }
 
   .grid {
-    gap: 10px;
+    grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 8px;
   }
 
   .card {
-    padding: 10px 12px;
-    gap: 8px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .cardHead {
+    min-height: 20px;
+  }
+
+  .cardTitle {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .switchList {
+    gap: 4px;
+  }
+
+  .switchRow {
+    min-height: 34px;
+    padding: 2px 8px;
+  }
+
+  .switchLabel {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+
+  .switchDesc {
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  .switch {
+    width: 42px;
+    height: 22px;
+    min-width: 42px;
+  }
+
+  .switchThumb {
+    width: 16px;
+    height: 16px;
+  }
+
+  .switch[aria-checked='true'] .switchThumb {
+    transform: translateX(18px);
   }
 }
 
