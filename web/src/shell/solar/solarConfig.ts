@@ -1,5 +1,20 @@
 import type { SolarFocusTarget } from '../backdropArbiter';
 
+export const SOLAR_TEXTURE_ANISOTROPY_CAP = 8;
+export const SPHERE_SEGMENTS = {
+  planet: [96, 64] as const,
+  sun: [128, 64] as const,
+} as const;
+export const RING_RADIAL_SEGMENTS = 128;
+export const RING_THETA_SEGMENTS = 64;
+export const TONE_MAPPING_EXPOSURE = 1.08;
+export const STAR_COUNT = 2400;
+export const SKY_EXPOSURE = 0.2;
+
+export const SUN_TEXTURE_URL = '/assets/planets/4k_sun.webp';
+export const SKY_DOME_TEXTURE_URL = '/assets/planets/4k_stars_milky_way.webp';
+export const SUN_RADIUS = 3.2;
+
 export interface PlanetSpec {
   id: Exclude<SolarFocusTarget, 'sun' | 'overview'> | 'uranus' | 'neptune';
   name: string;
@@ -10,13 +25,19 @@ export interface PlanetSpec {
   tilt: number;
   initialAngle: number;
   textureUrl: string;
+  normalTextureUrl?: string;
+  nightTextureUrl?: string;
+  cloudsTextureUrl?: string;
+  specularTextureUrl?: string;
   ringTextureUrl?: string;
+  cloudScale?: number;
+  cloudSpeed?: number;
+  atmoColor?: readonly [number, number, number];
+  atmoScale?: number;
+  atmoStrength?: number;
   focusOffset: readonly [number, number, number];
   lookOffset: readonly [number, number, number];
 }
-
-export const SUN_TEXTURE_URL = '/assets/planets/2k_sun.jpg';
-export const SUN_RADIUS = 3.2;
 
 export const PLANET_SPECS: readonly PlanetSpec[] = [
   {
@@ -28,7 +49,8 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     axialSpeed: 0.06,
     tilt: 0.03,
     initialAngle: 0.85,
-    textureUrl: '/assets/planets/2k_mercury.jpg',
+    textureUrl: '/assets/planets/4k_mercury.webp',
+    normalTextureUrl: '/assets/planets/4k_mercury_normal.webp',
     focusOffset: [2.3, 0.9, 3.1],
     lookOffset: [-0.55, 0.05, 0],
   },
@@ -41,7 +63,13 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     axialSpeed: -0.03,
     tilt: 3.1,
     initialAngle: 2.1,
-    textureUrl: '/assets/planets/2k_venus_atmosphere.jpg',
+    textureUrl: '/assets/planets/4k_venus_surface.webp',
+    cloudsTextureUrl: '/assets/planets/4k_venus_atmosphere.webp',
+    cloudScale: 1.016,
+    cloudSpeed: -0.025,
+    atmoColor: [0.96, 0.78, 0.44],
+    atmoScale: 1.045,
+    atmoStrength: 0.45,
     focusOffset: [3.3, 1.25, 4.3],
     lookOffset: [-0.8, 0.08, 0],
   },
@@ -54,7 +82,16 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     axialSpeed: 0.08,
     tilt: 0.41,
     initialAngle: -0.55,
-    textureUrl: '/assets/earth/earth_atmos_2048.jpg',
+    textureUrl: '/assets/planets/4k_earth_day.webp',
+    normalTextureUrl: '/assets/planets/4k_earth_normal.webp',
+    nightTextureUrl: '/assets/planets/4k_earth_night.webp',
+    cloudsTextureUrl: '/assets/planets/4k_earth_clouds.webp',
+    specularTextureUrl: '/assets/planets/4k_earth_specular.webp',
+    cloudScale: 1.014,
+    cloudSpeed: -0.018,
+    atmoColor: [0.46, 0.72, 0.98],
+    atmoScale: 1.045,
+    atmoStrength: 0.62,
     focusOffset: [6.0, 1.2, 8.0],
     lookOffset: [-2.75, -2.8, 0],
   },
@@ -67,7 +104,11 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     axialSpeed: 0.075,
     tilt: 0.44,
     initialAngle: 1.35,
-    textureUrl: '/assets/planets/2k_mars.jpg',
+    textureUrl: '/assets/planets/4k_mars.webp',
+    normalTextureUrl: '/assets/planets/4k_mars_normal.webp',
+    atmoColor: [0.95, 0.56, 0.36],
+    atmoScale: 1.032,
+    atmoStrength: 0.34,
     focusOffset: [2.7, 1.05, 3.6],
     lookOffset: [-0.65, 0.06, 0],
   },
@@ -80,7 +121,10 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     axialSpeed: 0.14,
     tilt: 0.05,
     initialAngle: -2.15,
-    textureUrl: '/assets/planets/2k_jupiter.jpg',
+    textureUrl: '/assets/planets/4k_jupiter.webp',
+    atmoColor: [0.96, 0.84, 0.68],
+    atmoScale: 1.028,
+    atmoStrength: 0.24,
     focusOffset: [7.2, 2.7, 9.4],
     lookOffset: [-1.8, 0.15, 0],
   },
@@ -93,8 +137,11 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     axialSpeed: 0.12,
     tilt: 0.47,
     initialAngle: 0.55,
-    textureUrl: '/assets/planets/2k_saturn.jpg',
-    ringTextureUrl: '/assets/planets/2k_saturn_ring_alpha.png',
+    textureUrl: '/assets/planets/4k_saturn.webp',
+    ringTextureUrl: '/assets/planets/4k_saturn_ring_alpha.webp',
+    atmoColor: [0.96, 0.88, 0.68],
+    atmoScale: 1.028,
+    atmoStrength: 0.24,
     focusOffset: [7.4, 3.1, 9.8],
     lookOffset: [-1.85, 0.15, 0],
   },
@@ -108,6 +155,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     tilt: 1.7,
     initialAngle: 2.7,
     textureUrl: '/assets/planets/2k_uranus.jpg',
+    atmoColor: [0.62, 0.9, 0.95],
+    atmoScale: 1.03,
+    atmoStrength: 0.32,
     focusOffset: [4.5, 1.7, 5.8],
     lookOffset: [-1.0, 0.1, 0],
   },
@@ -121,6 +171,9 @@ export const PLANET_SPECS: readonly PlanetSpec[] = [
     tilt: 0.49,
     initialAngle: -1.35,
     textureUrl: '/assets/planets/2k_neptune.jpg',
+    atmoColor: [0.38, 0.64, 1.0],
+    atmoScale: 1.03,
+    atmoStrength: 0.38,
     focusOffset: [4.4, 1.65, 5.6],
     lookOffset: [-1.0, 0.1, 0],
   },
@@ -155,12 +208,12 @@ export interface OverviewPlanetStyle {
 export const OVERVIEW_PLANET_STYLES: Record<PlanetSpec['id'], OverviewPlanetStyle> = {
   mercury: { rimColor: [0.92, 0.88, 0.82], rimStrength: 0.48, albedoBoost: 1.45, nightLift: 1.35 },
   venus: { rimColor: [1.0, 0.86, 0.62], rimStrength: 0.42, albedoBoost: 1.05, nightLift: 1.15 },
-  earth: { rimColor: [0.54, 0.76, 0.96], rimStrength: 0.50, albedoBoost: 1.15, nightLift: 1.32 },
-  mars: { rimColor: [0.98, 0.64, 0.44], rimStrength: 0.48, albedoBoost: 1.28, nightLift: 1.30 },
-  jupiter: { rimColor: [0.96, 0.82, 0.66], rimStrength: 0.34, albedoBoost: 1.05, nightLift: 1.10 },
-  saturn: { rimColor: [0.96, 0.88, 0.68], rimStrength: 0.36, albedoBoost: 1.10, nightLift: 1.15 },
-  uranus: { rimColor: [0.64, 0.92, 0.96], rimStrength: 0.44, albedoBoost: 1.10, nightLift: 1.15 },
-  neptune: { rimColor: [0.46, 0.72, 1.0], rimStrength: 0.50, albedoBoost: 1.25, nightLift: 1.25 },
+  earth: { rimColor: [0.54, 0.76, 0.96], rimStrength: 0.5, albedoBoost: 1.15, nightLift: 1.32 },
+  mars: { rimColor: [0.98, 0.64, 0.44], rimStrength: 0.48, albedoBoost: 1.28, nightLift: 1.3 },
+  jupiter: { rimColor: [0.96, 0.82, 0.66], rimStrength: 0.34, albedoBoost: 1.05, nightLift: 1.1 },
+  saturn: { rimColor: [0.96, 0.88, 0.68], rimStrength: 0.36, albedoBoost: 1.1, nightLift: 1.15 },
+  uranus: { rimColor: [0.64, 0.92, 0.96], rimStrength: 0.44, albedoBoost: 1.1, nightLift: 1.15 },
+  neptune: { rimColor: [0.46, 0.72, 1.0], rimStrength: 0.5, albedoBoost: 1.25, nightLift: 1.25 },
 };
 
 export const FALLBACK_STILLS: Record<SolarFocusTarget, string> = {

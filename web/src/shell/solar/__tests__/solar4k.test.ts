@@ -1,0 +1,450 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import * as solarConfig from '../solarConfig';
+import { createSolarController, type SolarScheduler, type ThreeModuleLike } from '../solarScene';
+
+interface ManifestFileEntry {
+  file: string;
+  width?: number;
+  height?: number;
+}
+
+class FakeScheduler implements SolarScheduler {
+  private nextId = 1;
+  private timeMs = 0;
+  private queue = new Map<number, (time: number) => void>();
+
+  requestAnimationFrame = (cb: (time: number) => void): number => {
+    const id = this.nextId++;
+    this.queue.set(id, cb);
+    return id;
+  };
+  cancelAnimationFrame = (id: number): void => {
+    this.queue.delete(id);
+  };
+  now = (): number => this.timeMs;
+  step(dtMs = 16): void {
+    this.timeMs += dtMs;
+    const entries = Array.from(this.queue.entries());
+    this.queue.clear();
+    for (const [, cb] of entries) cb(this.timeMs);
+  }
+}
+
+function createInspectorThree(maxAnisotropy = 16) {
+  const sphereCalls: Array<{ r: number; wSeg: number; hSeg: number }> = [];
+  const ringCalls: Array<{ inner: number; outer: number; thetaSeg: number; phiSeg?: number }> = [];
+  const shaderMaterials: Array<{
+    uniforms: Record<string, { value: unknown }>;
+    vertexShader: string;
+    fragmentShader: string;
+    side?: unknown;
+    dispose: () => void;
+  }> = [];
+  const standardMaterialCalls: unknown[] = [];
+  const pointsCalls: Array<{
+    geo: { attributes: Record<string, { array: Float32Array; itemSize: number }> };
+    mat: { uniforms?: Record<string, { value: unknown }>; fragmentShader?: string };
+  }> = [];
+  const loadedTextures: Array<{
+    url: string;
+    colorSpace: unknown;
+    anisotropy: number;
+    generateMipmaps: boolean;
+    minFilter: unknown;
+    wrapS: unknown;
+  }> = [];
+  let rendererInstance: Record<string, unknown> | null = null;
+
+  class Vec3 {
+    x: number;
+    y: number;
+    z: number;
+    constructor(x = 0, y = 0, z = 0) {
+      this.x = x;
+      this.y = y;
+      this.z = z;
+    }
+    set(x: number, y: number, z: number) {
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      return this;
+    }
+    copy(v: Vec3) {
+      this.x = v.x;
+      this.y = v.y;
+      this.z = v.z;
+      return this;
+    }
+    clone() {
+      return new Vec3(this.x, this.y, this.z);
+    }
+    add(v: Vec3) {
+      this.x += v.x;
+      this.y += v.y;
+      this.z += v.z;
+      return this;
+    }
+    multiplyScalar(s: number) {
+      this.x *= s;
+      this.y *= s;
+      this.z *= s;
+      return this;
+    }
+    project() {
+      return this;
+    }
+  }
+
+  class Obj3D {
+    position = new Vec3();
+    rotation = { x: 0, y: 0, z: 0 };
+    scale = new Vec3(1, 1, 1);
+    children: Obj3D[] = [];
+    visible = true;
+    add(c: Obj3D) {
+      this.children.push(c);
+      return this;
+    }
+  }
+
+  class Geo {
+    attributes: Record<string, { array: Float32Array; itemSize: number }> = {};
+    rotateX() {
+      return this;
+    }
+    setAttribute(name: string, attr: { array: Float32Array; itemSize: number }) {
+      this.attributes[name] = attr;
+    }
+    setFromPoints() {
+      return this;
+    }
+    dispose() {}
+  }
+
+  const three = {
+    Scene: class extends Obj3D {
+      background: unknown = null;
+    },
+    PerspectiveCamera: class extends Obj3D {
+      aspect = 1;
+      fov = 42;
+      updateProjectionMatrix() {}
+      lookAt() {}
+    },
+    WebGLRenderer: class {
+      domElement: HTMLCanvasElement;
+      toneMapping: unknown = null;
+      toneMappingExposure = 1;
+      outputColorSpace: unknown = null;
+      capabilities = { getMaxAnisotropy: () => maxAnisotropy };
+      constructor(cfg: Record<string, unknown>) {
+        this.domElement = cfg.canvas as HTMLCanvasElement;
+        rendererInstance = this as unknown as Record<string, unknown>;
+      }
+      setPixelRatio() {}
+      setSize() {}
+      render() {}
+      dispose() {}
+    },
+    SphereGeometry: class extends Geo {
+      constructor(r: number, wSeg: number, hSeg: number) {
+        super();
+        sphereCalls.push({ r, wSeg, hSeg });
+      }
+    },
+    RingGeometry: class extends Geo {
+      constructor(inner: number, outer: number, thetaSeg: number, phiSeg?: number) {
+        super();
+        ringCalls.push({ inner, outer, thetaSeg, phiSeg });
+      }
+    },
+    PlaneGeometry: Geo,
+    BufferGeometry: Geo,
+    BufferAttribute: class {
+      array: Float32Array;
+      itemSize: number;
+      constructor(array: Float32Array, itemSize: number) {
+        this.array = array;
+        this.itemSize = itemSize;
+      }
+    },
+    PointsMaterial: class {
+      dispose() {}
+    },
+    Points: class extends Obj3D {
+      constructor(geo: Geo, mat: { uniforms?: Record<string, { value: unknown }>; fragmentShader?: string }) {
+        super();
+        pointsCalls.push({ geo, mat });
+      }
+    },
+    MeshBasicMaterial: class {
+      dispose() {}
+    },
+    MeshStandardMaterial: class {
+      constructor(opts: unknown) {
+        standardMaterialCalls.push(opts);
+      }
+      dispose() {}
+    },
+    ShaderMaterial: class {
+      uniforms: Record<string, { value: unknown }>;
+      vertexShader: string;
+      fragmentShader: string;
+      side?: unknown;
+      constructor(opts: {
+        uniforms: Record<string, { value: unknown }>;
+        vertexShader: string;
+        fragmentShader: string;
+        side?: unknown;
+      }) {
+        this.uniforms = opts.uniforms;
+        this.vertexShader = opts.vertexShader;
+        this.fragmentShader = opts.fragmentShader;
+        this.side = opts.side;
+        shaderMaterials.push(this);
+      }
+      dispose() {}
+    },
+    LineBasicMaterial: class {
+      dispose() {}
+    },
+    Mesh: class extends Obj3D {
+      material?: unknown;
+      constructor(_geo?: unknown, mat?: unknown) {
+        super();
+        this.material = mat;
+      }
+    },
+    LineLoop: Obj3D,
+    Group: Obj3D,
+    AmbientLight: class extends Obj3D {
+      intensity = 1;
+      constructor(_c: unknown, i: number) {
+        super();
+        this.intensity = i;
+      }
+    },
+    PointLight: Obj3D,
+    TextureLoader: class {
+      load(url: string, onLoad?: (t: unknown) => void) {
+        const tex = {
+          url,
+          colorSpace: null as unknown,
+          anisotropy: 1,
+          generateMipmaps: false,
+          minFilter: null as unknown,
+          wrapS: null as unknown,
+          dispose() {},
+        };
+        loadedTextures.push(tex);
+        onLoad?.(tex);
+        return tex;
+      }
+    },
+    Color: class {},
+    Vector3: Vec3,
+    DoubleSide: 'DoubleSide',
+    BackSide: 'BackSide',
+    AdditiveBlending: 'AdditiveBlending',
+    NormalBlending: 'NormalBlending',
+    SRGBColorSpace: 'srgb',
+    NoColorSpace: 'none',
+    ACESFilmicToneMapping: 'ACESFilmicToneMapping',
+    LinearMipmapLinearFilter: 'LinearMipmapLinearFilter',
+    RepeatWrapping: 'RepeatWrapping',
+  };
+
+  return {
+    three: three as unknown as ThreeModuleLike,
+    sphereCalls,
+    ringCalls,
+    shaderMaterials,
+    standardMaterialCalls,
+    pointsCalls,
+    loadedTextures,
+    getRenderer: () => rendererInstance,
+  };
+}
+
+describe('Solar 4K Upgrade', () => {
+  it('manifest.json lists all 4K hero maps at 4096x2048, ring at 4096x256, and every solarConfig asset URL exists in manifest', () => {
+    const manifestPath = path.resolve(process.cwd(), 'public/assets/planets/manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as { files: ManifestFileEntry[] };
+    const byFile = new Map(manifest.files.map((f) => [f.file, f]));
+
+    const expected4kMaps = [
+      '4k_sun.webp',
+      '4k_mercury.webp',
+      '4k_mercury_normal.webp',
+      '4k_venus_surface.webp',
+      '4k_venus_atmosphere.webp',
+      '4k_earth_day.webp',
+      '4k_earth_night.webp',
+      '4k_earth_clouds.webp',
+      '4k_earth_normal.webp',
+      '4k_earth_specular.webp',
+      '4k_mars.webp',
+      '4k_mars_normal.webp',
+      '4k_jupiter.webp',
+      '4k_saturn.webp',
+      '4k_stars_milky_way.webp',
+    ];
+    for (const file of expected4kMaps) {
+      const entry = byFile.get(file);
+      expect(entry, `manifest missing ${file}`).toBeDefined();
+      expect(entry?.width).toBe(4096);
+      expect(entry?.height).toBe(2048);
+    }
+
+    const ringEntry = byFile.get('4k_saturn_ring_alpha.webp');
+    expect(ringEntry, 'manifest missing 4k_saturn_ring_alpha.webp').toBeDefined();
+    expect(ringEntry?.width).toBe(4096);
+    expect(ringEntry?.height).toBe(256);
+
+    const cfg = solarConfig as Record<string, unknown>;
+    const urls: string[] = [
+      String(cfg.SUN_TEXTURE_URL),
+      String(cfg.SKY_DOME_TEXTURE_URL),
+    ];
+    for (const p of solarConfig.PLANET_SPECS as unknown as ReadonlyArray<Record<string, unknown>>) {
+      for (const key of ['textureUrl', 'ringTextureUrl', 'normalTextureUrl', 'nightTextureUrl', 'cloudsTextureUrl', 'specularTextureUrl']) {
+        if (typeof p[key] === 'string') urls.push(p[key] as string);
+      }
+    }
+    for (const u of urls) {
+      expect(u.startsWith('/assets/planets/'), `expected /assets/planets/ prefix for ${u}`).toBe(true);
+      const leaf = u.replace('/assets/planets/', '');
+      expect(byFile.has(leaf), `manifest missing ${leaf}`).toBe(true);
+    }
+  });
+
+  it('exports 4K config constants for anisotropy, segments, exposure, stars, and sky', () => {
+    const cfg = solarConfig as Record<string, unknown>;
+    expect(cfg.SOLAR_TEXTURE_ANISOTROPY_CAP).toBe(8);
+    expect(cfg.RING_RADIAL_SEGMENTS).toBe(128);
+    expect(cfg.TONE_MAPPING_EXPOSURE).toBeCloseTo(1.08, 2);
+    expect(cfg.STAR_COUNT).toBe(2400);
+    expect(Number(cfg.SKY_EXPOSURE)).toBeGreaterThanOrEqual(0.15);
+    expect(Number(cfg.SKY_EXPOSURE)).toBeLessThanOrEqual(0.26);
+    expect(cfg.SPHERE_SEGMENTS).toEqual({
+      planet: [96, 64],
+      sun: [128, 64],
+    });
+    expect(solarConfig.SUN_TEXTURE_URL).toBe('/assets/planets/4k_sun.webp');
+  });
+
+  it('configures ACESFilmicToneMapping, SRGBColorSpace, anisotropy cap, and high-res geometries', () => {
+    const inspector = createInspectorThree(16);
+    const canvas = document.createElement('canvas');
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas,
+      initialFocus: 'overview',
+      reducedMotion: false,
+      scheduler,
+      onFallback: () => {},
+    });
+
+    const renderer = inspector.getRenderer()!;
+    expect(renderer.toneMapping).toBe('ACESFilmicToneMapping');
+    expect(renderer.toneMappingExposure).toBeCloseTo(1.08, 2);
+    expect(renderer.outputColorSpace).toBe('srgb');
+
+    // Sun 128x64, planets >= 96x64, Saturn ring 128 radial & >= 64 theta
+    const sunSphere = inspector.sphereCalls.find((s) => s.r === solarConfig.SUN_RADIUS);
+    expect(sunSphere).toBeDefined();
+    expect(sunSphere!.wSeg).toBeGreaterThanOrEqual(128);
+    expect(sunSphere!.hSeg).toBeGreaterThanOrEqual(64);
+
+    for (const p of solarConfig.PLANET_SPECS) {
+      const planetSphere = inspector.sphereCalls.find((s) => s.r === p.radius);
+      expect(planetSphere, `missing sphere for ${p.id}`).toBeDefined();
+      expect(planetSphere!.wSeg).toBeGreaterThanOrEqual(96);
+      expect(planetSphere!.hSeg).toBeGreaterThanOrEqual(64);
+    }
+
+    expect(inspector.ringCalls.length).toBeGreaterThanOrEqual(1);
+    expect(inspector.ringCalls[0]!.thetaSeg).toBeGreaterThanOrEqual(128);
+    expect(inspector.ringCalls[0]!.phiSeg ?? 0).toBeGreaterThanOrEqual(64);
+
+    // Textures get anisotropy = min(8, max), mipmaps, RepeatWrapping on S, and proper colorSpace
+    expect(inspector.loadedTextures.length).toBeGreaterThan(10);
+    for (const tex of inspector.loadedTextures) {
+      expect(tex.anisotropy).toBe(8);
+      expect(tex.generateMipmaps).toBe(true);
+      expect(tex.minFilter).toBe('LinearMipmapLinearFilter');
+      expect(tex.wrapS).toBe('RepeatWrapping');
+      if (tex.url.includes('normal') || tex.url.includes('specular') || tex.url.includes('ring_alpha')) {
+        expect(tex.colorSpace).toBe('none');
+      } else {
+        expect(tex.colorSpace).toBe('srgb');
+      }
+    }
+
+    ctrl.dispose();
+  });
+
+  it('animates Sun uTime per frame and freezes uTime under prefers-reduced-motion', () => {
+    const inspector = createInspectorThree();
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'overview',
+      reducedMotion: false,
+      scheduler,
+      onFallback: () => {},
+    });
+    ctrl.start();
+
+    const sunMat = inspector.shaderMaterials.find((m) => 'uSunMap' in m.uniforms && 'uTime' in m.uniforms);
+    expect(sunMat, 'Sun ShaderMaterial must have uTime uniform').toBeDefined();
+    const t0 = Number(sunMat!.uniforms.uTime!.value);
+    scheduler.step(50);
+    const t1 = Number(sunMat!.uniforms.uTime!.value);
+    expect(t1).toBeGreaterThan(t0);
+
+    ctrl.setReducedMotion(true);
+    const tFrozen = Number(sunMat!.uniforms.uTime!.value);
+    scheduler.step(50);
+    expect(Number(sunMat!.uniforms.uTime!.value)).toBe(tFrozen);
+
+    ctrl.dispose();
+  });
+
+  it('uses unified hero ShaderMaterials in close mode (zero MeshStandardMaterial) and radial ring/planet shadows on Saturn', () => {
+    const inspector = createInspectorThree();
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'saturn',
+      reducedMotion: true,
+      scheduler,
+      onFallback: () => {},
+    });
+
+    expect(inspector.standardMaterialCalls).toHaveLength(0);
+
+    const ringMat = inspector.shaderMaterials.find((m) => 'uRingMap' in m.uniforms && 'uInnerR' in m.uniforms);
+    expect(ringMat, 'Saturn ring must use radial ShaderMaterial').toBeDefined();
+    expect(ringMat!.fragmentShader).toMatch(/shadow|uPlanetRadius|uPlanetCenter/i);
+
+    const saturnMat = inspector.shaderMaterials.find(
+      (m) => 'uMap' in m.uniforms && /ringShadow|uRingInner|uRingOuter/i.test(m.fragmentShader),
+    );
+    expect(saturnMat, 'Saturn planet shader must include ring-shadow term').toBeDefined();
+
+    // Starfield uses Points + ShaderMaterial with 2400 stars and circular gl_PointCoord discard
+    const starPoints = inspector.pointsCalls.find((p) => p.geo.attributes.position?.array.length === 2400 * 3);
+    expect(starPoints, 'Starfield must use 2400 Points').toBeDefined();
+    expect(starPoints!.mat.fragmentShader).toContain('gl_PointCoord');
+    expect(starPoints!.mat.fragmentShader).toContain('discard');
+
+    ctrl.dispose();
+  });
+});
