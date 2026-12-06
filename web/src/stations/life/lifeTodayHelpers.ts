@@ -46,7 +46,7 @@ export function countHarnessStatuses(specs: readonly { holoStatus: HoloStatus }[
     idle,
     error,
     offline,
-    summary: `${running} R · ${idle} I · ${error} E · ${offline} O`,
+    summary: `${running} running · ${idle} idle · ${error} error · ${offline} offline`,
     ariaLabel: `${running} running, ${idle} idle, ${error} error, ${offline} offline`,
   };
 }

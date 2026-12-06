@@ -56,6 +56,7 @@ function createInspectorThree(maxAnisotropy = 16) {
     wrapS: unknown;
   }> = [];
   let rendererInstance: Record<string, unknown> | null = null;
+  const initTextureCalls: Array<{ url?: string }> = [];
 
   class Vec3 {
     x: number;
@@ -147,6 +148,9 @@ function createInspectorThree(maxAnisotropy = 16) {
       setPixelRatio() {}
       setSize() {}
       render() {}
+      initTexture(tex: { url?: string }) {
+        initTextureCalls.push(tex);
+      }
       dispose() {}
     },
     SphereGeometry: class extends Geo {
@@ -265,6 +269,7 @@ function createInspectorThree(maxAnisotropy = 16) {
     standardMaterialCalls,
     pointsCalls,
     loadedTextures,
+    initTextureCalls,
     getRenderer: () => rendererInstance,
   };
 }
@@ -524,5 +529,107 @@ describe('Solar 4K Upgrade', () => {
     expect(coronaMat!.uniforms.uIntensity!.value).toBe(1);
 
     ctrl.dispose();
+  });
+
+  it('drains deferredLoads under reducedMotion=true so all 18 assets load and texturedFrames>0 with frozen Sun uTime', () => {
+    const inspector = createInspectorThree();
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'overview',
+      reducedMotion: true,
+      scheduler,
+      onFallback: () => {},
+    });
+    ctrl.start();
+
+    const urls = inspector.loadedTextures.map((t) => t.url);
+    expect(urls).toHaveLength(18);
+    expect(urls).toContain('/assets/planets/4k_mercury_normal.webp');
+    expect(urls).toContain('/assets/planets/4k_venus_atmosphere.webp');
+    expect(urls).toContain('/assets/planets/4k_mars_normal.webp');
+    expect(urls).toContain('/assets/planets/4k_saturn_ring_alpha.webp');
+
+    const state = ctrl.getState();
+    expect(state.texturedFrames).toBeGreaterThan(0);
+
+    const sunMat = inspector.shaderMaterials.find((m) => 'uSunMap' in m.uniforms && 'uTime' in m.uniforms);
+    const t0 = Number(sunMat!.uniforms.uTime!.value);
+    scheduler.step(50);
+    ctrl.setFocus('saturn');
+    expect(Number(sunMat!.uniforms.uTime!.value)).toBe(t0);
+
+    ctrl.dispose();
+  });
+
+  it('defers non-focused initTexture uploads during active focus transition and uploads at most 1 texture per frame', async () => {
+    const origFetch = globalThis.fetch;
+    const origCreateImageBitmap = globalThis.createImageBitmap;
+    const origTexture = (inspectorThreeTextureShim());
+    function inspectorThreeTextureShim() {
+      return class FakeTex {
+        colorSpace: unknown = null;
+        anisotropy = 1;
+        generateMipmaps = false;
+        minFilter: unknown = null;
+        wrapS: unknown = null;
+        flipY = true;
+        needsUpdate = false;
+        image: unknown = null;
+        dispose() {}
+      };
+    }
+
+    const closedBitmaps: number[] = [];
+    globalThis.fetch = (async () => ({
+      ok: true,
+      blob: async () => new Blob([]),
+    })) as unknown as typeof fetch;
+    globalThis.createImageBitmap = (async () => ({
+      close: () => {
+        closedBitmaps.push(1);
+      },
+    })) as unknown as typeof createImageBitmap;
+
+    const inspector = createInspectorThree();
+    (inspector.three as unknown as Record<string, unknown>).Texture = origTexture;
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'overview',
+      reducedMotion: false,
+      scheduler,
+      onFallback: () => {},
+    });
+
+    try {
+      ctrl.start();
+      // Let all 14 initial fetches + createImageBitmap resolve into readyBitmaps
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      // Immediately switch focus to mars at startup before textures finish uploading
+      scheduler.step(16);
+      ctrl.setFocus('mars');
+      expect(ctrl.getState().settled).toBe(false);
+
+      // Step 6 frames while Mars camera tween is still active; each frame must do <= 1 initTexture
+      let prevInitCount = inspector.initTextureCalls.length;
+      for (let i = 0; i < 6; i += 1) {
+        scheduler.step(16);
+        const delta = inspector.initTextureCalls.length - prevInitCount;
+        expect(delta).toBeLessThanOrEqual(1);
+        prevInitCount = inspector.initTextureCalls.length;
+      }
+      // During active Mars transition, non-focused uploads are skipped/deferred
+      expect(inspector.initTextureCalls.length).toBeLessThanOrEqual(2);
+    } finally {
+      ctrl.dispose();
+      globalThis.fetch = origFetch;
+      globalThis.createImageBitmap = origCreateImageBitmap;
+    }
   });
 });

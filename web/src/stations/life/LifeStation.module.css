@@ -30,6 +30,7 @@
   gap: 10px;
   padding: 12px;
   overflow: auto;
+  scroll-padding-block: 12px;
   pointer-events: auto;
 }
 
@@ -69,9 +70,13 @@
   bottom: 44px;
   z-index: 15;
   display: flex;
-  gap: 8px;
-  height: 140px;
-  padding: 8px;
+  gap: 10px;
+  height: auto;
+  min-height: 152px;
+  max-height: 176px;
+  padding: 12px 14px;
+  overflow: hidden auto;
+  scroll-padding-block: 10px;
   pointer-events: auto;
 }
 
@@ -82,10 +87,17 @@
   flex-direction: column;
   gap: 4px;
   overflow: hidden auto;
-  padding: 4px 0 12px;
-  scroll-padding-block: 8px;
+  padding: 4px 2px 16px 0;
+  scroll-padding-block: 10px;
   scrollbar-width: thin;
   scrollbar-color: var(--hv-edge-dim) transparent;
+}
+
+.lifeScroll:focus-visible,
+.lifeInspector:focus-visible,
+.lifeStrip:focus-visible {
+  outline: 2px solid var(--hv-focus-ring);
+  outline-offset: -2px;
 }
 
 .lifeHeader,
@@ -219,9 +231,9 @@
 .lifeClockTime {
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 32px;
+  line-height: 28px;
   letter-spacing: -0.02em;
   color: var(--hv-text-primary);
 }
@@ -314,11 +326,13 @@
   .lifeStrip {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 8px;
     height: auto;
-    max-height: 148px;
-    padding: 8px;
+    min-height: 0;
+    max-height: 156px;
+    padding: 10px 12px;
     overflow: hidden auto;
+    scroll-padding-block: 10px;
   }
 
   .lifeStripCell {
@@ -332,6 +346,24 @@
   .lifeRings svg {
     width: 56px;
     height: 56px;
+  }
+
+  /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
+  .lifeRings :global(.life-chart-rings) {
+    min-height: 0;
+    gap: 10px;
+  }
+
+  /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
+  .lifeRings :global(.life-chart-ring-values) {
+    gap: 3px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
+  .lifeRings :global(.life-chart-ring-values) li {
+    white-space: nowrap;
   }
 }
 
@@ -568,9 +600,10 @@
 
 .lifeAgentsHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
 }
 
 .lifeAgentsTitle {
@@ -1104,8 +1137,8 @@
   align-items: center;
   gap: 8px;
   height: auto;
-  min-height: 44px;
-  padding: 8px 10px;
+  min-height: 38px;
+  padding: 6px 10px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 28%, transparent);
   border-radius: var(--apple-radius-10);
   background: color-mix(in srgb, var(--hv-surface) 64%, transparent);
@@ -1160,8 +1193,8 @@
   flex-wrap: wrap;
   gap: 2px 6px;
   height: auto;
-  min-height: 36px;
-  padding: 7px 10px;
+  min-height: 32px;
+  padding: 5px 10px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent);
   border-radius: var(--apple-radius-10);
   background: color-mix(in srgb, var(--hv-surface) 60%, transparent);
@@ -1209,8 +1242,8 @@
   align-items: center;
   gap: 10px;
   height: auto;
-  min-height: 52px;
-  padding: 8px 10px;
+  min-height: 46px;
+  padding: 6px 10px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 22%, transparent);
   border-radius: var(--apple-radius-10);
   background: color-mix(in srgb, var(--hv-surface) 60%, transparent);
@@ -1387,7 +1420,7 @@
   font-size: 11px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
-  color: var(--hv-text-secondary);
+  color: var(--hv-text-primary);
   background: color-mix(in srgb, var(--hv-surface) 72%, transparent);
 }
 

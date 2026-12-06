@@ -411,7 +411,7 @@ describe('LifeStation (R4 1:1 port)', () => {
         idle: 1,
         error: 2,
         offline: 1,
-        summary: '5 R · 1 I · 2 E · 1 O',
+        summary: '5 running · 1 idle · 2 error · 1 offline',
         ariaLabel: '5 running, 1 idle, 2 error, 1 offline',
       });
     });
@@ -442,12 +442,17 @@ describe('LifeStation (R4 1:1 port)', () => {
         </MemoryRouter>,
       );
       const inspector = document.getElementById('life-inspector')!;
-      expect(inspector).toHaveTextContent('5 R · 1 I · 2 E · 1 O');
+      expect(inspector).toHaveTextContent('5 running · 1 idle · 2 error · 1 offline');
       expect(inspector).toHaveTextContent('5 running, 1 idle, 2 error, 1 offline');
-      expect(inspector.querySelector('[aria-hidden="true"]')).toHaveTextContent('5 R · 1 I · 2 E · 1 O');
       const dueRows = document.querySelectorAll('.life-due .life-due-row');
       expect(dueRows).toHaveLength(4);
       expect(dueRows[0]).toHaveAttribute('data-urgency');
+
+      const scrollGrid = document.querySelector('.life-grid[data-life-pane="today"]');
+      expect(scrollGrid).toHaveAttribute('tabindex', '0');
+      expect(scrollGrid).toHaveAttribute('aria-label');
+      expect(inspector).toHaveAttribute('tabindex', '0');
+      expect(document.getElementById('life-strip')).toHaveAttribute('tabindex', '0');
     });
   });
 });

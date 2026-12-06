@@ -49,11 +49,11 @@ export function LifeStation() {
         {activePane === 'week' ? <LifeWeekList now={now} /> : null}
         {activePane === 'goals' ? <LifeGoalsList now={now} /> : null}
       </aside>
-      <aside id="life-inspector" className={`${planetGlass} ${styles.lifeInspector} ${selectedId === 'life-tab-today' ? styles.lifeTodayInspector : ''}`}>
+      <aside id="life-inspector" tabIndex={0} aria-label="Life inspector" className={`${planetGlass} ${styles.lifeInspector} ${selectedId === 'life-tab-today' ? styles.lifeTodayInspector : ''}`}>
         <LifeInspector now={now} pane={activePane} />
       </aside>
       {activePane === 'today' ? (
-        <div id="life-strip" className={`${planetStripGlass} ${styles.lifeStrip}`}>
+        <div id="life-strip" tabIndex={0} role="region" aria-label="Activity and stocks" className={`${planetStripGlass} ${styles.lifeStrip}`}>
           <LifeTodayStrip />
         </div>
       ) : null}

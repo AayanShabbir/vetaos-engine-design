@@ -105,7 +105,7 @@ export function LifeTodayList({ now }: { now: Date }) {
   ];
 
   return (
-    <div className={`${styles.lifeScroll} life-grid`} data-life-pane="today">
+    <div className={`${styles.lifeScroll} life-grid`} data-life-pane="today" tabIndex={0} aria-label="Life today items">
       <div className={`${styles.lifeHero} life-hero`}>
         <div className="life-clock">
           <div className={`${styles.lifeClockTime} life-clock-time`}>{formatLifeClockTime(now)}</div>
