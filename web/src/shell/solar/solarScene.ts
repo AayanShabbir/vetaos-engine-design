@@ -822,11 +822,11 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     starPositions[i * 3 + 2] = dist * Math.sin(phi) * Math.sin(theta);
 
     const [cr, cg, cb] = blackbodyColor(nextRand());
-    const mag = 0.45 + Math.pow(nextRand(), 2.2) * 0.75;
+    const mag = 0.55 + Math.pow(nextRand(), 2.2) * 1.65;
     starColors[i * 3] = cr * mag;
     starColors[i * 3 + 1] = cg * mag;
     starColors[i * 3 + 2] = cb * mag;
-    starSizes[i] = 1.2 + Math.pow(nextRand(), 2.5) * 3.8;
+    starSizes[i] = 0.8 + Math.pow(nextRand(), 3.2) * 2.8;
     starPhases[i] = nextRand() * Math.PI * 2;
   }
   const starGeo = trackGeo(new THREE.BufferGeometry());
@@ -873,25 +873,32 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
 
   const planets: PlanetRuntime[] = [];
   const planetById = new Map<string, PlanetRuntime>();
-  const deferredLoads: Array<() => void> = [];
+  const deferredLoads: Array<{ bodyId: string; run: () => void }> = [];
 
-  const isPriorityBody = (id: PlanetSpec['id']) => id === currentFocus || id === 'earth';
+  const isPriorityDiffuse = (id: PlanetSpec['id']) => currentFocus === 'overview' || id === currentFocus;
+  const isPriorityAux = (id: PlanetSpec['id']) =>
+    id === currentFocus || (currentFocus === 'overview' && (id === 'earth' || id === 'saturn'));
 
   const loadPlanetAsset = (
     spec: PlanetSpec,
     url: string,
     isColor: boolean,
     assign: (tex: ThreeTexture) => void,
+    isDiffuse = false,
   ) => {
-    if (isPriorityBody(spec.id)) {
+    const priority = isDiffuse ? isPriorityDiffuse(spec.id) : isPriorityAux(spec.id);
+    if (priority) {
       assign(loadTex(url, isColor, spec.id));
     } else {
       expectedTextures += 1;
-      deferredLoads.push(() => {
-        if (disposed || failed) return;
-        expectedTextures -= 1;
-        const tex = loadTexAsync(url, isColor, assign, spec.id);
-        assign(tex);
+      deferredLoads.push({
+        bodyId: spec.id,
+        run: () => {
+          if (disposed || failed) return;
+          expectedTextures -= 1;
+          const tex = loadTexAsync(url, isColor, assign, spec.id);
+          assign(tex);
+        },
       });
     }
   };
@@ -924,14 +931,16 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         ovRingPoints.push(new THREE.Vector3(Math.cos(a) * ov.orbitRadius, 0, Math.sin(a) * ov.orbitRadius));
       }
       const ovOrbitGeo = trackGeo(new THREE.BufferGeometry().setFromPoints(ovRingPoints));
-      overviewOrbitMat = trackMat(createOverviewOrbitMaterial(shaderThree, 0x8bc6ec));
+      overviewOrbitMat = trackMat(createOverviewOrbitMaterial(shaderThree, 0xd6dfec));
       overviewOrbitMat.uniforms.uClearNdcHalfWidth!.value = computeClearNdcHalfWidth(viewWidth);
+      if (overviewOrbitMat.uniforms.uPlanetAngle) {
+        overviewOrbitMat.uniforms.uPlanetAngle.value = ov.initialAngle;
+      }
       overviewOrbitLine = new THREE.LineLoop(ovOrbitGeo, overviewOrbitMat);
       scene.add(overviewOrbitLine);
     }
 
     const group = new THREE.Group();
-    const tex = loadTex(spec.textureUrl, true, spec.id);
     const geo = trackGeo(
       new THREE.SphereGeometry(spec.radius, SPHERE_SEGMENTS.planet[0], SPHERE_SEGMENTS.planet[1]),
     );
@@ -941,7 +950,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
           createHeroPlanetMaterial(shaderThree, {
             spec,
             overviewStyle: OVERVIEW_PLANET_STYLES[spec.id],
-            map: tex,
+            map: null,
             normalMap: null,
             nightMap: null,
             specularMap: null,
@@ -950,7 +959,21 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
             sunDir: sharedSunDir,
           }),
         )
-      : trackMat(new THREE.MeshBasicMaterial({ map: tex }));
+      : trackMat(new THREE.MeshBasicMaterial({ map: null }));
+
+    loadPlanetAsset(
+      spec,
+      spec.textureUrl,
+      true,
+      (t) => {
+        if ('uniforms' in heroMat) {
+          heroMat.uniforms.uMap!.value = t;
+        } else {
+          (heroMat as unknown as { map?: ThreeTexture }).map = t;
+        }
+      },
+      true,
+    );
 
     if (shaderThree && 'uniforms' in heroMat) {
       if (spec.normalTextureUrl) {
@@ -977,8 +1000,11 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     mesh.rotation.z = spec.tilt;
     if (spec.id === 'earth') {
       mesh.rotation.y = 2.1;
+      if ('uniforms' in heroMat && heroMat.uniforms.uCloudUvOffset) {
+        heroMat.uniforms.uCloudUvOffset.value = 2.1 / (Math.PI * 2);
+      }
     } else if (spec.id === 'jupiter') {
-      mesh.rotation.y = -2.85;
+      mesh.rotation.y = 5.05;
     }
     group.add(mesh);
 
@@ -995,7 +1021,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       cloudMat = trackMat(
         createCloudShellMaterial(shaderThree, null, {
           isVenus: spec.id === 'venus',
-          opacity: spec.id === 'venus' ? 0.88 : 0.42,
+          opacity: spec.id === 'venus' ? 0.96 : 0.72,
         }),
       );
       loadPlanetAsset(spec, spec.cloudsTextureUrl, true, (t) => {
@@ -1125,7 +1151,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         p.overviewOrbitLine.visible = isOverview && overviewOrbitsVisible;
       }
       if (p.overviewOrbitMat) {
-        p.overviewOrbitMat.uniforms.uOrbitOpacity!.value = isOverview && overviewOrbitsVisible ? 0.18 : 0;
+        p.overviewOrbitMat.uniforms.uOrbitOpacity!.value = isOverview && overviewOrbitsVisible ? 0.34 : 0;
       }
     }
   }
@@ -1414,6 +1440,10 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
         }
         if (p.cloudMesh && p.spec.cloudSpeed) {
           p.cloudMesh.rotation.y += dt * p.spec.cloudSpeed;
+          if ('uniforms' in p.heroMat && p.heroMat.uniforms.uCloudUvOffset) {
+            p.heroMat.uniforms.uCloudUvOffset.value =
+              (p.mesh.rotation.y - p.cloudMesh.rotation.y) / (Math.PI * 2);
+          }
         }
         if ('uniforms' in p.heroMat && p.heroMat.uniforms.uTime) {
           p.heroMat.uniforms.uTime.value = visualTimeSec;
@@ -1500,8 +1530,8 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   function drainDeferredForReducedMotion() {
     flushCropWaiters();
     while (deferredLoads.length > 0 && !disposed && !failed) {
-      const fn = deferredLoads.shift()!;
-      fn();
+      const entry = deferredLoads.shift()!;
+      entry.run();
     }
     pumpFetchQueue();
     pumpDecodeQueue();
@@ -1519,6 +1549,8 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
   let lastBitmapUploadMs = 0;
   let nextUploadGapMs = UPLOAD_MIN_GAP_MS;
   let uploadCooldownFrames = 0;
+  let deferredCooldownFrames = 2;
+  let deferredSlowSkips = 0;
   let slowSkips = 0;
   let heavyPreWaitDone = false;
   let wasSettled = settled;
@@ -1530,14 +1562,22 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     lastTimeMs = nowMs;
     if (settled && !wasSettled) {
       uploadCooldownFrames = Math.max(uploadCooldownFrames, 2);
+      deferredCooldownFrames = Math.max(deferredCooldownFrames, 2);
     }
     wasSettled = settled;
     const isVisibleBody = (bodyId: string) =>
       currentFocus === 'overview' || bodyId === currentFocus || bodyId === 'sky' || bodyId === 'sun';
     if (settled && frameCount >= 2 && deferredLoads.length > 0) {
-      while (deferredLoads.length > 0 && !disposed && !failed) {
-        const fn = deferredLoads.shift()!;
-        fn();
+      if (deferredCooldownFrames > 0) {
+        deferredCooldownFrames -= 1;
+      } else if (rawFrameDtMs > 22.0 && deferredSlowSkips < 2) {
+        deferredSlowSkips += 1;
+      } else {
+        deferredSlowSkips = 0;
+        deferredCooldownFrames = 2;
+        const focusIdx = deferredLoads.findIndex((d) => d.bodyId === currentFocus);
+        const entry = focusIdx >= 0 ? deferredLoads.splice(focusIdx, 1)[0]! : deferredLoads.shift()!;
+        entry.run();
       }
     }
     let didUpload = false;
@@ -1676,7 +1716,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
           p.overviewOrbitLine.visible = isOverview && overviewOrbitsVisible;
         }
         if (p.overviewOrbitMat) {
-          p.overviewOrbitMat.uniforms.uOrbitOpacity!.value = isOverview && overviewOrbitsVisible ? 0.18 : 0;
+          p.overviewOrbitMat.uniforms.uOrbitOpacity!.value = isOverview && overviewOrbitsVisible ? 0.34 : 0;
         }
       }
       if (running) {

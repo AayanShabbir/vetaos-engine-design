@@ -905,4 +905,85 @@ describe('Solar 4K Upgrade', () => {
       globalThis.createImageBitmap = origCreateImageBitmap;
     }
   });
+
+  it('enforces P6.5 shader craft invariants (Sun, Corona, Saturn, Venus, Mercury, Starfield, Overview Orbits)', () => {
+    const inspector = createInspectorThree();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'overview',
+      reducedMotion: true,
+      scheduler: new FakeScheduler(),
+      onFallback: () => {},
+    });
+
+    const sunMat = inspector.shaderMaterials.find((m) => 'uSunMap' in m.uniforms)!;
+    expect(sunMat.fragmentShader).not.toContain('surface.g = min');
+    expect(sunMat.fragmentShader).not.toContain('surface.b = min');
+    expect(sunMat.fragmentShader).toContain('eddington');
+
+    const coronaMat = inspector.shaderMaterials.find((m) => 'uHasNoiseMap' in m.uniforms)!;
+    expect(coronaMat.fragmentShader).not.toContain('sin(theta * 31');
+    expect(coronaMat.fragmentShader).toContain('radialDecay');
+
+    const saturnMat = inspector.shaderMaterials.find(
+      (m) => 'uMap' in m.uniforms && 'uIsSaturn' in m.uniforms,
+    )!;
+    expect(saturnMat.fragmentShader).toContain('polarBlend');
+    expect(saturnMat.fragmentShader).not.toContain('vec3(1.32)');
+    expect(saturnMat.fragmentShader).toContain('uIsMercury > 0.5 ? 0.0');
+
+    const ringMat = inspector.shaderMaterials.find((m) => 'uRingMap' in m.uniforms && 'uInnerR' in m.uniforms)!;
+    expect(ringMat.fragmentShader).toContain('cassiniGap');
+    expect(ringMat.fragmentShader).toContain('enckeGap');
+    expect(ringMat.fragmentShader).toContain('microRinglets');
+
+    const venusCloudMat = inspector.shaderMaterials.find(
+      (m) => 'uIsVenus' in m.uniforms && m.uniforms.uIsVenus?.value === 1.0,
+    )!;
+    expect(venusCloudMat.fragmentShader).not.toContain('vec3(0.42, 0.22, 0.06)');
+    expect(venusCloudMat.fragmentShader).toContain('vec3(0.76, 0.56, 0.28)');
+
+    const starMat = inspector.pointsCalls.find((p) => p.geo.attributes.position?.array.length === 2400 * 3)!.mat as {
+      vertexShader?: string;
+    };
+    expect(starMat.vertexShader).toContain('4.5 * uPixelRatio');
+
+    const orbitMat = inspector.shaderMaterials.find((m) => 'uPlanetAngle' in m.uniforms)!;
+    expect(orbitMat.fragmentShader).toContain('trail');
+
+    ctrl.dispose();
+  });
+
+  it('defers off-focus planet diffuse textures in single-planet focus and paces deferredLoads at most 1 per cooldown', () => {
+    const inspector = createInspectorThree();
+    const scheduler = new FakeScheduler();
+    const ctrl = createSolarController({
+      three: inspector.three,
+      canvas: document.createElement('canvas'),
+      initialFocus: 'mars',
+      reducedMotion: false,
+      scheduler,
+      onFallback: () => {},
+    });
+
+    // At init (focus=mars): only sun + sky + mars diffuse + mars normal = 4 textures loaded up front
+    expect(inspector.loadedTextures.length).toBe(4);
+    expect(inspector.loadedTextures.map((t) => t.url)).toContain('/assets/planets/4k_mars.webp');
+    expect(inspector.loadedTextures.map((t) => t.url)).toContain('/assets/planets/4k_mars_normal.webp');
+
+    ctrl.start();
+    const counts: number[] = [];
+    for (let i = 0; i < 10; i += 1) {
+      const before = inspector.loadedTextures.length;
+      scheduler.step(16);
+      counts.push(inspector.loadedTextures.length - before);
+    }
+    // Never bursts more than 1 deferred load per frame
+    expect(Math.max(...counts)).toBeLessThanOrEqual(1);
+    expect(inspector.loadedTextures.length).toBeGreaterThan(4);
+    expect(inspector.loadedTextures.length).toBeLessThan(18);
+
+    ctrl.dispose();
+  });
 });
