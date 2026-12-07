@@ -1000,8 +1000,11 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
     mesh.rotation.z = spec.tilt;
     if (spec.id === 'earth') {
       mesh.rotation.y = 2.1;
+      if ('uniforms' in heroMat && heroMat.uniforms.uCloudUvOffset) {
+        heroMat.uniforms.uCloudUvOffset.value = 2.1 / (Math.PI * 2);
+      }
     } else if (spec.id === 'jupiter') {
-      mesh.rotation.y = 4.45;
+      mesh.rotation.y = 5.05;
     }
     group.add(mesh);
 
@@ -1018,7 +1021,7 @@ export function createSolarController(opts: CreateSolarControllerOptions): Solar
       cloudMat = trackMat(
         createCloudShellMaterial(shaderThree, null, {
           isVenus: spec.id === 'venus',
-          opacity: spec.id === 'venus' ? 0.96 : 0.56,
+          opacity: spec.id === 'venus' ? 0.96 : 0.72,
         }),
       );
       loadPlanetAsset(spec, spec.cloudsTextureUrl, true, (t) => {

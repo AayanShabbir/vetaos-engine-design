@@ -406,8 +406,8 @@ export function createHeroPlanetMaterial(
         }
 
         if (uIsMars > 0.5) {
-          float polarCap = smoothstep(0.68, 0.86, abs(vLocalNormal.y));
-          albedo = mix(albedo, vec3(0.92, 0.94, 0.96), polarCap * 0.90);
+          float polarCap = smoothstep(0.89, 0.96, abs(vLocalNormal.y));
+          albedo = mix(albedo, vec3(0.92, 0.94, 0.96), polarCap * 0.55);
         }
 
         float boost = mix(1.06, uAlbedoBoost, uOverviewMix);
@@ -490,15 +490,15 @@ export function createHeroPlanetMaterial(
           vec3 H = normalize(L + V);
           float specFresnel = 0.25 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 3.0);
           float ndoth = max(dot(pN, H), 0.0);
-          float specInt = (pow(ndoth, 12.0) * 0.35 + pow(ndoth, 220.0) * 1.25) * specMask * specFresnel;
+          float specInt = (pow(ndoth, 10.0) * 0.65 + pow(ndoth, 140.0) * 0.90) * specMask * specFresnel;
           oceanGlint = vec3(0.95, 0.98, 1.0) * specInt * 1.45 * smoothstep(0.02, 0.24, sunDotMacro) * ringShadow;
         }
 
         // Mars polar ice sheen
         vec3 polarSheen = vec3(0.0);
         if (uIsMars > 0.5) {
-          float polar = smoothstep(0.68, 0.86, abs(vLocalNormal.y));
-          polarSheen = vec3(0.96, 0.96, 0.98) * polar * 0.85 * max(dayFactor, 0.72);
+          float polar = smoothstep(0.89, 0.96, abs(vLocalNormal.y));
+          polarSheen = vec3(0.96, 0.96, 0.98) * polar * 0.55 * dayFactor;
         }
 
         // Warm twilight band (disabled for airless Mercury)
@@ -741,17 +741,10 @@ export function createSkyDomeMaterial(
       varying vec2 vUv;
 
       void main() {
-        vec2 d = vec2(0.0012, 0.0024);
-        vec3 raw = 0.25 * (
-          texture2D(uSkyMap, vUv + vec2(-d.x, -d.y)).rgb +
-          texture2D(uSkyMap, vUv + vec2( d.x, -d.y)).rgb +
-          texture2D(uSkyMap, vUv + vec2(-d.x,  d.y)).rgb +
-          texture2D(uSkyMap, vUv + vec2( d.x,  d.y)).rgb
-        );
-        vec3 srgb = pow(max(raw, vec3(0.0)), vec3(1.0 / 2.2));
-        float srgbLuma = dot(srgb, vec3(0.299, 0.587, 0.114));
-        float cleanMask = smoothstep(0.014, 0.050, srgbLuma);
-        vec3 col = pow(max(srgb, vec3(0.0)), vec3(1.15)) * cleanMask * uExposure * 2.8;
+        vec3 raw = texture2D(uSkyMap, vUv).rgb;
+        float luma = dot(raw, vec3(0.2126, 0.7152, 0.0722));
+        float cleanMask = smoothstep(0.0025, 0.015, luma);
+        vec3 col = pow(max(raw, vec3(0.0)), vec3(0.92)) * cleanMask * uExposure * 2.4;
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }
