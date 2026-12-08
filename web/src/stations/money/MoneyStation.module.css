@@ -265,14 +265,14 @@
   background: var(--hud-status-up-bg);
   color: var(--hv-status-working);
 
-  --hv-edge-dim: color-mix(in srgb, var(--hv-status-working) 45%, transparent);
+  --hv-edge-dim: color-mix(in srgb, var(--hv-status-working) 45%, var(--hv-surface));
 }
 
 .moneyChangePill.isDown {
   background: var(--hud-status-down-bg);
   color: var(--hv-status-offline);
 
-  --hv-edge-dim: color-mix(in srgb, var(--hv-status-offline) 45%, transparent);
+  --hv-edge-dim: color-mix(in srgb, var(--hv-status-offline) 45%, var(--hv-surface));
 }
 
 .moneyHead {

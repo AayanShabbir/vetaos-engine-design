@@ -7,13 +7,13 @@
 .knowledgeAnchorScope {
   --hv-accent: var(--planet-saturn);
   --hv-edge: var(--planet-saturn);
-  --hv-edge-dim: color-mix(in srgb, var(--planet-saturn) 40%, transparent);
+  --hv-edge-dim: color-mix(in srgb, var(--planet-saturn) 40%, var(--hv-surface));
   --hv-focus-ring: var(--planet-saturn);
   --hv-selection-outline: var(--planet-saturn);
-  --hv-selection-glow: 0 0 12px color-mix(in srgb, var(--planet-saturn) 28%, transparent);
-  --hv-prism-tab-active-bg: color-mix(in srgb, var(--planet-saturn) 16%, transparent);
-  --hud-badge-bg: color-mix(in srgb, var(--planet-saturn) 16%, transparent);
-  --hud-card-border: color-mix(in srgb, var(--planet-saturn) 40%, transparent);
+  --hv-selection-glow: 0 0 12px color-mix(in srgb, var(--planet-saturn) 28%, var(--hv-surface));
+  --hv-prism-tab-active-bg: color-mix(in srgb, var(--planet-saturn) 16%, var(--hv-surface));
+  --hud-badge-bg: color-mix(in srgb, var(--planet-saturn) 16%, var(--hv-surface));
+  --hud-card-border: color-mix(in srgb, var(--planet-saturn) 40%, var(--hv-surface));
 
   font-family: var(--font-ui);
 }

@@ -7,13 +7,13 @@
 .settingsAnchorScope {
   --hv-accent: var(--planet-mercury);
   --hv-edge: var(--planet-mercury);
-  --hv-edge-dim: color-mix(in srgb, var(--planet-mercury) 40%, transparent);
+  --hv-edge-dim: color-mix(in srgb, var(--planet-mercury) 40%, var(--hv-surface));
   --hv-focus-ring: var(--hv-status-idle);
   --hv-selection-outline: var(--planet-mercury);
-  --hv-selection-glow: 0 0 12px color-mix(in srgb, var(--planet-mercury) 28%, transparent);
-  --hv-prism-tab-active-bg: color-mix(in srgb, var(--planet-mercury) 16%, transparent);
-  --hud-badge-bg: color-mix(in srgb, var(--planet-mercury) 16%, transparent);
-  --hud-card-border: color-mix(in srgb, var(--planet-mercury) 40%, transparent);
+  --hv-selection-glow: 0 0 12px color-mix(in srgb, var(--planet-mercury) 28%, var(--hv-surface));
+  --hv-prism-tab-active-bg: color-mix(in srgb, var(--planet-mercury) 16%, var(--hv-surface));
+  --hud-badge-bg: color-mix(in srgb, var(--planet-mercury) 16%, var(--hv-surface));
+  --hud-card-border: color-mix(in srgb, var(--planet-mercury) 40%, var(--hv-surface));
 
   font-family: var(--font-ui);
 }
