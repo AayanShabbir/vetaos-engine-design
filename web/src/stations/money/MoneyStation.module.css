@@ -142,7 +142,7 @@
 .moneySymbol,
 .moneyIdSymbol {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 20px;
   font-weight: 600;
 }
@@ -265,14 +265,14 @@
   background: var(--hud-status-up-bg);
   color: var(--hv-status-working);
 
-  --hv-edge-dim: color-mix(in srgb, var(--hv-status-working) 45%, transparent);
+  --hv-edge-dim: color-mix(in srgb, var(--hv-status-working) 45%, var(--hv-surface));
 }
 
 .moneyChangePill.isDown {
   background: var(--hud-status-down-bg);
   color: var(--hv-status-offline);
 
-  --hv-edge-dim: color-mix(in srgb, var(--hv-status-offline) 45%, transparent);
+  --hv-edge-dim: color-mix(in srgb, var(--hv-status-offline) 45%, var(--hv-surface));
 }
 
 .moneyHead {
@@ -290,7 +290,7 @@
 }
 
 .moneyIdSymbol {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 28px;
 }
 
@@ -310,14 +310,14 @@
 }
 
 .moneyPrice {
-  font-size: 34px;
+  font-size: 24px;
   line-height: 40px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .moneyPriceChange {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 20px;
   font-weight: 600;
 }
@@ -527,7 +527,7 @@
 .moneyBudgetName {
   flex: none;
   width: 88px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 20px;
   font-weight: 600;
 }
@@ -579,7 +579,7 @@
 
 .moneyPaperEquity {
   margin: 0;
-  font-size: 34px;
+  font-size: 24px;
   line-height: 40px;
   font-weight: 600;
 }

@@ -75,14 +75,13 @@
 }
 
 .moneyWord {
-  font: 600 18px/22px var(--font-ui);
+  font: 600 17px/22px var(--font-ui);
   color: var(--hv-text-primary);
 }
 
 .moneyMeta {
   font: 500 11px/15px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -139,7 +138,6 @@
   gap: 8px;
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -203,7 +201,6 @@
 .moneyInspectorTitle {
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -214,7 +211,6 @@
   color: var(--apple-amber-label);
   font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .moneyInspectorBody {
@@ -442,7 +438,6 @@
   );
   font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
   white-space: nowrap;
 }
@@ -558,7 +553,6 @@
   color: var(--apple-amber-label);
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .jupiterFacts {
@@ -576,7 +570,6 @@
   );
   font: 400 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
   white-space: nowrap;
 }

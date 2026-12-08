@@ -61,9 +61,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 10px/16px var(--font-mono);
+  font: 500 11px/16px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -304,7 +303,7 @@
 }
 
 .kgEdge {
-  stroke: color-mix(in srgb, var(--planet-saturn) 38%, transparent);
+  stroke: color-mix(in srgb, var(--planet-saturn) 38%, var(--hv-surface));
   stroke-width: 1.25;
 }
 
@@ -326,7 +325,7 @@
 
 .kgNodeRing {
   fill: none;
-  stroke: color-mix(in srgb, var(--planet-saturn) 48%, transparent);
+  stroke: color-mix(in srgb, var(--planet-saturn) 48%, var(--hv-surface));
   stroke-width: 1.25;
 }
 
@@ -351,7 +350,7 @@
   border: 1px solid var(--hud-card-border);
   border-radius: 0;
   color: var(--hv-text-primary);
-  font: 500 10px/14px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
   pointer-events: none;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -373,9 +372,8 @@
   margin: 0;
   padding: 2px 8px;
   background: var(--surface-scrim-dark);
-  font: 600 10px/14px var(--font-mono);
+  font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
   align-self: flex-start;
 }
@@ -459,7 +457,6 @@
 .knPropKey {
   font-family: var(--font-mono);
   color: var(--hv-text-secondary);
-  text-transform: uppercase;
 }
 
 .knPropVal {
@@ -503,7 +500,7 @@
 .knCrumb {
   flex: none;
   margin: 0;
-  font: 500 10px/14px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
   color: var(--hv-text-secondary);
 }
 
@@ -521,7 +518,7 @@
 
 .knTitle {
   margin: 0;
-  font: 600 15px/20px var(--font-ui);
+  font: 600 16px/20px var(--font-ui);
   color: var(--hv-text-primary);
 }
 
@@ -540,7 +537,6 @@
 .knBody h3 {
   margin: 2px 0 0;
   font: 600 11px/15px var(--font-mono);
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--hv-text-secondary);
 }
@@ -588,7 +584,7 @@
   border-radius: 0;
   background: var(--surface-scrim-dark);
   color: var(--planet-saturn);
-  font: 500 10px/14px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
 }
 
 @media (height <= 700px) {

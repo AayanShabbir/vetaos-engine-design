@@ -7,13 +7,13 @@
 .knowledgeAnchorScope {
   --hv-accent: var(--planet-saturn);
   --hv-edge: var(--planet-saturn);
-  --hv-edge-dim: color-mix(in srgb, var(--planet-saturn) 40%, transparent);
+  --hv-edge-dim: color-mix(in srgb, var(--planet-saturn) 40%, var(--hv-surface));
   --hv-focus-ring: var(--planet-saturn);
   --hv-selection-outline: var(--planet-saturn);
-  --hv-selection-glow: 0 0 12px color-mix(in srgb, var(--planet-saturn) 28%, transparent);
-  --hv-prism-tab-active-bg: color-mix(in srgb, var(--planet-saturn) 16%, transparent);
-  --hud-badge-bg: color-mix(in srgb, var(--planet-saturn) 16%, transparent);
-  --hud-card-border: color-mix(in srgb, var(--planet-saturn) 40%, transparent);
+  --hv-selection-glow: 0 0 12px color-mix(in srgb, var(--planet-saturn) 28%, var(--hv-surface));
+  --hv-prism-tab-active-bg: color-mix(in srgb, var(--planet-saturn) 16%, var(--hv-surface));
+  --hud-badge-bg: color-mix(in srgb, var(--planet-saturn) 16%, var(--hv-surface));
+  --hud-card-border: color-mix(in srgb, var(--planet-saturn) 40%, var(--hv-surface));
 
   font-family: var(--font-ui);
 }
@@ -73,14 +73,13 @@
 }
 
 .knowledgeWord {
-  font: 600 18px/22px var(--font-ui);
+  font: 600 17px/22px var(--font-ui);
   color: var(--hv-text-primary);
 }
 
 .knowledgeMeta {
-  font: 500 10px/14px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -108,7 +107,6 @@
 .knowledgeInspectorTitle {
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -158,7 +156,6 @@
   );
   font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
   white-space: nowrap;
 }
@@ -258,7 +255,6 @@
   color: var(--planet-saturn);
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .saturnFacts {

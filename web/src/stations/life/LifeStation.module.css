@@ -243,12 +243,16 @@
 .lifeHero {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  min-height: 240px;
-  padding: 18px 20px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 196px;
+  padding: 14px 16px;
   overflow: hidden;
   border-radius: 0;
-  background: var(--hv-stage-bg);
+  background: var(--hud-card-bg);
+  backdrop-filter: blur(14px) saturate(160%);
   box-shadow: inset 0 0 0 1px var(--hv-edge-dim);
   clip-path: polygon(
     var(--hv-chamfer-lg) 0,
@@ -291,7 +295,6 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -339,7 +342,7 @@
 
 .inspectorValue {
   font-family: var(--font-mono);
-  font-size: 34px;
+  font-size: 24px;
   font-weight: 400;
   line-height: 40px;
 }
@@ -583,10 +586,17 @@
 
 .lifeClassRow {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
   gap: 2px 6px;
   min-width: 0;
+}
+
+.lifeClassRow > * {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lifeClassRow .lifeCourse {
@@ -666,7 +676,7 @@
 
 /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeBlock :global(.life-athena-title) {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 24px;
 }
@@ -1058,7 +1068,7 @@
 
 /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeInspector .lifeBlock :global(.life-athena-title) {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 28px;
   letter-spacing: -0.02em;
@@ -1174,7 +1184,7 @@
 .lifeGlanceList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .lifeGlanceStat.lifeGlanceStat {
@@ -1192,7 +1202,7 @@
   min-width: 56px;
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 26px;
   color: var(--hv-edge);
@@ -1234,13 +1244,26 @@
 }
 
 .lifeScheduleRow.lifeScheduleRow {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 2px 6px;
+  align-items: center;
   height: auto;
   min-height: 32px;
   padding: 5px 10px;
-  border: 1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent);
-  background: color-mix(in srgb, var(--hv-surface) 60%, transparent);
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 -1px 0 var(--hud-row-divider);
+}
+
+.lifeScheduleRow.lifeScheduleRow > * {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lifeScheduleRow.lifeScheduleRow:hover {
+  background: var(--hud-card-bg-hover);
 }
 
 .lifeScheduleKind {
@@ -1275,7 +1298,7 @@
 .lifeDueList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
 .lifeDueCard.lifeDueCard {
@@ -1284,26 +1307,27 @@
   align-items: center;
   gap: 10px;
   height: auto;
-  min-height: 46px;
-  padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--hv-accent) 22%, transparent);
-  background: color-mix(in srgb, var(--hv-surface) 60%, transparent);
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 -1px 0 var(--hud-row-divider);
 }
 
 .lifeDueCard.lifeDueCard[data-urgency='overdue'] {
-  border-color: color-mix(in srgb, var(--apple-red) 56%, transparent);
-  box-shadow: inset 2px 0 0 var(--apple-red);
+  box-shadow:
+    inset 3px 0 0 var(--apple-red),
+    inset 0 -1px 0 var(--hud-row-divider);
 }
 
 .lifeDueCard.lifeDueCard[data-urgency='today'] {
-  border-color: var(--apple-amber-border);
   box-shadow:
-    0 0 12px var(--apple-amber-glow),
-    inset 2px 0 0 var(--apple-amber);
+    inset 3px 0 0 var(--apple-amber),
+    inset 0 -1px 0 var(--hud-row-divider);
 }
 
 .lifeDueCard.lifeDueCard[data-urgency='tomorrow'] {
-  border-color: color-mix(in srgb, var(--status-neutral) 36%, transparent);
+  box-shadow: inset 0 -1px 0 var(--hud-row-divider);
 }
 
 .lifeDueCard .lifeDueDate {
@@ -1316,9 +1340,8 @@
 }
 
 .lifeDueMonth {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--hv-text-secondary);
 }
@@ -1448,8 +1471,8 @@
   font-size: 11px;
   font-weight: 600;
   line-height: 16px;
-  color: var(--hv-status-working);
-  background: color-mix(in srgb, var(--hv-status-working) 14%, var(--hv-surface));
+  color: var(--hv-text-secondary);
+  background: color-mix(in srgb, var(--hv-text-secondary) 12%, var(--hv-surface));
 }
 
 .lifeInspector .lifeAgentsTally {
@@ -1515,7 +1538,7 @@
 }
 
 .lifeAgentDot[data-status='running'] {
-  background: var(--hv-status-working);
+  background: var(--hv-text-secondary);
 }
 
 .lifeAgentDot[data-status='error'] {
