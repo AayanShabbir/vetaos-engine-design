@@ -27,7 +27,7 @@ type HeroThree = ShaderThreeLike & {
     updateProjectionMatrix(): void;
   };
   SphereGeometry: new (radius: number, widthSegments: number, heightSegments: number) => { dispose(): void };
-  Mesh: new (geometry: unknown, material: unknown) => unknown;
+  Mesh: new (geometry: unknown, material: unknown) => { position: { set(x: number, y: number, z: number): void } };
   TextureLoader: new () => { load(url: string): unknown };
 };
 
@@ -75,7 +75,10 @@ export function LifeSunHero({ reducedMotion }: { reducedMotion: boolean }) {
       geometry = geo;
       const mat = createHeroSunMaterial(three, sunTex);
       material = mat;
-      scene.add(new three.Mesh(geo, mat));
+      // Offset the disc right so the clock stays on empty sky instead of on the brightest pixels.
+      const sun = new three.Mesh(geo, mat);
+      sun.position.set(0.62, 0.08, 0);
+      scene.add(sun);
 
       const resize = () => {
         const width = canvas.clientWidth || 320;
