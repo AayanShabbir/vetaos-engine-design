@@ -119,7 +119,7 @@
 }
 
 .settingsWord {
-  font: 600 18px/22px var(--font-ui);
+  font: 600 17px/22px var(--font-ui);
   color: var(--hv-text-primary);
 }
 
@@ -128,12 +128,12 @@
   border: 1px solid var(--hv-edge-dim);
   background: var(--hud-badge-bg);
   color: var(--planet-mercury);
-  font: 600 10px/14px var(--font-mono);
+  font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
 }
 
 .settingsMeta {
-  font: 500 10px/14px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
   color: var(--hv-text-secondary);
 }

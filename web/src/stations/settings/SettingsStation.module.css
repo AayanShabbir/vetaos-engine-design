@@ -163,7 +163,7 @@
 
 .settingsNavHeading {
   color: var(--hv-text-secondary);
-  font: 600 10px/14px var(--font-mono);
+  font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
   padding: 0 6px 2px;
 }
@@ -398,7 +398,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 600 10px/14px var(--font-mono);
+  font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
   color: var(--hv-text-secondary);
 }

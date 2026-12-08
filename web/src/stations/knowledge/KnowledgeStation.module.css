@@ -61,7 +61,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 10px/16px var(--font-mono);
+  font: 500 11px/16px var(--font-mono);
   letter-spacing: 0.08em;
   color: var(--hv-text-secondary);
 }
@@ -350,7 +350,7 @@
   border: 1px solid var(--hud-card-border);
   border-radius: 0;
   color: var(--hv-text-primary);
-  font: 500 10px/14px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
   pointer-events: none;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -372,7 +372,7 @@
   margin: 0;
   padding: 2px 8px;
   background: var(--surface-scrim-dark);
-  font: 600 10px/14px var(--font-mono);
+  font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
   color: var(--hv-text-secondary);
   align-self: flex-start;
@@ -500,7 +500,7 @@
 .knCrumb {
   flex: none;
   margin: 0;
-  font: 500 10px/14px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
   color: var(--hv-text-secondary);
 }
 
@@ -518,7 +518,7 @@
 
 .knTitle {
   margin: 0;
-  font: 600 15px/20px var(--font-ui);
+  font: 600 16px/20px var(--font-ui);
   color: var(--hv-text-primary);
 }
 
@@ -584,7 +584,7 @@
   border-radius: 0;
   background: var(--surface-scrim-dark);
   color: var(--planet-saturn);
-  font: 500 10px/14px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
 }
 
 @media (height <= 700px) {
