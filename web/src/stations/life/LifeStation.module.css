@@ -1298,7 +1298,7 @@
 .lifeDueList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
 .lifeDueCard.lifeDueCard {
@@ -1309,24 +1309,25 @@
   height: auto;
   min-height: 46px;
   padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--hv-accent) 22%, transparent);
-  background: color-mix(in srgb, var(--hv-surface) 60%, transparent);
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 -1px 0 var(--hud-row-divider);
 }
 
 .lifeDueCard.lifeDueCard[data-urgency='overdue'] {
-  border-color: color-mix(in srgb, var(--apple-red) 56%, transparent);
-  box-shadow: inset 2px 0 0 var(--apple-red);
+  box-shadow:
+    inset 3px 0 0 var(--apple-red),
+    inset 0 -1px 0 var(--hud-row-divider);
 }
 
 .lifeDueCard.lifeDueCard[data-urgency='today'] {
-  border-color: var(--apple-amber-border);
   box-shadow:
-    0 0 12px var(--apple-amber-glow),
-    inset 2px 0 0 var(--apple-amber);
+    inset 3px 0 0 var(--apple-amber),
+    inset 0 -1px 0 var(--hud-row-divider);
 }
 
 .lifeDueCard.lifeDueCard[data-urgency='tomorrow'] {
-  border-color: color-mix(in srgb, var(--status-neutral) 36%, transparent);
+  box-shadow: inset 0 -1px 0 var(--hud-row-divider);
 }
 
 .lifeDueCard .lifeDueDate {
