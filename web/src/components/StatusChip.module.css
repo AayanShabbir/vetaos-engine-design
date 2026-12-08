@@ -10,7 +10,6 @@
   font-size: var(--type-micro-size);
   font-weight: var(--type-micro-weight);
   letter-spacing: var(--type-micro-tracking);
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
   background: var(--glass-row-fill);
 }

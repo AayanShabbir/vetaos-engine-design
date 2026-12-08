@@ -80,7 +80,6 @@
 .knowledgeMeta {
   font: 500 10px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -108,7 +107,6 @@
 .knowledgeInspectorTitle {
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -158,7 +156,6 @@
   );
   font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
   white-space: nowrap;
 }
@@ -258,7 +255,6 @@
   color: var(--planet-saturn);
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .saturnFacts {

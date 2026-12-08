@@ -63,7 +63,6 @@
   white-space: nowrap;
   font: 500 10px/16px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -375,7 +374,6 @@
   background: var(--surface-scrim-dark);
   font: 600 10px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
   align-self: flex-start;
 }
@@ -459,7 +457,6 @@
 .knPropKey {
   font-family: var(--font-mono);
   color: var(--hv-text-secondary);
-  text-transform: uppercase;
 }
 
 .knPropVal {
@@ -540,7 +537,6 @@
 .knBody h3 {
   margin: 2px 0 0;
   font: 600 11px/15px var(--font-mono);
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--hv-text-secondary);
 }

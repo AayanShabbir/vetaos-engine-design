@@ -165,7 +165,6 @@
   color: var(--hv-text-secondary);
   font: 600 10px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   padding: 0 6px 2px;
 }
 
@@ -401,7 +400,6 @@
   justify-content: space-between;
   font: 600 10px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -418,7 +416,6 @@
   background: transparent;
   color: var(--hv-text-secondary);
   font: 500 11px/14px var(--font-mono);
-  text-transform: uppercase;
   cursor: pointer;
 }
 

@@ -291,7 +291,6 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -339,7 +338,7 @@
 
 .inspectorValue {
   font-family: var(--font-mono);
-  font-size: 34px;
+  font-size: 24px;
   font-weight: 400;
   line-height: 40px;
 }
@@ -666,7 +665,7 @@
 
 /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeBlock :global(.life-athena-title) {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 24px;
 }
@@ -1058,7 +1057,7 @@
 
 /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- CSS Modules :global preserves existing hooks */
 .lifeInspector .lifeBlock :global(.life-athena-title) {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 28px;
   letter-spacing: -0.02em;
@@ -1192,7 +1191,7 @@
   min-width: 56px;
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 26px;
   color: var(--hv-edge);
@@ -1316,9 +1315,8 @@
 }
 
 .lifeDueMonth {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--hv-text-secondary);
 }

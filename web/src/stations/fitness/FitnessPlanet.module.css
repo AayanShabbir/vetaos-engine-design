@@ -80,7 +80,6 @@
 .fitnessMeta {
   font: 500 11px/15px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -337,7 +336,6 @@
 .fitnessInspectorTitle {
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
 }
 
@@ -348,7 +346,6 @@
   color: var(--hv-status-working);
   font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .fitnessSelectedLine {
@@ -529,7 +526,6 @@
   );
   font: 600 11px/14px var(--font-mono);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--hv-text-secondary);
   white-space: nowrap;
 }
@@ -650,7 +646,6 @@
   color: var(--apple-amber-label);
   font: 600 11px/16px var(--font-mono);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .venusFacts {
