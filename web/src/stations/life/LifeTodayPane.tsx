@@ -7,11 +7,9 @@ import { HARNESS_SPECS, type HoloStatus } from '../../data/harnesses';
 import { computeFocusWeekHours, formatLifeClockDate, formatLifeClockTime, getTodaySchedule } from '../../data/life';
 import { DEMO_MONEY_PAPER, demoMoneySeries, moneyPct, moneyQuote, moneyUsd } from '../../data/money';
 import { schoolDueDate } from '../../data/school';
-import { useOptics } from '../../hooks/useOptics';
 import { useStation } from '../../shell';
 import { innerChamfer } from '../../tokens/radius';
 import { LifeOption } from './LifeChrome';
-import { LifeSunHero } from './LifeSunHero';
 import { selectLife } from './lifeSelection';
 import {
   computeDueUrgency,
@@ -94,7 +92,6 @@ function PriorityIcon({ course }: { course: string | null }) {
 }
 
 export function LifeTodayList({ now }: { now: Date }) {
-  const { optics } = useOptics();
   const { schoolDueItems } = useDomains();
   const { day, isToday, footLabel } = getTodaySchedule(now);
   const next = day.blocks[0];
@@ -110,7 +107,6 @@ export function LifeTodayList({ now }: { now: Date }) {
   return (
     <div className={`${styles.lifeScroll} life-grid`} data-life-pane="today" tabIndex={0} aria-label="Life today items">
       <div className={`${styles.lifeHero} life-hero`}>
-        <LifeSunHero reducedMotion={optics.reducedMotion} />
         <div className="life-clock">
           <div className={`${styles.lifeClockTime} life-clock-time`}>{formatLifeClockTime(now)}</div>
           <div className={`${styles.lifeClockDate} life-clock-date`}>{formatLifeClockDate(now)}</div>
