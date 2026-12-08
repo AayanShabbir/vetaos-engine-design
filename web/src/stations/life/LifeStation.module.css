@@ -1242,8 +1242,13 @@
   height: auto;
   min-height: 32px;
   padding: 5px 10px;
-  border: 1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent);
-  background: color-mix(in srgb, var(--hv-surface) 60%, transparent);
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 -1px 0 var(--hud-row-divider);
+}
+
+.lifeScheduleRow.lifeScheduleRow:hover {
+  background: var(--hud-card-bg-hover);
 }
 
 .lifeScheduleKind {
