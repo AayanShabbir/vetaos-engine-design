@@ -57,6 +57,12 @@
   cursor: pointer;
 }
 
+@media (forced-colors: none) {
+  :root[data-theme='light'] .hudTab[aria-pressed='false'] {
+    color: var(--text-secondary);
+  }
+}
+
 .hudTab[aria-pressed='true'] {
   background: var(--hv-prism-tab-active-bg);
   border-color: var(--hv-selection-outline);

@@ -171,6 +171,12 @@
   color: var(--hv-text-secondary);
 }
 
+@media (forced-colors: none) {
+  :root[data-theme='light'] .lifeTabs.lifeTabs > [role='tab'][aria-selected='false'] {
+    color: var(--text-secondary);
+  }
+}
+
 .lifeTabs.lifeTabs > [role='tab'][aria-selected='true'] {
   color: var(--hv-text-primary);
 }
