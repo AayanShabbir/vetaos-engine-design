@@ -71,13 +71,13 @@ export function LifeSunHero({ reducedMotion }: { reducedMotion: boolean }) {
       camera.lookAt(0, 0, 0);
 
       const sunTex = new three.TextureLoader().load(SUN_TEXTURE_URL);
-      const geo = new three.SphereGeometry(0.9, 96, 64);
+      const geo = new three.SphereGeometry(0.72, 96, 64);
       geometry = geo;
       const mat = createHeroSunMaterial(three, sunTex);
       material = mat;
       // Offset the disc right so the clock stays on empty sky instead of on the brightest pixels.
       const sun = new three.Mesh(geo, mat);
-      sun.position.set(0.85, 0.45, 0);
+      sun.position.set(0.45, 0.30, 0);
       scene.add(sun);
 
       const resize = () => {
