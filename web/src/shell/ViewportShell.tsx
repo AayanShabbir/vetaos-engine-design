@@ -38,12 +38,6 @@ export function ViewportShell({
     () => typeof document !== 'undefined' && Boolean(document.hidden),
   );
   const [earthImportState, setEarthImportState] = useState<EarthImportState>('idle');
-  const [lifeOverview, setLifeOverview] = useState(false);
-  const [previousDomain, setPreviousDomain] = useState(activeDomain);
-  if (previousDomain !== activeDomain) {
-    setPreviousDomain(activeDomain);
-    if (previousDomain === 'life') setLifeOverview(false);
-  }
 
   const solarRef = useRef<SolarStageHandle>(null);
   const earthRef = useRef<EarthStageHandle>(null);
@@ -65,7 +59,7 @@ export function ViewportShell({
     documentHidden,
     earthBackdrop: optics.earthBackdrop,
   });
-  const solarFocus = activeDomain === 'life' && lifeOverview ? 'overview' : resolveSolarFocus(activeDomain);
+  const solarFocus = resolveSolarFocus(activeDomain);
 
   // Deferred-start handoff (R1 / B2):
   // Synchronously stop the outgoing producer, then start the incoming producer on the next rAF
@@ -135,7 +129,9 @@ export function ViewportShell({
         loadThree={loadThree}
         scheduler={scheduler}
       />
-      {solarActive && solarFocus === 'overview' ? <MarsTarget projectMars={projectMars} /> : null}
+      {activeDomain === 'life' && solarActive && solarFocus === 'overview' ? (
+        <MarsTarget projectMars={projectMars} />
+      ) : null}
       <EarthStage
         ref={earthRef}
         active={earthActive}
@@ -144,11 +140,6 @@ export function ViewportShell({
       />
       <main id="v4-stage-viewport" className={`v4-stage-viewport ${styles.stageViewport}`}>
         <StationSwitcher />
-        {activeDomain === 'life' ? (
-          <button type="button" className={styles.solarToggle} onClick={() => setLifeOverview((value) => !value)}>
-            {lifeOverview ? 'Back to Sun' : 'Solar system'}
-          </button>
-        ) : null}
       </main>
       <EngineChrome />
       <Spotlight />

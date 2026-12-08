@@ -87,13 +87,9 @@ describe('backdropArbiter', () => {
     ).toBe('none');
   });
 
-  it('maps Life to the Sun and each other station to its locked planet', () => {
-    expect(resolveSolarFocus('life')).toBe('sun');
-    expect(resolveSolarFocus('school')).toBe('mars');
-    expect(resolveSolarFocus('money')).toBe('jupiter');
-    expect(resolveSolarFocus('fitness')).toBe('venus');
-    expect(resolveSolarFocus('knowledge')).toBe('saturn');
-    expect(resolveSolarFocus('settings')).toBe('mercury');
+  it('gives every station the same backdrop composition', () => {
+    const stations = ['life', 'school', 'money', 'fitness', 'knowledge', 'settings'] as const;
+    expect(new Set(stations.map((d) => resolveSolarFocus(d)))).toEqual(new Set(['overview']));
     expect(resolveSolarFocus('engine')).toBe('sun');
   });
 });
