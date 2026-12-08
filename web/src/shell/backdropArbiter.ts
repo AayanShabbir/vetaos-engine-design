@@ -21,7 +21,7 @@ export interface BackdropArbiterInput {
 }
 
 export const STATION_TO_SOLAR_FOCUS: Record<AppleStationId, SolarFocusTarget> = {
-  life: 'overview',
+  life: 'sun',
   school: 'mars',
   money: 'jupiter',
   fitness: 'venus',

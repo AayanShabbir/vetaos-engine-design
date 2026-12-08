@@ -408,6 +408,12 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     expect(still.getAttribute('src')).not.toBe('/assets/planets/fallback-earth.webp');
   });
 
+  it('uses the Sun fallback for Sun focus', async () => {
+    render(<SolarStage active={true} focus="sun" reducedMotion={false} loadThree={async () => createFakeThree({ rendererThrows: true }).three} scheduler={new FakeScheduler()} />);
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(document.getElementById('solar-fallback-still')).toHaveAttribute('src', '/assets/planets/fallback-sun.webp');
+  });
+
   it('provides a compact responsive <picture> source for overview fallback while keeping desktop img src', async () => {
     const scheduler = new FakeScheduler();
     const fakeErr = createFakeThree({ rendererThrows: true });
@@ -559,7 +565,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     const shell = document.getElementById('v4-viewport-shell')!;
     const solar = document.getElementById('solar-stage')!;
     expect(shell).toHaveAttribute('data-backdrop-owner', 'solar');
-    expect(solar).toHaveAttribute('data-focus', 'overview');
+    expect(solar).toHaveAttribute('data-focus', 'sun');
     expect(solar).toHaveAttribute('data-active', 'true');
 
     fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
@@ -662,6 +668,30 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     }
   });
 
+  it('starts Life on the Sun and switches views without losing the pane or button focus', () => {
+    render(<MemoryRouter initialEntries={['/life']}><AppRoutes /></MemoryRouter>);
+    const solar = document.getElementById('solar-stage')!;
+    expect(solar).toHaveAttribute('data-focus', 'sun');
+    expect(screen.queryByRole('button', { name: 'Mars: Open School' })).toBeNull();
+    const button = screen.getByRole('button', { name: 'Solar system' });
+    expect(button.closest('[role="listbox"]')).toBeNull();
+    fireEvent.click(document.querySelector('[data-testid="life-tab-week"]')!);
+    button.focus();
+    fireEvent.click(button);
+    expect(solar).toHaveAttribute('data-focus', 'overview');
+    expect(screen.getByRole('button', { name: 'Back to Sun' })).toBe(button);
+    expect(button).toHaveFocus();
+    expect(document.querySelector('[data-testid="life-tab-week"]')).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(button);
+    expect(solar).toHaveAttribute('data-focus', 'sun');
+    expect(button).toHaveFocus();
+    fireEvent.click(button);
+    fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
+    expect(screen.queryByRole('button', { name: 'Back to Sun' })).toBeNull();
+    fireEvent.click(document.querySelector('[data-testid="dock-life"]')!);
+    expect(solar).toHaveAttribute('data-focus', 'sun');
+  });
+
   describe('Life overview and Mars round trip', () => {
     const MARS = { name: 'Mars: Open School' } as const;
 
@@ -720,6 +750,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
           </DomainsProvider>
         </MemoryRouter>,
       );
+      if (entry === '/life') fireEvent.click(screen.getByRole('button', { name: 'Solar system' }));
       await act(async () => {
         await Promise.resolve();
         await Promise.resolve();
@@ -765,6 +796,8 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
 
       fireEvent.click(document.querySelector('[data-testid="dock-life"]')!);
       expect(shell).toHaveAttribute('data-domain', 'life');
+      expect(solar).toHaveAttribute('data-focus', 'sun');
+      fireEvent.click(screen.getByRole('button', { name: 'Solar system' }));
       expect(solar).toHaveAttribute('data-focus', 'overview');
       act(() => {
         scheduler.step(16);
@@ -983,6 +1016,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       expect(window.__vetaSolar?.projectFocused?.()).not.toEqual(closeFocusBefore);
 
       fireEvent.click(document.querySelector('[data-testid="dock-life"]')!);
+      fireEvent.click(screen.getByRole('button', { name: 'Solar system' }));
       expect(totalAmbient()).toBeCloseTo(1.25, 4);
     });
 

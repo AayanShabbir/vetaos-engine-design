@@ -46,3 +46,11 @@
   opacity: 0;
   visibility: hidden;
 }
+
+.solarToggle {
+  position: absolute;
+  right: 24px;
+  bottom: 100px;
+  z-index: 10;
+  pointer-events: auto;
+}
