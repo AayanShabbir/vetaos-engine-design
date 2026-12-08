@@ -243,9 +243,12 @@
 .lifeHero {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
   min-height: 240px;
-  padding: 18px 20px;
+  padding: 16px;
   overflow: hidden;
   border-radius: 0;
   background: var(--hud-card-bg);
@@ -1174,7 +1177,7 @@
 .lifeGlanceList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .lifeGlanceStat.lifeGlanceStat {
