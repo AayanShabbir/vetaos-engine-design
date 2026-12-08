@@ -9,8 +9,8 @@
       "expect": {
         "visible": [
           ".life-grid",
-          ".life-class .life-widget-title",
-          ".life-due .life-widget-title",
+          ".life-grid .life-class .life-course",
+          ".life-grid .life-due .life-due-row",
           ".life-activity .life-widget-title",
           ".life-stocks .life-widget-title",
           ".life-athena .life-widget-title",
@@ -34,9 +34,11 @@
       "target": "[data-testid=\"life-tab-week\"]",
       "strip": true,
       "expect": {
-        "visible": [".life-week", ".life-focus-chart"],
+        "visible": [".life-week", "[data-testid=\"life-week-timeline\"]", "[data-testid=\"life-week-timeline\"] h2"],
         "hidden": ".life-grid",
-        "urlIncludes": "life=week"
+        "urlIncludes": "life=week",
+        "countExactly": { "sel": ".life-week .life-day", "n": 7 },
+        "textIncludes": { "sel": "[data-testid=\"life-week-timeline\"] h2", "text": "Today" }
       }
     },
     {
@@ -72,7 +74,7 @@
       "action": "resize",
       "value": [1920, 1080],
       "expect": {
-        "visible": [".life-grid", ".life-class .life-widget-title"],
+        "visible": [".life-grid", ".life-grid .life-class .life-course"],
         "noOverlap": [".life-class", ".life-due"]
       }
     }

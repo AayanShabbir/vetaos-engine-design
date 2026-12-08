@@ -187,7 +187,17 @@
   flex: none;
   height: 200px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--hv-chamfer-md) 0,
+    calc(100% - var(--hv-chamfer-md)) 0,
+    100% var(--hv-chamfer-md),
+    100% calc(100% - var(--hv-chamfer-md)),
+    calc(100% - var(--hv-chamfer-md)) 100%,
+    var(--hv-chamfer-md) 100%,
+    0 calc(100% - var(--hv-chamfer-md)),
+    0 var(--hv-chamfer-md)
+  );
 }
 
 .schoolPreview > svg {

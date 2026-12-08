@@ -171,6 +171,12 @@
   color: var(--hv-text-secondary);
 }
 
+@media (forced-colors: none) {
+  :root[data-theme='light'] .lifeTabs.lifeTabs > [role='tab'][aria-selected='false'] {
+    color: var(--text-secondary);
+  }
+}
+
 .lifeTabs.lifeTabs > [role='tab'][aria-selected='true'] {
   color: var(--hv-text-primary);
 }
@@ -232,6 +238,33 @@
   margin: 0 0 4px;
   font: 600 11px/16px var(--font-ui);
   color: var(--hv-text-secondary);
+}
+
+.lifeHero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 240px;
+  padding: 18px 20px;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--hv-stage-bg);
+  box-shadow: inset 0 0 0 1px var(--hv-edge-dim);
+  clip-path: polygon(
+    var(--hv-chamfer-lg) 0,
+    calc(100% - var(--hv-chamfer-lg)) 0,
+    100% var(--hv-chamfer-lg),
+    100% calc(100% - var(--hv-chamfer-lg)),
+    calc(100% - var(--hv-chamfer-lg)) 100%,
+    var(--hv-chamfer-lg) 100%,
+    0 calc(100% - var(--hv-chamfer-lg)),
+    0 var(--hv-chamfer-lg)
+  );
+}
+
+.lifeHero > div {
+  position: relative;
+  z-index: 1;
 }
 
 .lifeClockTime {
@@ -587,7 +620,6 @@
 .lifeTodayInspector .lifeBlock.lifeAgentsRoster {
   gap: 8px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 16%, transparent);
-  border-radius: var(--apple-radius-12);
   background: color-mix(in srgb, var(--hv-surface) 62%, transparent);
   backdrop-filter: blur(12px);
 }
@@ -681,7 +713,6 @@
   margin-top: 6px;
   padding: 7px 14px;
   border: 1.5px solid var(--hv-edge);
-  border-radius: var(--apple-radius-8);
   background: color-mix(in srgb, var(--hv-accent) 16%, var(--hv-surface));
   box-shadow:
     0 0 14px color-mix(in srgb, var(--hv-accent) 26%, transparent),
@@ -1154,7 +1185,6 @@
   min-height: 38px;
   padding: 6px 10px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 28%, transparent);
-  border-radius: var(--apple-radius-10);
   background: color-mix(in srgb, var(--hv-surface) 64%, transparent);
 }
 
@@ -1210,7 +1240,6 @@
   min-height: 32px;
   padding: 5px 10px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 24%, transparent);
-  border-radius: var(--apple-radius-10);
   background: color-mix(in srgb, var(--hv-surface) 60%, transparent);
 }
 
@@ -1226,7 +1255,6 @@
   align-items: center;
   flex: none;
   padding: 1px 6px;
-  border-radius: 999px;
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 600;
@@ -1259,7 +1287,6 @@
   min-height: 46px;
   padding: 7px 10px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 22%, transparent);
-  border-radius: var(--apple-radius-10);
   background: color-mix(in srgb, var(--hv-surface) 60%, transparent);
 }
 
@@ -1355,7 +1382,6 @@
   padding: 16px;
   gap: 8px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 56%, transparent);
-  border-radius: 0 var(--apple-radius-12) var(--apple-radius-12) var(--apple-radius-12);
   clip-path: polygon(var(--hv-chamfer-panel) 0, 100% 0, 100% 100%, 0 100%, 0 var(--hv-chamfer-panel));
   background: color-mix(in srgb, var(--hv-accent) 7%, color-mix(in srgb, var(--hv-surface) 74%, transparent));
   box-shadow:
@@ -1413,7 +1439,6 @@
 .lifeInspector .lifeAgentsCapsule {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
   overflow: hidden;
   border: 1px solid var(--hv-edge-dim);
 }
@@ -1442,7 +1467,6 @@
   padding: 8px;
   gap: 4px;
   border: 1px solid color-mix(in srgb, var(--hv-accent) 18%, transparent);
-  border-radius: var(--apple-radius-10);
   background: color-mix(in srgb, var(--hv-surface) 64%, transparent);
 }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import chamferStyles from '../../../components/chamfer.module.css';
 import styles from '../FitnessStation.module.css';
 
 export interface FitnessCardProps {
@@ -21,7 +22,7 @@ export function FitnessCard({
   return (
     <section
       id={id}
-      className={`${styles.fitnessCard} fitness-card${className ? ` ${className}` : ''}`}
+      className={`${chamferStyles.chamfer} ${chamferStyles.chLg} ${styles.fitnessCard} fitness-card${className ? ` ${className}` : ''}`}
       aria-label={ariaLabel}
     >
       <div className={`${styles.fitnessCardHead} fitness-card-head`}>

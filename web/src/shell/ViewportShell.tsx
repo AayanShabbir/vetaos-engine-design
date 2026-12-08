@@ -129,7 +129,9 @@ export function ViewportShell({
         loadThree={loadThree}
         scheduler={scheduler}
       />
-      {solarActive && solarFocus === 'overview' ? <MarsTarget projectMars={projectMars} /> : null}
+      {activeDomain === 'life' && solarActive && solarFocus === 'overview' ? (
+        <MarsTarget projectMars={projectMars} />
+      ) : null}
       <EarthStage
         ref={earthRef}
         active={earthActive}

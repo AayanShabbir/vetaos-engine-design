@@ -102,7 +102,7 @@
     {
       "action": "click",
       "target": "[data-testid=\"engine-back\"]",
-      "expect": { "visible": "#panel-life.is-active" }
+      "expect": { "visible": "#panel-settings.is-active", "urlIncludes": "/settings" }
     }
   ]
 }

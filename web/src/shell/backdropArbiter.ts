@@ -1,4 +1,4 @@
-import type { AppleStationId, EngineTabId, StationId } from '../data/shell';
+import type { EngineTabId, StationId } from '../data/shell';
 import type { EarthBackdropMode } from '../hooks/useOptics';
 
 export type BackdropOwner = 'solar' | 'earth' | 'none';
@@ -20,18 +20,12 @@ export interface BackdropArbiterInput {
   earthBackdrop: EarthBackdropMode;
 }
 
-export const STATION_TO_SOLAR_FOCUS: Record<AppleStationId, SolarFocusTarget> = {
-  life: 'overview',
-  school: 'mars',
-  money: 'jupiter',
-  fitness: 'venus',
-  knowledge: 'saturn',
-  settings: 'mercury',
-};
+/** Every station shares one backdrop composition; Engine keeps its own tabs. */
+export const STATION_BACKDROP_FOCUS: SolarFocusTarget = 'overview';
 
 export function resolveSolarFocus(domain: StationId): SolarFocusTarget {
   if (domain === 'engine') return 'sun';
-  return STATION_TO_SOLAR_FOCUS[domain];
+  return STATION_BACKDROP_FOCUS;
 }
 
 export function resolveBackdropOwner(input: BackdropArbiterInput): BackdropOwner {

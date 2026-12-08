@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDomains } from '../../../data/domainsStore';
 import { KNOWN_COURSES, schoolCourseColor } from '../../../data/school';
 import styles from '../SchoolStation.module.css';
+import chamferStyles from '../../../components/chamfer.module.css';
 import { schoolChipId } from '../schoolAnchor';
 import { selectSchool } from '../schoolSelection';
 
@@ -19,7 +20,7 @@ export function SchoolToolbar() {
             <button
               key={id}
               type="button"
-              className={`${styles.schoolChip} school-chip${active ? ` ${styles.isActive} is-active` : ''}`}
+              className={`${chamferStyles.chamfer} ${chamferStyles.chMd} ${styles.schoolChip} school-chip${active ? ` ${styles.isActive} is-active` : ''}`}
               data-testid={`school-chip-${id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
               data-school-id={schoolChipId(id)}
               data-school-label={id === 'all' ? 'All' : id}
@@ -56,7 +57,7 @@ export function SchoolToolbar() {
         </svg>
         <input
           id="school-search"
-          className={`${styles.schoolSearchInput} school-search-input`}
+          className={`${chamferStyles.chamfer} ${chamferStyles.chSm} ${styles.schoolSearchInput} school-search-input`}
           type="search"
           placeholder="Search"
           aria-label="Search assignments"
@@ -68,7 +69,7 @@ export function SchoolToolbar() {
       <label className={`${styles.schoolAdd} school-add`}>
         <input
           id="school-add"
-          className={`${styles.schoolAddInput} school-add-input`}
+          className={`${chamferStyles.chamfer} ${chamferStyles.chSm} ${styles.schoolAddInput} school-add-input`}
           type="text"
           placeholder="Add assignment…"
           aria-label="Add assignment"

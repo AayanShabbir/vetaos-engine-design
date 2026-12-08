@@ -8,6 +8,7 @@ import {
   type SchoolDueItem,
 } from '../../../data/school';
 import styles from '../SchoolStation.module.css';
+import chamferStyles from '../../../components/chamfer.module.css';
 import planet from '../SchoolPlanet.module.css';
 import { schoolRowId } from '../schoolAnchor';
 import { selectSchool, useSchoolSelection } from '../schoolSelection';
@@ -73,7 +74,7 @@ export function SchoolRow({ item, today, columnKey, onToggle }: SchoolRowProps) 
           <span className={`${styles.schoolTitle} school-title`}>{item.text}</span>
           <span className={styles.schoolRowMeta}>
             <span className={`${styles.schoolTagWrap} school-tag-wrap`}>
-              <span className={`${styles.schoolTag} school-tag`}>{item.course}</span>
+              <span className={`${chamferStyles.chamfer} ${chamferStyles.chSm} ${styles.schoolTag} school-tag`}>{item.course}</span>
             </span>
             <span className={dueClass}>{due ? schoolFormatDue(due) : 'No date'}</span>
           </span>

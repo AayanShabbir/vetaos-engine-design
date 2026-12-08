@@ -7,9 +7,11 @@ import { HARNESS_SPECS, type HoloStatus } from '../../data/harnesses';
 import { computeFocusWeekHours, formatLifeClockDate, formatLifeClockTime, getTodaySchedule } from '../../data/life';
 import { DEMO_MONEY_PAPER, demoMoneySeries, moneyPct, moneyQuote, moneyUsd } from '../../data/money';
 import { schoolDueDate } from '../../data/school';
+import { useOptics } from '../../hooks/useOptics';
 import { useStation } from '../../shell';
 import { innerChamfer } from '../../tokens/radius';
 import { LifeOption } from './LifeChrome';
+import { LifeSunHero } from './LifeSunHero';
 import { selectLife } from './lifeSelection';
 import {
   computeDueUrgency,
@@ -92,6 +94,7 @@ function PriorityIcon({ course }: { course: string | null }) {
 }
 
 export function LifeTodayList({ now }: { now: Date }) {
+  const { optics } = useOptics();
   const { schoolDueItems } = useDomains();
   const { day, isToday, footLabel } = getTodaySchedule(now);
   const next = day.blocks[0];
@@ -107,6 +110,7 @@ export function LifeTodayList({ now }: { now: Date }) {
   return (
     <div className={`${styles.lifeScroll} life-grid`} data-life-pane="today" tabIndex={0} aria-label="Life today items">
       <div className={`${styles.lifeHero} life-hero`}>
+        <LifeSunHero reducedMotion={optics.reducedMotion} />
         <div className="life-clock">
           <div className={`${styles.lifeClockTime} life-clock-time`}>{formatLifeClockTime(now)}</div>
           <div className={`${styles.lifeClockDate} life-clock-date`}>{formatLifeClockDate(now)}</div>
@@ -114,7 +118,7 @@ export function LifeTodayList({ now }: { now: Date }) {
       </div>
       <div className={`${styles.lifeGlanceList} life-glance`}>
         {glances.map(({ id, num, unit, label }) => (
-          <LifeOption key={id} id={id} label={label} className={`${styles.lifeGlanceStat} life-glance-stat`}>
+          <LifeOption key={id} id={id} label={label} className={`${chamferStyles.chamfer} ${chamferStyles.chMd} ${styles.lifeGlanceStat} life-glance-stat`}>
             <span className={`${styles.lifeGlanceValue} life-glance-value`}>
               {num}
               {unit ? <span className={styles.lifeGlanceUnit}>{unit}</span> : null}
@@ -128,7 +132,7 @@ export function LifeTodayList({ now }: { now: Date }) {
         <span className={styles.lifeScheduleDot} aria-hidden="true" />
         <span>Schedule</span>
       </div>
-      <LifeOption id="class-next" label={next?.course ?? '—'} className={`life-class ${styles.lifeClassCard} ${styles.lifeScheduleRow}`}>
+      <LifeOption id="class-next" label={next?.course ?? '—'} className={`life-class ${chamferStyles.chamfer} ${chamferStyles.chMd} ${styles.lifeClassCard} ${styles.lifeScheduleRow}`}>
         <span className={styles.lifeClassRow}>
           <span className={styles.lifeRowMeta}>{next?.time ?? '—'}</span>
           <span className={`${styles.lifeCoursePill} life-course`} data-course-tone={coursePillTone(next?.course)}>{next?.course ?? '—'}</span>
@@ -142,7 +146,7 @@ export function LifeTodayList({ now }: { now: Date }) {
           key={`${block.course}-${block.time}`}
           id={`class-block-${index + 1}`}
           label={block.course}
-          className={`life-wide-detail life-detail-row ${styles.lifeScheduleRow}`}
+          className={`life-wide-detail life-detail-row ${chamferStyles.chamfer} ${chamferStyles.chMd} ${styles.lifeScheduleRow}`}
         >
           <span className={styles.lifeRowMeta}>{block.time}</span>
           <span className={styles.lifeCoursePill} data-course-tone={coursePillTone(block.course)}>{block.course}</span>
@@ -163,7 +167,7 @@ export function LifeTodayList({ now }: { now: Date }) {
                 id={`due-${item.id}`}
                 label={item.text}
                 urgency={urgency.tone}
-                className={`life-due-row ${styles.lifeDueCard}`}
+                className={`life-due-row ${chamferStyles.chamfer} ${chamferStyles.chLg} ${styles.lifeDueCard}`}
               >
                 <span className={`${styles.lifeDueDate} life-due-date`} data-urgency={urgency.tone}>
                   <span className={styles.lifeDueMonth}>{urgency.month}</span>
@@ -278,7 +282,7 @@ export function LifeAthenaBlock() {
               <PriorityIcon course={course} />
               <span className={styles.lifePriorityText}>
                 {course ? (
-                  <span className={styles.lifePriorityPill} data-course-tone={coursePillTone(course)}>
+                  <span className={`${chamferStyles.chamfer} ${chamferStyles.chSm} ${styles.lifePriorityPill}`} data-course-tone={coursePillTone(course)}>
                     {course}
                   </span>
                 ) : null}
@@ -302,11 +306,10 @@ export function LifeAthenaBlock() {
 export function LifeAgentsBlock() {
   const tally = countHarnessStatuses(HARNESS_SPECS);
   return (
-    <section className={`${styles.lifeBlock} ${styles.lifeAgentsRoster} life-agents life-widget`} aria-labelledby="life-agents-title">
+    <section className={`${styles.lifeBlock} ${chamferStyles.chamfer} ${chamferStyles.chLg} ${styles.lifeAgentsRoster} life-agents life-widget`} aria-labelledby="life-agents-title">
       <div className={styles.lifeAgentsHead}>
         <h3 id="life-agents-title" className={`${styles.lifeAgentsTitle} life-widget-title`}>Running agents</h3>
-        <div className={styles.lifeAgentsCapsule}>
-          <span className={styles.lifeAgentsCount}>{`${tally.running} running`}</span>
+        <div className={`${chamferStyles.chamfer} ${chamferStyles.chSm} ${styles.lifeAgentsCapsule}`}>
           <span className={styles.lifeAgentsTally}>
             <span aria-hidden="true">{tally.summary}</span>
             <span className={styles.lifeSrOnly}>{tally.ariaLabel}</span>
@@ -317,7 +320,7 @@ export function LifeAgentsBlock() {
         {HARNESS_SPECS.map((harness) => {
           const statusKey = harness.holoStatus === 'working' ? 'running' : harness.holoStatus === 'attention' ? 'error' : harness.holoStatus;
           return (
-            <button key={harness.id} type="button" className={`${styles.lifeAgent} life-agent`} data-status={statusKey} data-life-id={`agent-${harness.id}`} data-life-label={harness.name} onClick={() => selectLife(`agent-${harness.id}`)}>
+            <button key={harness.id} type="button" className={`${chamferStyles.chamfer} ${chamferStyles.chMd} ${styles.lifeAgent} life-agent`} data-status={statusKey} data-life-id={`agent-${harness.id}`} data-life-label={harness.name} onClick={() => selectLife(`agent-${harness.id}`)}>
               <HarnessOrb harness={harness} status={harness.holoStatus === 'attention' ? 'error' : harness.holoStatus} size={20} />
               <span className={`${styles.lifeAgentName} life-agent-name`}>{harness.name}</span>
               <span className={styles.lifeAgentStatusWrap}>

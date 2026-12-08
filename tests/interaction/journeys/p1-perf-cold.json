@@ -8,7 +8,7 @@
       "value": 500,
       "expect": {
         "visible": "#panel-life.is-active",
-        "js": "window.__vetaEngine && window.__vetaEngine.getState().mode === 'fallback'"
+        "js": "!window.__vetaEngine && window.__vetaSolar && window.__vetaSolar.getState().mode === 'webgl'"
       }
     },
     {
@@ -24,7 +24,7 @@
       "action": "click",
       "target": "[data-testid=\"engine-back\"]",
       "settleMs": 300,
-      "expect": { "visible": "#panel-life.is-active" }
+      "expect": { "visible": "#panel-life.is-active", "js": "window.__vetaEngine && window.__vetaEngine.getState().mode === 'fallback'" }
     },
     {
       "action": "click",
@@ -41,7 +41,7 @@
       "value": 500,
       "expect": {
         "visible": "#panel-life.is-active",
-        "js": "window.__vetaEngine && window.__vetaEngine.getState().mode === 'fallback'"
+        "js": "!window.__vetaEngine && window.__vetaSolar && window.__vetaSolar.getState().mode === 'webgl'"
       }
     },
     {
@@ -57,7 +57,7 @@
       "action": "click",
       "target": "[data-testid=\"engine-back\"]",
       "settleMs": 300,
-      "expect": { "visible": "#panel-life.is-active" }
+      "expect": { "visible": "#panel-life.is-active", "js": "window.__vetaEngine && window.__vetaEngine.getState().mode === 'fallback'" }
     },
     {
       "action": "click",
@@ -74,7 +74,7 @@
       "value": 500,
       "expect": {
         "visible": "#panel-life.is-active",
-        "js": "window.__vetaEngine && window.__vetaEngine.getState().mode === 'fallback'"
+        "js": "!window.__vetaEngine && window.__vetaSolar && window.__vetaSolar.getState().mode === 'webgl'"
       }
     },
     {

@@ -408,6 +408,12 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     expect(still.getAttribute('src')).not.toBe('/assets/planets/fallback-earth.webp');
   });
 
+  it('uses the Sun fallback for Sun focus', async () => {
+    render(<SolarStage active={true} focus="sun" reducedMotion={false} loadThree={async () => createFakeThree({ rendererThrows: true }).three} scheduler={new FakeScheduler()} />);
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(document.getElementById('solar-fallback-still')).toHaveAttribute('src', '/assets/planets/fallback-sun.webp');
+  });
+
   it('provides a compact responsive <picture> source for overview fallback while keeping desktop img src', async () => {
     const scheduler = new FakeScheduler();
     const fakeErr = createFakeThree({ rendererThrows: true });
@@ -549,7 +555,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
     expect(document.documentElement.classList.contains('is-earth-paused-hidden')).toBe(true);
   });
 
-  it('switches Solar focus on station click and hands off to Earth on Engine click', () => {
+  it('keeps one backdrop focus on station click and hands off to Earth on Engine click', () => {
     render(
       <MemoryRouter initialEntries={['/life']}>
         <AppRoutes />
@@ -564,7 +570,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
 
     fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
     expect(shell).toHaveAttribute('data-backdrop-owner', 'solar');
-    expect(solar).toHaveAttribute('data-focus', 'mars');
+    expect(solar).toHaveAttribute('data-focus', 'overview');
 
     fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
     expect(shell).toHaveAttribute('data-backdrop-owner', 'earth');
@@ -720,6 +726,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
           </DomainsProvider>
         </MemoryRouter>,
       );
+
       await act(async () => {
         await Promise.resolve();
         await Promise.resolve();
@@ -759,12 +766,13 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       fireEvent.click(mars);
       expect(routes.slice(countBeforeClick)).toEqual(['/school']);
       expect(shell).toHaveAttribute('data-domain', 'school');
-      expect(solar).toHaveAttribute('data-focus', 'mars');
+      expect(solar).toHaveAttribute('data-focus', 'overview');
       // No leftover control from the departing Life panel, even before another frame runs.
       expect(document.getElementById('life-mars-target')).toBeNull();
 
       fireEvent.click(document.querySelector('[data-testid="dock-life"]')!);
       expect(shell).toHaveAttribute('data-domain', 'life');
+      expect(solar).toHaveAttribute('data-focus', 'overview');
       expect(solar).toHaveAttribute('data-focus', 'overview');
       act(() => {
         scheduler.step(16);
@@ -804,7 +812,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       });
       raf.flush();
       expect(shell).toHaveAttribute('data-domain', 'school');
-      expect(solar).toHaveAttribute('data-focus', 'mars');
+      expect(solar).toHaveAttribute('data-focus', 'overview');
       expect(window.__vetaSolar?.projectFocused?.()).not.toBeNull();
 
       fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
@@ -902,7 +910,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       expect(window.__vetaSolar?.getState().settled).toBe(true);
       fireEvent.click(screen.getByRole('button', MARS));
       expect(document.getElementById('v4-viewport-shell')).toHaveAttribute('data-domain', 'school');
-      expect(window.__vetaSolar?.getState().focus).toBe('mars');
+      expect(window.__vetaSolar?.getState().focus).toBe('overview');
       expect(window.__vetaSolar?.getState().settled).toBe(true);
     });
 
@@ -944,7 +952,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       expect(document.querySelector('#solar-stage svg')).toBeNull();
 
       fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
-      expect(document.querySelectorAll('#solar-stage svg circle')).toHaveLength(3);
+      expect(document.querySelectorAll('#solar-stage svg circle')).toHaveLength(0);
 
       fireEvent.click(document.querySelector('[data-testid="dock-engine"]')!);
       expect(document.querySelectorAll('#solar-stage svg circle')).toHaveLength(3);
@@ -972,16 +980,8 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       expect(fake.meshes[0]?.rotation.y).toBeGreaterThan(sunSpinBefore);
 
       fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
-      expect(totalAmbient()).toBeCloseTo(0.95, 4);
+      expect(totalAmbient()).toBeCloseTo(1.25, 4);
       expect(fake.sunLights[0]?.intensity).toBe(12);
-
-      const closeFocusBefore = window.__vetaSolar?.projectFocused?.();
-      act(() => {
-        scheduler.step(50);
-        scheduler.step(50);
-      });
-      expect(window.__vetaSolar?.projectFocused?.()).not.toEqual(closeFocusBefore);
-
       fireEvent.click(document.querySelector('[data-testid="dock-life"]')!);
       expect(totalAmbient()).toBeCloseTo(1.25, 4);
     });
@@ -995,16 +995,6 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       expect(cue).not.toBeNull();
       expect(cue).toHaveTextContent('Mars · School');
       expect(cue).toHaveAttribute('aria-hidden', 'true');
-    });
-
-    it('isolates overview scale, corona, and roughness from close-mode School and Engine stations', async () => {
-      const fake = createFakeThree();
-      await mountShell('/life', fake);
-      const sunMesh = fake.meshes[0]!;
-      expect(sunMesh.scale.x).toBeGreaterThan(1.4);
-
-      fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
-      expect(sunMesh.scale.x).toBe(1);
     });
 
     it('renders overview shaders, depth-aware orbit guides (toggleable for probe), and quiet not-to-scale caption only in WebGL overview', async () => {
@@ -1022,7 +1012,7 @@ describe('SolarStage + backdrop arbiter lifecycle', () => {
       expect(orbitMats.every((m) => Number(m.uniforms.uOrbitOpacity?.value) === 0)).toBe(true);
 
       fireEvent.click(document.querySelector('[data-testid="dock-school"]')!);
-      expect(document.getElementById('solar-stage')).not.toHaveTextContent('Orbital overview · not to scale');
+      expect(document.getElementById('solar-stage')).toHaveTextContent('Orbital overview · not to scale');
 
       cleanup();
       await mountShell('/life', createFakeThree({ rendererThrows: true }));
