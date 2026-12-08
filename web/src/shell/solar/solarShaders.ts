@@ -117,17 +117,20 @@ export function createHeroSunMaterial(three: ShaderThreeLike, sunTex: unknown): 
         vec3 V = normalize(cameraPosition - vWorldPosition);
         float ndotv = clamp(dot(N, V), 0.0, 1.0);
 
-        float t = uTime * 0.055;
-        float warp = snoise(vObjDir * 7.5 + vec3(t, -t * 0.65, t * 0.45));
-        vec2 uvWarped = vUv + vec2(warp * 0.0028, -warp * 0.0024);
+        float t = uTime * 0.20;
+        // Bulk convection: a slow domain warp drags the whole surface, so motion reads as flow, not shimmer.
+        float bulk = snoise(vObjDir * 3.4 + vec3(0.0, t * 0.55, t * 0.32));
+        vec3 flow = vObjDir + bulk * 0.06;
+        float warp = snoise(flow * 7.5 + vec3(t, -t * 0.65, t * 0.45));
+        vec2 uvWarped = vUv + vec2(warp * 0.006, -warp * 0.005);
         vec3 tex = texture2D(uSunMap, uvWarped).rgb;
 
         float luma = dot(tex, vec3(0.2126, 0.7152, 0.0722));
-        // Fine-scale multi-octave solar granulation (crisp convection cells, zero mushy blobs)
-        float g1 = snoise(vObjDir * 42.0 + vec3(0.0, t * 1.1, -t * 0.7));
-        float g2 = snoise(vObjDir * 96.0 - vec3(t * 0.8, 0.0, t * 1.3));
-        float g3 = snoise(vObjDir * 180.0 + vec3(t * 1.4, -t * 0.9, 0.0));
-        float fineCell = 0.36 * g1 + 0.36 * g2 + 0.28 * g3;
+        // Larger cells over two octaves: stylized convection instead of photographic grain.
+        float g1 = snoise(flow * 26.0 + vec3(0.0, t * 1.1, -t * 0.7));
+        float g2 = snoise(flow * 58.0 - vec3(t * 0.8, 0.0, t * 1.3));
+        float g3 = snoise(flow * 120.0 + vec3(t * 1.4, -t * 0.9, 0.0));
+        float fineCell = 0.46 * g1 + 0.34 * g2 + 0.20 * g3;
         float granule = 0.45 + 0.95 * smoothstep(-0.16, 0.34, fineCell);
 
         // Dark sunspot umbrae/pores & bright magnetic faculae
@@ -144,11 +147,13 @@ export function createHeroSunMaterial(three: ShaderThreeLike, sunTex: unknown): 
 
         vec3 baseTex = pow(max(tex, vec3(0.001)), vec3(0.75));
         vec3 surface = baseTex * (0.65 + 0.85 * sunspot) * granule * eddington * thermalRamp * 2.15;
+        surface *= 0.90 + 0.18 * bulk;
         surface += coreTint * facula * pow(mu, 2.2) * 0.75;
 
-        // Crisp chromospheric rim glow
+        // Chromospheric rim with travelling licks, so the limb is never a static ring.
         float rim = pow(1.0 - ndotv, 5.5);
-        surface += vec3(0.92, 0.28, 0.04) * rim * 0.95;
+        float lick = 0.5 + 0.5 * sin(atan(vObjDir.y, vObjDir.x + 1e-5) * 3.0 + uTime * 1.25);
+        surface += vec3(0.95, 0.30, 0.05) * rim * (0.72 + 0.60 * lick);
 
         // Smooth filmic shoulder preserving granulation & true warm-gold spectrum (zero olive/green clamp)
         surface = surface / (vec3(1.0) + surface * 0.14);
