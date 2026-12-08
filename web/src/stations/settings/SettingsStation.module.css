@@ -363,8 +363,8 @@
 }
 
 .settingsSwitch[aria-checked='true'] {
-  background: var(--hv-status-working);
-  border-color: var(--hv-status-working);
+  background: var(--hv-edge);
+  border-color: var(--hv-edge);
 }
 
 .settingsSwitch:focus-visible {
